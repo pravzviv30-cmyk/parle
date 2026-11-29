@@ -1139,13 +1139,21 @@ accuracy bench. It is off unless `LUVANI_EVAL_CAPTURE_DIR` is set.
 - **What it can still identify:** `heard` and `transcript` are the learner's own
   words, which may name people, places or other personal details. The session
   id is pseudonymous but can be linked to an account through the session claim.
-- **Stage times** are absolute `performance.now()` values, taken when the reply
-  is dispatched, so `firstAudio` is usually missing. Typed turns have no stages.
+- **Stage times** are absolute `performance.now()` values. A record is written
+  when the reply is dispatched, before its first audio, so `firstAudio` is
+  absent unless the reply had already started from streamed fields. Typed turns
+  have no stages.
+- **Confidence carry-over:** segments the SDK dropped while the tutor spoke over
+  the learner cannot be told apart, so they land in the next spoken turn's
+  `sttConfidence`.
+- **Files:** an unsigned local session (the all-zero id) gets a random suffix per
+  conversation, so sessions never share a file. Leaving the room waits up to a
+  second for the last lines to be written.
 - **Refusals:** it captures nothing, and logs one `[luvani:eval-capture]
   refused` line, when `NODE_ENV` is `production`, when
   `LUVANI_LOCAL_DEVELOPMENT` is not `1` (the deployed entrypoint refuses to
-  start with that flag), or when the dir (links followed) is inside this
-  checkout or the main checkout it shares git with. The dir is created `0700`
+  start with that flag), or when the dir (links followed, and case-insensitive on
+  macOS) is inside this checkout or the main checkout it shares git with. The dir is created `0700`
   and each file `0600`.
 - **Best effort:** writes are async, in order, and a failed write logs once and
   never touches the session.

@@ -9,6 +9,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { realpathSync } from 'node:fs';
 import { appendFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -38,10 +39,18 @@ export interface EvalTurnRecord {
   heard: string | null;
   /** The words the brain was given. */
   transcript: string;
-  /** One per final segment; null where the provider gave none. Null for typed turns. */
+  /**
+   * One per final segment; null where the provider gave none. Null for typed turns.
+   * Segments the SDK dropped while the tutor spoke over the learner (overheard)
+   * are not separable here, so they land in the next spoken turn's list.
+   */
   sttConfidence: (number | null)[] | null;
   findings: EvalFinding[];
   quality: string | null;
+  /**
+   * Written when the reply is dispatched, before its first audio, so `firstAudio`
+   * is absent unless the reply already started from streamed fields.
+   */
   stages: TurnStageTimes | null;
   /** Filled by Phase 1's correction gate. */
   verdicts: never[];
@@ -56,34 +65,46 @@ export interface EvalCapture {
 
 /** Mirrors services/brain-playground/src/eval/bench/paths.ts. */
 export function insideAny(dir: string, roots: readonly string[]): boolean {
-  const target = path.resolve(dir);
+  // macOS volumes are case-insensitive by default, so /users/... is /Users/...
+  const fold = (p: string) => (process.platform === 'darwin' ? p.toLowerCase() : p);
+  const target = fold(path.resolve(dir));
   return roots.some((root) => {
-    const rel = path.relative(path.resolve(root), target);
+    const rel = path.relative(fold(path.resolve(root)), target);
     return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
   });
 }
 
-/** This checkout and the main checkout it shares a git store with. */
-export function repoRoots(): string[] {
+let roots: readonly string[] | undefined;
+
+/** This checkout and the main checkout it shares a git store with. Found once per process. */
+export function repoRoots(): readonly string[] {
+  if (roots) return roots;
   const here = path.dirname(fileURLToPath(import.meta.url));
   const git = (...args: string[]) => execFileSync('git', ['-C', here, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   const top = git('rev-parse', '--show-toplevel');
   const common = path.resolve(here, git('rev-parse', '--git-common-dir'));
-  return [top, path.dirname(common)].map(real);
+  roots = Object.freeze([top, path.dirname(common)].map(real));
+  return roots;
 }
 
-/** Follow links on the longest part of `p` that exists, so a link into a checkout is caught. */
+/**
+ * Follow links on the longest part of `p` that exists, so a link into a checkout
+ * is caught. `native` also returns the on-disk case.
+ */
 function real(p: string): string {
   const rest: string[] = [];
   let at = path.resolve(p);
   for (;;) {
-    try { return path.join(realpathSync(at), ...rest); } catch { /* not there yet */ }
+    try { return path.join(realpathSync.native(at), ...rest); } catch { /* not there yet */ }
     const parent = path.dirname(at);
     if (parent === at) return path.resolve(p);
     rest.unshift(path.basename(at));
     at = parent;
   }
 }
+
+/** UNSIGNED_SESSION_ID in tutor.ts, matched here so this module stays free of the SDK. */
+const UNSIGNED = /^00000000-0000-4000-8000-000000000000$/;
 
 export function evalCaptureFromEnv(
   env: Record<string, string | undefined> = process.env,
@@ -99,13 +120,13 @@ export function evalCaptureFromEnv(
     log('[luvani:eval-capture] refused: not local development (LUVANI_LOCAL_DEVELOPMENT is not 1); nothing is captured');
     return null;
   }
-  let roots: string[];
-  try { roots = repoRoots(); } catch {
+  let checkouts: readonly string[];
+  try { checkouts = repoRoots(); } catch {
     log('[luvani:eval-capture] refused: could not find the checkout to keep out of; nothing is captured');
     return null;
   }
   const dir = real(raw);
-  if (insideAny(dir, roots)) {
+  if (insideAny(dir, checkouts)) {
     log('[luvani:eval-capture] refused: the dir is inside a checkout; nothing is captured');
     return null;
   }
@@ -114,13 +135,17 @@ export function evalCaptureFromEnv(
   const failed = () => {
     if (!warned) { warned = true; try { log('[luvani:eval-capture] a write failed; the session carries on'); } catch { /* */ } }
   };
+  // An unsigned local session always has the all-zero id (tutor.ts), so each
+  // conversation gets its own file rather than one shared, restarting log.
+  const unsignedSuffix = randomUUID().slice(0, 8);
   let chain: Promise<void> = mkdir(dir, { recursive: true, mode: 0o700 }).then(() => {}, failed);
   return {
     append(record) {
       let line: string;
       try { line = JSON.stringify(record) + '\n'; } catch { return; }
       // The id is signed, but it still names a file, so nothing but id characters reaches the path.
-      const file = path.join(dir, `${record.sessionId.replace(/[^A-Za-z0-9-]/g, '_')}.jsonl`);
+      const id = record.sessionId.replace(/[^A-Za-z0-9-]/g, '_');
+      const file = path.join(dir, `${UNSIGNED.test(id) ? `${id}-${unsignedSuffix}` : id}.jsonl`);
       chain = chain.then(() => appendFile(file, line, { mode: 0o600 })).catch(failed);
     },
     flushed: () => chain,

@@ -2553,6 +2553,21 @@ describe('latency marks', () => {
     }
   });
 
+  test('closing the conversation waits for the eval capture to finish writing', async (t) => {
+    let release!: () => void;
+    let asked = 0;
+    const capture: EvalCapture = { append() {}, flushed: () => { asked += 1; return new Promise<void>((resolve) => { release = resolve; }); } };
+    const built = await inScene(t, { evalCapture: capture });
+    let closed = false;
+    const exit = built.convo.onExit().then(() => { closed = true; });
+    for (let i = 0; i < 200 && asked === 0; i += 1) await new Promise((r) => setImmediate(r));
+    assert.equal(asked, 1);
+    assert.equal(closed, false, 'the last lines are written before the close resolves');
+    release();
+    await exit;
+    assert.equal(closed, true);
+  });
+
   test('only a confirmed spoken scene reply owns its latency record', async (t) => {
     const built = await inScene(t);
     let now = 100;

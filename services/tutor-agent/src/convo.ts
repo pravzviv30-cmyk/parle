@@ -1324,7 +1324,11 @@ export class LuvaniConversation extends voice.Agent {
     this.lifecycle = lifecycle; this.acknowledged = { state: this.state, profile: this.profile };
   }
 
-  override async onExit(): Promise<void> { await this.finish(); }
+  override async onExit(): Promise<void> {
+    await this.finish();
+    // Best effort, bounded: the last eval lines (F1335) are written before the room goes.
+    if (this.evalCapture) await Promise.race([this.evalCapture.flushed(), new Promise((r) => setTimeout(r, 1000).unref())]);
+  }
 
   private async checkpoint(): Promise<void> {
     if (!this.lifecycle) return;
@@ -3227,7 +3231,7 @@ export class LuvaniConversation extends voice.Agent {
       this.armRescue(this.session);
     }
     inputTiming?.finish('dispatched', !this.voiceless);
-    if (input.type === 'spoke') this.captureTurn(input.text, turn, guarded, rungAnswered, timing, recognition);
+    if (input.type === 'spoke') this.captureTurn(input.text, turn, finalView, rungAnswered, timing, recognition);
     if (input.type === 'spoke' && correctionGeneration === this.correctionReasonGeneration
       && turn.assessment.language === 'french' && !view.reachedForEnglish && guarded === recast.view) {
       this.requestCorrectionReason(finalView, input.text);
@@ -3237,7 +3241,7 @@ export class LuvaniConversation extends voice.Agent {
   }
 
   /** One dev-only eval record (F1335). Reads what was decided and shown; decides nothing. */
-  private captureTurn(text: string, turn: TutorTurn, shown: TurnView, rung: number, timing?: SceneReplyTimingRecord, recognition?: Recognition): void {
+  private captureTurn(text: string, turn: TutorTurn, shown: ConvoView, rung: number, timing?: SceneReplyTimingRecord, recognition?: Recognition): void {
     if (!this.evalCapture) return;
     try {
       const inline = (c: TutorTurn['coach'][number]) => shown.coachNow.some((n) => n.kind === c.kind && n.quote === c.quote && n.better === c.better);
