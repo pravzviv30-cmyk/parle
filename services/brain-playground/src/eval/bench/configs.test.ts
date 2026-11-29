@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { configSection, verifyFindings, type BrainResult, type ConfigLine, type ConfigMeta, type Finding } from './configs.ts';
+import { configSection, errorClass, verifyFindings, type BrainResult, type ConfigLine, type ConfigMeta, type Finding } from './configs.ts';
 
 const fix = (better: string, onError = true): Finding => ({ kind: 'grammar', quote: 'un baguette', better, weight: 'major', onError, surface: 'inline' });
 const turn = (findings: Finding[]): BrainResult => ({ quality: 'ok', reply: 'Voilà.', findings, flagged: findings.some((f) => f.onError) });
@@ -27,4 +27,13 @@ test('the bench report names the model and effort for each of its three brain co
   assert.equal(row('live'), '| live | gpt-6-luna at none | oracle | 100% (1/1) | 100% (1/1) | 3 | 0 | 0 | 50% (1/2) | $0.0100 | $0.0000 | 0 |');
   assert.equal(row('luna-low'), '| luna-low | gpt-6-luna at low | oracle | 100% (1/1) | 0% (0/1) | 1 | 0 | 0 | 100% (1/1) | $0.0200 | $0.0100 | 0 |');
   assert.equal(row('talker+verifier'), '| talker+verifier | gpt-6-luna at none, verifier gpt-5.6-terra at low | oracle | 100% (1/1) | 0% (0/1) | 1 | 0 | 1 | 100% (1/1) | $0.0150 | $0.0050 | 0 |');
+});
+
+test('a brain or judge call error is recorded as its class or status, never the API text', () => {
+  const api = new Error('Incorrect API key provided: sk-proj-****abcd');
+  assert.equal(errorClass(api), 'Error');
+  assert.equal(errorClass(Object.assign(new Error('quota text'), { status: 429 })), 'Error 429');
+  class BrainParseError extends Error { override name = 'BrainParseError'; }
+  assert.equal(errorClass(new BrainParseError('raw model output')), 'BrainParseError');
+  assert.equal(errorClass('a thrown string with text'), 'unknown');
 });

@@ -38,7 +38,7 @@ import {
 import { matchAcceptable, type LessonTurn } from '@luvani/core';
 
 import { addUsage, evalCostUsd, ZERO_USAGE } from '../../usage.ts';
-import { BRAIN_CONFIGS, configSection, verifyFindings, type BrainConfigId, type BrainResult, type BrainSource, type ConfigMeta } from './configs.ts';
+import { BRAIN_CONFIGS, configSection, errorClass, verifyFindings, type BrainConfigId, type BrainResult, type BrainSource, type ConfigMeta } from './configs.ts';
 import { minWer, normalise, overlapsSpan, spanOutcome, type SpanOutcome } from './metrics.ts';
 import { refuseRepoDir } from './paths.ts';
 import { STT_PROVIDERS, STT_USD_PER_MIN, sttKey, transcribe, type SttProvider, type SttResult } from './stt.ts';
@@ -151,7 +151,7 @@ async function brainTurn(client: OpenAiResponsesBrainClient, bucket: 'live' | 'l
     }));
     return { quality: assessmentToQuality(turn.assessment, turn.coach), reply: turn.sceneReply.fr, findings, flagged: findings.some((f) => f.onError) };
   } catch (error) {
-    return { quality: 'error', reply: '', findings: [], flagged: false, error: String(error) };
+    return { quality: 'error', reply: '', findings: [], flagged: false, error: errorClass(error) };
   }
 }
 
@@ -246,7 +246,7 @@ async function judge(learner: string, better: string, as: { system: string; buck
     const v = verdict as { meaningKept: boolean; comprehensible: boolean; natural: string; note: string };
     return { correct: v.meaningKept && v.comprehensible && v.natural === 'yes', reason: v.note };
   } catch (error) {
-    return { error: String(error) };
+    return { error: errorClass(error) };
   }
 }
 

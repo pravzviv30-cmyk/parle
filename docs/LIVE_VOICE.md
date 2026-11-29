@@ -1136,20 +1136,30 @@ accuracy bench. It is off unless `LUVANI_EVAL_CAPTURE_DIR` is set.
   Phase 1.
 - **What it never holds:** audio, the account id, email or name. Scripted
   `LuvaniTutor` lessons are not captured.
+- **What it can still identify:** `heard` and `transcript` are the learner's own
+  words, which may name people, places or other personal details. The session
+  id is pseudonymous but can be linked to an account through the session claim.
 - **Stage times** are absolute `performance.now()` values, taken when the reply
   is dispatched, so `firstAudio` is usually missing. Typed turns have no stages.
 - **Refusals:** it captures nothing, and logs one `[luvani:eval-capture]
-  refused` line, when `NODE_ENV` is `production`, or when the dir (links
-  followed) is inside this checkout or the main checkout it shares git with.
+  refused` line, when `NODE_ENV` is `production`, when
+  `LUVANI_LOCAL_DEVELOPMENT` is not `1` (the deployed entrypoint refuses to
+  start with that flag), or when the dir (links followed) is inside this
+  checkout or the main checkout it shares git with. The dir is created `0700`
+  and each file `0600`.
 - **Best effort:** writes are async, in order, and a failed write logs once and
   never touches the session.
 
-Locally, or on a dev agent, set it in `services/tutor-agent/.env` to a folder
+Capture is local-only and for the founder only. On a local agent with
+`LUVANI_LOCAL_DEVELOPMENT=1`, set it in `services/tutor-agent/.env` to a folder
 outside every checkout, as an absolute path, for example
 `LUVANI_EVAL_CAPTURE_DIR=/Users/you/luvani-eval/sessions`. A `~` is not
-expanded, so it resolves inside the checkout and is refused. Use it
-only for consented test sessions; TestFlight capture waits for consent UI and
-policy wording.
+expanded, so it resolves inside the checkout and is refused. While it is set it
+records every conversation session on that local agent, with no consent check
+and no retention limit, so use it only for the founder's own test sessions.
+Nothing deletes the files: once the bench run is done, delete the dir by hand
+(`rm -rf /Users/you/luvani-eval/sessions`) and unset the variable. TestFlight
+capture waits for consent UI and policy wording.
 
 On OpenAI a live conversation turn streams (VOICE-003). `TurnSchema` writes
 every field the spoken line depends on first (assessment, coaching, coach line,

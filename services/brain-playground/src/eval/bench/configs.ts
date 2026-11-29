@@ -26,6 +26,13 @@ export interface ConfigMeta {
 
 export interface ConfigLine { control: boolean; brain: Partial<Record<BrainConfigId, Partial<Record<BrainSource, BrainResult>>>> }
 
+/** What a failed call records: its class and any HTTP status. API error text may echo a masked key. */
+export function errorClass(error: unknown): string {
+  if (!(error instanceof Error)) return 'unknown';
+  const status = (error as { status?: unknown }).status;
+  return typeof status === 'number' ? `${error.name} ${status}` : error.name;
+}
+
 export function answeredBy(meta: ConfigMeta): string {
   return `${meta.model} at ${meta.effort}${meta.verifier ? `, verifier ${meta.verifier.model} at ${meta.verifier.effort}` : ''}`;
 }
