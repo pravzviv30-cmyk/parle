@@ -2496,7 +2496,7 @@ describe('latency marks', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'luvani-eval-'));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     t.mock.method(console, 'warn', () => {});
-    const capture = evalCaptureFromEnv({ LUVANI_EVAL_CAPTURE_DIR: dir }, () => {});
+    const capture = evalCaptureFromEnv({ LUVANI_EVAL_CAPTURE_DIR: dir, LUVANI_LOCAL_DEVELOPMENT: '1' }, () => {});
     assert.ok(capture);
     const asked = sampleCoachItem({ kind: 'english-to-french', quote: 'coffee', better: 'un café', weight: 'matters-now' });
     const slip = sampleCoachItem({ kind: 'grammar-slip', quote: 'très bon', better: 'très bien', weight: 'minor' });

@@ -3,7 +3,8 @@
  * learner turn, for the founder's own consented test sessions. No audio, no
  * account id, email or name: the signed session id names the file.
  *
- * Off unless LUVANI_EVAL_CAPTURE_DIR is set. Refuses production, and any dir
+ * Off unless LUVANI_EVAL_CAPTURE_DIR is set. Refuses production, anything but
+ * local development (LUVANI_LOCAL_DEVELOPMENT=1), and any dir
  * inside a checkout of this repo, so transcripts can never be committed.
  */
 
@@ -94,6 +95,10 @@ export function evalCaptureFromEnv(
     log('[luvani:eval-capture] refused: NODE_ENV is production; nothing is captured');
     return null;
   }
+  if (env.LUVANI_LOCAL_DEVELOPMENT !== '1') {
+    log('[luvani:eval-capture] refused: not local development (LUVANI_LOCAL_DEVELOPMENT is not 1); nothing is captured');
+    return null;
+  }
   let roots: string[];
   try { roots = repoRoots(); } catch {
     log('[luvani:eval-capture] refused: could not find the checkout to keep out of; nothing is captured');
@@ -109,7 +114,7 @@ export function evalCaptureFromEnv(
   const failed = () => {
     if (!warned) { warned = true; try { log('[luvani:eval-capture] a write failed; the session carries on'); } catch { /* */ } }
   };
-  let chain: Promise<void> = mkdir(dir, { recursive: true }).then(() => {}, failed);
+  let chain: Promise<void> = mkdir(dir, { recursive: true, mode: 0o700 }).then(() => {}, failed);
   return {
     append(record) {
       let line: string;
