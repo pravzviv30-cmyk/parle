@@ -14628,9 +14628,10 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 
 ### F1335 — No turn record exists to replay a session for evaluation
 - severity: P2
-- status: [ ]
+- status: [x]
 - where: services/tutor-agent/src/convo.ts:3151
 - note: Phase 0. Dev-only capture of transcript, confidence, findings, verdicts and timings. Refuses production and any path inside a checkout.
+- note: 2026-11-29: services/tutor-agent/src/evalCapture.ts. Off unless LUVANI_EVAL_CAPTURE_DIR is set; refuses unless LUVANI_LOCAL_DEVELOPMENT=1, refuses NODE_ENV=production and any dir inside a checkout (links followed); dir 0700, files 0600, no audio, no account id. Deployed images refuse to boot with the variable set (deployment/entrypoint.sh, validateEnvironment.mjs). Privacy and deployment reviews done; founder-only, local-only, no retention, deleted by hand.
 - verified-by: `eval capture refuses to run in production or write inside a checkout`
 
 ### F1345 — The founder's baseline bench numbers are not recorded
