@@ -1118,6 +1118,39 @@ span rather than printed as zero. With first-frame timing off the line ends in
 turns and never enter it. A tap-to-send turn's `speech-to-eot` includes the wait
 for the tap. Phone playout is still not in it.
 
+### Eval capture (dev only, F1335)
+
+`services/tutor-agent/src/evalCapture.ts` writes one JSON line per learner turn
+in a conversation, so a founder test session can be replayed through the
+accuracy bench. It is off unless `LUVANI_EVAL_CAPTURE_DIR` is set.
+
+- **What a line holds:** `sessionId` (the signed session id, which also names
+  the file `<dir>/<sessionId>.jsonl`), the learner turn number, `kind`
+  (`conversation`), `sceneId` (the mission id, or null for a free scene), `cefr`
+  and the rung the turn was answered at, `input` (`spoken` or `typed`), `heard`
+  (the recogniser's words before repair), `transcript` (the words the brain was
+  given), `sttConfidence` (one value per final segment, null where Deepgram gave
+  none), the brain's `findings` (kind, quote, better, weight, and `shown`:
+  `inline` or `recap`, as the engine decided), the turn `quality`, the turn's
+  `stages` from the reply timing record above, and an empty `verdicts` list for
+  Phase 1.
+- **What it never holds:** audio, the account id, email or name. Scripted
+  `LuvaniTutor` lessons are not captured.
+- **Stage times** are absolute `performance.now()` values, taken when the reply
+  is dispatched, so `firstAudio` is usually missing. Typed turns have no stages.
+- **Refusals:** it captures nothing, and logs one `[luvani:eval-capture]
+  refused` line, when `NODE_ENV` is `production`, or when the dir (links
+  followed) is inside this checkout or the main checkout it shares git with.
+- **Best effort:** writes are async, in order, and a failed write logs once and
+  never touches the session.
+
+Locally, or on a dev agent, set it in `services/tutor-agent/.env` to a folder
+outside every checkout, as an absolute path, for example
+`LUVANI_EVAL_CAPTURE_DIR=/Users/you/luvani-eval/sessions`. A `~` is not
+expanded, so it resolves inside the checkout and is refused. Use it
+only for consented test sessions; TestFlight capture waits for consent UI and
+policy wording.
+
 On OpenAI a live conversation turn streams (VOICE-003). `TurnSchema` writes
 every field the spoken line depends on first (assessment, coaching, coach line,
 narration, then `sceneReply`, whose `speaker` and `fr` stream before its

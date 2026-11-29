@@ -97,7 +97,9 @@ import {
   type TutorTurn,
   type EarlySpokenTurn,
   missionFrame,
+  assessmentToQuality,
 } from '@luvani/brain';
+import { evalCaptureFromEnv, type EvalCapture } from './evalCapture.ts';
 import {
   STUCK_SILENCE_MS,
   buildConversationPack,
@@ -1213,6 +1215,9 @@ export function frameTargets(profile: Pick<LearnerProfile, 'phrases'>, reviewFoc
   return out;
 }
 
+/** The recogniser's words and confidences for one spoken turn, for eval capture only. */
+interface Recognition { heard: string; confidence: (number | null)[] }
+
 export class LuvaniConversation extends voice.Agent {
   private state: ConversationState;
   private profile: LearnerProfile;
@@ -1461,6 +1466,12 @@ export class LuvaniConversation extends voice.Agent {
    * ahead of time, which is the whole of why a mission opens in seconds.
    */
   private readonly missionId: MissionId | undefined;
+  private readonly evalCapture: EvalCapture | null;
+  /** Final-segment confidences since the last turn, kept only while eval capture is on. */
+  private heardConfidence: (number | null)[] = [];
+  private readonly noteConfidence = (value: number | null) => {
+    if (this.evalCapture && this.heardConfidence.length < 64) this.heardConfidence.push(value);
+  };
   private readonly canDoLedger: CanDoEvidenceLedger;
   private readonly canDoWork = new AbortController();
   private readonly canDoReader: CanDoEvidenceReader | undefined;
@@ -1554,12 +1565,15 @@ export class LuvaniConversation extends voice.Agent {
       scorer?: typeof scoreUtterance;
       /** Names which exit ended the session, once (sessionExit.ts). */
       exit?: SessionExit;
+      /** Dev-only turn records (F1335); read from the env when not given. */
+      evalCapture?: EvalCapture | null;
     } = {},
   ) {
     // The pipeline LLM never generates here; see the header. One line keeps
     // the framework satisfied and makes the intent grep-able.
     super({ instructions: 'You are unused; replies are generated out of band.' });
     this.exit = opts.exit;
+    this.evalCapture = opts.evalCapture === undefined ? evalCaptureFromEnv() : opts.evalCapture;
     profile = safeModelProfile(repairProfile(profile));
     this.firstPractice = parseFirstPracticeBrief(opts.firstPractice);
     if (this.firstPractice) {
@@ -2788,15 +2802,15 @@ export class LuvaniConversation extends voice.Agent {
   ): Promise<ReadableStream<stt.SpeechEvent | string> | null> {
     if (!audioScoringEnabled()) {
       const events = await voice.Agent.default.sttNode(this, audio, modelSettings);
-      if (events && this.captions) return ReadableStream.from(observeLearnerCaptions(observeRecognitionConfidence(events), this.captions));
-      return events ? ReadableStream.from(observeRecognitionConfidence(events)) : events;
+      if (events && this.captions) return ReadableStream.from(observeLearnerCaptions(observeRecognitionConfidence(events, undefined, this.noteConfidence), this.captions));
+      return events ? ReadableStream.from(observeRecognitionConfidence(events, undefined, this.noteConfidence)) : events;
     }
     const tap = new UtteranceTap();
     this.tap = tap;
     const events = await voice.Agent.default.sttNode(this, observeFrames(audio, tap), modelSettings);
     if (!events) return events;
-    if (this.captions) return ReadableStream.from(observeEvents(observeLearnerCaptions(observeRecognitionConfidence(events), this.captions), tap)) as ReadableStream<stt.SpeechEvent | string>;
-    return ReadableStream.from(observeEvents(observeRecognitionConfidence(events), tap)) as ReadableStream<stt.SpeechEvent | string>;
+    if (this.captions) return ReadableStream.from(observeEvents(observeLearnerCaptions(observeRecognitionConfidence(events, undefined, this.noteConfidence), this.captions), tap)) as ReadableStream<stt.SpeechEvent | string>;
+    return ReadableStream.from(observeEvents(observeRecognitionConfidence(events, undefined, this.noteConfidence), tap)) as ReadableStream<stt.SpeechEvent | string>;
   }
 
   /** LUVANI_LEARNER_CAPTIONS=1 (default off): the learner's words live, joined, and overheard (F985 to F987). */
@@ -2871,6 +2885,8 @@ export class LuvaniConversation extends voice.Agent {
     if (text.length > 0) this.thinkingTime.turnCommitted();
     // Taken on every turn, scored or not, so audio never carries to a later one.
     const utterance = this.tap?.take() ?? null;
+    const confidence = this.heardConfidence;
+    this.heardConfidence = [];
     // Consume even an excluded input's EOU. Choosing, empty input or a safety
     // refusal must not leave a timestamp available to the next scene reply.
     const timing = this.beginReplyTiming?.(
@@ -2929,7 +2945,7 @@ export class LuvaniConversation extends voice.Agent {
             inputTiming?.mark('queueStarted');
             this.learnerTurns += 1;
           this.noteReply();
-            return this.runBrainTurn({ type: 'spoke', text: recognized.text }, timing, correctionGeneration, inputTiming, true);
+            return this.runBrainTurn({ type: 'spoke', text: recognized.text }, timing, correctionGeneration, inputTiming, true, { heard: text, confidence });
           });
         } finally { inputTiming?.finish(this.ended || this.liveWork.signal.aborted ? 'cancelled' : 'failed'); }
       } else {
@@ -3017,9 +3033,9 @@ export class LuvaniConversation extends voice.Agent {
    * publish → speak. A failed model turn says the recovery line and records
    * nothing — the learner must never be stranded mid-scene.
    */
-  private async runBrainTurn(input: LearnerTurnInput, timing?: SceneReplyTimingRecord, correctionGeneration = this.correctionReasonGeneration, inputTiming?: InputReplyTimingRecord, spoken = false): Promise<void> {
+  private async runBrainTurn(input: LearnerTurnInput, timing?: SceneReplyTimingRecord, correctionGeneration = this.correctionReasonGeneration, inputTiming?: InputReplyTimingRecord, spoken = false, recognition?: Recognition): Promise<void> {
     try {
-      await this.performBrainTurn(input, timing, correctionGeneration, inputTiming, spoken);
+      await this.performBrainTurn(input, timing, correctionGeneration, inputTiming, spoken, recognition);
     } finally {
       this.clearBridge();
       // A dispatched record is already closed. Every early return or thrown
@@ -3028,7 +3044,7 @@ export class LuvaniConversation extends voice.Agent {
     }
   }
 
-  private async performBrainTurn(input: LearnerTurnInput, timing?: SceneReplyTimingRecord, correctionGeneration = this.correctionReasonGeneration, inputTiming?: InputReplyTimingRecord, spoken = false): Promise<void> {
+  private async performBrainTurn(input: LearnerTurnInput, timing?: SceneReplyTimingRecord, correctionGeneration = this.correctionReasonGeneration, inputTiming?: InputReplyTimingRecord, spoken = false, recognition?: Recognition): Promise<void> {
     if (this.ended) return;
     this.lifecycle?.assertActive();
     if (input.type === 'spoke' && this.handleSafety(input.text)) return;
@@ -3128,6 +3144,7 @@ export class LuvaniConversation extends voice.Agent {
     // while this call was in flight, this turn folds into that newer state.
     const previousGoalEvidence = this.state.evidencedBeatIds;
     const sourceBeat = this.state.currentBeat;
+    const rungAnswered = this.state.ladder.rung;
     const askedBefore = askedQuestions(this.state.history);
     // Read before integrateTurn: a real spoken reply resets the depth to 0, so
     // afterwards it would always say "unaided". A depth above 0 here means the
@@ -3210,12 +3227,29 @@ export class LuvaniConversation extends voice.Agent {
       this.armRescue(this.session);
     }
     inputTiming?.finish('dispatched', !this.voiceless);
+    if (input.type === 'spoke') this.captureTurn(input.text, turn, guarded, rungAnswered, timing, recognition);
     if (input.type === 'spoke' && correctionGeneration === this.correctionReasonGeneration
       && turn.assessment.language === 'french' && !view.reachedForEnglish && guarded === recast.view) {
       this.requestCorrectionReason(finalView, input.text);
     }
 
     if (view.recapDue) { this.exit?.mark('done'); await this.finish(); }
+  }
+
+  /** One dev-only eval record (F1335). Reads what was decided and shown; decides nothing. */
+  private captureTurn(text: string, turn: TutorTurn, shown: TurnView, rung: number, timing?: SceneReplyTimingRecord, recognition?: Recognition): void {
+    if (!this.evalCapture) return;
+    try {
+      const inline = (c: TutorTurn['coach'][number]) => shown.coachNow.some((n) => n.kind === c.kind && n.quote === c.quote && n.better === c.better);
+      this.evalCapture.append({
+        v: 1, at: new Date().toISOString(), sessionId: this.sessionId, turn: this.learnerTurns,
+        kind: 'conversation', sceneId: this.missionId ?? null, cefr: this.state.learner.cefr, rung,
+        input: recognition ? 'spoken' : 'typed', heard: recognition?.heard ?? null, transcript: text,
+        sttConfidence: recognition?.confidence ?? null,
+        findings: turn.coach.map((c) => ({ kind: c.kind, quote: c.quote, better: c.better, weight: c.weight, shown: inline(c) ? 'inline' : 'recap' })),
+        quality: assessmentToQuality(turn.assessment, turn.coach), stages: timing?.stages?.() ?? null, verdicts: [],
+      });
+    } catch { /* A record is never worth a turn. */ }
   }
 
   /** The turn request, shared by real turns and the warm-up (F984) so both carry one body shape. */

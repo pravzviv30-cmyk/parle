@@ -1,6 +1,8 @@
 import { test, describe, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { ReadableStream } from 'node:stream/web';
 import { fileURLToPath } from 'node:url';
 import type { ThinkingTimeSink } from './thinkingTime.ts';
@@ -102,6 +104,7 @@ import {
 import { AUTHORED_SPEECH_LINES } from './authoredSpeech.ts';
 import { LuvaniTutor } from './tutor.ts';
 import { createInputReplyTiming, createSceneReplyTiming } from './sceneReplyTiming.ts';
+import { evalCaptureFromEnv, type EvalCapture } from './evalCapture.ts';
 import { SCORE_SETTLE_MS, nearHardLimit, saidTheLine } from './liveScoring.ts';
 import type { scoreUtterance } from '../../shared/pronunciation.ts';
 import { pcmAudioMillis } from '../../shared/paidExecution.ts';
@@ -617,6 +620,7 @@ function buildConvo(
     thinkingTime?: ThinkingTimeSink;
     enrichBeforeComplete?: boolean;
     exit?: SessionExit;
+    evalCapture?: EvalCapture | null;
   } = {},
 ) {
   const client = opts.client ?? new MockLlmClient();
@@ -641,6 +645,7 @@ function buildConvo(
     ...(opts.thinkingTime ? { thinkingTime: opts.thinkingTime } : {}),
     ...(opts.enrichBeforeComplete !== undefined ? { enrichBeforeComplete: opts.enrichBeforeComplete } : {}),
     ...(opts.exit ? { exit: opts.exit } : {}),
+    ...(opts.evalCapture !== undefined ? { evalCapture: opts.evalCapture } : {}),
   });
   const { session, said } = stubSession();
   Object.defineProperty(convo, 'session', { value: session, configurable: true });
@@ -717,6 +722,7 @@ async function inScene(
     memoryLocked?: boolean;
     thinkingTime?: ThinkingTimeSink;
     exit?: SessionExit;
+    evalCapture?: EvalCapture | null;
   } = {},
 ) {
   const built = buildConvo(t, opts);
@@ -2484,6 +2490,67 @@ describe('latency marks', () => {
     await built.convo.settled();
 
     assert.deepEqual(stages, ['brainSent', 'brainParsed', 'sayCalled']);
+  });
+
+  test('eval capture writes one line per learner turn to a dir outside the checkout', async (t) => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'luvani-eval-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    t.mock.method(console, 'warn', () => {});
+    const capture = evalCaptureFromEnv({ LUVANI_EVAL_CAPTURE_DIR: dir }, () => {});
+    assert.ok(capture);
+    const asked = sampleCoachItem({ kind: 'english-to-french', quote: 'coffee', better: 'un café', weight: 'matters-now' });
+    const slip = sampleCoachItem({ kind: 'grammar-slip', quote: 'très bon', better: 'très bien', weight: 'minor' });
+    const client = new MockLlmClient({ turns: [sampleTurn({ coach: [asked, slip] }), sampleTurn()] });
+    const sessionId = '6f1c2a9e-0000-4000-8000-00000000e7a1';
+    const built = await inScene(t, { client, sessionId, evalCapture: capture });
+    let now = 100;
+    const timing = createSceneReplyTiming(() => ++now);
+    built.convo.attachReplyTiming((eligible) => timing.begin(eligible));
+    // Two final segments for the spoken turn: one known confidence, one the provider left out.
+    const segment = (confidence: unknown) => ({ type: stt.SpeechEventType.FINAL_TRANSCRIPT,
+      alternatives: [{ text: 'x', language: 'fr', startTime: 0, endTime: 0, confidence }] }) as unknown as stt.SpeechEvent;
+    t.mock.method(voice.Agent.default, 'sttNode', async () => ReadableStream.from([segment(0.62), segment(undefined)]));
+    const events = await built.convo.sttNode(ReadableStream.from([]), {} as never);
+    for await (const _ of events!) { /* drain */ }
+    timing.speechStarted();
+    timing.speechEnded(now);
+    await assert.rejects(() => built.convo.onUserTurnCompleted({} as never, heard('Bonjour, un café')), voice.StopResponse);
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'Merci' }));
+    await built.convo.settled();
+    await capture.flushed();
+
+    const records = readFileSync(path.join(dir, `${sessionId}.jsonl`), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+    assert.equal(records.length, 2, 'one line per learner turn');
+    const [spoken, typed] = records;
+    assert.equal(spoken.sessionId, sessionId);
+    assert.equal(spoken.kind, 'conversation');
+    assert.equal(spoken.sceneId, null);
+    assert.equal(spoken.cefr, 'A0');
+    assert.equal(typeof spoken.rung, 'number');
+    assert.equal(spoken.input, 'spoken');
+    assert.equal(spoken.heard, 'Bonjour, un café');
+    assert.equal(spoken.transcript, 'Bonjour, un café');
+    assert.deepEqual(spoken.sttConfidence, [0.62, null]);
+    assert.deepEqual(spoken.findings, [
+      { kind: 'english-to-french', quote: 'coffee', better: 'un café', weight: 'matters-now', shown: 'inline' },
+      { kind: 'grammar-slip', quote: 'très bon', better: 'très bien', weight: 'minor', shown: 'recap' },
+    ]);
+    assert.equal(typeof spoken.quality, 'string');
+    assert.equal(typeof spoken.stages.turnEnd, 'number');
+    assert.equal(typeof spoken.stages.brainSent, 'number');
+    assert.equal(typeof spoken.stages.sayCalled, 'number');
+    assert.deepEqual(spoken.verdicts, []);
+    assert.equal(typed.input, 'typed');
+    assert.equal(typed.transcript, 'Merci');
+    assert.equal(typed.heard, null);
+    assert.equal(typed.sttConfidence, null);
+    assert.equal(typed.stages, null);
+    assert.deepEqual(typed.findings, []);
+    // Room or session id only: nothing else that names the learner.
+    for (const record of records) {
+      assert.deepEqual(Object.keys(record).sort(), ['at', 'cefr', 'findings', 'heard', 'input', 'kind', 'quality', 'rung',
+        'sceneId', 'sessionId', 'stages', 'sttConfidence', 'transcript', 'turn', 'v', 'verdicts']);
+    }
   });
 
   test('only a confirmed spoken scene reply owns its latency record', async (t) => {
