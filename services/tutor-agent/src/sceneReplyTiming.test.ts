@@ -206,3 +206,25 @@ test('a reply spoken before its view was published still counts, and has no view
   before.finish('dispatched', true);
   assert.equal(timing.snapshot('spoken').missing, 1, 'speech before the spoken fields were parsed is not believable');
 });
+
+test('each scene turn keeps its own stage times, from corrected speech end to first audio (F1334)', () => {
+  let now = 1_000;
+  const timing = createSceneReplyTiming(() => now);
+  // The VAD declares the end 550 ms after the last voiced audio.
+  timing.speechEnded(now, 550);
+  now = 1_800; const answered = timing.begin();
+  now = 1_810; answered.mark('brainSent'); now = 2_900; answered.mark('brainParsed');
+  now = 2_905; answered.mark('sayCalled'); answered.finish('dispatched');
+  now = 3_100; answered.firstFrame?.();
+  assert.deepEqual(answered.stages?.(), { speechEnd: 450, turnEnd: 1_800, brainSent: 1_810, brainParsed: 2_900, sayCalled: 2_905, firstAudio: 3_100 });
+  // The VAD-event boundary the existing summaries use is unchanged.
+  assert.equal(timing.snapshot().p50Ms, 1_905);
+
+  now = 4_000; timing.speechEnded(now, 550);
+  now = 4_700; const failed = timing.begin(); failed.mark('brainSent'); failed.finish('failed');
+  timing.begin(false);
+  assert.deepEqual(timing.turnStages().map(t => t.firstAudio), [3_100, undefined], 'an excluded input is not a turn');
+  timing.close();
+  assert.match(timing.sessionLatency(true), /^\[luvani:session-latency\] turns=2 first-audio=1 no-first-audio=1 speech-to-audio-n=1 speech-to-audio-p50=2650ms speech-to-audio-p95=2650ms eot-to-audio-n=1 eot-to-audio-p50=1300ms /);
+  assert.match(timing.sessionLatency(false), / first-audio=unmeasured$/);
+});

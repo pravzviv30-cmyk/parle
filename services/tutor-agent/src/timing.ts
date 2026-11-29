@@ -143,3 +143,94 @@ export function formatVendorMetrics(metrics: VendorMetrics): string | null {
   if (metrics.cancelled === true) parts.push('cancelled');
   return `[luvani:metrics] ${stage} ${parts.join(' ')}`;
 }
+
+/**
+ * One spoken scene turn's absolute timestamps (ms, one clock), for the session
+ * summary and for anything that records a turn for later replay.
+ *
+ * - `speechEnd`: the learner's last voiced audio. The worker hears it as the
+ *   user state going speaking → listening, which the VAD only declares after
+ *   its silence window, so the caller subtracts that window (see agent.ts).
+ * - `turnEnd`: the framework committed the turn (the completed-turn hook ran).
+ * - `firstAudio`: the first TTS frame of this turn's own reply. Absent when the
+ *   reply failed, was cancelled or interrupted before audio, or when first-frame
+ *   timing is off.
+ */
+export interface TurnStageTimes {
+  speechEnd?: number;
+  turnEnd?: number;
+  brainSent?: number;
+  brainParsed?: number;
+  sayCalled?: number;
+  firstAudio?: number;
+}
+
+type StageKey = keyof TurnStageTimes;
+const SESSION_SPANS = [
+  ['speech-to-audio', 'speechEnd', 'firstAudio'],
+  ['eot-to-audio', 'turnEnd', 'firstAudio'],
+  ['speech-to-eot', 'speechEnd', 'turnEnd'],
+  ['eot-to-brain', 'turnEnd', 'brainSent'],
+  ['brain', 'brainSent', 'brainParsed'],
+  ['brain-to-say', 'brainParsed', 'sayCalled'],
+  ['say-to-audio', 'sayCalled', 'firstAudio'],
+] as const satisfies ReadonlyArray<readonly [string, StageKey, StageKey]>;
+export type SessionSpan = typeof SESSION_SPANS[number][0];
+
+export interface SpanSummary { n: number; p50Ms: number | null; p95Ms: number | null }
+export interface SessionLatencySummary {
+  turns: number;
+  /** Turns with no first-audio mark: failed, cancelled, interrupted, or unmeasured. */
+  noFirstAudio: number;
+  spans: Record<SessionSpan, SpanSummary>;
+}
+
+/** A span longer than this is a broken clock, not a slow turn. */
+const MAX_SPAN_MS = 15 * 60_000;
+
+/** Nearest rank, the same method as the scene-latency summaries. */
+function nearestRank(sorted: readonly number[], fraction: number): number | null {
+  if (sorted.length === 0) return null;
+  return sorted[Math.ceil(sorted.length * fraction) - 1] ?? null;
+}
+
+/**
+ * p50 and p95 per span over a session's turns. Each span is computed on its own:
+ * a turn missing either endpoint, or whose end comes before its start, simply
+ * does not contribute to that span, so a turn that never reached first audio
+ * still counts for the brain stages it did reach and is reported once in
+ * `noFirstAudio` instead of being priced as zero or as infinity.
+ */
+export function summarizeSessionLatency(turns: readonly TurnStageTimes[]): SessionLatencySummary {
+  const spans = {} as Record<SessionSpan, SpanSummary>;
+  for (const [label, from, to] of SESSION_SPANS) {
+    const sorted = turns.flatMap((t) => {
+      const start = t[from];
+      const end = t[to];
+      if (start === undefined || end === undefined || !Number.isFinite(start) || !Number.isFinite(end)) return [];
+      const span = end - start;
+      return span >= 0 && span <= MAX_SPAN_MS ? [span] : [];
+    }).sort((a, b) => a - b);
+    spans[label] = { n: sorted.length, p50Ms: nearestRank(sorted, 0.5), p95Ms: nearestRank(sorted, 0.95) };
+  }
+  const noFirstAudio = turns.filter((t) => t.firstAudio === undefined).length;
+  return { turns: turns.length, noFirstAudio, spans };
+}
+
+/**
+ * One line per session, e.g.
+ *   [luvani:session-latency] turns=12 first-audio=10 no-first-audio=2
+ *     speech-to-audio-n=10 speech-to-audio-p50=1840ms speech-to-audio-p95=3620ms ...
+ * A span with no samples prints only its n. With first-frame timing off the
+ * audio spans are empty by construction, and the line says so.
+ */
+export function formatSessionLatency(summary: SessionLatencySummary, opts: { firstAudioMeasured?: boolean } = {}): string {
+  const parts = [`turns=${summary.turns}`, `first-audio=${summary.turns - summary.noFirstAudio}`, `no-first-audio=${summary.noFirstAudio}`];
+  for (const [label] of SESSION_SPANS) {
+    const s = summary.spans[label];
+    parts.push(`${label}-n=${s.n}`);
+    if (s.n > 0) parts.push(`${label}-p50=${Math.round(s.p50Ms!)}ms`, `${label}-p95=${Math.round(s.p95Ms!)}ms`);
+  }
+  if (opts.firstAudioMeasured === false) parts.push('first-audio=unmeasured');
+  return `[luvani:session-latency] ${parts.join(' ')}`;
+}

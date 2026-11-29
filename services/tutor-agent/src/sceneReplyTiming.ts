@@ -1,10 +1,14 @@
 /** Numeric-only worker dispatch timing. No audio, words or account identifiers. */
+import { formatSessionLatency, summarizeSessionLatency, type TurnStageTimes } from './timing.ts';
+
 export type SceneReplyStage = 'brainSent' | 'brainParsed' | 'sayCalled';
 export type SceneReplyOutcome = 'dispatched' | 'failed' | 'cancelled';
 export interface SceneReplyTimingRecord {
   mark(stage: SceneReplyStage): void;
   finish(outcome: SceneReplyOutcome): void;
   firstFrame?(): void;
+  /** This turn's absolute stage times so far (F1334), for a per-turn record. */
+  stages?(): TurnStageTimes;
 }
 
 const WINDOW = 128;
@@ -112,6 +116,7 @@ export function createInputReplyTiming(clock: () => number, onRecord?: (line: st
 
 export function createSceneReplyTiming(clock: () => number) {
   let speechEnd: number | undefined;
+  let speechSilence = 0;
   let ambiguous = false;
   let pendingEnds = 0;
   let closed = false;
@@ -121,6 +126,7 @@ export function createSceneReplyTiming(clock: () => number) {
   const audioSamples: number[] = [];
   let audioSeen = 0, audioInvalid = 0;
   const active = new Set<SceneReplyTimingRecord>();
+  const turns: TurnStageTimes[] = [];
 
   function snapshot() {
     const sorted = [...samples].sort((a, b) => a - b);
@@ -148,6 +154,10 @@ export function createSceneReplyTiming(clock: () => number) {
     ambiguous = pendingEnds > 0;
     if (!eligible) return noRecord;
     started++;
+    // Speech end is the VAD's declared end less its silence window: the last
+    // voiced audio. The existing summaries keep the declared end (`eou`).
+    const stages: TurnStageTimes = { ...(eou !== undefined ? { speechEnd: eou - speechSilence } : {}), turnEnd: observedAt };
+    turns.push(stages); if (turns.length > WINDOW) turns.shift();
     const marks: Partial<Record<SceneReplyStage, number>> = {};
     let finished = false;
     let dispatchedReply = false;
@@ -156,11 +166,14 @@ export function createSceneReplyTiming(clock: () => number) {
       mark(stage) {
         if (finished || marks[stage] !== undefined) return;
         marks[stage] = clock();
+        stages[stage] = marks[stage];
       },
+      stages() { return { ...stages }; },
       firstFrame() {
         if (closed || frameSeen || !dispatchedReply) return;
         frameSeen = true; audioSeen++;
         const now = clock();
+        stages.firstAudio = now;
         const ordered = [eou, marks.brainSent, marks.brainParsed, marks.sayCalled, now];
         const valid = ordered.every((value, index) => value !== undefined && Number.isFinite(value) &&
           (index === 0 || value >= ordered[index - 1]!));
@@ -209,11 +222,18 @@ export function createSceneReplyTiming(clock: () => number) {
       if (pendingEnds > 0) ambiguous = true;
       speechEnd = undefined;
     },
-    speechEnded(nowMs: number) {
+    speechEnded(nowMs: number, silenceMs = 0) {
       if (closed) return;
       if (pendingEnds > 0) ambiguous = true;
       pendingEnds++;
       speechEnd = Number.isFinite(nowMs) && nowMs >= 0 ? nowMs : undefined;
+      speechSilence = Number.isFinite(silenceMs) && silenceMs > 0 ? silenceMs : 0;
+    },
+    /** Per-turn stage times, last 128 eligible spoken scene turns. */
+    turnStages(): TurnStageTimes[] { return turns.map(t => ({ ...t })); },
+    /** The `[luvani:session-latency]` line over those turns (F1334). */
+    sessionLatency(firstAudioMeasured: boolean): string {
+      return formatSessionLatency(summarizeSessionLatency(turns), { firstAudioMeasured });
     },
     close() {
       if (closeLine !== undefined) return closeLine;
