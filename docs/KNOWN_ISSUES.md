@@ -14601,3 +14601,31 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note (verified 2026-11-24): a web replay at 375 px (Get Started, I already have an account, Create an account, 3 s apart) shows "A home for your French." visible, with every ancestor at opacity 1 and no transform. Three source tests pin the root cause and the restores. Native is fixed by construction, because no animation is running across the swap, but it has not been run on a device.
 - note: 2026-11-24, verifier round 2: a stopped fade-out now also drops its queued commit, so a later background or reduced-motion change cannot replay a stale screen change. The background and reduced-motion handlers take the queued change before they stop the fade, so the learner's tap still lands. Replayed on the web build at 3 s, 0.4 s and 0.12 s between taps (Create an account visible each time), and the onboarding questions still fade in step by step.
 - verified-by: `a learner whose fade-in is cut short still sees the next page, never a blank one`
+
+### F1332 — The accuracy bench is not on main and its numbers are not recorded
+- severity: P1
+- status: [ ]
+- where: services/brain-playground/src/eval/bench/run.ts:1
+- note: Live tutor architecture contract (.forge/live-tutor-architecture), phase 0. Every later threshold is gated on these numbers; the run must report three brain configurations (Luna at none, Luna at low, talker plus verifier).
+- verified-by: `the bench report names the model and effort for each of its three brain configurations`
+
+### F1333 — The matcher's false accepts are not checked by the gate
+- severity: P1
+- status: [ ]
+- where: packages/core/src/lessons/types.ts:135
+- note: Phase 0. Deterministic and free, so it belongs in the gate. Pins today's rate, then the phase 2 ceiling.
+- verified-by: `the matcher's false-accept rate on the bench's wrong lines stays at or under the pinned ceiling`
+
+### F1334 — A session does not report learner-stop to first audio
+- severity: P1
+- status: [ ]
+- where: services/tutor-agent/src/timing.ts:22
+- note: Phase 0. Stages are per turn and start at end of turn; the wait before it is invisible, and no session line gives p50 and p95.
+- verified-by: `a session's latency summary gives p50 and p95 from speech end to first audio`
+
+### F1335 — No turn record exists to replay a session for evaluation
+- severity: P2
+- status: [ ]
+- where: services/tutor-agent/src/convo.ts:3151
+- note: Phase 0. Dev-only capture of transcript, confidence, findings, verdicts and timings. Refuses production and any path inside a checkout.
+- verified-by: `eval capture refuses to run in production or write inside a checkout`
