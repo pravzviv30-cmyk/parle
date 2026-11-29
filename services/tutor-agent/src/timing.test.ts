@@ -128,6 +128,9 @@ describe('session latency summary (F1334)', () => {
 
   test('an empty session, or one where first audio is not measured, says so', () => {
     assert.match(formatSessionLatency(summarizeSessionLatency([])), /turns=0 first-audio=0 no-first-audio=0 /);
-    assert.match(formatSessionLatency(summarizeSessionLatency([]), { firstAudioMeasured: false }), / first-audio=unmeasured$/);
+    const unmeasured = formatSessionLatency(summarizeSessionLatency([]), { firstAudioMeasured: false });
+    assert.match(unmeasured, / audio-timing=unmeasured$/);
+    const keys = unmeasured.split(' ').slice(1).map(part => part.split('=')[0]);
+    assert.equal(new Set(keys).size, keys.length, 'no key appears twice in the line');
   });
 });

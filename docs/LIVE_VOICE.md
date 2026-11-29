@@ -1114,7 +1114,7 @@ counted once in `no-first-audio` and left out of every span that ends at first
 audio; it still counts for the stages it reached. A span with a missing,
 non-finite or backwards endpoint, or longer than 15 minutes, is left out of that
 span rather than printed as zero. With first-frame timing off the line ends in
-`first-audio=unmeasured`. Opening, rescue and bridge lines are not learner
+`audio-timing=unmeasured`. Opening, rescue and bridge lines are not learner
 turns and never enter it. A tap-to-send turn's `speech-to-eot` includes the wait
 for the tap. Phone playout is still not in it.
 

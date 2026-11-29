@@ -226,5 +226,5 @@ test('each scene turn keeps its own stage times, from corrected speech end to fi
   assert.deepEqual(timing.turnStages().map(t => t.firstAudio), [3_100, undefined], 'an excluded input is not a turn');
   timing.close();
   assert.match(timing.sessionLatency(true), /^\[luvani:session-latency\] turns=2 first-audio=1 no-first-audio=1 speech-to-audio-n=1 speech-to-audio-p50=2650ms speech-to-audio-p95=2650ms eot-to-audio-n=1 eot-to-audio-p50=1300ms /);
-  assert.match(timing.sessionLatency(false), / first-audio=unmeasured$/);
+  assert.match(timing.sessionLatency(false), / audio-timing=unmeasured$/);
 });

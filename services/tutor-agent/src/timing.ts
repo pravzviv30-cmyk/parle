@@ -231,6 +231,6 @@ export function formatSessionLatency(summary: SessionLatencySummary, opts: { fir
     parts.push(`${label}-n=${s.n}`);
     if (s.n > 0) parts.push(`${label}-p50=${Math.round(s.p50Ms!)}ms`, `${label}-p95=${Math.round(s.p95Ms!)}ms`);
   }
-  if (opts.firstAudioMeasured === false) parts.push('first-audio=unmeasured');
+  if (opts.firstAudioMeasured === false) parts.push('audio-timing=unmeasured');
   return `[luvani:session-latency] ${parts.join(' ')}`;
 }
