@@ -50,11 +50,17 @@ Phase 2 lowers it.
 
 ## Data boundary
 
-The recordings are the founder's own voice, recorded with consent for this test. Audio,
-transcripts and reports stay outside the repo (both commands refuse a `--dir` inside any
-Luvani checkout). The audio goes only to Deepgram (with `mip_opt_out=true`), OpenAI and
-ElevenLabs for this test; transcripts go to OpenAI for the brain and judge calls. Delete
-the recordings folder when the bench work is done.
+- **Basis:** the recordings are the founder's own voice, recorded with the founder's own
+  consent for this test. No learner data is used.
+- **Vendors:** the audio goes to Deepgram (with `mip_opt_out=true`), OpenAI
+  (gpt-4o-transcribe) and ElevenLabs (Scribe). The line text and transcripts go to OpenAI
+  for the brain, verifier and judge calls. Nothing else receives them.
+- **Where outputs live:** the WAVs, `report.md` and `results.json` stay in the `--dir`
+  folder outside the repo; both commands refuse a `--dir` inside any Luvani checkout. A
+  failed vendor call records only the provider and HTTP status, never the response body.
+- **Deletion:** after the run, delete the recordings and outputs by hand, for example
+  `rm -r ~/Developer/StartUps/luvani-bench` (or the `--dir` you used), once the numbers
+  are copied into this doc.
 
 ## Cost
 

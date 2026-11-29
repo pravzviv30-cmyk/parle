@@ -51,8 +51,9 @@ function meanConfidence(words: { confidence?: number }[] | undefined): number | 
   return words.reduce((sum, w) => sum + (w.confidence ?? 0), 0) / words.length;
 }
 
-async function ok(res: Response, label: string): Promise<any> {
-  if (!res.ok) throw new Error(`${label} ${res.status}: ${(await res.text()).slice(0, 200)}`);
+/** A failed call records only the provider and HTTP status: a vendor body may echo a masked key. */
+export async function ok(res: Response, label: string): Promise<any> {
+  if (!res.ok) throw new Error(`${label} ${res.status}`);
   return res.json();
 }
 
@@ -90,7 +91,7 @@ async function flux(wav: Buffer, key: string): Promise<Omit<SttResult, 'ms'>> {
     ws.onmessage = (event) => {
       if (typeof event.data !== 'string') return;
       const msg = JSON.parse(event.data);
-      if (msg.type === 'Error') { clearTimeout(timer); reject(new Error(`flux: ${msg.description ?? 'error'}`)); ws.close(); }
+      if (msg.type === 'Error') { clearTimeout(timer); reject(new Error('flux: vendor error')); ws.close(); }
       if (msg.type === 'TurnInfo' && msg.event === 'EndOfTurn') {
         turns.push(msg.transcript ?? '');
         words.push(...(msg.words ?? []));
