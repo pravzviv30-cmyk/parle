@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { configSection, verifyFindings, type BrainResult, type ConfigLine, type ConfigMeta, type Finding } from './configs.ts';
+
+const fix = (better: string, onError = true): Finding => ({ kind: 'grammar', quote: 'un baguette', better, weight: 'major', onError, surface: 'inline' });
+const turn = (findings: Finding[]): BrainResult => ({ quality: 'ok', reply: 'Voilà.', findings, flagged: findings.some((f) => f.onError) });
+
+test('the bench report names the model and effort for each of its three brain configurations', () => {
+  const metas: ConfigMeta[] = [
+    { id: 'live', model: 'gpt-6-luna', effort: 'none', usd: 0.02 },
+    { id: 'luna-low', model: 'gpt-6-luna', effort: 'low', usd: 0.04 },
+    { id: 'talker+verifier', model: 'gpt-6-luna', effort: 'none', verifier: { model: 'gpt-5.6-terra', effort: 'low' }, usd: 0.03 },
+  ];
+  const liveWrong = turn([fix('une baguette'), fix('un pain')]);
+  const lines: ConfigLine[] = [
+    { control: false, brain: { live: { oracle: liveWrong }, 'luna-low': { oracle: turn([fix('une baguette')]) }, 'talker+verifier': { oracle: verifyFindings(liveWrong, (f) => f.better === 'une baguette') } } },
+    { control: true, brain: { live: { oracle: turn([fix('Bonjour', false)]) }, 'luna-low': { oracle: turn([]) }, 'talker+verifier': { oracle: turn([]) } } },
+  ];
+  const out = configSection(metas, lines, (better) => (better === 'une baguette' ? true : better === 'un pain' ? false : undefined)).join('\n');
+
+  assert.match(out, /\*\*live\*\*: gpt-6-luna at none\./);
+  assert.match(out, /\*\*luna-low\*\*: gpt-6-luna at low\./);
+  assert.match(out, /\*\*talker\+verifier\*\*: gpt-6-luna at none, verifier gpt-5\.6-terra at low\./);
+  assert.match(out, /advisory/);
+  const row = (id: string) => out.split('\n').find((l) => l.startsWith(`| ${id} |`))!;
+  assert.equal(row('live'), '| live | gpt-6-luna at none | oracle | 100% (1/1) | 100% (1/1) | 3 | 0 | 0 | 50% (1/2) | $0.0100 | $0.0000 | 0 |');
+  assert.equal(row('luna-low'), '| luna-low | gpt-6-luna at low | oracle | 100% (1/1) | 0% (0/1) | 1 | 0 | 0 | 100% (1/1) | $0.0200 | $0.0100 | 0 |');
+  assert.equal(row('talker+verifier'), '| talker+verifier | gpt-6-luna at none, verifier gpt-5.6-terra at low | oracle | 100% (1/1) | 0% (0/1) | 1 | 0 | 1 | 100% (1/1) | $0.0150 | $0.0050 | 0 |');
+});
