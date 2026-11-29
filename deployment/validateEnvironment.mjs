@@ -11,7 +11,7 @@ for(const name of contract.forbiddenProduction)if(env[name]?.trim())problems.pus
 const assigned=new Set([...scope.secrets,...scope.optionalSecrets]);
 const allSecrets=new Set(Object.values(contract.roles).flatMap(s=>[...s.secrets,...s.optionalSecrets]));
 for(const name of allSecrets)if(env[name]?.trim() && !assigned.has(name))problems.push(`wrong role secret ${name}`);
-if(env.NODE_ENV!=='production' || env.LUVANI_LOCAL_DEVELOPMENT==='1' || env.LUVANI_NATIVE_EVAL==='1' || env.LUVANI_DEV_UNLIMITED_MINUTES==='1')problems.push('development shortcuts enabled');
+if(env.NODE_ENV!=='production' || env.LUVANI_LOCAL_DEVELOPMENT==='1' || env.LUVANI_NATIVE_EVAL==='1' || env.LUVANI_DEV_UNLIMITED_MINUTES==='1' || env.LUVANI_EVAL_CAPTURE_DIR?.trim())problems.push('development shortcuts enabled');
 if(['api','practice'].includes(role) && env.LUVANI_DURABLE_PRACTICE!=='1')problems.push('durable practice required');
 if(['api','practice','tutor'].includes(role)) {
   const choice=(env.TUTOR_LLM??'').trim().toLowerCase();

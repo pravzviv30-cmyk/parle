@@ -117,6 +117,12 @@ test('launcher accepts only known single roles and hands over with exec',async()
   const result=spawnSync('/bin/sh',['deployment/entrypoint.sh','unexpected'],{cwd:ROOT,env:{PATH:process.env.PATH,NODE_ENV:'production'},encoding:'utf8'});
   assert.notEqual(result.status,0);
 });
+test('launcher refuses to boot with the dev-only eval capture directory set',()=>{
+  const boot=extra=>spawnSync('/bin/sh',['deployment/entrypoint.sh','tutor'],{cwd:ROOT,env:{PATH:process.env.PATH,NODE_ENV:'production',...extra},encoding:'utf8'});
+  assert.doesNotMatch(boot({}).stderr,/refuses development\/evaluation shortcuts/);
+  const result=boot({LUVANI_EVAL_CAPTURE_DIR:'/tmp/luvani-eval'});
+  assert.notEqual(result.status,0);assert.match(result.stderr,/refuses development\/evaluation shortcuts/);
+});
 test('actual captured evidence bytes, branch protection, exact CI and hosted catalog are checked',async()=>{
   const directory=await mkdtemp(resolve(tmpdir(),'luvani-release-evidence-'));
   try {

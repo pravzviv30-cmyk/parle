@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-if [ "${NODE_ENV:-}" != "production" ] || [ "${LUVANI_LOCAL_DEVELOPMENT:-0}" = "1" ] || [ "${LUVANI_NATIVE_EVAL:-0}" = "1" ] || [ "${LUVANI_DEV_UNLIMITED_MINUTES:-0}" = "1" ]; then
+if [ "${NODE_ENV:-}" != "production" ] || [ "${LUVANI_LOCAL_DEVELOPMENT:-0}" = "1" ] || [ "${LUVANI_NATIVE_EVAL:-0}" = "1" ] || [ "${LUVANI_DEV_UNLIMITED_MINUTES:-0}" = "1" ] || [ -n "${LUVANI_EVAL_CAPTURE_DIR:-}" ]; then
   echo 'Production image refuses development/evaluation shortcuts.' >&2
   exit 1
 fi
