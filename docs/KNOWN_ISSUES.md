@@ -14602,25 +14602,28 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: 2026-11-24, verifier round 2: a stopped fade-out now also drops its queued commit, so a later background or reduced-motion change cannot replay a stale screen change. The background and reduced-motion handlers take the queued change before they stop the fade, so the learner's tap still lands. Replayed on the web build at 3 s, 0.4 s and 0.12 s between taps (Create an account visible each time), and the onboarding questions still fade in step by step.
 - verified-by: `a learner whose fade-in is cut short still sees the next page, never a blank one`
 
-### F1332 — The accuracy bench is not on main and its numbers are not recorded
+### F1332 — The bench cannot compare three brain configurations
 - severity: P1
-- status: [ ]
+- status: [x]
 - where: services/brain-playground/src/eval/bench/run.ts:1
-- note: Live tutor architecture contract (.forge/live-tutor-architecture), phase 0. Every later threshold is gated on these numbers; the run must report three brain configurations (Luna at none, Luna at low, talker plus verifier).
+- note: Live tutor architecture contract (docs/changes/live-tutor-architecture.md), phase 0. Every later threshold is gated on these numbers; the run must report three brain configurations (Luna at none, Luna at low, talker plus verifier).
+- note: 2026-11-29, split on the deployment-architect's advice: the bench and its three configurations are built (configs.ts, run.ts `--configs`); the founder's baseline numbers are a separate entry, F1345, because they wait on the founder's recordings. Smoke run on 3 synthetic lines named the model and effort for each configuration.
 - verified-by: `the bench report names the model and effort for each of its three brain configurations`
 
 ### F1333 — The matcher's false accepts are not checked by the gate
 - severity: P1
-- status: [ ]
+- status: [x]
 - where: packages/core/src/lessons/types.ts:135
 - note: Phase 0. Deterministic and free, so it belongs in the gate. Pins today's rate, then the phase 2 ceiling.
+- note: 2026-11-29: pinned at 17 false accepts of 35 wrong lines, 0 false rejects of 17 controls, on the oracle text (matcher.test.ts). Phase 2 lowers the ceiling.
 - verified-by: `the matcher's false-accept rate on the bench's wrong lines stays at or under the pinned ceiling`
 
 ### F1334 — A session does not report learner-stop to first audio
 - severity: P1
-- status: [ ]
+- status: [x]
 - where: services/tutor-agent/src/timing.ts:22
 - note: Phase 0. Stages are per turn and start at end of turn; the wait before it is invisible, and no session line gives p50 and p95.
+- note: 2026-11-29: `[luvani:session-latency]` is logged on disconnect (agent.ts); speech end comes from UserStateChanged speaking to listening, less Silero's 550 ms silence window. Audio spans need LUVANI_REPLY_FIRST_FRAME_TIMING=1; proven on a staging session only after landing.
 - verified-by: `a session's latency summary gives p50 and p95 from speech end to first audio`
 
 ### F1335 — No turn record exists to replay a session for evaluation
@@ -14629,3 +14632,10 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - where: services/tutor-agent/src/convo.ts:3151
 - note: Phase 0. Dev-only capture of transcript, confidence, findings, verdicts and timings. Refuses production and any path inside a checkout.
 - verified-by: `eval capture refuses to run in production or write inside a checkout`
+
+### F1345 — The founder's baseline bench numbers are not recorded
+- severity: P2
+- status: [ ]
+- where: docs/changes/accuracy-bench.md:1
+- note: Split from F1332 on 2026-11-29. Needs the founder's 52 recordings (luvani-bench/recordings, outside the repo). Run `bench:run` with all three configurations, record the table in docs/changes/accuracy-bench.md, then delete the recordings. Phase 1 of the live tutor architecture does not start until this closes.
+- verified-by: `the accuracy bench baseline table is filled in from the founder's recordings`
