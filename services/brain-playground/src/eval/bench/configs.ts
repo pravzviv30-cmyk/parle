@@ -8,6 +8,8 @@
  *                    its `better`. Bench-only: the production verifier is Phase 1.
  */
 
+import { ANALYST_TIER_MODEL, openAiEffortFor, openAiModelFor, resolveRouting, type BrainRouting, type LlmUsage } from '@luvani/brain';
+
 export type BrainConfigId = 'live' | 'luna-low' | 'talker+verifier';
 export const BRAIN_CONFIGS: readonly BrainConfigId[] = ['live', 'luna-low', 'talker+verifier'];
 export type BrainSource = 'oracle' | 'flux';
@@ -24,13 +26,47 @@ export interface ConfigMeta {
   usd: number;
 }
 
-export interface ConfigLine { control: boolean; brain: Partial<Record<BrainConfigId, Partial<Record<BrainSource, BrainResult>>>> }
+export interface ConfigLine { control: boolean; said: string; brain: Partial<Record<BrainConfigId, Partial<Record<BrainSource, BrainResult>>>> }
 
 /** What a failed call records: its class and any HTTP status. API error text may echo a masked key. */
 export function errorClass(error: unknown): string {
   if (!(error instanceof Error)) return 'unknown';
   const status = (error as { status?: unknown }).status;
   return typeof status === 'number' ? `${error.name} ${status}` : error.name;
+}
+
+const answered = (usage: LlmUsage, fallback: string) => usage.model ?? (usage.inputTokens + usage.outputTokens === 0 ? `${fallback} (no calls)` : `${fallback} (unstamped)`);
+
+/**
+ * Model, effort and routing for each client, from the brain's own routing. luna-low
+ * uses explicit routing, the existing path that sends the turn's effort as written.
+ */
+export function configRoutes(env: Record<string, string | undefined>) {
+  const routing = resolveRouting(env);
+  const liveModel = openAiModelFor('turn', env);
+  const lowRouting: BrainRouting = { ...routing, turn: { ...routing.turn, effort: 'low' } };
+  const lowModel = openAiModelFor('turn', env, { routing: lowRouting });
+  const judgeRouting: BrainRouting = { ...routing, judge: { ...routing.judge, model: ANALYST_TIER_MODEL, effort: 'low' } };
+  return {
+    live: { model: liveModel, effort: openAiEffortFor('turn', liveModel, routing.turn.effort, ['low', 'medium', 'high'].includes(env.BRAIN_EFFORT ?? '')) ?? 'default' },
+    low: { model: lowModel, effort: openAiEffortFor('turn', lowModel, 'low', true) ?? 'default', routing: lowRouting },
+    judge: { model: openAiModelFor('judge', env, { routing: judgeRouting }), effort: 'low', routing: judgeRouting },
+  };
+}
+
+type Spent = { usage: LlmUsage; usd: number };
+
+/** Each configuration's meta, naming the model its usage was stamped with: what actually answered. */
+export function configMetas(configs: readonly BrainConfigId[], routes: ReturnType<typeof configRoutes>, spent: Record<'live' | 'low' | 'verifier', Spent>): ConfigMeta[] {
+  const all: Record<BrainConfigId, ConfigMeta> = {
+    live: { id: 'live', model: answered(spent.live.usage, routes.live.model), effort: routes.live.effort, usd: spent.live.usd },
+    'luna-low': { id: 'luna-low', model: answered(spent.low.usage, routes.low.model), effort: routes.low.effort, usd: spent.low.usd },
+    'talker+verifier': {
+      id: 'talker+verifier', model: answered(spent.live.usage, routes.live.model), effort: routes.live.effort,
+      verifier: { model: answered(spent.verifier.usage, routes.judge.model), effort: routes.judge.effort }, usd: spent.live.usd + spent.verifier.usd,
+    },
+  };
+  return configs.map((c) => all[c]);
 }
 
 export function answeredBy(meta: ConfigMeta): string {
@@ -48,9 +84,9 @@ const pct = (n: number, d: number) => (d === 0 ? 'n/a' : `${Math.round((100 * n)
 
 /**
  * The configuration section of report.md. `judged` is the advisory terra
- * judge's verdict on a `better`, undefined when it has none.
+ * judge's verdict on a (learner line, better) pair, undefined when it has none.
  */
-export function configSection(metas: readonly ConfigMeta[], lines: readonly ConfigLine[], judged: (better: string) => boolean | undefined): string[] {
+export function configSection(metas: readonly ConfigMeta[], lines: readonly ConfigLine[], judged: (learner: string, better: string) => boolean | undefined): string[] {
   const live = metas.find((m) => m.id === 'live');
   const out = ['## Brain configurations', ''];
   for (const meta of metas) out.push(`- **${meta.id}**: ${answeredBy(meta)}.`);
@@ -71,7 +107,7 @@ export function configSection(metas: readonly ConfigMeta[], lines: readonly Conf
       const e = runs.filter((x) => !x.l.control);
       const c = runs.filter((x) => x.l.control);
       const findings = runs.flatMap((x) => x.b!.findings);
-      const verdicts = findings.map((f) => judged(f.better)).filter((v): v is boolean => v !== undefined);
+      const verdicts = runs.flatMap((x) => x.b!.findings.map((f) => judged(x.l.said, f.better))).filter((v): v is boolean => v !== undefined);
       out.push(`| ${meta.id} | ${answeredBy(meta)} | ${source} | ${pct(e.filter((x) => x.b!.flagged).length, e.length)} | ${pct(c.filter((x) => x.b!.findings.length > 0).length, c.length)} | ${findings.filter((f) => f.surface === 'inline').length} | ${findings.filter((f) => f.surface === 'recap').length} | ${runs.reduce((n, x) => n + (x.b!.withheld ?? 0), 0)} | ${pct(verdicts.filter(Boolean).length, verdicts.length)} | $${perLine.toFixed(4)} | $${added.toFixed(4)} | ${all.length - runs.length} |`);
     }
   }

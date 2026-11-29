@@ -19,7 +19,6 @@ import { parseArgs } from 'node:util';
 
 import dotenv from 'dotenv';
 import {
-  ANALYST_TIER_MODEL,
   CAFE_FRAME,
   DEFAULT_OPENAI_ANALYST_MODEL,
   OpenAiResponsesBrainClient,
@@ -27,10 +26,7 @@ import {
   createConversation,
   createProfile,
   learnerSnapshotFrom,
-  openAiEffortFor,
-  openAiModelFor,
   prepareTurn,
-  resolveRouting,
   splitCoach,
   type CefrBand,
   type LlmUsage,
@@ -38,7 +34,7 @@ import {
 import { matchAcceptable, type LessonTurn } from '@luvani/core';
 
 import { addUsage, evalCostUsd, ZERO_USAGE } from '../../usage.ts';
-import { BRAIN_CONFIGS, configSection, errorClass, verifyFindings, type BrainConfigId, type BrainResult, type BrainSource, type ConfigMeta } from './configs.ts';
+import { BRAIN_CONFIGS, configMetas, configRoutes, configSection, errorClass, verifyFindings, type BrainConfigId, type BrainResult, type BrainSource } from './configs.ts';
 import { minWer, normalise, overlapsSpan, spanOutcome, type SpanOutcome } from './metrics.ts';
 import { refuseRepoDir } from './paths.ts';
 import { STT_PROVIDERS, STT_USD_PER_MIN, sttKey, transcribe, type SttProvider, type SttResult } from './stt.ts';
@@ -98,17 +94,13 @@ if (configs.length === 0) {
 }
 const openaiKey = env.OPENAI_API_KEY?.trim() ?? '';
 const brain = openaiKey ? new OpenAiResponsesBrainClient({ apiKey: openaiKey, env }) : null;
-const routing = resolveRouting(env);
-const liveModel = openAiModelFor('turn', env);
-const liveEffort = openAiEffortFor('turn', liveModel, routing.turn.effort, ['low', 'medium', 'high'].includes(env.BRAIN_EFFORT ?? '')) ?? 'default';
-// luna-low: explicit routing, the existing path that sets the turn's effort as written.
-const lowRouting = { ...routing, turn: { ...routing.turn, effort: 'low' as const } };
-const lowClient = openaiKey ? new OpenAiResponsesBrainClient({ apiKey: openaiKey, env, routing: lowRouting }) : null;
-const lowEffort = openAiEffortFor('turn', openAiModelFor('turn', env, { routing: lowRouting }), 'low', true) ?? 'default';
+const routes = configRoutes(env);
+const liveModel = routes.live.model;
+const liveEffort = routes.live.effort;
+const lowClient = openaiKey ? new OpenAiResponsesBrainClient({ apiKey: openaiKey, env, routing: routes.low.routing }) : null;
 // The judge and the bench verifier go to the analyst tier (gpt-5.6-terra) at low effort through the same client.
-const judgeRouting = { ...routing, judge: { ...routing.judge, model: ANALYST_TIER_MODEL, effort: 'low' as const } };
-const judgeModel = openAiModelFor('judge', env, { routing: judgeRouting });
-const judgeClient = openaiKey ? new OpenAiResponsesBrainClient({ apiKey: openaiKey, env, routing: judgeRouting }) : null;
+const judgeModel = routes.judge.model;
+const judgeClient = openaiKey ? new OpenAiResponsesBrainClient({ apiKey: openaiKey, env, routing: routes.judge.routing }) : null;
 if (!brain) console.log('skip brain and judge: no OPENAI_API_KEY');
 const runsLive = configs.includes('live') || configs.includes('talker+verifier');
 
@@ -255,7 +247,7 @@ const betters = new Map<string, string>();
 for (const r of results) {
   for (const config of configs) {
     for (const source of ['oracle', 'flux'] as const) {
-      for (const f of r.brain[config]?.[source]?.findings ?? []) betters.set(normalise(f.better), JSON.stringify([r.said, f.better]));
+      for (const f of r.brain[config]?.[source]?.findings ?? []) betters.set(JSON.stringify([normalise(r.said), normalise(f.better)]), JSON.stringify([r.said, f.better]));
     }
   }
 }
@@ -272,16 +264,13 @@ const controls = results.filter((r) => r.control);
 const sttCost = providers.reduce((sum, p) => sum + (STT_USD_PER_MIN[p] * audioSeconds) / 60, 0);
 const usd = { live: evalCostUsd(spend.live, liveModel), low: evalCostUsd(spend.low, liveModel), verifier: evalCostUsd(spend.verifier, judgeModel), judge: evalCostUsd(spend.judge, judgeModel) };
 const llmCost = usd.live + usd.low + usd.verifier + usd.judge;
-// The model each configuration's usage was stamped with: what actually answered.
-const answered = (u: LlmUsage, fallback: string) => u.model ?? (u === ZERO_USAGE ? `${fallback} (no calls)` : `${fallback} (unstamped)`);
-const verifierMeta = { model: answered(spend.verifier, judgeModel), effort: 'low' };
-const metaFor: Record<BrainConfigId, ConfigMeta> = {
-  live: { id: 'live', model: answered(spend.live, liveModel), effort: liveEffort, usd: usd.live },
-  'luna-low': { id: 'luna-low', model: answered(spend.low, liveModel), effort: lowEffort, usd: usd.low },
-  'talker+verifier': { id: 'talker+verifier', model: answered(spend.live, liveModel), effort: liveEffort, verifier: verifierMeta, usd: usd.live + usd.verifier },
-};
-const metas = configs.map((c) => metaFor[c]);
-const verdictFor = new Map(verdicts.map((v) => [normalise(v.better), 'correct' in v ? v.correct : undefined]));
+const metas = configMetas(configs, routes, {
+  live: { usage: spend.live, usd: usd.live },
+  low: { usage: spend.low, usd: usd.low },
+  verifier: { usage: spend.verifier, usd: usd.verifier },
+});
+const pairKey = (learner: string, better: string) => JSON.stringify([normalise(learner), normalise(better)]);
+const verdictFor = new Map(verdicts.map((v) => [pairKey(v.learner, v.better), 'correct' in v ? v.correct : undefined]));
 const out: string[] = [];
 out.push(`# Accuracy bench`, '', `${results.length} lines (${errorLines.length} error, ${controls.length} control). Brain configurations: ${metas.map((m) => `${m.id} (${m.verifier ? `${m.model} at ${m.effort}, verifier ${m.verifier.model} at ${m.verifier.effort}` : `${m.model} at ${m.effort}`})`).join('; ')}; balanced. Judge: ${env.OPENAI_ANALYST_MODEL?.trim() || DEFAULT_OPENAI_ANALYST_MODEL}, low.`);
 out.push(`Cost: STT ~$${sttCost.toFixed(3)} (list prices, ${audioSeconds.toFixed(0)} s audio), LLM ~$${llmCost.toFixed(3)}.`, '');
@@ -310,7 +299,7 @@ for (const source of ['oracle', ...providers]) {
   out.push(`| ${source} | ${pct(e.filter((r) => r.matcher[source]).length, e.length)} | ${pct(c.filter((r) => !r.matcher[source]).length, c.length)} |`);
 }
 
-out.push('', ...configSection(metas, results, (better) => verdictFor.get(normalise(better))));
+out.push('', ...configSection(metas, results, (learner, better) => verdictFor.get(pairKey(learner, better))));
 out.push('', '## Correction check (advisory)', '', `${pct(verdicts.filter((v) => 'correct' in v && v.correct).length, verdicts.length)} judged correct and natural.`, '');
 for (const v of verdicts) out.push(`- ${'correct' in v ? (v.correct ? 'yes' : 'NO') : 'error'}: "${v.better}" (for "${v.learner}") ${'reason' in v ? v.reason : v.error}`);
 

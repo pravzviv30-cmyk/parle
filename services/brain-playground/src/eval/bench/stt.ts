@@ -46,6 +46,12 @@ export function wavPcm(wav: Buffer): Buffer {
   throw new Error('no data chunk in WAV');
 }
 
+/** A Flux stream's result; a close with no end of turn is an error, not an empty line. */
+export function fluxResult(turns: readonly string[], words: readonly { confidence?: number }[]): Omit<SttResult, 'ms'> {
+  if (turns.length === 0) throw new Error('flux: closed with no end of turn');
+  return { text: turns.join(' ').trim(), confidence: meanConfidence([...words]) };
+}
+
 function meanConfidence(words: { confidence?: number }[] | undefined): number | null {
   if (!words || words.length === 0) return null;
   return words.reduce((sum, w) => sum + (w.confidence ?? 0), 0) / words.length;
@@ -84,7 +90,7 @@ async function flux(wav: Buffer, key: string): Promise<Omit<SttResult, 'ms'>> {
     const timer = setTimeout(() => { ws.close(); reject(new Error('flux timed out')); }, 60_000);
     const finish = () => {
       clearTimeout(timer);
-      resolve({ text: turns.join(' ').trim(), confidence: meanConfidence(words) });
+      try { resolve(fluxResult(turns, words)); } catch (error) { reject(error); }
     };
     ws.onerror = () => { clearTimeout(timer); reject(new Error('flux websocket error')); };
     ws.onclose = finish;
