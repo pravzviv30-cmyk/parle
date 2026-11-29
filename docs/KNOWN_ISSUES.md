@@ -14640,3 +14640,10 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - where: docs/changes/accuracy-bench.md:1
 - note: Split from F1332 on 2026-11-29. Needs the founder's 52 recordings (luvani-bench/recordings, outside the repo). Run `bench:run` with all three configurations, record the table in docs/changes/accuracy-bench.md, then delete the recordings. Phase 1 of the live tutor architecture does not start until this closes.
 - verified-by: `the accuracy bench baseline table is filled in from the founder's recordings`
+
+### F1346 — No staging session has logged the session latency line yet
+- severity: P2
+- status: [ ]
+- where: services/tutor-agent/src/agent.ts:642
+- note: Phase 0 canary, from the work-judge on 2026-11-29. After landing, one staging conversation must show exactly one `[luvani:session-latency]` line with audio spans (needs LUVANI_REPLY_FIRST_FRAME_TIMING=1 on staging), no `[luvani:eval-capture]` line, and an unchanged `[luvani:scene-latency]` line. Record the p50 and p95 in docs/changes/accuracy-bench.md. Phase 1 waits on this and on F1345.
+- verified-by: `a staging session's latency line is recorded in docs/changes/accuracy-bench.md`

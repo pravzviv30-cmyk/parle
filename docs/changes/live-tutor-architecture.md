@@ -4,7 +4,7 @@
 - **Status:** APPROVED by the founder on 2026-11-29 ("start phase 0"). Phase 0 is being built on `claude/accuracy-bench`.
 - **Founder conditions (2026-11-29):**
   - **Check in before any API change.** No phase changes a live vendor or model (STT, LLM, TTS or realtime) until the founder has seen the numbers and said yes. That covers phase 1's verifier, phase 3's recogniser, phase 4's voice and phase 5.
-  - **Phase 1 waits on F1345.** It does not start until F1345 (the baseline bench numbers from the founder's recordings) is closed.
+  - **Phase 1 waits on F1345 and F1346.** It does not start until both are closed: F1345 is the baseline bench numbers from the founder's recordings, and F1346 is the first staging latency line.
 
 ## Findings that change the brief
 - **Jev cannot be the live judge today.** `packages/brain/src/llm/factory.ts:79` disables Jev when `NODE_ENV=production`. Both in-session Jev readers (`canDoEvidence.ts`, `correctionReason.ts`) are inert because no calibration on real French is approved.
@@ -194,7 +194,7 @@ F1332 to F1344 are numbered from the highest entry on origin/main, F1331.
 
 | Entry | Severity | Where | Note | Verified by |
 |---|---|---|---|---|
-| **F1332** The accuracy bench is not on main and its numbers are not recorded | P1 | `services/brain-playground/src/eval/bench/run.ts:1` | Phase 0 | `the bench report names the model and effort for each of its three brain configurations` |
+| **F1332** The bench cannot compare three brain configurations (retitled 2026-11-29; the numbers moved to F1345) | P1 | `services/brain-playground/src/eval/bench/run.ts:1` | Phase 0 | `the bench report names the model and effort for each of its three brain configurations` |
 | **F1333** The matcher's false accepts are not checked by the gate | P1 | `packages/core/src/lessons/types.ts:135` | Phase 0 | `the matcher's false-accept rate on the bench's wrong lines stays at or under the pinned ceiling` |
 | **F1334** A session does not report learner-stop to first audio | P1 | `services/tutor-agent/src/timing.ts:22` | Phase 0 | `a session's latency summary gives p50 and p95 from speech end to first audio` |
 | **F1335** No turn record exists to replay a session for evaluation | P2 | `services/tutor-agent/src/convo.ts:3151` | Phase 0. Dev-only; refuses production and any path inside a checkout | `eval capture refuses to run in production or write inside a checkout` |
@@ -207,6 +207,8 @@ F1332 to F1344 are numbered from the highest entry on origin/main, F1331.
 | **F1342** The matcher ignores small words and word order at every rung | P2 | `packages/core/src/lessons/types.ts:135` | Phase 2, only if the bench shows more than 10% false accepts | `at rungs 3 and 4 a line with a missing article or swapped order is not accepted, and at rungs 1 and 2 it still is` |
 | **F1343** The recogniser cannot be changed without editing code | P2 | `services/tutor-agent/src/recognitionPlan.ts:7` | Phase 3 | `the recognition plan returns the provider the flag names and Flux when it is unset or unknown` |
 | **F1344** Fluent learners wait as long as the pipeline allows and cannot interrupt modelled lines | P2 | `services/tutor-agent/src/thinkingTime.ts:28` | Phase 4 | `a session starting at rung 3 or 4 opens with the shorter wait and interruptible tutor lines` |
+| **F1345** The founder's baseline bench numbers are not recorded | P2 | `docs/changes/accuracy-bench.md:1` | Split from F1332. Phase 1 waits on it | `the accuracy bench baseline table is filled in from the founder's recordings` |
+| **F1346** No staging session has logged the session latency line yet | P2 | `services/tutor-agent/src/agent.ts:642` | Phase 0 canary after landing; needs `LUVANI_REPLY_FIRST_FRAME_TIMING=1` on staging. Phase 1 waits on it | `a staging session's latency line is recorded in docs/changes/accuracy-bench.md` |
 
 ## Out of scope
 - **Billing:** unlimited plans, fair use, the REV-001 reversal, and any other billing change. That gets its own contract.
