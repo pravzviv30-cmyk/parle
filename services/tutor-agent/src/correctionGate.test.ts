@@ -41,3 +41,17 @@ test('a turn with nothing said withholds every finding', () => {
   assert.equal(gate.coach.length, 0);
   assert.equal(gate.withheld[0]!.rule, 'R1');
 });
+
+test('R4 withholds a textbook-phrasing finding outside the authored spoken-form list and keeps one on it', () => {
+  const textbook = (quote: string, better: string) => sampleCoachItem({ kind: 'textbook-phrasing', quote, better, betterWritten: null });
+  const backwards = textbook("J'sais pas", 'Je sais pas'); // bench c15: street to textbook
+  const offList = textbook('Très bien', 'Super'); // bench a02
+  const onList = textbook('Je ne sais pas', "J'sais pas");
+  const gate = gateCorrections("J'sais pas. Très bien. Je ne sais pas.", [backwards, offList, onList], false);
+  assert.deepEqual(gate.coach, [onList]);
+  assert.deepEqual(gate.withheld, [
+    { kind: 'textbook-phrasing', quote: "J'sais pas", better: 'Je sais pas', rule: 'R4' },
+    { kind: 'textbook-phrasing', quote: 'Très bien', better: 'Super', rule: 'R4' },
+  ]);
+  assert.deepEqual([gate.askAgain, gate.rescue], [false, false], 'R4 is not a block');
+});

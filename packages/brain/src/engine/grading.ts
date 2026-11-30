@@ -291,7 +291,7 @@ function spokenText(text: string): string {
   return ` ${folded.replace(/[^a-z']+/g, ' ').trim()} `;
 }
 
-function onSpokenList(item: Pick<CoachItem, 'quote' | 'better' | 'betterWritten'>): boolean {
+export function onSpokenList(item: Pick<CoachItem, 'quote' | 'better' | 'betterWritten'>): boolean {
   const quote = spokenText(item.quote);
   const betters = [item.better, item.betterWritten].filter((b): b is string => !!b).map(spokenText);
   return SPOKEN_FORMS.some(

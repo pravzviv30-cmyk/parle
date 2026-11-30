@@ -7221,6 +7221,26 @@ describe('the correction gate (F1337, LUVANI_CORRECTION_GATE)', () => {
     assert.equal(spoken!.recogniserSuspect, false);
   });
 
+  test('with the gate on a textbook-phrasing finding outside the authored list is withheld, not kept for the recap', async (t) => {
+    // Bench a02: a right line, and a "better" that is not on SPOKEN_FORMS (F1354).
+    const offList = sampleCoachItem({ kind: 'textbook-phrasing', quote: 'Très bien', better: 'Super', betterWritten: null });
+    const plain = { speaker: 'Karim', fr: 'Sur place ou à emporter ?', frWritten: null, en: 'To have here or to take away?' };
+    const records: EvalTurnRecord[] = [];
+    const capture: EvalCapture = { append: (r) => { records.push(r); }, flushed: async () => {} };
+    const gated = await inScene(t, { client: new MockLlmClient({ turns: [sampleTurn({ coach: [offList], sceneReply: plain })] }),
+      voiceless: true, evalCapture: capture, correctionGate: true });
+    await gated.convo.handleClientMessage(gated.session, tapped({ t: 'say', text: 'Très bien' }));
+    await gated.convo.settled();
+    assert.deepEqual(views(gated.published).at(-1)!.view.coachNow, [], 'not shown');
+    assert.deepEqual(fixesOf(gated.convo), [], 'not kept for the recap');
+    assert.deepEqual(records.at(-1)!.withheld.map((w) => w.rule), ['R4']);
+
+    const open = await inScene(t, { client: new MockLlmClient({ turns: [sampleTurn({ coach: [offList], sceneReply: plain })] }), voiceless: true });
+    await open.convo.handleClientMessage(open.session, tapped({ t: 'say', text: 'Très bien' }));
+    await open.convo.settled();
+    assert.deepEqual(views(open.published).at(-1)!.view.coachNow.map((c) => c.quote), ['Très bien'], 'gate off: still inline');
+  });
+
   test('a forced advance after a withheld or blocking turn is tagged recogniser-suspect in the eval capture', async (t) => {
     const records: EvalTurnRecord[] = [];
     const capture: EvalCapture = { append: (r) => { records.push(r); }, flushed: async () => {} };

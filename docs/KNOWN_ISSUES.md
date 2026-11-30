@@ -14700,7 +14700,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P1
 - status: [x]
 - where: packages/brain/src/prompt/system.ts:153
-- note: Live tutor contract, Amendment 1, phase 1, flag `LUVANI_CORRECTION_GATE`. The turn prompt calls textbook-phrasing "THE finding this product exists for", so the brain rewrites correct French into street forms (bench a02: "très bien" to "super"). Behind the flag, the prompt no longer ranks it first, a textbook-phrasing finding shows inline only for a form on an authored list (otherwise it waits for the recap), and the prompt gains one sentence on how to ask again: own the miss, re-ask in a new form, never ask the learner to repeat, slow down or speak up, never remark on the pace. With the flag off the prompt is byte-identical.
+- note: Live tutor contract, Amendment 1, phase 1, flag `LUVANI_CORRECTION_GATE`. The turn prompt calls textbook-phrasing "THE finding this product exists for", so the brain rewrites correct French into street forms (bench a02: "très bien" to "super"). Behind the flag, the prompt no longer ranks it first, a textbook-phrasing finding shows inline only for a form on an authored list (otherwise, since F1354, the gate withholds it as R4), and the prompt gains one sentence on how to ask again: own the miss, re-ask in a new form, never ask the learner to repeat, slow down or speak up, never remark on the pace. With the flag off the prompt is byte-identical.
 - verified-by: `a textbook-phrasing finding outside the authored list is never shown inline`
 
 ### F1337 — A correction is shown for words the learner did not say
@@ -14745,9 +14745,9 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 
 ### F1354 — With the gate on, a correct line still gets a stored textbook-phrasing finding, sometimes the wrong way round
 - severity: P1
-- status: [ ]
+- status: [x]
 - where: services/tutor-agent/src/correctionGate.ts:40
-- note: Phase 1 bench, gate config, exact words, 3 pooled runs: true controls with any finding 5/48 (bar at most 2). c15 "J'sais pas" is stored with better "Je sais pas" (street to textbook) in 2 runs, plus "j'suis un peu fatigué" to "Je suis un peu fatigué"; c13 "je ne l'ai jamais vu" gets a ne-drop note in 3 runs. All are off the authored SPOKEN_FORMS list and held for the recap. Fix A (founder's yes needed): the gate withholds an off-list textbook-phrasing finding. Fix B otherwise: prompt direction at packages/brain/src/prompt/system.ts:151 and a founder ruling on the bar.
+- note: Phase 1 bench, gate config, exact words, 3 pooled runs: true controls with any finding 5/48 (bar at most 2). c15 "J'sais pas" is stored with better "Je sais pas" (street to textbook) in 2 runs, plus "j'suis un peu fatigué" to "Je suis un peu fatigué"; c13 "je ne l'ai jamais vu" gets a ne-drop note in 3 runs. All are off the authored SPOKEN_FORMS list and held for the recap. Fix A (founder's yes needed): the gate withholds an off-list textbook-phrasing finding. Fix B otherwise: prompt direction at packages/brain/src/prompt/system.ts:151 and a founder ruling on the bar. Founder chose A on 2026-11-30: `gateCorrections` withholds an off-list textbook-phrasing finding as R4 (`onSpokenList` from @luvani/brain); it is not a block. Recap spoken-form notes now come only from the authored list.
 - verified-by: `with the gate on a textbook-phrasing finding outside the authored list is withheld, not kept for the recap`
 
 ### F1355 — The bench says R3 does not pass its bar when R3 was not measured

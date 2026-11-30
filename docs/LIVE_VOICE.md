@@ -1138,6 +1138,10 @@ learner it was withheld.
   tap on Help gives (`applyRescue`), so the support card renders. The beat asked
   again is held in memory on the tutor class, never in the state or the pack
   (F970).
+- **R4:** a `textbook-phrasing` finding whose form is not on the authored
+  spoken-form list (`onSpokenList`, `SPOKEN_FORMS` in brain's `grading.ts`) is
+  withheld, not kept for the recap (F1354, founder 2026-11-30). It runs after R2
+  and R1 and is not a block: no ask-again, no rescue.
 - **Prompt:** the flag is passed to every `buildSystemBlocks` call and to
   `prepareTurn` and `integrateTurn` (F1336's prompt and inline rule), so a
   session keeps one cached prefix. With the flag unset nothing changes.
@@ -1158,7 +1162,7 @@ accuracy bench. It is off unless `LUVANI_EVAL_CAPTURE_DIR` is set.
   where none came, F1349), the `findings` the gate kept (kind, quote, better,
   weight, and `shown`: `inline` or `recap`, as the engine decided), the turn
   `quality`, the turn's `stages` from the reply timing record above, and the
-  correction gate's `withheld` findings (each with its rule, `R1` or `R2`),
+  correction gate's `withheld` findings (each with its rule, `R1`, `R2` or `R4`),
   `askAgain` and `rescue`. `recogniserSuspect` marks a forced advance right
   after a withheld or blocking turn (F1352): recorded as with-help, but maybe
   the recogniser's doing. Lines are `v: 2` since the gate replaced the empty

@@ -6,14 +6,16 @@
  * R1: a finding survives only if its quote is in the words the brain was given.
  * R2: a blocking-error is never a correction. The first on a beat asks again
  * (the model's own in-character reply), a second on the same beat rescues.
+ * R4: a textbook-phrasing finding off the authored spoken-form list is
+ * withheld (F1354, founder 2026-11-30). It is not a block.
  * A withheld finding is not shown, said, kept for the recap or written to the
  * profile; the caller filters `turn.coach` with `coach` before integrating.
  */
 
 import { correctionSourceMatches } from '@luvani/core';
-import type { CoachItem, CoachKind } from '@luvani/brain';
+import { onSpokenList, type CoachItem, type CoachKind } from '@luvani/brain';
 
-export type WithheldFinding = { kind: CoachKind; quote: string; better: string; rule: 'R1' | 'R2' };
+export type WithheldFinding = { kind: CoachKind; quote: string; better: string; rule: 'R1' | 'R2' | 'R4' };
 
 /**
  * Case, curly apostrophes and the model's edge punctuation are not evidence
@@ -37,7 +39,10 @@ export function gateCorrections(
   const withheld: WithheldFinding[] = [];
   let blocked = false;
   for (const item of coach) {
-    const rule = item.kind === 'blocking-error' ? 'R2' : quoteSaid(said, item) ? null : 'R1';
+    const rule = item.kind === 'blocking-error' ? 'R2'
+      : !quoteSaid(said, item) ? 'R1'
+      : item.kind === 'textbook-phrasing' && !onSpokenList(item) ? 'R4'
+      : null;
     if (rule === 'R2') blocked = true;
     if (rule === null) kept.push(item);
     else withheld.push({ kind: item.kind, quote: item.quote, better: item.better, rule });

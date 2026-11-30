@@ -27,8 +27,8 @@ the bench runs the ones it finds.
 
 **Phase 1 (Amendment 1).**
 - **`gate`** is the phase 1 configuration: live's model on the correction-gate prompt
-  (`buildSystemBlocks(persona, { correctionGate: true })`), then `gateCorrections` (R1, R2),
-  then `splitCoach` with `{ correctionGate: true }` for inline against recap.
+  (`buildSystemBlocks(persona, { correctionGate: true })`), then `gateCorrections` (R1, R2, and R4, which withholds an off-list
+  textbook-phrasing finding, F1354), then `splitCoach` with `{ correctionGate: true }` for inline against recap.
 - **`--repeat n`** (needs `--from-results`) runs the brain n times. The "Done-when bars"
   section pools every run: exact-words and Flux rows, the ask-again tone check (must be 0),
   and the R3 floor over Flux words (saved with their confidence since F1349).
