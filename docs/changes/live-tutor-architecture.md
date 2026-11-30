@@ -208,7 +208,7 @@ Order of work:
 - **A forced advance after a withheld or blocking turn is tagged recogniser-suspect** in the dev capture. It is recorded as with-help and not drawn for the learner until the redesign stage and phase 3.
 - **The Flow gloss** ("Only what stops the conversation", `strictness.ts:69`) still reads true: the ask-again is what stops the conversation now. No copy change.
 
-**Redesign proposals.** These are queued for a board, never applied, and logged in `docs/DESIGN_PARTNERSHIP.md` after the merge:
+**Redesign proposals.** These are queued for a board, never applied, and logged in `docs/DESIGN_PARTNERSHIP.md` ("Proposals from push-check"):
 1. A third goal mark on the Recap band for with-help (the `sunDeep` half arc DESIGN.md:921 reserves, or a ring with a small hand), with the accessibility label "With help: <goal>" and no visible prefix (Impeccable, unslop).
 2. Until that is drawn, a helped beat shows as "Not this time". The board decides whether it waits for the redesign stage (unslop).
 3. A "Not what I said" tap on an inline recast that hides it and feeds the dev capture (Impeccable).
