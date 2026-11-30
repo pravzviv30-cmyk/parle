@@ -126,7 +126,7 @@ Order of work:
   - What's missing is the named state. `missionTasksFor` gets an optional `helped` per item, derived from existing state, so there's no new pack key and no `tutor_pack_v1` migration (F970).
 - **Done when:**
   - **On exact words, rungs 3 and 4:**
-    - false accepts are at most 2 of 35, against the original contract's 5% (at most 1). The two that pass are v02, the conjugation line ("Je parler un peu français"), on the one-typo rule, and e04, the elision line ("Non, je habite à Lyon"), on the content route. This phase touches neither rule. Phase 2 work counted 2 of 35 on 2026-11-30 and put the bar change to the work-judge and the founder;
+    - false accepts are at most 2 of 35, against the original contract's 5% (at most 1). The two that pass are v02, the conjugation line ("Je parler un peu français"), on the one-typo rule, and e04, the elision line ("Non, je habite à Lyon"), on the content route. This phase touches neither rule. Phase 2 work counted 2 of 35 on 2026-11-30 and put the bar change to the work-judge and the founder; the founder accepted it on 2026-11-30 ("Accept 2 of 35");
     - rungs 1 and 2 stay unchanged at 17;
     - false rejects are 0 of 17 at every rung;
     - this runs in the gate.

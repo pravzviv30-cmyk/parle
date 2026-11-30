@@ -443,3 +443,42 @@ describe('splitCoach: high-value slips at balanced (F906)', () => {
     assert.equal(deferred[0]!.kind, 'grammar-slip');
   });
 });
+
+describe('splitCoach — the correction gate (F1336)', () => {
+  const gate = { correctionGate: true };
+
+  test('a textbook-phrasing finding outside the authored list is never shown inline', () => {
+    // Bench a02: correct French rewritten into a street form nobody authored.
+    const item = sampleCoachItem({ kind: 'textbook-phrasing', quote: 'Très bien', better: 'Super', betterWritten: null });
+    for (const strictness of ['flow', 'balanced', 'strict'] as const) {
+      const { inline, deferred } = splitCoach([item], strictness, Number.POSITIVE_INFINITY, gate);
+      assert.equal(inline.length, 0, strictness);
+      assert.deepEqual(deferred, [item], `${strictness}: it waits for the recap, it is not lost`);
+    }
+    // Flag off, today's rule stands.
+    assert.equal(splitCoach([item], 'flow').inline.length, 1);
+  });
+
+  test('a textbook-phrasing finding on the authored list is still shown inline', () => {
+    const items = [
+      sampleCoachItem({ kind: 'textbook-phrasing', quote: 'Je ne sais pas', better: "J'sais pas", betterWritten: null }),
+      sampleCoachItem({ kind: 'textbook-phrasing', quote: 'Nous allons au cinéma ?', better: 'On va au ciné ?' }),
+      sampleCoachItem({ kind: 'textbook-phrasing', quote: 'Ce n’est pas grave', better: 'C’est pas grave' }),
+    ];
+    for (const item of items) {
+      const { inline } = splitCoach([item], 'balanced', Number.POSITIVE_INFINITY, gate);
+      assert.deepEqual(inline, [item], item.quote);
+    }
+  });
+
+  test('the gate only reads textbook-phrasing; other kinds keep their policy', () => {
+    const items = [
+      sampleCoachItem({ kind: 'blocking-error', quote: 'a', better: 'x' }),
+      sampleCoachItem({ kind: 'register-mismatch', quote: 'b', better: 'y' }),
+    ];
+    assert.deepEqual(
+      splitCoach(items, 'strict', Number.POSITIVE_INFINITY, gate),
+      splitCoach(items, 'strict'),
+    );
+  });
+});

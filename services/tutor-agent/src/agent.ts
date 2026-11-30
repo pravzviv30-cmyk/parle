@@ -355,6 +355,8 @@ export default defineAgent({
           // mission and nowhere else.
           startRung,
           persona,
+          // Off unless exactly '1' (F1337, correctionGate.ts), like LUVANI_LEVEL_STRICTNESS below.
+          correctionGate: process.env.LUVANI_CORRECTION_GATE === '1',
           enrichBeforeComplete: !!paid,
           ...(paid ? { client: brainClientFromEnv(process.env, paid.transport), scoringRequest: paid.transport } : {}),
           setSttLanguage: (language) => {

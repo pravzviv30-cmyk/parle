@@ -40,3 +40,21 @@ test('--from-results refuses a --dir that is the input folder, by name or throug
     assert.deepEqual(readFileSync(input), before);
   }
 });
+
+test('--repeat pools brain runs over saved transcripts and is refused without --from-results', () => {
+  const { tmp, input } = saved();
+  const refused = bench('--dir', path.join(tmp, 'rec'), '--repeat', '3');
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /--repeat needs --from-results/);
+  const r = bench('--dir', path.join(tmp, 'pooled'), '--from-results', input, '--repeat', '3', '--configs', 'gate');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(readFileSync(path.join(tmp, 'pooled', 'report.md'), 'utf8'), /## Done-when bars \(pooled over 3 brain runs\)/);
+});
+
+test('the bench runs on a recordings folder that holds only some of the lines', () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'bench-subset-'));
+  writeFileSync(path.join(tmp, 'c01.wav'), Buffer.alloc(44));
+  const r = spawnSync(process.execPath, ['--experimental-strip-types', runTs, '--dir', tmp, '--providers', 'flux'], { env: { ...process.env, OPENAI_API_KEY: '', DEEPGRAM_API_KEY: '' }, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(readFileSync(path.join(tmp, 'report.md'), 'utf8'), /^1 lines \(0 error, 1 control\)/m);
+});

@@ -5,6 +5,7 @@
  * the rest are batch calls.
  */
 
+import type { RecognizedWord } from '@luvani/tutor-agent/src/recognitionConfidence.ts';
 import { recognitionPlan } from '@luvani/tutor-agent/src/recognitionPlan.ts';
 
 export type SttProvider = 'flux' | 'nova3-fr' | 'nova3-fr-stream' | 'nova3-multi' | 'gpt4o' | 'scribe' | 'scribe-stream';
@@ -26,6 +27,8 @@ export interface SttResult {
   /** Mean word confidence, when the vendor reports one. */
   confidence: number | null;
   ms: number;
+  /** Flux's words with their confidence (F1349), when it sent any. */
+  words?: RecognizedWord[];
 }
 
 type Env = Record<string, string | undefined>;
@@ -53,9 +56,10 @@ export function wavPcm(wav: Buffer): Buffer {
 }
 
 /** A Flux stream's result; a close with no end of turn is an error, not an empty line. */
-export function fluxResult(turns: readonly string[], words: readonly { confidence?: number }[]): Omit<SttResult, 'ms'> {
+export function fluxResult(turns: readonly string[], words: readonly { word?: string; confidence?: number }[]): Omit<SttResult, 'ms'> {
   if (turns.length === 0) throw new Error('flux: closed with no end of turn');
-  return { text: turns.join(' ').trim(), confidence: meanConfidence([...words]) };
+  const saved = words.flatMap((w) => (w.word && typeof w.confidence === 'number' ? [{ text: w.word, confidence: w.confidence }] : []));
+  return { text: turns.join(' ').trim(), confidence: meanConfidence([...words]), ...(saved.length > 0 ? { words: saved } : {}) };
 }
 
 /** A streamed recogniser's finals in order; a close with no final at all is an error, not an empty line. */
@@ -113,7 +117,7 @@ async function flux(wav: Buffer, key: string): Promise<Omit<SttResult, 'ms'>> {
   const ws = new WebSocket(`wss://api.deepgram.com/v2/listen?${params}`, ['token', key]);
   ws.binaryType = 'arraybuffer';
   const turns: string[] = [];
-  const words: { confidence?: number }[] = [];
+  const words: { word?: string; confidence?: number }[] = [];
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => { ws.close(); reject(new Error('flux timed out')); }, 60_000);
     const finish = () => {

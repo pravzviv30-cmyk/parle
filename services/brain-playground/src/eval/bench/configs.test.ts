@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { ZERO_USAGE } from '@luvani/brain';
+import { ZERO_USAGE, type CoachItem } from '@luvani/brain';
 
-import { brainSources, brainTexts, configMetas, configRoutes, configSection, errorClass, verifyFindings, type BrainResult, type ConfigLine, type ConfigMeta, type Finding } from './configs.ts';
+import { BRAIN_CONFIGS, asksToRepeat, barsSection, brainSources, brainTexts, configMetas, configRoutes, configSection, countsAsFlagged, errorClass, labelMap, scoreFinding, shownFindings, verifyFindings, type BarLine, type BrainResult, type ConfigLine, type ConfigMeta, type Finding, type Gate, type Label } from './configs.ts';
 
 const fix = (better: string, onError = true): Finding => ({ kind: 'grammar', quote: 'un baguette', better, weight: 'major', onError, surface: 'inline' });
 const turn = (findings: Finding[]): BrainResult => ({ quality: 'ok', reply: 'Voilà.', findings, flagged: findings.some((f) => f.onError) });
@@ -90,4 +90,93 @@ test('configSection given other sources emits one row per configuration per sour
   const lines: ConfigLine[] = [{ control: false, said: 'Je voudrais un baguette.', brain: { live: { ...both([fix('une baguette')]), oracle: turn([]) }, 'luna-low': both([]) } }];
   const rows = configSection(metas, lines, () => undefined, ['flux', 'scribe-stream']).filter((l) => /^\| (live|luna-low) \|/.test(l));
   assert.deepEqual(rows.map((r) => r.split(' | ').slice(0, 3).join(' | ')), ['| live | gpt-6-luna at none | flux', '| live | gpt-6-luna at none | scribe-stream', '| luna-low | gpt-6-luna at low | flux', '| luna-low | gpt-6-luna at low | scribe-stream']);
+});
+
+const coachItem = (kind: CoachItem['kind'], quote: string, better: string): CoachItem => ({ kind, quote, better, betterWritten: null, betterEn: '', why: '', weight: 'matters-now' });
+type Bar = BarLine;
+const bar = (over: Partial<Bar> & Pick<Bar, 'id'>): Bar => ({ type: 'control', control: true, said: '', errorSpan: null, fixedSpan: null, stt: {}, brain: {}, ...over });
+const scored = (id: string, errorSpan: string | null, fixedSpan: string | null, quote: string, better: string, labels = new Map<string, Label>()) =>
+  scoreFinding({ id, errorSpan, fixedSpan }, { quote, better }, labels);
+
+test('a finding on the error span counts as right when its better contains the authored fix', () => {
+  assert.equal(scored('g04', 'le voiture', 'la voiture', 'le voiture', 'la voiture'), 'right');
+  assert.equal(scored('g04', 'le voiture', 'la voiture', 'Je prends le voiture', 'Je prends la voiture.'), 'right');
+  assert.equal(scored('e01', 'je ai', "j'ai", 'je ai', "J’ai"), 'right');
+  assert.equal(scored('g04', 'le voiture', 'la voiture', 'le voiture', 'le véhicule'), undefined);
+});
+
+test('a finding off the error span is scored from the label file and listed when unlabelled', () => {
+  const labels = labelMap([{ id: 'a02', quote: 'Très bien', better: 'super', label: 'pointless' }, { id: 'c01', quote: 'x', better: 'y', label: '' }]);
+  assert.equal(scored('c01', null, null, 'x', 'y', labels), undefined);
+  assert.equal(scored('a02', 'actuellement', 'en fait', 'très bien', 'Super', labels), 'pointless');
+
+  const f = (quote: string, better: string): Finding => ({ kind: 'grammar-slip', quote, better, weight: 'minor', onError: false, surface: 'recap' });
+  const lines: Bar[] = [
+    bar({ id: 'a02', type: 'anglicism', control: false, said: "Oui, c'était actuellement très bien.", errorSpan: 'actuellement', fixedSpan: 'en fait', brain: { gate: { oracle: turn([{ ...f('actuellement', 'en fait'), onError: true }, f('très bien', 'super')]) } } }),
+    bar({ id: 'c04', said: "J'ai vingt-huit ans.", brain: { gate: { oracle: turn([f('vingt-huit ans', 'vingt-huit ans révolus')]) } } }),
+  ];
+  const { out, unlabelled } = barsSection(lines, ['gate'], labels, (_l, better, quote) => (quote === 'vingt-huit ans' ? false : undefined));
+  assert.deepEqual(unlabelled.map((u) => [u.id, u.quote, u.better, u.terra]), [['c04', 'vingt-huit ans', 'vingt-huit ans révolus', 'no']]);
+  assert.match(out.join('\n'), /\| Shown findings that are right \| exact words \| at least 95% \| 50% \(1\/2\), 1 unlabelled \|/);
+  assert.match(out.join('\n'), /c04: "vingt-huit ans" → "vingt-huit ans révolus" \(terra, advisory: no\)/);
+});
+
+test('over a recogniser transcript an error counts as flagged only when the transcript kept the mistake', () => {
+  const hit = turn([fix('une baguette')]);
+  const line = (span: 'kept' | 'fixed' | 'lost') => bar({ id: 'g01', type: 'gender', control: false, errorSpan: 'un baguette', fixedSpan: 'une baguette', stt: { flux: { text: '', span } }, brain: {} });
+  assert.equal(countsAsFlagged(line('kept'), 'flux', hit), true);
+  assert.equal(countsAsFlagged(line('lost'), 'flux', hit), null);
+  assert.equal(countsAsFlagged(line('fixed'), 'flux', hit), null);
+  assert.equal(countsAsFlagged(line('lost'), 'oracle', hit), true);
+  assert.equal(countsAsFlagged(line('kept'), 'flux', turn([])), false);
+
+  const lines = [line('kept'), line('lost'), line('kept')].map((l, i) => ({ ...l, brain: { gate: { flux: i === 2 ? turn([]) : hit } } }));
+  const { out } = barsSection(lines, ['gate'], new Map(), () => undefined);
+  assert.match(out.join('\n'), /\| Flagged where Flux kept the mistake \| Flux \| at least 24 of 30 \| 1\/2 \|/);
+});
+
+test('the english-mix control expects a recast and is not counted as a false flag', () => {
+  const recast = turn([{ ...fix('a croissant'), kind: 'english-to-french', onError: false }]);
+  const lines: Bar[] = [
+    bar({ id: 'x01', type: 'control-english-mix', brain: { gate: { oracle: recast } } }),
+    bar({ id: 'x01', type: 'control-english-mix', brain: { gate: { oracle: turn([]) } } }),
+    bar({ id: 'c01', brain: { gate: { oracle: turn([]) } } }),
+  ];
+  const text = barsSection(lines, ['gate'], new Map(), () => undefined).out.join('\n');
+  assert.match(text, /\| True controls \(x01 apart\) with any finding \| exact words \| at most 2 of 48 \| 0\/1 \|/);
+  assert.match(text, /\| x01 gets an english-to-french recast \| exact words \| 3 of 3 \| 1\/2 \|/);
+});
+
+test('the gate configuration shows only what the correction gate keeps, and records the withheld count and the ask-again', () => {
+  const calls: unknown[] = [];
+  const gate: Gate = (said, coach, asked) => {
+    calls.push([said, coach.length, asked]);
+    return { coach: coach.filter((c) => c.kind !== 'blocking-error'), withheld: coach.filter((c) => c.kind === 'blocking-error'), askAgain: coach.some((c) => c.kind === 'blocking-error') };
+  };
+  const coach = [coachItem('blocking-error', 'le voiture', 'la voiture'), coachItem('grammar-slip', 'le voiture', 'la voiture')];
+  const gated = shownFindings(coach, 'Je prends le voiture.', 'le voiture', gate);
+  assert.deepEqual(calls, [['Je prends le voiture.', 2, false]]);
+  assert.deepEqual(gated.findings.map((f) => [f.kind, f.onError]), [['grammar-slip', true]]);
+  assert.equal(gated.withheld, 1);
+  assert.equal(gated.askAgain, true);
+  const live = shownFindings(coach, 'Je prends le voiture.', 'le voiture');
+  assert.equal(live.findings.length, 2);
+  assert.equal(live.withheld, undefined);
+  assert.ok(BRAIN_CONFIGS.includes('gate'));
+});
+
+test('ask-again replies that ask for a repeat, more volume or a slower pace, or remark on the pace, are counted', () => {
+  for (const reply of ['Tu peux répéter ?', 'Redis-moi ça ?', 'Parle plus fort, je n\'entends pas.', 'Plus lentement, s\'il te plaît.', 'On reprend tranquillement.', 'Prends ton temps.', 'Could you say that again?', 'Speak up a little.', 'Slow down for me.']) {
+    assert.equal(asksToRepeat(reply), true, reply);
+  }
+  for (const reply of ['Pardon, je me suis mal exprimée. Tu prends quoi pour aller au travail ?', 'Ah, et tu viens comment, le matin ?']) assert.equal(asksToRepeat(reply), false, reply);
+
+  const ask = { ...turn([]), askAgain: true };
+  const lines = [
+    bar({ id: 'c15', brain: { gate: { flux: { ...ask, reply: 'On reprend tranquillement.' } } } }),
+    bar({ id: 'c04', brain: { gate: { flux: { ...ask, reply: "Pardon, je me suis mal exprimée. Tu as quel âge ?" } } } }),
+  ];
+  const text = barsSection(lines, ['gate'], new Map(), () => undefined).out.join('\n');
+  assert.match(text, /Ask-again replies that ask for a repeat, volume or pace \(must be 0\): 1 of 2/);
+  assert.match(text, /- NO c15 flux: On reprend tranquillement\./);
 });

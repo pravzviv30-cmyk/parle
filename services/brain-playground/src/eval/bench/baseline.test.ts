@@ -30,7 +30,7 @@ test("the accuracy bench baseline table is filled in from the founder's recordin
   assert.match(rerun, /^\| nova3-fr-stream \| 0\.422 \| 0\.418 \| 0\.424 \| 9 \| 4 \| 22 \|/m);
   assert.match(rerun, /^\| scribe-stream \(`scribe_v2_realtime`\) \| 0\.407 \| 0\.306 \| 0\.456 \| 9 \| 5 \| 21 \|/m);
 
-  for (const config of BRAIN_CONFIGS) {
+  for (const config of BRAIN_CONFIGS.filter((c) => c !== 'gate')) { // gate came after the baseline
     for (const source of ['oracle', 'flux']) {
       const row = rows(config).find((l) => l.includes(`| ${source} |`)) ?? '';
       assert.match(row, /\| \d+% \(\d+\/35\) \| \d+% \(\d+\/17\) \|/, `${config} over ${source}: flagged and false-flag counts`);

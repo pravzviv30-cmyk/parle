@@ -15,6 +15,8 @@ import { appendFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { TurnStageTimes } from './timing.ts';
+import type { WithheldFinding } from './correctionGate.ts';
+import type { RecognizedWord } from './recognitionConfidence.ts';
 
 export interface EvalFinding {
   kind: string;
@@ -26,7 +28,8 @@ export interface EvalFinding {
 }
 
 export interface EvalTurnRecord {
-  v: 1;
+  /** 2 since the correction gate (F1337) replaced the empty `verdicts`. */
+  v: 2;
   at: string;
   sessionId: string;
   turn: number;
@@ -45,6 +48,9 @@ export interface EvalTurnRecord {
    * are not separable here, so they land in the next spoken turn's list.
    */
   sttConfidence: (number | null)[] | null;
+  /** Each final segment's words with their confidence, parallel to `sttConfidence` (F1349). */
+  sttWords: (readonly RecognizedWord[] | null)[] | null;
+  /** The findings the brain gave that the gate kept. */
   findings: EvalFinding[];
   quality: string | null;
   /**
@@ -52,8 +58,14 @@ export interface EvalTurnRecord {
    * is absent unless the reply already started from streamed fields.
    */
   stages: TurnStageTimes | null;
-  /** Filled by Phase 1's correction gate. */
-  verdicts: never[];
+  /** What the correction gate withheld, each with its rule. Empty with the gate off. */
+  withheld: WithheldFinding[];
+  /** R2: this turn's blocking-error was the first on its beat, and the tutor asked again. */
+  askAgain: boolean;
+  /** R2: a second blocking-error on the beat, sent to the rescue. */
+  rescue: boolean;
+  /** F1352: a forced advance right after a withheld or blocking turn. Recorded with-help, but maybe misheard. */
+  recogniserSuspect: boolean;
 }
 
 export interface EvalCapture {

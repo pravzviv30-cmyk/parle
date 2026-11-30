@@ -14683,7 +14683,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 
 ### F1352 — A forced advance after a withheld or blocking turn is not tagged recogniser-suspect
 - severity: P2
-- status: [ ]
+- status: [x]
 - where: services/tutor-agent/src/evalCapture.ts:47
 - note: Live tutor contract, Amendment 1, founder answer 3 and the design review. Phase 2 records with-help (`helpedBeatIds`, F1341) but the dev capture does not tag it when the turn before the forced advance was withheld by the correction gate or was a blocking-error. It needs phase 1's gate (F1337), so build it with or after phase 1.
 - verified-by: `a forced advance after a withheld or blocking turn is tagged recogniser-suspect in the eval capture`
@@ -14695,3 +14695,50 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: Found in phase 2's push-check browser pass (2026-11-30). The script promises "nothing paid or remote reached", but `UNSET_NAMES` leaves the `LIVEKIT_*` values from the .env in place. So opening a conversation in the web build makes `/session/start` mint a real token, and the browser opens a `wss` join to the LiveKit cloud project. The app left within about 10 s, and the staging tutor logged no job, but a join could dispatch a paid staging tutor session.
 - verified-by: `the free test learner never reaches LiveKit cloud`
 
+
+### F1336 — The prompt pushes colloquial rewrites of correct French as the product's main finding
+- severity: P1
+- status: [x]
+- where: packages/brain/src/prompt/system.ts:153
+- note: Live tutor contract, Amendment 1, phase 1, flag `LUVANI_CORRECTION_GATE`. The turn prompt calls textbook-phrasing "THE finding this product exists for", so the brain rewrites correct French into street forms (bench a02: "très bien" to "super"). Behind the flag, the prompt no longer ranks it first, a textbook-phrasing finding shows inline only for a form on an authored list (otherwise it waits for the recap), and the prompt gains one sentence on how to ask again: own the miss, re-ask in a new form, never ask the learner to repeat, slow down or speak up, never remark on the pace. With the flag off the prompt is byte-identical.
+- verified-by: `a textbook-phrasing finding outside the authored list is never shown inline`
+
+### F1337 — A correction is shown for words the learner did not say
+- severity: P1
+- status: [x]
+- where: services/tutor-agent/src/convo.ts:3161
+- note: Live tutor contract, Amendment 1, phase 1, flag `LUVANI_CORRECTION_GATE`. Over Flux, every finding on the founder's correct lines quoted words never said. The gate filters `turn.coach` in code before `integrateTurn` and `applyTurnToProfile`. R1: a finding survives only if its quote is in the words the brain was given (`correctionSourceMatches`). R2: a blocking-error is never shown or stored as a correction; the tutor asks again in character once per beat, and a second blocking-error on the same beat goes to the existing rescue. A withheld finding shows and says nothing to the learner; the dev capture counts it.
+- verified-by: `a finding whose quote is not in the transcript is not shown, spoken, kept for the recap or written to the profile`
+- verified-by: `a blocking-error finding is never shown as a correction and the beat is asked again`
+- verified-by: `a second blocking-error on the same beat goes to the rescue, not a second ask-again`
+
+### F1347 — The bench counts correct fragment fixes as wrong corrections
+- severity: P1
+- status: [x]
+- where: services/brain-playground/src/eval/bench/run.ts:207
+- note: Live tutor contract, Amendment 1, phase 1 bench repair (dev tooling, no production change). The bench judge sees the whole line and the correction but no quote, and requires the meaning kept, so it rejects right fragment fixes ("le voiture" to "la voiture"): 10 of terra's 12 rejections. Precision is scored in code first (a finding on the line's error span is right when its better contains the authored fix), and everything else from a label file outside the repo, with terra, now given the quote, printed beside each label as advisory only.
+- verified-by: `a finding on the error span counts as right when its better contains the authored fix`
+- verified-by: `a finding off the error span is scored from the label file and listed when unlabelled`
+
+### F1348 — The bench credits flags on garbled lines and counts the English-mix recast as a false flag
+- severity: P1
+- status: [x]
+- where: services/brain-playground/src/eval/bench/run.ts:144
+- note: Live tutor contract, Amendment 1, phase 1 bench repair. Flux kept the mistake in only 10 of 35 wrong lines, yet the bench credits a flag on any wrong line (7 of 17 flags were on lost spans). Over a recogniser transcript, detection counts only lines where the transcript kept the mistake; x01 (English mixed in) expects an english-to-french recast and is not counted as a false flag.
+- verified-by: `over a recogniser transcript an error counts as flagged only when the transcript kept the mistake`
+- verified-by: `the english-mix control expects a recast and is not counted as a false flag`
+
+### F1349 — Per-word recognition confidence is thrown away
+- severity: P2
+- status: [x]
+- where: services/tutor-agent/src/recognitionConfidence.ts:15
+- note: Live tutor contract, Amendment 1, phase 1. Flux gives each word its text and confidence (`agents-plugin-deepgram` stt_v2), but the tutor reads only the segment mean, the dev capture stores one number per segment (`evalCapture.ts:47`) and the bench keeps only the mean (`bench/stt.ts:131`). R3 cannot be measured without the words.
+- verified-by: `the bench saves each Flux word with its confidence`
+- verified-by: `eval capture records per-word confidence for a spoken turn`
+
+### F1350 — A correction can quote words the recogniser was unsure of
+- severity: P2
+- status: [ ]
+- where: services/tutor-agent/src/evalCapture.ts:47
+- note: Live tutor contract, Amendment 1, phase 1, R3. Built only if the founder's 24 new recordings pass its bar: a floor on the lowest word confidence inside the quote drops at least 60% of findings whose quote was not said and at most 20% of findings whose quote was said. Otherwise it is not built and stored-finding accuracy waits for phase 3 (hearing).
+- verified-by: `a finding whose quoted words were heard below the confidence floor is not shown or stored`
