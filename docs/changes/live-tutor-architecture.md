@@ -497,3 +497,14 @@ F1332 to F1344 are numbered from the highest entry on origin/main, F1331. Rows F
   - The drill web URL shows `node=[object Object]`.
   - Recap and mission-entry eyebrows remain until their redesign (DESIGN.md:1027).
 
+
+## Phase 1 round log (2026-11-30)
+- **Round 1, REVISE.** Exact words, true controls with any finding 5/48 against at most 2: all off-list textbook-phrasing held for the recap, two the wrong way round (c15 "J'sais pas" to "Je sais pas"). The founder chose option A (withhold off-list notes, R4, F1354) and accepted the 19 suggested labels. Also fixed: R3 says "not measured" without saved words (F1355), and the tone check no longer reads "particulier" as "articulez" (F1356). Filed F1357 and F1358.
+- **Round 2, REVISE.** Ask-again tone 2 of 29 over Flux ("On reprend tranquillement", "Prenez votre temps"). Fixed by a gated sceneReply sentence and a code backstop that swaps in the authored carry-on line (F1359).
+- **Round 3, SHIP** at a6d55430. Three pooled runs, `--labels`: exact words controls 0/48, x01 recast 3/3, wrong lines flagged 98/105, shown findings right 98% (99/101; 95.2% at worst with 3 unlabelled); over Flux transcripts inline on controls 5/48, flagged where Flux kept the mistake 27/30, stored on controls 22/48; ask-again tone 0 of 30, backstop replaced 0; added cost $0. Filed F1360.
+- **Still open:** the latency bar until F1346 logs a staging line; R3 (F1350) until the founder's 24 recordings; F1357, F1358, F1360 (P2).
+
+## Phase 1 push-check log (2026-11-30)
+- **Scope:** backend and bench only (services/tutor-agent, packages/brain, services/brain-playground); no apps/mobile or packages/core file, so Impeccable and unslop are n/a. The app imports @luvani/brain, so a frontend reviewer checked the brain surface: the app path is untouched.
+- **Backend smoke:** suites in the gate, and the bench ran the gate code end to end against the real brain. The tutor agent was not booted locally, because it registers with the real LiveKit project.
+- **Reviews:** push-reviewer backend, none above low (the ask-again mark is never cleared on a beat, as the spec says); tests, three low gaps (no test across two beats, none for a forced advance after a clean turn, the flag at the frame, curate, extract and drills calls); `/code-review` high, five nits (early speech skipped for ordinary replies with a tone word, onSpokenList matching pair halves anywhere, recogniserSuspect set with the gate off, a possible double conduct log line in the F1360 case, and the cross-beat test gap). None is above low, so none was looped on; all are behind the flag.
