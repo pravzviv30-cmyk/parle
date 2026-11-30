@@ -64,9 +64,9 @@ export interface EvalCapture {
 }
 
 /** Mirrors services/brain-playground/src/eval/bench/paths.ts. */
-export function insideAny(dir: string, roots: readonly string[]): boolean {
+export function insideAny(dir: string, roots: readonly string[], platform: NodeJS.Platform = process.platform): boolean {
   // macOS volumes are case-insensitive by default, so /users/... is /Users/...
-  const fold = (p: string) => (process.platform === 'darwin' ? p.toLowerCase() : p);
+  const fold = (p: string) => (platform === 'darwin' ? p.toLowerCase() : p);
   const target = fold(path.resolve(dir));
   return roots.some((root) => {
     const rel = path.relative(fold(path.resolve(root)), target);

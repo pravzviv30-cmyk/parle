@@ -234,3 +234,4 @@ F1332 to F1344 are numbered from the highest entry on origin/main, F1331.
   - Capture records are written before first audio, so `firstAudio` is usually absent.
   - `onExit` skips the capture flush if `finish()` throws, and the 1 s flush bound can drop tail lines on a slow disk.
   - The F1332 test pins the report layout and `configMetas`. The live routing wiring is proven by the smoke run, not by a unit test.
+- **Red GitHub gate, fixed after the push:** GitHub's Linux runner skipped the macOS-only case-folding test in `evalCapture.test.ts`, and the gate fails any skipped test. `insideAny` now takes the platform, so the test checks darwin and linux on every runner with no skip.

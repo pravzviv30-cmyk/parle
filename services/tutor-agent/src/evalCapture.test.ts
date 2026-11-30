@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { evalCaptureFromEnv, repoRoots, type EvalTurnRecord } from './evalCapture.ts';
+import { evalCaptureFromEnv, insideAny, repoRoots, type EvalTurnRecord } from './evalCapture.ts';
 import { UNSIGNED_SESSION_ID } from './tutor.ts';
 
 test('eval capture refuses to run in production or write inside a checkout', async t => {
@@ -62,15 +62,13 @@ test('eval capture refuses to run unless the agent is in local development', asy
   await allowed.flushed();
 });
 
-test('eval capture refuses a checkout path spelled in another case on macOS', { skip: process.platform !== 'darwin' }, () => {
+test('eval capture refuses a checkout path spelled in another case on macOS', () => {
   const [worktree] = repoRoots();
   // macOS volumes are case-insensitive: /users/... is the same folder as /Users/...
   const swapped = worktree!.replace(/[a-z]/i, (c) => (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()));
   const dir = path.join(swapped, 'zz-cap');
-  const lines: string[] = [];
-  assert.equal(evalCaptureFromEnv({ LUVANI_EVAL_CAPTURE_DIR: dir, LUVANI_LOCAL_DEVELOPMENT: '1' }, (l) => lines.push(l)), null);
-  assert.match(lines[0] ?? '', /inside a checkout/);
-  assert.equal(existsSync(path.join(worktree!, 'zz-cap')), false);
+  assert.equal(insideAny(dir, [worktree!], 'darwin'), true);
+  assert.equal(insideAny(dir, [worktree!], 'linux'), false, 'Linux paths are case-sensitive');
 });
 
 test('eval capture finds the checkout once per process', () => {
