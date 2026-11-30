@@ -16,6 +16,8 @@
     "eval:replay": "node --experimental-strip-types src/eval/replayEval.ts",
     "eval:beta-numbers": "node --experimental-strip-types src/eval/betaNumbers.ts",
     "eval:cost-numbers": "node --experimental-strip-types src/eval/costNumbers.ts",
+    "bench:record": "node --experimental-strip-types src/eval/bench/record.ts",
+    "bench:run": "node --experimental-strip-types src/eval/bench/run.ts",
     "test": "node --test --experimental-strip-types \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },

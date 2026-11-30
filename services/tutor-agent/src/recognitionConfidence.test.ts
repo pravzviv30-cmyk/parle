@@ -93,3 +93,15 @@ test('both live confidence hooks preserve an absent default STT stream', async t
     assert.equal(await agent.sttNode(ReadableStream.from([]), {} as never), null);
   }
 });
+
+test('a final segment hands its confidence to an optional listener without changing the log', async () => {
+  const lines: string[] = [];
+  const heard: (number | null)[] = [];
+  const events = (async function* () { yield 'interim'; yield final(0.5); yield final(2); })();
+  const seen = [];
+  for await (const event of observeRecognitionConfidence(events, line => lines.push(line), value => heard.push(value))) seen.push(event);
+  assert.equal(seen.length, 3);
+  assert.deepEqual(heard, [0.5, null], 'an out-of-range value is unavailable, never clamped');
+  assert.equal(lines.length, 2);
+  assert.match(lines[1]!, /confidence=unavailable/);
+});

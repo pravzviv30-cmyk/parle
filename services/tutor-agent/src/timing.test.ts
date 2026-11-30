@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createTurnTiming, formatTiming, formatVendorMetrics, mark } from './timing.ts';
+import { createTurnTiming, formatSessionLatency, formatTiming, formatVendorMetrics, mark, summarizeSessionLatency } from './timing.ts';
 
 describe('turn timing', () => {
   test('a fully marked turn prints every segment in chronological order', () => {
@@ -88,5 +88,49 @@ describe('vendor metrics — H5', () => {
     assert.equal(formatVendorMetrics({ type: 'tts_metrics' }), null);
     assert.equal(formatVendorMetrics({}), null);
     assert.equal(formatVendorMetrics({ type: 'tts_metrics', ttfbMs: Number.NaN }), null);
+  });
+});
+
+describe('session latency summary (F1334)', () => {
+  test("a session's latency summary gives p50 and p95 from speech end to first audio", () => {
+    // Ten answered turns: speech end at 0, end of turn 600 ms later, first audio
+    // (i + 1) * 100 ms after end of turn. Two turns never reached first audio:
+    // one failed after the brain, one never got a speech end at all.
+    const turns = Array.from({ length: 10 }, (_, i) => {
+      const base = i * 10_000;
+      return { speechEnd: base, turnEnd: base + 600, brainSent: base + 610, brainParsed: base + 610 + (i + 1) * 50,
+        sayCalled: base + 610 + (i + 1) * 50 + 5, firstAudio: base + 600 + (i + 1) * 100 };
+    });
+    const failed = { speechEnd: 200_000, turnEnd: 200_700, brainSent: 200_710, brainParsed: 201_000 };
+    const noSpeechEnd = { turnEnd: 300_000, brainSent: 300_010 };
+    const summary = summarizeSessionLatency([...turns, failed, noSpeechEnd]);
+
+    assert.equal(summary.turns, 12);
+    assert.equal(summary.noFirstAudio, 2);
+    // Nearest rank: p50 is the 5th of 10 samples, p95 the 10th.
+    assert.deepEqual(summary.spans['speech-to-audio'], { n: 10, p50Ms: 1100, p95Ms: 1600 });
+    assert.deepEqual(summary.spans['eot-to-audio'], { n: 10, p50Ms: 500, p95Ms: 1000 });
+    // Turns without first audio still count for the stages they did reach.
+    assert.deepEqual(summary.spans['speech-to-eot'], { n: 11, p50Ms: 600, p95Ms: 700 });
+    assert.equal(summary.spans.brain.n, 11);
+    assert.equal(summary.spans['eot-to-brain'].n, 12);
+    assert.equal(summary.spans['say-to-audio'].n, 10);
+
+    assert.match(formatSessionLatency(summary), /^\[luvani:session-latency\] turns=12 first-audio=10 no-first-audio=2 /);
+    assert.match(formatSessionLatency(summary), / speech-to-audio-n=10 speech-to-audio-p50=1100ms speech-to-audio-p95=1600ms /);
+  });
+
+  test('a span whose end comes before its start is dropped, not counted as zero', () => {
+    const summary = summarizeSessionLatency([{ speechEnd: 500, turnEnd: 400, firstAudio: 300 }]);
+    assert.deepEqual(summary.spans['speech-to-audio'], { n: 0, p50Ms: null, p95Ms: null });
+    assert.match(formatSessionLatency(summary), / speech-to-audio-n=0 eot-to-audio-n=0 /);
+  });
+
+  test('an empty session, or one where first audio is not measured, says so', () => {
+    assert.match(formatSessionLatency(summarizeSessionLatency([])), /turns=0 first-audio=0 no-first-audio=0 /);
+    const unmeasured = formatSessionLatency(summarizeSessionLatency([]), { firstAudioMeasured: false });
+    assert.match(unmeasured, / audio-timing=unmeasured$/);
+    const keys = unmeasured.split(' ').slice(1).map(part => part.split('=')[0]);
+    assert.equal(new Set(keys).size, keys.length, 'no key appears twice in the line');
   });
 });

@@ -625,8 +625,10 @@ export default defineAgent({
 
       // The learner falling silent is this turn's end of utterance, the moment
       // every later stage is measured against.
+      // The VAD declares that end only after its silence window, so the last
+      // voiced audio was that window earlier (F1334).
       if (ev.oldState === 'speaking' && ev.newState === 'listening') {
-        sceneTiming.speechEnded(performance.now());
+        sceneTiming.speechEnded(performance.now(), (ctx.proc.userData.vad as silero.VAD | undefined)?.minSilenceDuration ?? 0);
       }
     });
 
@@ -637,6 +639,7 @@ export default defineAgent({
         console.log(sceneTiming.close());
         for (const line of inputTiming?.close() ?? []) console.log(line);
         if (process.env.LUVANI_REPLY_FIRST_FRAME_TIMING === '1') console.log(sceneTiming.audioFormat());
+        console.log(sceneTiming.sessionLatency(process.env.LUVANI_REPLY_FIRST_FRAME_TIMING === '1'));
       }
       // Cost visibility per session: hits are free lines, misses were billed.
       if (voiceTts) console.log(`[luvani] voice cache: ${voiceTts.hits} replayed free, ${voiceTts.misses} synthesized live`);

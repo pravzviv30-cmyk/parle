@@ -1080,6 +1080,95 @@ first-frame callback carrying the returned speech handle ID. The summary therefo
 states `first-audio=unmeasured phone-audible=unmeasured`. Actual correlated first
 frames and phone audible p50/p95 require live/native proof.
 
+### Session latency line (F1334)
+
+When the room disconnects, a conversation also logs one
+`[luvani:session-latency]` line over the same eligible spoken scene turns (last
+128). Each turn keeps its own absolute stage times (`TurnStageTimes` in
+`timing.ts`, read per turn through the record's `stages()`):
+
+- **speech end**: the learner's last voiced audio. The worker sees the user state
+  go `speaking` to `listening`, which SDK 1.9 emits from the VAD's end-of-speech
+  event, after Silero's silence window (`minSilenceDuration`, 550 ms by default).
+  The worker subtracts that window, which is how the SDK computes its own speech
+  end; the remaining error is one VAD window plus inference, tens of ms. The
+  existing `[luvani:scene-latency]` and `[luvani:scene-first-frame]` lines keep
+  the uncorrected VAD event as their boundary. `eou_metrics`, which carries the
+  SDK's exact time, is never emitted here, because the completed-turn hook always
+  ends in `StopResponse`.
+- **end of turn**: the completed-turn hook ran (the framework committed the turn);
+- then `brainSent`, `brainParsed`, `sayCalled`, and **first audio**, the first
+  TTS frame of this turn's own reply (only with `LUVANI_REPLY_FIRST_FRAME_TIMING=1`).
+
+The line gives `turns`, `first-audio` and `no-first-audio`, then n, p50 and p95
+(nearest rank) for `speech-to-audio`, `eot-to-audio`, `speech-to-eot` (the
+turn-end wait), `eot-to-brain`, `brain`, `brain-to-say` and `say-to-audio`:
+
+```
+[luvani:session-latency] turns=12 first-audio=10 no-first-audio=2 speech-to-audio-n=10 speech-to-audio-p50=3020ms speech-to-audio-p95=4710ms eot-to-audio-n=10 eot-to-audio-p50=1680ms eot-to-audio-p95=3410ms speech-to-eot-n=12 speech-to-eot-p50=1290ms speech-to-eot-p95=1610ms ...
+```
+
+A turn with no first audio (a failed brain turn whose recovery line is not a
+data point, a cancelled reply, a reply interrupted before its first frame) is
+counted once in `no-first-audio` and left out of every span that ends at first
+audio; it still counts for the stages it reached. A span with a missing,
+non-finite or backwards endpoint, or longer than 15 minutes, is left out of that
+span rather than printed as zero. With first-frame timing off the line ends in
+`audio-timing=unmeasured`. Opening, rescue and bridge lines are not learner
+turns and never enter it. A tap-to-send turn's `speech-to-eot` includes the wait
+for the tap. Phone playout is still not in it.
+
+### Eval capture (dev only, F1335)
+
+`services/tutor-agent/src/evalCapture.ts` writes one JSON line per learner turn
+in a conversation, so a founder test session can be replayed through the
+accuracy bench. It is off unless `LUVANI_EVAL_CAPTURE_DIR` is set.
+
+- **What a line holds:** `sessionId` (the signed session id, which also names
+  the file `<dir>/<sessionId>.jsonl`), the learner turn number, `kind`
+  (`conversation`), `sceneId` (the mission id, or null for a free scene), `cefr`
+  and the rung the turn was answered at, `input` (`spoken` or `typed`), `heard`
+  (the recogniser's words before repair), `transcript` (the words the brain was
+  given), `sttConfidence` (one value per final segment, null where Deepgram gave
+  none), the brain's `findings` (kind, quote, better, weight, and `shown`:
+  `inline` or `recap`, as the engine decided), the turn `quality`, the turn's
+  `stages` from the reply timing record above, and an empty `verdicts` list for
+  Phase 1.
+- **What it never holds:** audio, the account id, email or name. Scripted
+  `LuvaniTutor` lessons are not captured.
+- **What it can still identify:** `heard` and `transcript` are the learner's own
+  words, which may name people, places or other personal details. The session
+  id is pseudonymous but can be linked to an account through the session claim.
+- **Stage times** are absolute `performance.now()` values. A record is written
+  when the reply is dispatched, before its first audio, so `firstAudio` is
+  absent unless the reply had already started from streamed fields. Typed turns
+  have no stages.
+- **Confidence carry-over:** segments the SDK dropped while the tutor spoke over
+  the learner cannot be told apart, so they land in the next spoken turn's
+  `sttConfidence`.
+- **Files:** an unsigned local session (the all-zero id) gets a random suffix per
+  conversation, so sessions never share a file. Leaving the room waits up to a
+  second for the last lines to be written.
+- **Refusals:** it captures nothing, and logs one `[luvani:eval-capture]
+  refused` line, when `NODE_ENV` is `production`, when
+  `LUVANI_LOCAL_DEVELOPMENT` is not `1` (the deployed entrypoint refuses to
+  start with that flag), or when the dir (links followed, and case-insensitive on
+  macOS) is inside this checkout or the main checkout it shares git with. The dir is created `0700`
+  and each file `0600`.
+- **Best effort:** writes are async, in order, and a failed write logs once and
+  never touches the session.
+
+Capture is local-only and for the founder only. On a local agent with
+`LUVANI_LOCAL_DEVELOPMENT=1`, set it in `services/tutor-agent/.env` to a folder
+outside every checkout, as an absolute path, for example
+`LUVANI_EVAL_CAPTURE_DIR=/Users/you/luvani-eval/sessions`. A `~` is not
+expanded, so it resolves inside the checkout and is refused. While it is set it
+records every conversation session on that local agent, with no consent check
+and no retention limit, so use it only for the founder's own test sessions.
+Nothing deletes the files: once the bench run is done, delete the dir by hand
+(`rm -rf /Users/you/luvani-eval/sessions`) and unset the variable. TestFlight
+capture waits for consent UI and policy wording.
+
 On OpenAI a live conversation turn streams (VOICE-003). `TurnSchema` writes
 every field the spoken line depends on first (assessment, coaching, coach line,
 narration, then `sceneReply`, whose `speaker` and `fr` stream before its

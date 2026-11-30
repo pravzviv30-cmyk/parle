@@ -5,6 +5,8 @@ import type { ReadableStream } from 'node:stream/web';
 export class RecognitionConfidence {
   private known = 0;
   private unavailable = 0;
+  /** The last final segment's confidence, or null when it had none (F1335). */
+  last: number | null = null;
 
   observe(event: stt.SpeechEvent | string): string | null {
     if (typeof event === 'string' || event.type !== stt.SpeechEventType.FINAL_TRANSCRIPT) return null;
@@ -13,6 +15,7 @@ export class RecognitionConfidence {
     const value: unknown = event.alternatives?.[0]?.confidence;
     const valid = typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
     if (valid) this.known++; else this.unavailable++;
+    this.last = valid ? value : null;
     return `[luvani:recognition] finalSegments=${this.known + this.unavailable} ` +
       `known=${this.known} unavailable=${this.unavailable} confidence=${valid ? value.toFixed(3) : 'unavailable'}`;
   }
@@ -22,6 +25,7 @@ export class RecognitionConfidence {
 export async function* observeRecognitionConfidence(
   events: ReadableStream<stt.SpeechEvent | string> | AsyncIterable<stt.SpeechEvent | string>,
   log: (line: string) => void = line => console.info(line),
+  onFinal?: (confidence: number | null) => void,
 ): AsyncGenerator<stt.SpeechEvent | string> {
   // Counts belong to this STT stream, and reset on reconnection. Missing values
   // are counted separately and never converted into a zero or a learner grade.
@@ -30,6 +34,7 @@ export async function* observeRecognitionConfidence(
     const line = confidence.observe(event);
     if (line !== null) {
       try { log(line); } catch { /* Operator telemetry must not interrupt STT. */ }
+      try { onFinal?.(confidence.last); } catch { /* Nor may the dev-only eval capture. */ }
     }
     yield event;
   }

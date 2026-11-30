@@ -56,3 +56,6 @@ test('API and tutor refuse unsupported scorers and TTS credentials before accept
   assert.equal(run(role,{...fixture(role),LUVANI_SCORING_VENDOR:'speechace',SPEECHACE_API_KEY:'synthetic'}).status,0);
  }
 });
+test('a deployed role refuses the dev-only eval capture directory',()=>{
+ for(const role of ['api','tutor','practice','maintenance']){const r=run(role,{...fixture(role),LUVANI_EVAL_CAPTURE_DIR:'/tmp/luvani-eval'});assert.notEqual(r.status,0);assert.match(r.stderr,/development shortcuts enabled/);}
+});
