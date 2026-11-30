@@ -146,6 +146,12 @@ export interface ConversationState {
   missionId: string | null;
   /** Exact goal observations, separate from movement/forced beat completion. */
   evidencedBeatIds: string[];
+  /**
+   * Beats the attempt cap moved the learner past without evidence (F1341):
+   * walked with help, never achieved. In memory only, not a pack key. Optional
+   * so a state from before it existed reads as none.
+   */
+  helpedBeatIds?: string[];
   learner: LearnerSnapshot;
   ladder: LadderState;
   /** Governs the NEXT learner turn: how much support the tutor offers. */
@@ -843,6 +849,8 @@ export function integrateTurn(
   const namedIndex = beats.findIndex((b) => b.id === turn.scene.beat);
   const namedLater = earned && !state.forceAdvance && fromIndex >= 0 && namedIndex > fromIndex;
   const shouldAdvance = ((turn.scene.beatDone || namedLater) && !reachedForEnglish && !wasRescued) || forceAdvance;
+  const helpedBeatIds = state.forceAdvance && shouldAdvance && state.beatStatus[state.currentBeat] !== 'done' && !evidencedBeatIds.includes(state.currentBeat)
+    ? [...(state.helpedBeatIds ?? []), state.currentBeat] : state.helpedBeatIds;
   if (shouldAdvance) {
     beatStatus[state.currentBeat] = 'done';
     if (namedLater) {
@@ -951,6 +959,7 @@ export function integrateTurn(
     beatStatus,
     currentBeat,
     evidencedBeatIds,
+    ...(helpedBeatIds === undefined ? {} : { helpedBeatIds }),
     attemptsOnBeat,
     forceAdvance,
     lastSupport: turn.support,
@@ -1018,5 +1027,6 @@ export function missionTasksFor(state: ConversationState): MissionTasks | null {
   if (!state.mission || state.missionId === null) return null;
   return readMissionTasks({ missionId: state.missionId, items: state.frame.beats.map(beat => ({
     id: beat.id, goalEn: beat.goalEn, achieved: state.evidencedBeatIds.includes(beat.id),
+    ...(!state.evidencedBeatIds.includes(beat.id) && state.helpedBeatIds?.includes(beat.id) ? { state: 'with-help' } : {}),
   })) });
 }

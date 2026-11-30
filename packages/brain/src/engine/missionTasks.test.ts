@@ -206,3 +206,47 @@ test('a learner whose attempts ran out and then answers well still moves on one 
   assert.equal(next.currentBeat, sayWhere, 'the cap withholds the tick, so it earns no skip either');
   assert.deepEqual(next.evidencedBeatIds, []);
 });
+
+// F1341. A beat the attempt cap moved the learner past was walked with help:
+// recorded under the passport's existing name, never counted as achieved.
+test('a forced advance is recorded as helped, not as achieved', () => {
+  const state = fresh();
+  const forced = integrateTurn({ ...state, forceAdvance: true }, spoke, success(state)).state;
+  assert.notEqual(forced.currentBeat, state.currentBeat, 'the cap moved the scene on');
+  const [first, second] = missionTasksFor(forced)!.items;
+  assert.equal(first!.achieved, false);
+  assert.equal(first!.state, 'with-help');
+  assert.equal(Object.hasOwn(second!, 'state'), false, 'a beat not yet reached carries no state');
+  // An earned beat is achieved, not helped; a beat the model walked past without the cap is neither.
+  const earned = integrateTurn(state, spoke, success(state)).state;
+  assert.equal(Object.hasOwn(missionTasksFor(earned)!.items[0]!, 'state'), false);
+  const walked = integrateTurn(state, spoke, sampleTurn({ scene: { beat: state.currentBeat, beatDone: true, goalMet: false } })).state;
+  assert.notEqual(walked.currentBeat, state.currentBeat);
+  assert.equal(Object.hasOwn(missionTasksFor(walked)!.items[0]!, 'state'), false);
+});
+
+test('a goal the learner met is achieved, never with-help, even when the cap moved them on', () => {
+  const state = fresh();
+  const first = state.frame.beats[0]!.id;
+  // Met on an earlier turn, then the cap rose on the same beat before it advanced.
+  const forced = integrateTurn({ ...state, evidencedBeatIds: [first], forceAdvance: true }, spoke, sampleTurn({ scene: { beat: first, beatDone: false, goalMet: false } })).state;
+  assert.notEqual(forced.currentBeat, first, 'the cap moved the scene on');
+  assert.deepEqual(forced.helpedBeatIds ?? [], [], 'an evidenced beat is not recorded as helped');
+  // And if a state ever carries both, the reader shows achieved.
+  const both: ConversationState = { ...state, evidencedBeatIds: [first], helpedBeatIds: [first] };
+  const item = missionTasksFor(both)!.items[0]!;
+  assert.equal(item.achieved, true);
+  assert.equal(Object.hasOwn(item, 'state'), false);
+});
+
+test('a beat already finished is never recorded as helped, however long the talk goes on', () => {
+  const state = fresh();
+  const done = Object.fromEntries(state.frame.beats.map((b) => [b.id, 'done' as const]));
+  const last = state.frame.beats[state.frame.beats.length - 1]!.id;
+  // Every beat walked past without evidence, the mission over, and the learner still talking until the cap rises.
+  let after: ConversationState = { ...state, beatStatus: done, currentBeat: last, evidencedBeatIds: [], forceAdvance: true };
+  after = integrateTurn(after, spoke, sampleTurn({ scene: { beat: last, beatDone: false, goalMet: false } })).state;
+  after = integrateTurn({ ...after, forceAdvance: true }, spoke, sampleTurn({ scene: { beat: last, beatDone: false, goalMet: false } })).state;
+  assert.deepEqual(after.helpedBeatIds ?? [], [], 'the cap moved nobody past a beat that was already done');
+  assert.equal(Object.hasOwn(missionTasksFor(after)!.items.at(-1)!, 'state'), false);
+});

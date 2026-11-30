@@ -260,3 +260,11 @@ describe('cultural depth', () => {
     assert.ok(ids.indexOf('t4-repeat') < CAFE_LESSON.turns.length / 2, 'the repeat phrase should come early enough to be useful');
   });
 });
+
+test('under strict a line the recogniser ran together is a near miss, never a rejection', () => {
+  const turn = { target: 'un café', accepts: [], options: [] } as unknown as LessonTurn;
+  assert.equal(matchAcceptable(turn, 'uncafé').accepted, true, 'the lenient matcher takes it on the one-slip rule, as today');
+  const strict = matchAcceptable(turn, 'uncafé', { strict: true });
+  assert.equal(strict.accepted, false);
+  assert.equal(strict.via, 'near');
+});

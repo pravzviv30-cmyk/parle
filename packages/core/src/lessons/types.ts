@@ -182,6 +182,31 @@ function contentHits(said: readonly string[], candidate: readonly string[]): { h
 }
 
 /**
+ * The stricter reading (F1342), for rungs 3 and 4 behind `LUVANI_LEVEL_STRICTNESS`:
+ * every word of the line in its order, content words allowing one slip, and the
+ * small words exactly as the line has them, none missing and none added.
+ */
+function inOrder(heard: readonly string[], candidate: readonly string[]): boolean {
+  const small = (list: readonly string[]) => list.filter((w) => FUNCTION_WORDS.has(w)).join(' ');
+  if (small(heard) !== small(candidate)) return false;
+  let at = 0;
+  for (const w of candidate) {
+    const found = heard.slice(at).findIndex((s) => (FUNCTION_WORDS.has(w) ? s === w : sameWord(s, w)));
+    if (found < 0) return false;
+    at += found + 1;
+  }
+  return true;
+}
+
+export interface MatchOptions {
+  /**
+   * Require the small words and word order (F1342). A line that fails only this
+   * is a near miss, never a rejection, because small words are what STT loses first.
+   */
+  strict?: boolean;
+}
+
+/**
  * Did the learner produce this turn's line?
  *
  * Four routes, tried in order, each one looser than the last. The order matters:
@@ -196,7 +221,7 @@ function contentHits(said: readonly string[], candidate: readonly string[]): { h
  * slip are forgiven; a different sentence is not, and the extra-word allowance is
  * what keeps containment from accepting anything that happens to contain a word.
  */
-export function matchAcceptable(turn: LessonTurn, spoken: string): AcceptanceMatch {
+export function matchAcceptable(turn: LessonTurn, spoken: string, options: MatchOptions = {}): AcceptanceMatch {
   const said = words(spoken);
   if (said.length === 0) return { accepted: false, via: 'none' };
 
@@ -214,7 +239,9 @@ export function matchAcceptable(turn: LessonTurn, spoken: string): AcceptanceMat
     const target = candidate.join(' ');
 
     if (heard.join(' ') === target) return { accepted: true, via: 'filler' };
-    if (sameWord(heard.join(' '), target)) return { accepted: true, via: 'typo' };
+    const strictMiss = options.strict === true && !inOrder(heard, candidate);
+    const typo = sameWord(heard.join(' '), target);
+    if (typo && !strictMiss) return { accepted: true, via: 'typo' };
 
     const { hits, wanted } = contentHits(heard, candidate);
     // An added "ne" or "pas" fits the allowance and says the opposite of the line.
@@ -223,9 +250,10 @@ export function matchAcceptable(turn: LessonTurn, spoken: string): AcceptanceMat
     // Not "plus", which can mean more.
     const negative = candidate.some((w) => negationWords.has(w) || w === 'rien');
     const negated = !negative && heard.some((w) => negationWords.has(w) && !candidate.includes(w));
-    if (hits === wanted && !negated && contentWords(heard).length <= wanted + EXTRA_WORD_ALLOWANCE) {
-      return { accepted: true, via: 'content' };
-    }
+    const content = hits === wanted && !negated && contentWords(heard).length <= wanted + EXTRA_WORD_ALLOWANCE;
+    if (content && !strictMiss) return { accepted: true, via: 'content' };
+    // Only the new requirement failed: the line, short of its small words or order.
+    if (typo || content) best = 1;
     // The opposite sentence (an added ne, pas or jamais) is not a near miss of the
     // line. A stray "non" is often a self-correction, so it still can be.
     if (wanted > 0 && !(negated && heard.some((w) => (w === 'ne' || w === 'pas' || w === 'jamais') && !candidate.includes(w)))) best = Math.max(best, hits / wanted);

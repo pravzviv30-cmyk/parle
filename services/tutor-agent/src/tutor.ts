@@ -248,7 +248,7 @@ export class LuvaniTutor extends voice.Agent {
   /** Scene turns the learner answered at all (any spoken or typed line). */
   private readonly sceneAnsweredIds = new Set<string>();
 
-  constructor(lesson: Lesson, startRung?: Rung, options: { voiceless?: boolean; persona?: TutorPersona; scoringRequest?: typeof fetch; scorer?: typeof scoreUtterance; clipSink?: ClipSink; datasetConsent?: boolean; thinkingTime?: ThinkingTimeSink; scriptOnly?: boolean; scene?: boolean; exit?: SessionExit } = {}) {
+  constructor(lesson: Lesson, startRung?: Rung, options: { voiceless?: boolean; persona?: TutorPersona; scoringRequest?: typeof fetch; scorer?: typeof scoreUtterance; clipSink?: ClipSink; datasetConsent?: boolean; thinkingTime?: ThinkingTimeSink; scriptOnly?: boolean; scene?: boolean; exit?: SessionExit; levelStrictness?: boolean } = {}) {
     const state = createSession(lesson, startRung);
     const prompt = currentPrompt(lesson, state);
     super({ instructions: buildPrompt(lesson, prompt.turn, prompt.directive, options.persona) });
@@ -265,8 +265,11 @@ export class LuvaniTutor extends voice.Agent {
     this.scriptOnly = options.scriptOnly === true || options.scene === true;
     this.scene = options.scene === true;
     this.exit = options.exit;
+    this.levelStrictness = options.levelStrictness === true;
   }
   private readonly exit: SessionExit | undefined;
+  /** LUVANI_LEVEL_STRICTNESS, read in agent.ts: rungs 3 and 4 keep small words and order (F1342). */
+  private readonly levelStrictness: boolean;
 
   /** Scene turn ids answered acceptably so far, in scene order. */
   get sceneTurns(): GuestSceneTurnId[] {
@@ -883,7 +886,7 @@ export class LuvaniTutor extends voice.Agent {
     // Everything else arrived from their mouth, their keyboard or their thumb,
     // and that difference is exactly what billing keys off in `finish()`.
     const answered = currentPrompt(this.lesson, this.state).turn.id;
-    const { state, feedback } = submitTurn(this.lesson, this.state, input);
+    const { state, feedback } = submitTurn(this.lesson, this.state, input, { levelStrictness: this.levelStrictness });
     // THE SCENE RULE (scene path only; the core ladder is untouched for lessons):
     // silence never moves a guest scene on. The first rescue on a turn models
     // the line as usual; a rescue that would advance the turn is dropped, so

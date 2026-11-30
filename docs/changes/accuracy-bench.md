@@ -57,9 +57,18 @@ terra judge accepts. It is advisory: the judge and the verifier share a model.
 ## Matcher ceiling in the gate (F1333)
 
 `matcher.test.ts` runs core's `matchAcceptable` (acceptable = [target]) on every line's
-`said` text. Today it accepts 17 of the 35 wrong lines and rejects none of the 17
-controls (control, control-colloquial, control-english-mix). 17 is pinned as a ceiling;
-Phase 2 lowers it.
+`said` text, once lenient (rungs 1 and 2) and once with `{ strict: true }` (rungs 3 and 4,
+which require the small words and word order). Lenient accepts 17 of the 35 wrong lines;
+strict accepts 2 (v02 via typo, e04 via content). Both accept all 17 controls outright
+(control, control-colloquial, control-english-mix); under strict a control that came back
+`near` would hold the learner's rung, so it counts as a false reject. Both counts are pinned as ceilings
+(17 lenient, 2 strict) and may not rise (F1333, F1342).
+
+**Phase 2 manual bars (2026-11-30, Amendment 1).**
+- **Strict over recogniser transcripts.** The saved control transcripts were run through both matchers: the baseline's five recognisers and the streaming rerun's three. No control that the lenient matcher accepts or near-misses becomes `none` under strict, 0 in all eight sets. That holds by construction: a strict-only miss sets the near score (`packages/core/src/lessons/types.ts:256`).
+  - **The cost** is correct lines that drop from accepted to near, which grade partial and hold the rung. Over Flux that was 2 of 17 in both runs (c03, x01). Other recognisers had 0 to 2.
+  - **Watch it** once `LUVANI_LEVEL_STRICTNESS` is on over real speech: correct but elaborated or stuttered answers at rungs 3 and 4 go partial.
+- **Brain at A2 and above** (at least 68 of 84 wrong lines flagged on exact words, over three runs). Not rerun: phase 2 changed no brain judging. F1340 is not built (the founder chose Balanced at every level), and the `conversation.ts` change only records with-help. The baseline of 26 of 28 in both runs stands.
 
 ## Data boundary
 

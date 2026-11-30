@@ -381,7 +381,7 @@ export default defineAgent({
         })
       : scene
         ? new LuvaniTutor(lesson, undefined, { voiceless, persona, scriptOnly: true, scene: true, exit })
-        : new LuvaniTutor(lesson, startRung, { voiceless, persona, thinkingTime: thinking, exit, ...(paid ? { scoringRequest: paid.transport } : {}) });
+        : new LuvaniTutor(lesson, startRung, { voiceless, persona, thinkingTime: thinking, exit, levelStrictness: process.env.LUVANI_LEVEL_STRICTNESS === '1', ...(paid ? { scoringRequest: paid.transport } : {}) });
     tutor.learnerId = participant.identity;
     tutor.sessionId = meta.sessionId;
     if (lifecycle) tutor.attachLifecycle(lifecycle);

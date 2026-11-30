@@ -1398,3 +1398,30 @@ describe('a lesson hook that throws (F982)', () => {
     assert.equal(calls.said.length, 1);
   });
 });
+
+// F1342. The flag is read at the worker edge and reaches the lesson as a constructor option.
+describe('level strictness (F1342)', () => {
+  test('the voice lesson uses the rung 3 and 4 matcher only when LUVANI_LEVEL_STRICTNESS is on', async () => {
+    const lastFeedback = async (levelStrictness: boolean | undefined) => {
+      const tutor = new LuvaniTutor(CAFE_LESSON, RUNGS.PROMPTED, levelStrictness === undefined ? {} : { levelStrictness });
+      Object.defineProperty(tutor, 'session', { value: stubSession().session, configurable: true });
+      const published: ServerMessage[] = [];
+      tutor.attach((m) => { published.push(m); });
+      for (const line of ['Bonjour', "café, s'il vous plaît"]) {
+        await tutor.onUserTurnCompleted({} as never, heard(line)).catch(() => {});
+        await tutor.settled();
+      }
+      const feedback = published.filter((m) => m.t === 'feedback').at(-1);
+      assert.ok(feedback && feedback.t === 'feedback');
+      return { ...feedback.feedback, rung: tutor.sessionState.ladder.rung };
+    };
+    const strict = await lastFeedback(true);
+    assert.equal(strict.wordsCorrect, false, 'a dropped article at rung 3 is not accepted when the flag is on');
+    assert.equal(strict.quality, 'partial', 'it is a near miss, never a rejection');
+    assert.equal(strict.rung, RUNGS.PROMPTED, 'and the rung is held');
+    for (const off of [false, undefined]) assert.equal((await lastFeedback(off)).wordsCorrect, true, "flag off is today's matcher");
+
+    const agent = readFileSync(fileURLToPath(new URL('./agent.ts', import.meta.url)), 'utf8');
+    assert.match(agent, /new LuvaniTutor\(lesson, startRung, \{[^}]*levelStrictness: process\.env\.LUVANI_LEVEL_STRICTNESS === '1'/, 'the worker passes the flag to the lesson, and only 1 turns it on');
+  });
+});
