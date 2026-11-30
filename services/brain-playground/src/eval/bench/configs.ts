@@ -10,9 +10,33 @@
 
 import { ANALYST_TIER_MODEL, openAiEffortFor, openAiModelFor, resolveRouting, type BrainRouting, type LlmUsage } from '@luvani/brain';
 
+import type { SttProvider } from './stt.ts';
+
 export type BrainConfigId = 'live' | 'luna-low' | 'talker+verifier';
 export const BRAIN_CONFIGS: readonly BrainConfigId[] = ['live', 'luna-low', 'talker+verifier'];
-export type BrainSource = 'oracle' | 'flux';
+export type BrainSource = 'oracle' | SttProvider;
+
+/** Which transcripts feed the brain: `oracle` (the said line) and any provider that ran. Default oracle and flux. */
+export function brainSources(arg: string | undefined, providers: readonly SttProvider[]): BrainSource[] {
+  if (arg === undefined) return ['oracle', 'flux'];
+  return arg.split(',').map((s) => s.trim()).map((s) => {
+    if (s !== 'oracle' && !(providers as readonly string[]).includes(s)) throw new Error(`--brain-sources: "${s}" is not oracle or a provider that ran (${providers.join(', ')})`);
+    return s as BrainSource;
+  });
+}
+
+/** The text each source gives the brain for one line. A provider with no saved text (missing or errored) is left out. */
+export function brainTexts(said: string, stt: Partial<Record<SttProvider, { text: string } | { error: string }>>, sources: readonly BrainSource[]): Partial<Record<BrainSource, string>> {
+  const texts: Partial<Record<BrainSource, string>> = {};
+  for (const s of sources) {
+    if (s === 'oracle') texts.oracle = said;
+    else {
+      const entry = stt[s];
+      if (entry && 'text' in entry) texts[s] = entry.text;
+    }
+  }
+  return texts;
+}
 
 export interface Finding { kind: string; quote: string; better: string; weight: string; onError: boolean; surface: 'inline' | 'recap' }
 export interface BrainResult { quality: string; reply: string; findings: Finding[]; flagged: boolean; error?: string; withheld?: number }
@@ -86,7 +110,7 @@ const pct = (n: number, d: number) => (d === 0 ? 'n/a' : `${Math.round((100 * n)
  * The configuration section of report.md. `judged` is the advisory terra
  * judge's verdict on a (learner line, better) pair, undefined when it has none.
  */
-export function configSection(metas: readonly ConfigMeta[], lines: readonly ConfigLine[], judged: (learner: string, better: string) => boolean | undefined): string[] {
+export function configSection(metas: readonly ConfigMeta[], lines: readonly ConfigLine[], judged: (learner: string, better: string) => boolean | undefined, sources: readonly BrainSource[] = ['oracle', 'flux']): string[] {
   const live = metas.find((m) => m.id === 'live');
   const out = ['## Brain configurations', ''];
   for (const meta of metas) out.push(`- **${meta.id}**: ${answeredBy(meta)}.`);
@@ -94,13 +118,13 @@ export function configSection(metas: readonly ConfigMeta[], lines: readonly Conf
     '',
     'Correction precision is advisory: the judge is gpt-5.6-terra, the same model family as the verifier, so it may agree with it more than a French speaker would.',
     '',
-    '| config | answered by | source | error flagged | false flag on controls | inline | recap | withheld | correction precision (advisory) | $/line (both sources) | added $/line vs live | call errors |',
+    '| config | answered by | source | error flagged | false flag on controls | inline | recap | withheld | correction precision (advisory) | $/line (all sources) | added $/line vs live | call errors |',
     '|---|---|---|---|---|---|---|---|---|---|---|---|',
   );
   for (const meta of metas) {
     const perLine = lines.length === 0 ? 0 : meta.usd / lines.length;
     const added = live && lines.length > 0 ? (meta.usd - live.usd) / lines.length : 0;
-    for (const source of ['oracle', 'flux'] as const) {
+    for (const source of sources) {
       const all = lines.map((l) => ({ l, b: l.brain[meta.id]?.[source] })).filter((x) => x.b !== undefined);
       if (all.length === 0) continue;
       const runs = all.filter((x) => !x.b!.error);

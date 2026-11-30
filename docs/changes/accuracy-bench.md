@@ -15,7 +15,13 @@ npm run bench:run -- --dir ~/Developer/StartUps/luvani-bench/recordings \
   --env ~/Developer/StartUps/Luvani/services/tutor-agent/.env \
   [--only c01,g01] [--providers flux,nova3-fr,nova3-fr-stream,nova3-multi,gpt4o,scribe,scribe-stream] \
   [--configs live,luna-low,talker+verifier]
+npm run bench:run -- --dir <out dir> --env <file> --from-results <results.json> --brain-sources flux,scribe-stream
 ```
+
+`--from-results <file>` reruns the brain configurations over a previous run's saved
+transcripts, with no audio and no STT calls (use a different `--dir` from the file's own).
+`--brain-sources` (default `oracle,flux`) picks which transcripts feed the brain: `oracle`
+or any provider in the saved run.
 
 `tutor-agent/.env` holds the Deepgram, OpenAI and ElevenLabs keys. A provider whose key
 is missing is skipped. `OPENAI_LIVE_MODEL` and `BRAIN_EFFORT` are honoured, so the same
@@ -163,7 +169,7 @@ the same numbers in both reruns.
 - **Where Scribe's gain lands:** all of it is on correct lines (0.306 against 0.528). On
   lines with a mistake it is no better than Flux. Correct lines are where the tutor
   wrongly corrected the founder (65% over Flux), so Scribe may cut false corrections. The
-  bench has not measured the brain over Scribe's transcripts yet.
+  next section measures the brain over Scribe's transcripts: it does not cut them.
 - **Brain run to run:** over the exact words, live false-flagged 3 of 17 controls here
   and 1 of 17 in the baseline. Over Flux it flagged 46% of wrong lines and false-flagged
   53% of controls, against 49% and 65% in the baseline. A few lines of difference is
@@ -175,3 +181,42 @@ founder's yes, run a live trial behind `LUVANI_STT_PROVIDER`. Scribe has no end-
 model like Flux's, so the trial must also check turn-taking and latency. The recordings
 were deleted after this rerun, as the founder asked. Phase 3's keyterm check will need new
 recordings.
+
+## Brain over Scribe realtime (2026-11-30)
+
+The three brain configurations over the streaming rerun's saved Flux and `scribe-stream`
+transcripts (`--from-results`, no audio). Run twice, because the brain varies run to run.
+Cost: LLM ~$0.85 for both runs, no STT.
+
+| config | source | error flagged (run 1, run 2) | false flag on controls | inline | recap | withheld | correction precision (advisory) |
+|---|---|---|---|---|---|---|---|
+| live | flux | 18/35, 16/35 | 11/17, 10/17 | 18, 21 | 25, 27 | 0, 0 | 42%, 25% |
+| live | scribe-stream | 17/35, 16/35 | 11/17, 10/17 | 18, 16 | 19, 20 | 0, 0 | 32%, 39% |
+| luna-low | flux | 16/35, 17/35 | 10/17, 9/17 | 8, 10 | 28, 24 | 0, 0 | 47%, 35% |
+| luna-low | scribe-stream | 13/35, 15/35 | 8/17, 8/17 | 8, 8 | 16, 18 | 0, 0 | 38%, 42% |
+| talker+verifier | flux | 10/35, 9/35 | 6/17, 6/17 | 6, 9 | 17, 19 | 20, 20 | 52%, 25% |
+| talker+verifier | scribe-stream | 14/35, 11/35 | 6/17, 5/17 | 10, 8 | 14, 13 | 13, 15 | 42%, 43% |
+
+- **No real change.** Over Scribe, live flags the same share of mistakes (33 of 70 against
+  34 of 70 over both runs) and false-flags exactly as many correct lines (21 of 34 both
+  ways). luna-low catches a few fewer and talker+verifier a few more, which at 35 lines is noise.
+- **Why Scribe's cleaner transcripts do not help.** On correct lines it hears fully, the
+  false correction goes away (c02, c08). On lines it half hears, it writes fluent but
+  wrong French ("J'avais 11 ans", "je lui ai parlé en soi"), and the brain corrects that
+  instead (c04, c14). The false flags move to other lines rather than going away.
+- **Scribe hides some mistakes.** It turns "un baguette" into "une baguette" (g01) and "je
+  habite" into "j'habite" (e04), so the brain cannot flag them. Over Flux, live caught both
+  in both runs.
+- **Fewer corrections shown.** Over Scribe, live shows about a fifth fewer corrections (73
+  against 91 over both runs), mostly from the recap. Precision moves both ways between
+  runs, so it shows no clear gain.
+- **Confidence (saved data, no new calls).** Flux's word confidence barely separates
+  misheard lines from clean ones (mean 0.885 against 0.942, ranges overlapping), and Scribe
+  realtime reports none. Nova-3 fr streaming separates them better (0.757 against 0.885).
+
+**Recommendation (no change made):** keep Flux. A live Scribe trial is not worth it for
+accuracy: the tutor grades no better over Scribe, it hides some mistakes Flux keeps, and
+it would give up Flux's end-of-turn model. The gap is still hearing (94% of mistakes
+flagged over the exact words, about half over either recogniser), but a different
+recogniser does not close it. Holding back corrections on lines the tutor may have
+misheard (phase 1 and 2) is the likelier lever.
