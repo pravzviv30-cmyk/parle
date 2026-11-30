@@ -32,6 +32,10 @@ the bench runs the ones it finds.
 - **`--repeat n`** (needs `--from-results`) runs the brain n times. The "Done-when bars"
   section pools every run: exact-words and Flux rows, the ask-again tone check (must be 0),
   and the R3 floor over Flux words (saved with their confidence since F1349).
+- **The ask-again tone check counts what the learner hears.** As in `gateTurn` (F1359), an
+  ask-again reply that fails `asksToRepeat` (one pattern, exported from `correctionGate.ts`)
+  is stored as the carry-on line. The section adds `Model replies replaced by the code
+  backstop: n of N`, so the prompt's own rate stays visible.
 - **Precision** is scored in code first: a finding on the line's error span is right when
   its better contains the authored fix. Everything else comes from `--labels`, a JSON list
   of `{ "id", "quote", "better", "label" }` with label `right`, `wrong` or `pointless`.

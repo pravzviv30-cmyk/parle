@@ -23,7 +23,7 @@ import { voice, type llm, type stt } from '@livekit/agents';
 import type { AudioFrame } from '@livekit/rtc-node';
 import { ReadableStream } from 'node:stream/web';
 import { observeRecognitionConfidence, type RecognizedWord } from './recognitionConfidence.ts';
-import { gateCorrections, type WithheldFinding } from './correctionGate.ts';
+import { asksToRepeat, gateCorrections, type WithheldFinding } from './correctionGate.ts';
 import { LearnerCaptions, learnerCaptionsEnabled, observeLearnerCaptions, type SplitHeard } from './learnerCaptions.ts';
 import { UtteranceTap, audioScoringEnabled, observeEvents, observeFrames } from './utterance.ts';
 import { LiveScoring, nearHardLimit, saidTheLine } from './liveScoring.ts';
@@ -3283,7 +3283,11 @@ export class LuvaniConversation extends voice.Agent {
     const asked = this.askedAgainOn?.frame === this.state.frame && this.askedAgainOn.beat === this.state.currentBeat;
     const gate = gateCorrections(input.type === 'spoke' ? input.text : '', turn.coach, asked);
     const blocked = gate.askAgain || gate.rescue;
-    return { gate, turn: { ...turn, coach: gate.coach, ...(blocked ? { assessment: { ...turn.assessment, taskAchieved: false } } : {}) } };
+    // F1359: an ask-again never asks for a repeat or remarks on the pace; the authored carry-on line stands in.
+    const toneFails = blocked && asksToRepeat(`${turn.sceneReply.fr} ${turn.sceneReply.en}`);
+    if (toneFails) console.info(`[luvani:conduct] ask-again-tone session=${this.sessionId.slice(0, 8)}`);
+    const sceneReply = toneFails ? { ...turn.sceneReply, fr: CONVO_LINES.carryOn.fr, frWritten: null, en: CONVO_LINES.carryOn.en } : turn.sceneReply;
+    return { gate, turn: { ...turn, coach: gate.coach, sceneReply, ...(blocked ? { assessment: { ...turn.assessment, taskAchieved: false } } : {}) } };
   }
 
   /** One dev-only eval record (F1335). Reads what was decided and shown; decides nothing. */
@@ -3365,6 +3369,9 @@ export class LuvaniConversation extends voice.Agent {
     // without the French hand-back, which rides an inline coach item. Let the
     // full turn speak it; the head start is lost only on those turns.
     if (fields.coach === undefined && input.type === 'spoke' && fields.assessment.language === 'english') return null;
+    // F1359: reply-first cannot know yet whether the turn is an ask-again, so a reply that
+    // might fail its tone waits for the full turn, which replaces it if it is one.
+    if (this.correctionGate && asksToRepeat(fields.sceneReply.fr)) return null;
     const provisional: TutorTurn = {
       ...fields,
       // Reply-first turns have not streamed their coach when the reply closes.

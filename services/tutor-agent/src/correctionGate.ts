@@ -49,3 +49,8 @@ export function gateCorrections(
   }
   return { coach: kept, withheld, askAgain: blocked && !askedAgainThisBeat, rescue: blocked && askedAgainThisBeat };
 }
+
+/** The tutor owns the miss: an ask-again never asks for a repeat, volume or pace, nor remarks on the pace. */
+export function asksToRepeat(reply: string): boolean {
+  return /r[ée]p[ée]t|\bredi[st]|\bredire\b|encore une fois|plus fort|plus lentement|moins vite|lentement|doucement|tranquille|\barticul|plus clairement|prends? ton temps|prenez votre temps|\brepeat|say (that|it) again|louder|speak up|slow(ly)? down|more clearly|take your time|\bpace\b/i.test(reply);
+}

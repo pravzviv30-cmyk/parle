@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { ZERO_USAGE, type CoachItem } from '@luvani/brain';
 
-import { BRAIN_CONFIGS, asksToRepeat, barsSection, brainSources, brainTexts, configMetas, configRoutes, configSection, countsAsFlagged, errorClass, labelMap, scoreFinding, shownFindings, verifyFindings, type BarLine, type BrainResult, type ConfigLine, type ConfigMeta, type Finding, type Gate, type Label } from './configs.ts';
+import { BRAIN_CONFIGS, asksToRepeat, barsSection, brainSources, brainTexts, configMetas, configRoutes, configSection, countsAsFlagged, errorClass, labelMap, replyHeard, scoreFinding, shownFindings, verifyFindings, type BarLine, type BrainResult, type ConfigLine, type ConfigMeta, type Finding, type Gate, type Label } from './configs.ts';
 
 const fix = (better: string, onError = true): Finding => ({ kind: 'grammar', quote: 'un baguette', better, weight: 'major', onError, surface: 'inline' });
 const turn = (findings: Finding[]): BrainResult => ({ quality: 'ok', reply: 'Voilà.', findings, flagged: findings.some((f) => f.onError) });
@@ -179,6 +179,23 @@ test('ask-again replies that ask for a repeat, more volume or a slower pace, or 
   const text = barsSection(lines, ['gate'], new Map(), () => undefined).out.join('\n');
   assert.match(text, /Ask-again replies that ask for a repeat, volume or pace \(must be 0\): 1 of 2/);
   assert.match(text, /- NO c15 flux: On reprend tranquillement\./);
+});
+
+test('an ask-again reply that fails the tone is replaced by the carry-on line, and the report counts the replacements', () => {
+  const failing = { fr: 'Bonjour ! On reprend tranquillement. Tu peux me dire bonjour ?', en: 'Hello! Let us go over it gently.' };
+  assert.deepEqual(replyHeard(failing, true), { reply: "On continue. Vas-y, je t'écoute.", toneReplaced: true });
+  assert.deepEqual(replyHeard(failing, false), { reply: failing.fr });
+  assert.deepEqual(replyHeard({ fr: 'Tu as quel âge ?', en: 'How old are you?' }, true), { reply: 'Tu as quel âge ?' });
+  assert.deepEqual(replyHeard({ fr: 'Tu as quel âge ?', en: 'Take your time.' }, true).toneReplaced, true);
+
+  const ask = { ...turn([]), askAgain: true };
+  const lines = [
+    bar({ id: 'e03', brain: { gate: { flux: { ...ask, ...replyHeard(failing, true) } } } }),
+    bar({ id: 'c04', brain: { gate: { flux: { ...ask, reply: 'Tu as quel âge ?' } } } }),
+  ];
+  const text = barsSection(lines, ['gate'], new Map(), () => undefined).out.join('\n');
+  assert.match(text, /Ask-again replies that ask for a repeat, volume or pace \(must be 0\): 0 of 2/);
+  assert.match(text, /Model replies replaced by the code backstop: 1 of 2/);
 });
 
 test('the ask-again tone check does not flag particulier', () => {

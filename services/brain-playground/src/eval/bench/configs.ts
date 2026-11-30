@@ -12,6 +12,9 @@
 
 import { ANALYST_TIER_MODEL, openAiEffortFor, openAiModelFor, resolveRouting, splitCoach, type BrainRouting, type CoachItem, type LlmUsage } from '@luvani/brain';
 
+import { CONVO_LINES } from '@luvani/tutor-agent/src/authoredSpeech.ts';
+import { asksToRepeat } from '@luvani/tutor-agent/src/correctionGate.ts';
+
 import { containsWords, normalise, overlapsSpan, quoteConfidence, r3Floor, type SpanOutcome } from './metrics.ts';
 import type { SttProvider } from './stt.ts';
 
@@ -42,7 +45,7 @@ export function brainTexts(said: string, stt: Partial<Record<SttProvider, { text
 }
 
 export interface Finding { kind: string; quote: string; better: string; weight: string; onError: boolean; surface: 'inline' | 'recap' }
-export interface BrainResult { quality: string; reply: string; findings: Finding[]; flagged: boolean; error?: string; withheld?: number; askAgain?: boolean }
+export interface BrainResult { quality: string; reply: string; findings: Finding[]; flagged: boolean; error?: string; withheld?: number; askAgain?: boolean; toneReplaced?: boolean }
 
 /** services/tutor-agent/src/correctionGate.ts's gateCorrections, injected so tests use a fake. */
 export type Gate = (said: string, coach: readonly CoachItem[], askedAgainThisBeat: boolean) => { coach: CoachItem[]; withheld: readonly unknown[]; askAgain: boolean };
@@ -199,9 +202,11 @@ export function countsAsFlagged(line: BarLine, source: BrainSource, b: BrainResu
   return b.flagged;
 }
 
-/** The tutor owns the miss: an ask-again never asks for a repeat, volume or pace, nor remarks on the pace. */
-export function asksToRepeat(reply: string): boolean {
-  return /r[ée]p[ée]t|\bredi[st]|\bredire\b|encore une fois|plus fort|plus lentement|moins vite|lentement|doucement|tranquille|\barticul|plus clairement|prends? ton temps|prenez votre temps|\brepeat|say (that|it) again|louder|speak up|slow(ly)? down|more clearly|take your time|\bpace\b/i.test(reply);
+export { asksToRepeat };
+
+/** F1359, as convo.ts's gateTurn: an ask-again reply that fails the tone is heard as the carry-on line. */
+export function replyHeard(sceneReply: { fr: string; en: string }, askAgain: boolean | undefined): { reply: string; toneReplaced?: true } {
+  return askAgain && asksToRepeat(`${sceneReply.fr} ${sceneReply.en}`) ? { reply: CONVO_LINES.carryOn.fr, toneReplaced: true } : { reply: sceneReply.fr };
 }
 
 export interface Unlabelled { id: string; said: string; quote: string; better: string; terra: 'yes' | 'no' | null }
@@ -276,7 +281,7 @@ export function barsSection(lines: readonly BarLine[], configs: readonly BrainCo
   for (const id of configs) {
     const asked = (['oracle', 'flux'] as const).flatMap((s) => turns(id, s).filter((x) => x.b.askAgain).map((x) => ({ s, ...x })));
     if (asked.length > 0) {
-      out.push('', `### Ask-again tone (${id})`, '', `Ask-again replies that ask for a repeat, volume or pace (must be 0): ${asked.filter((x) => asksToRepeat(x.b.reply)).length} of ${asked.length}`, '');
+      out.push('', `### Ask-again tone (${id})`, '', `Ask-again replies that ask for a repeat, volume or pace (must be 0): ${asked.filter((x) => asksToRepeat(x.b.reply)).length} of ${asked.length}`, `Model replies replaced by the code backstop: ${asked.filter((x) => x.b.toneReplaced).length} of ${asked.length}`, '');
       for (const x of asked) out.push(`- ${asksToRepeat(x.b.reply) ? 'NO' : 'ok'} ${x.l.id} ${x.s}: ${x.b.reply}`);
     }
     const points = turns(id, 'flux').flatMap(({ l, b }) => {

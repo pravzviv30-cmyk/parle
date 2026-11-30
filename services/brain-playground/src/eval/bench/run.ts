@@ -40,7 +40,7 @@ import {
 import { matchAcceptable, type LessonTurn } from '@luvani/core';
 
 import { addUsage, evalCostUsd, ZERO_USAGE } from '../../usage.ts';
-import { BRAIN_CONFIGS, barsSection, brainSources, brainTexts, configMetas, configRoutes, configSection, errorClass, labelMap, shownFindings, verifyFindings, type BrainConfigId, type BrainResult, type BrainSource, type Gate, type LabelEntry } from './configs.ts';
+import { BRAIN_CONFIGS, barsSection, brainSources, brainTexts, configMetas, configRoutes, configSection, errorClass, labelMap, replyHeard, shownFindings, verifyFindings, type BrainConfigId, type BrainResult, type BrainSource, type Gate, type LabelEntry } from './configs.ts';
 import { minWer, normalise, spanOutcome, type SpanOutcome } from './metrics.ts';
 import { insideAny, refuseRepoDir } from './paths.ts';
 import { STT_PROVIDERS, STT_USD_PER_MIN, sttKey, transcribe, type SttProvider, type SttResult } from './stt.ts';
@@ -176,7 +176,7 @@ async function brainTurn(client: OpenAiResponsesBrainClient, bucket: 'live' | 'l
     const { turn, usage } = await client.turn(bucket === 'gate' ? { ...request, system: buildSystemBlocks(undefined, { correctionGate: true }) } : request);
     charge(bucket, usage);
     const shown = shownFindings(turn.coach, text, line.errorSpan, bucket === 'gate' ? gate : undefined);
-    return { quality: assessmentToQuality(turn.assessment, turn.coach), reply: turn.sceneReply.fr, ...shown, flagged: shown.findings.some((f) => f.onError) };
+    return { quality: assessmentToQuality(turn.assessment, turn.coach), ...shown, ...replyHeard(turn.sceneReply, shown.askAgain), flagged: shown.findings.some((f) => f.onError) };
   } catch (error) {
     return { quality: 'error', reply: '', findings: [], flagged: false, error: errorClass(error) };
   }

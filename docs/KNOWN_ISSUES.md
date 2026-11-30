@@ -14700,7 +14700,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P1
 - status: [x]
 - where: packages/brain/src/prompt/system.ts:153
-- note: Live tutor contract, Amendment 1, phase 1, flag `LUVANI_CORRECTION_GATE`. The turn prompt calls textbook-phrasing "THE finding this product exists for", so the brain rewrites correct French into street forms (bench a02: "très bien" to "super"). Behind the flag, the prompt no longer ranks it first, a textbook-phrasing finding shows inline only for a form on an authored list (otherwise, since F1354, the gate withholds it as R4), and the prompt gains one sentence on how to ask again: own the miss, re-ask in a new form, never ask the learner to repeat, slow down or speak up, never remark on the pace. With the flag off the prompt is byte-identical.
+- note: Live tutor contract, Amendment 1, phase 1, flag `LUVANI_CORRECTION_GATE`. The turn prompt calls textbook-phrasing "THE finding this product exists for", so the brain rewrites correct French into street forms (bench a02: "très bien" to "super"). Behind the flag, the prompt no longer ranks it first, a textbook-phrasing finding shows inline only for a form on an authored list (otherwise, since F1354, the gate withholds it as R4), and the prompt gains one sentence on how to ask again: own the miss, re-ask in a new form, never ask the learner to repeat, slow down or speak up, never remark on the pace. With the flag off the prompt is byte-identical. Since F1359 the gated prompt also states that rule in its sceneReply paragraph, and code replaces an ask-again reply that still breaks it with the carry-on line.
 - verified-by: `a textbook-phrasing finding outside the authored list is never shown inline`
 
 ### F1337 — A correction is shown for words the learner did not say
@@ -14777,3 +14777,12 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - where: services/tutor-agent/src/convo.ts:3269
 - note: Follow-up, not this round. A second blocking-error grades poor (rung minus 1), then `applyRescue({ type: 'help' })` applies `help-requested` (rung minus 1, rescues plus 1) and spends the third attempt, so the next reply is a forced advance. Over a misheard correct line that is three rungs in two turns and a with-help beat, and `stats.lastRung` sets where tomorrow opens. The capture tags it recogniser-suspect, as the contract asked; whether the ladder should move twice is for learning-science-engineer.
 - verified-by: `the gate's rescue does not drop a second rung on the same turn`
+
+### F1359 — An ask-again reply can still say "on reprend tranquillement" or tell the learner to take their time
+- severity: P1
+- status: [x]
+- where: services/tutor-agent/src/convo.ts:3281
+- note: Phase 1 bench round 2, gate config over Flux saved transcripts, 3 pooled runs: 2 of 29 ask-again replies fail the tone rule (must be 0). e03 "Bonjour ! On reprend tranquillement. Tu peux me dire bonjour ?" and c07 "Bonjour ! Prenez votre temps pour choisir." The rule is one sentence inside the blocking-error bullet of the gated prompt (packages/brain/src/prompt/system.ts:153) and nothing in code enforces it. Fix: the gated prompt states the rule in the sceneReply paragraph too, and on a turn the gate marked askAgain or rescue a reply that fails `asksToRepeat` is replaced by the existing carry-on line, and is never spoken early.
+- verified-by: `an ask-again reply that asks for a repeat or remarks on the pace is replaced by the carry-on line`
+- verified-by: `a reply that fails the ask-again tone is not spoken early`
+- verified-by: `with the flag on the reply section tells the tutor how to ask again`

@@ -114,6 +114,7 @@ Order of work:
   - The conversation's rescue is the Help hint (`applyRescue({ type: 'help' })`). "Let's take that one together." is the lesson path's line (`packages/core/src/session/session.ts:399`) and is not said in a conversation.
   - The latency bar (end of turn to first audio, p95 within 50 ms) stays open until F1346, the staging latency line, closes.
 - **Founder's answer on F1354 (2026-11-30): "A: withhold off-list notes".** With the gate on, a textbook-phrasing finding not on the authored spoken-form list is withheld as R4, not kept for the recap.
+- **Judge's round 2 (2026-11-30), F1359:** 2 of 29 ask-again replies over Flux still said "on reprend tranquillement" or "prenez votre temps". With the gate on, an askAgain or rescue turn whose reply fails `asksToRepeat` (`correctionGate.ts`, the bench's own pattern) is replaced by the authored carry-on line, and such a reply is never spoken early. The gated prompt states the rule in its sceneReply paragraph too.
 
 ### Phase 2 (replacement): honest strictness. Flag `LUVANI_LEVEL_STRICTNESS`.
 - **Matcher, confirmed.**

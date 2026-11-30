@@ -701,4 +701,12 @@ describe('the correction gate prompt (F1336)', () => {
     assert.match(on.contract, /never remark on the pace/);
     assert.doesNotMatch(on.contract, /—/);
   });
+
+  test('with the flag on the reply section tells the tutor how to ask again', () => {
+    const on = buildSystemBlocks(undefined, { correctionGate: true });
+    const sceneReply = on.contract.split('\n').find((line) => line.startsWith('sceneReply.')) ?? '';
+    assert.match(sceneReply, /When their last reply did not work in the scene, ask your own question again in different words, as if for the first time\./);
+    assert.match(sceneReply, /Do not say you are starting again or going over it, do not tell them to take their time, and do not ask them to repeat, slow down or speak up\./);
+    assert.doesNotMatch(sceneReply, /—/);
+  });
 });

@@ -7147,6 +7147,39 @@ describe('the correction gate (F1337, LUVANI_CORRECTION_GATE)', () => {
     assert.deepEqual(views(built.published).at(-1)!.view.coachNow, []);
   });
 
+  /** Bench e03 (F1359): an ask-again that says it is going over things gently. */
+  const toneFails = { speaker: 'Karim', fr: 'Bonjour ! On reprend tranquillement. Tu peux me dire bonjour ?', frWritten: null, en: 'Hello! Let us go over it gently. Can you say hello to me?' };
+
+  test('an ask-again reply that asks for a repeat or remarks on the pace is replaced by the carry-on line', async (t) => {
+    const run = async (coach: ReturnType<typeof sampleCoachItem>[], sceneReply: typeof reply, correctionGate: boolean) => {
+      const built = await inScene(t, { client: new MockLlmClient({ turns: [sampleTurn({ coach, sceneReply })] }), correctionGate });
+      await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+      await built.convo.settled();
+      return { shown: views(built.published).at(-1)!.view.sceneReply, said: built.said.at(-1) };
+    };
+    const replaced = await run([blocking], toneFails, true);
+    assert.equal(replaced.shown.fr, CONVO_LINES.carryOn.fr);
+    assert.equal(replaced.shown.en, CONVO_LINES.carryOn.en, 'with its English');
+    assert.equal(replaced.said, CONVO_LINES.carryOn.fr, 'the learner hears the carry-on line');
+    assert.equal((await run([blocking], askAgain, true)).shown.fr, askAgain.fr, 'a clean ask-again is untouched');
+    assert.equal((await run([], toneFails, true)).shown.fr, toneFails.fr, 'no blocking-error: scene talk, untouched');
+    assert.ok((await run([blocking], toneFails, false)).shown.fr.endsWith(toneFails.fr), 'gate off: untouched (behind the in-character echo)');
+  });
+
+  test('a reply that fails the ask-again tone is not spoken early', async (t) => {
+    const client = new StreamingBrain(sampleTurn({ coach: [blocking], sceneReply: toneFails }));
+    const built = await inScene(t, { client, correctionGate: true });
+    const before = built.said.length;
+    const answered = built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    assert.equal(built.said.length, before, 'nothing said before the full turn');
+    client.finish();
+    await answered;
+    await built.convo.settled();
+    assert.deepEqual(built.said.slice(before).filter((s) => s === CONVO_LINES.carryOn.fr), [CONVO_LINES.carryOn.fr], 'the carry-on line, once');
+    assert.ok(!built.said.includes(toneFails.fr));
+  });
+
   test('with the flag off the coach passes untouched', async (t) => {
     const client = new MockLlmClient({ turns: [sampleTurn({ coach: invented, sceneReply: reply })] });
     const built = await inScene(t, { client, voiceless: true });

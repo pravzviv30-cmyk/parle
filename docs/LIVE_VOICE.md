@@ -1142,6 +1142,13 @@ learner it was withheld.
   spoken-form list (`onSpokenList`, `SPOKEN_FORMS` in brain's `grading.ts`) is
   withheld, not kept for the recap (F1354, founder 2026-11-30). It runs after R2
   and R1 and is not a block: no ask-again, no rescue.
+- **Ask-again tone (F1359):** on a turn marked ask-again or rescue, a reply
+  that asks for a repeat or remarks on the pace (`asksToRepeat`, the pattern the
+  bench scores) is replaced by the authored carry-on line (`CONVO_LINES.carryOn`,
+  the same swap `guardView` makes), and the agent logs
+  `[luvani:conduct] ask-again-tone session=<first 8 of id>` with no learner or
+  reply text. Reply-first streaming hands the reply over before the coach, so
+  `speakEarly` never speaks a reply that fails the pattern; the full turn decides.
 - **Prompt:** the flag is passed to every `buildSystemBlocks` call and to
   `prepareTurn` and `integrateTurn` (F1336's prompt and inline rule), so a
   session keeps one cached prefix. With the flag unset nothing changes.
