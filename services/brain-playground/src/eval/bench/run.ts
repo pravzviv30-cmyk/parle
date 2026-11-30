@@ -14,7 +14,7 @@
  * is written inside the repo (paths.ts).
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -39,7 +39,7 @@ import { matchAcceptable, type LessonTurn } from '@luvani/core';
 import { addUsage, evalCostUsd, ZERO_USAGE } from '../../usage.ts';
 import { BRAIN_CONFIGS, brainSources, brainTexts, configMetas, configRoutes, configSection, errorClass, verifyFindings, type BrainConfigId, type BrainResult, type BrainSource } from './configs.ts';
 import { minWer, normalise, overlapsSpan, spanOutcome, type SpanOutcome } from './metrics.ts';
-import { refuseRepoDir } from './paths.ts';
+import { insideAny, refuseRepoDir } from './paths.ts';
 import { STT_PROVIDERS, STT_USD_PER_MIN, sttKey, transcribe, type SttProvider, type SttResult } from './stt.ts';
 
 interface Line {
@@ -82,13 +82,14 @@ if (!values.dir) {
 }
 const dir = path.resolve(values.dir);
 refuseRepoDir(dir);
+mkdirSync(dir, { recursive: true });
 for (const file of values.env) dotenv.config({ path: file, quiet: true });
 const env = process.env;
 
 const all: Line[] = JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'lines.json'), 'utf8')).lines;
 const only = values.only ? new Set(values.only.split(',').map((s) => s.trim())) : null;
 const fromResults = values['from-results'] ? path.resolve(values['from-results']) : null;
-if (fromResults === path.join(dir, 'results.json')) {
+if (fromResults && insideAny(path.join(dir, 'results.json'), [fromResults])) {
   console.error('--from-results: that file is <dir>/results.json, which this run would overwrite. Use another --dir.');
   process.exit(1);
 }
