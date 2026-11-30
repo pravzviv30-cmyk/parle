@@ -1139,9 +1139,8 @@ withheld, writes no error pattern to the profile (F1357); `usedWell` still lands
   tap on Help gives (`applyRescue`), so the support card renders. It is a
   system rescue (F1358): the poor grade already dropped the rung and spent the
   attempt, so it drops no second rung, counts no rescue and spends no attempt.
-  The beat asked
-  again is held in memory on the tutor class, never in the state or the pack
-  (F970).
+  The beat asked again is held in memory on the tutor class, never in the state
+  or the pack (F970).
 - **R4:** a `textbook-phrasing` finding whose form is not on the authored
   spoken-form list (`onSpokenList`, `SPOKEN_FORMS` in brain's `grading.ts`) is
   withheld, not kept for the recap (F1354, founder 2026-11-30). It runs after R2

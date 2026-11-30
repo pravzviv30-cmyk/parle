@@ -7190,6 +7190,8 @@ describe('the correction gate (F1337, LUVANI_CORRECTION_GATE)', () => {
     };
     assert.deepEqual(await run(invented, true), [], 'every finding withheld: a misheard turn is no evidence of a slip');
     assert.deepEqual(await run([blocking], true), [], 'an R2 block is no evidence of a slip either');
+    const said = sampleCoachItem({ kind: 'grammar-slip', quote: 'Un café', better: 'Un petit café', weight: 'minor' });
+    assert.deepEqual(await run([blocking, said], true), [], 'a block keeps no pattern even beside a finding the gate kept');
     assert.deepEqual(await run([], true), ['article-cafe'], 'nothing withheld: the pattern is written');
     assert.deepEqual(await run(invented, false), ['article-cafe'], 'gate off: unchanged');
   });
