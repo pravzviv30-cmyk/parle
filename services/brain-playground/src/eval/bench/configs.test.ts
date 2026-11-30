@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { ZERO_USAGE } from '@luvani/brain';
 
-import { configMetas, configRoutes, configSection, errorClass, verifyFindings, type BrainResult, type ConfigLine, type ConfigMeta, type Finding } from './configs.ts';
+import { brainSources, brainTexts, configMetas, configRoutes, configSection, errorClass, verifyFindings, type BrainResult, type ConfigLine, type ConfigMeta, type Finding } from './configs.ts';
 
 const fix = (better: string, onError = true): Finding => ({ kind: 'grammar', quote: 'un baguette', better, weight: 'major', onError, surface: 'inline' });
 const turn = (findings: Finding[]): BrainResult => ({ quality: 'ok', reply: 'Voilà.', findings, flagged: findings.some((f) => f.onError) });
@@ -68,4 +68,26 @@ test('with production routing, live answers at none, luna-low at low and the ver
     { id: 'luna-low', model: 'gpt-6-luna', effort: 'low', usd: 0.02 },
     { id: 'talker+verifier', model: 'gpt-6-luna', effort: 'none', verifier: { model: 'gpt-5.6-terra (no calls)', effort: 'low' }, usd: 0.01 },
   ]);
+});
+
+test('brainTexts takes oracle from the said line and each requested provider\'s saved text, leaving out an errored one', () => {
+  const stt = { flux: { text: 'je voudrais une baguette' }, 'scribe-stream': { error: 'Error 1006' }, 'nova3-fr-stream': { text: 'bonjour' } };
+  assert.deepEqual(brainTexts('Je voudrais un baguette.', stt, ['oracle', 'flux', 'scribe-stream']), { oracle: 'Je voudrais un baguette.', flux: 'je voudrais une baguette' });
+  assert.deepEqual(brainTexts('Salut.', stt, ['nova3-fr-stream']), { 'nova3-fr-stream': 'bonjour' });
+  assert.deepEqual(brainTexts('Salut.', {}, ['oracle', 'flux']), { oracle: 'Salut.' });
+});
+
+test('brainSources defaults to oracle and flux, and refuses a name that is not oracle or a provider that ran', () => {
+  assert.deepEqual(brainSources(undefined, ['flux']), ['oracle', 'flux']);
+  assert.deepEqual(brainSources('flux, scribe-stream', ['flux', 'scribe-stream']), ['flux', 'scribe-stream']);
+  assert.throws(() => brainSources('flux,whisper', ['flux']), /whisper/);
+  assert.throws(() => brainSources('flux,scribe-stream', ['flux']), /scribe-stream/);
+});
+
+test('configSection given other sources emits one row per configuration per source, in that order, with no oracle row', () => {
+  const metas: ConfigMeta[] = [{ id: 'live', model: 'gpt-6-luna', effort: 'none', usd: 0.02 }, { id: 'luna-low', model: 'gpt-6-luna', effort: 'low', usd: 0.04 }];
+  const both = (f: Finding[]) => ({ flux: turn(f), 'scribe-stream': turn(f) });
+  const lines: ConfigLine[] = [{ control: false, said: 'Je voudrais un baguette.', brain: { live: { ...both([fix('une baguette')]), oracle: turn([]) }, 'luna-low': both([]) } }];
+  const rows = configSection(metas, lines, () => undefined, ['flux', 'scribe-stream']).filter((l) => /^\| (live|luna-low) \|/.test(l));
+  assert.deepEqual(rows.map((r) => r.split(' | ').slice(0, 3).join(' | ')), ['| live | gpt-6-luna at none | flux', '| live | gpt-6-luna at none | scribe-stream', '| luna-low | gpt-6-luna at low | flux', '| luna-low | gpt-6-luna at low | scribe-stream']);
 });

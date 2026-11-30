@@ -15,7 +15,13 @@ npm run bench:run -- --dir ~/Developer/StartUps/luvani-bench/recordings \
   --env ~/Developer/StartUps/Luvani/services/tutor-agent/.env \
   [--only c01,g01] [--providers flux,nova3-fr,nova3-fr-stream,nova3-multi,gpt4o,scribe,scribe-stream] \
   [--configs live,luna-low,talker+verifier]
+npm run bench:run -- --dir <out dir> --env <file> --from-results <results.json> --brain-sources flux,scribe-stream
 ```
+
+`--from-results <file>` reruns the brain configurations over a previous run's saved
+transcripts, with no audio and no STT calls (use a different `--dir` from the file's own).
+`--brain-sources` (default `oracle,flux`) picks which transcripts feed the brain: `oracle`
+or any provider in the saved run.
 
 `tutor-agent/.env` holds the Deepgram, OpenAI and ElevenLabs keys. A provider whose key
 is missing is skipped. `OPENAI_LIVE_MODEL` and `BRAIN_EFFORT` are honoured, so the same
