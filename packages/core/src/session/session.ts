@@ -20,6 +20,7 @@ import {
   initialState as initialLadder,
   nextSessionRung,
   unassistedRate,
+  RUNGS,
   STUCK_SILENCE_MS,
   type LadderDirective,
   type LadderState,
@@ -244,7 +245,15 @@ export const MAX_ATTEMPTS_PER_TURN = 2;
  */
 export const CORRECTION_COOLDOWN_TURNS = 2;
 
-export function submitTurn(lesson: Lesson, state: SessionState, given: LearnerInput): { state: SessionState; feedback: TurnFeedback } {
+export interface SubmitOptions {
+  /**
+   * `LUVANI_LEVEL_STRICTNESS`, read by the caller (core reads no environment).
+   * At rungs 3 and 4 the line must keep its small words and order (F1342).
+   */
+  levelStrictness?: boolean;
+}
+
+export function submitTurn(lesson: Lesson, state: SessionState, given: LearnerInput, options: SubmitOptions = {}): { state: SessionState; feedback: TurnFeedback } {
   const turn = lesson.turns[Math.min(state.turnIndex, lesson.turns.length - 1)]!;
 
   /**
@@ -282,7 +291,7 @@ export function submitTurn(lesson: Lesson, state: SessionState, given: LearnerIn
 
   switch (input.type) {
     case 'spoke': {
-      const match = matchAcceptable(turn, input.transcript);
+      const match = matchAcceptable(turn, input.transcript, { strict: options.levelStrictness === true && state.ladder.rung >= RUNGS.PROMPTED });
       wordsCorrect = match.accepted;
       nearMiss = match.via === 'near';
       pronunciation = meanScore(input.phonemes);

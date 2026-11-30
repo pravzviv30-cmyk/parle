@@ -14660,16 +14660,30 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 
 ### F1341 — A beat passed by forced advance has no helped state
 - severity: P2
-- status: [ ]
+- status: [x]
 - where: packages/brain/src/engine/conversation.ts:1020
 - note: Live tutor contract, Amendment 1, phase 2. Conversations already keep a forced advance out of `achieved` (conversation.ts:833, :1020) and lessons add it to `struggledTurnIds` (session.ts:328); what is missing is the named state. Derive it from existing state with no new pack key (no `tutor_pack_v1` migration, F970), and reuse the existing `'with-help'` name (`apps/mobile/src/home/abilities.ts:39`). Recorded only; the Recap draws it later through a redesign stage.
 - verified-by: `a forced advance is recorded as helped, not as achieved`
 
 ### F1342 — The matcher ignores small words and word order at every rung
 - severity: P1
-- status: [ ]
+- status: [x]
 - where: packages/core/src/lessons/types.ts:199
 - note: Live tutor contract, Amendment 1, phase 2, flag `LUVANI_LEVEL_STRICTNESS`. The founder's bench: 17 of 35 wrong lines accepted on exact words (function-word 6, gender 5, word-order 4, conjugation 1, elision 1). At rungs 3 and 4 the matcher requires the small words and word order; a line that fails only the new requirement is a near miss (`via: 'near'`, partial, holds the rung), never a rejection, because small words are what STT loses first (types.ts:131-134).
 - verified-by: `at rungs 3 and 4 a line with a missing article or swapped order is not accepted, and at rungs 1 and 2 it still is`
 - verified-by: `at rungs 3 and 4 a correct line that lost a small word is a near miss, not a rejection`
 - verified-by: `the matcher's false-accept rate on the bench's wrong lines stays at or under the pinned ceiling`
+
+### F1351 — The app's own lesson screen never gets the rung 3 and 4 matcher
+- severity: P2
+- status: [ ]
+- where: apps/mobile/src/SessionScreen.tsx:79
+- note: Live tutor contract, Amendment 1, phase 2 follow-up. `LUVANI_LEVEL_STRICTNESS` is a tutor-agent variable, so phase 2 wires it only for the voice lesson (`services/tutor-agent/src/tutor.ts:886`). The on-device lesson screen calls `submitTurn` without the option and keeps today's matcher at every rung. Wiring it needs an app-side setting, which is frontend work and goes with the redesign's stages.
+- verified-by: `the app's lesson session uses the rung 3 and 4 matcher when level strictness is on`
+
+### F1352 — A forced advance after a withheld or blocking turn is not tagged recogniser-suspect
+- severity: P2
+- status: [ ]
+- where: services/tutor-agent/src/evalCapture.ts:47
+- note: Live tutor contract, Amendment 1, founder answer 3 and the design review. Phase 2 records with-help (`helpedBeatIds`, F1341) but the dev capture does not tag it when the turn before the forced advance was withheld by the correction gate or was a blocking-error. It needs phase 1's gate (F1337), so build it with or after phase 1.
+- verified-by: `a forced advance after a withheld or blocking turn is tagged recogniser-suspect in the eval capture`

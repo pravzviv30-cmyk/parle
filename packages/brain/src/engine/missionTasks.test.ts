@@ -206,3 +206,21 @@ test('a learner whose attempts ran out and then answers well still moves on one 
   assert.equal(next.currentBeat, sayWhere, 'the cap withholds the tick, so it earns no skip either');
   assert.deepEqual(next.evidencedBeatIds, []);
 });
+
+// F1341. A beat the attempt cap moved the learner past was walked with help:
+// recorded under the passport's existing name, never counted as achieved.
+test('a forced advance is recorded as helped, not as achieved', () => {
+  const state = fresh();
+  const forced = integrateTurn({ ...state, forceAdvance: true }, spoke, success(state)).state;
+  assert.notEqual(forced.currentBeat, state.currentBeat, 'the cap moved the scene on');
+  const [first, second] = missionTasksFor(forced)!.items;
+  assert.equal(first!.achieved, false);
+  assert.equal(first!.state, 'with-help');
+  assert.equal(Object.hasOwn(second!, 'state'), false, 'a beat not yet reached carries no state');
+  // An earned beat is achieved, not helped; a beat the model walked past without the cap is neither.
+  const earned = integrateTurn(state, spoke, success(state)).state;
+  assert.equal(Object.hasOwn(missionTasksFor(earned)!.items[0]!, 'state'), false);
+  const walked = integrateTurn(state, spoke, sampleTurn({ scene: { beat: state.currentBeat, beatDone: true, goalMet: false } })).state;
+  assert.notEqual(walked.currentBeat, state.currentBeat);
+  assert.equal(Object.hasOwn(missionTasksFor(walked)!.items[0]!, 'state'), false);
+});

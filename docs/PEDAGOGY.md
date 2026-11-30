@@ -90,7 +90,9 @@ A mission goal ticks for the beat current before the turn when the brain's
 `goalMet` is true (F949). The brain names in `scene.beat` the beat its reply moves
 to, so in a mission a later named beat also finishes the current beat, but only
 on a turn that meets the same earned-turn conditions as the tick (F971). Beats it
-skipped over are finished but never ticked.
+skipped over are finished but never ticked. A beat the attempt cap moved the
+learner past without a tick is recorded on its task as `state: 'with-help'`
+(`helpedBeatIds`, F1341), never as achieved. Nothing draws it yet.
 
 Asking for help is never scored against the learner. Neither is hesitating, and
 the tutor is instructed at every rung never to mention it.
@@ -144,6 +146,15 @@ Anything else that produced at least half the line's content words is `near`,
 which grades `partial` — it holds the rung. A candidate the learner negated with
 `ne`, `pas` or `jamais` never counts towards `near`; a stray `non` still can.
 Below that is `poor`.
+
+Behind `LUVANI_LEVEL_STRICTNESS` (off by default, read by the caller and passed to
+`submitTurn` as `levelStrictness`), rungs 3 and 4 also require the small words
+(`FUNCTION_WORDS`) exactly as the line has them, none missing and none added, and
+every word in the line's order (F1342). This applies to the typo and content
+routes, so "le voiture" for "la voiture" no longer passes on one edit. A slip
+inside a content word still does. A line that fails only this requirement is
+`near`, never `poor`: small words are what speech-to-text loses first, so a lost
+article holds the rung instead of dropping it. Rungs 1 and 2 are unchanged.
 
 A spoken transcript of nothing but hesitation (`Alors...`, `Euh.`) never reaches
 the matcher unless the turn's own line is that word. `submitTurn` treats it as

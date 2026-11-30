@@ -707,3 +707,41 @@ describe('sound evidence added beside the turn (addPronunciation)', () => {
     assert.equal(summary.utterancesScored, 3);
   });
 });
+
+// F1342. Behind LUVANI_LEVEL_STRICTNESS, read at the edge and passed in as an
+// option. Lines from the founder's accuracy bench (exact words, no audio).
+describe('small words and word order at the higher rungs (levelStrictness)', () => {
+  const lessonFor = (target: string) => ({ ...lesson, turns: [{ ...lesson.turns[0]!, target, accepts: [], options: [] }] });
+  const answer = (target: string, spoken: string, rung: 1 | 2 | 3 | 4, levelStrictness = true) =>
+    submitTurn(lessonFor(target), createSession(lessonFor(target), rung), said(spoken), { levelStrictness });
+  const wrongLines = [
+    ['Je prends la voiture.', 'Je prends le voiture.'], //   g04: the article, one letter off
+    ['Je vais au marché.', 'Je vais à le marché.'], //        f02: the contraction
+    ["Je voudrais un café, s'il vous plaît.", "Je voudrais café, s'il vous plaît."], // missing article
+    ["J'ai une voiture rouge.", "J'ai une rouge voiture."], // w01: word order
+    ["Oui, je lui parle demain.", 'Oui, je parle lui demain.'], // w04: word order
+  ] as const;
+
+  test('at rungs 3 and 4 a line with a missing article or swapped order is not accepted, and at rungs 1 and 2 it still is', () => {
+    for (const [target, spoken] of wrongLines) {
+      for (const rung of [3, 4] as const) assert.equal(answer(target, spoken, rung).feedback.wordsCorrect, false, `rung ${rung}: ${spoken}`);
+      for (const rung of [1, 2] as const) assert.equal(answer(target, spoken, rung).feedback.wordsCorrect, true, `rung ${rung}: ${spoken}`);
+      assert.equal(answer(target, spoken, 4, false).feedback.wordsCorrect, true, `flag off is today's matcher: ${spoken}`);
+      assert.equal(answer(target, target, 4).feedback.wordsCorrect, true, `the line itself: ${target}`);
+    }
+    // What the typo rule already forgave is untouched: a slip inside a content word.
+    assert.equal(answer('Non, j’habite à Lyon.', 'Non, je habite à Lyon.', 4).feedback.wordsCorrect, true);
+    // An extra small word is as wrong as a missing one (f06).
+    assert.equal(answer('Non merci, je ne mange pas de viande.', 'Non merci, je ne mange pas de la viande.', 4).feedback.wordsCorrect, false);
+  });
+
+  test('at rungs 3 and 4 a correct line that lost a small word is a near miss, not a rejection', () => {
+    for (const [target, spoken] of wrongLines) {
+      for (const rung of [3, 4] as const) {
+        const { state, feedback } = answer(target, spoken, rung);
+        assert.equal(feedback.quality, 'partial', `rung ${rung}: ${spoken}`);
+        assert.equal(state.ladder.rung, rung, 'a near miss holds the rung');
+      }
+    }
+  });
+});

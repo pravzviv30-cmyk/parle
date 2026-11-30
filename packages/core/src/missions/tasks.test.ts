@@ -31,3 +31,10 @@ test('protocol preserves absence for old workers and repairs present invalid tas
     assert.deepEqual(decoded.view.missionTasks, missionTasks === null || Array.isArray(missionTasks) || missionTasks.items.length === 0 ? null : labelled());
   }
 });
+
+test('a task walked with help keeps its with-help state through the reader, and an unknown state is dropped', () => {
+  const helped = valid(); helped.items[0] = { ...helped.items[0]!, state: 'with-help' } as never;
+  assert.equal(readMissionTasks(helped)!.items[0]!.state, 'with-help');
+  const odd = valid(); odd.items[0] = { ...odd.items[0]!, state: 'mastered' } as never;
+  assert.equal(Object.hasOwn(readMissionTasks(odd)!.items[0]!, 'state'), false);
+});

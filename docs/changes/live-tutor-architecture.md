@@ -126,7 +126,7 @@ Order of work:
   - What's missing is the named state. `missionTasksFor` gets an optional `helped` per item, derived from existing state, so there's no new pack key and no `tutor_pack_v1` migration (F970).
 - **Done when:**
   - **On exact words, rungs 3 and 4:**
-    - false accepts are at most 2 of 35 (the conjugation and elision lines pass on the typo rule, which this phase does not touch);
+    - false accepts are at most 2 of 35, against the original contract's 5% (at most 1). The two that pass are v02, the conjugation line ("Je parler un peu français"), on the one-typo rule, and e04, the elision line ("Non, je habite à Lyon"), on the content route. This phase touches neither rule. Phase 2 work counted 2 of 35 on 2026-11-30 and put the bar change to the work-judge and the founder;
     - rungs 1 and 2 stay unchanged at 17;
     - false rejects are 0 of 17 at every rung;
     - this runs in the gate.
@@ -455,3 +455,21 @@ F1332 to F1344 are numbered from the highest entry on origin/main, F1331. Rows F
   - `onExit` skips the capture flush if `finish()` throws, and the 1 s flush bound can drop tail lines on a slow disk.
   - The F1332 test pins the report layout and `configMetas`. The live routing wiring is proven by the smoke run, not by a unit test.
 - **Red GitHub gate, fixed after the push:** GitHub's Linux runner skipped the macOS-only case-folding test in `evalCapture.test.ts`, and the gate fails any skipped test. `insideAny` now takes the platform, so the test checks darwin and linux on every runner with no skip.
+
+## Phase 2 round log (2026-11-30)
+- **Builders, medium effort:**
+  - learning-science-engineer: the strict matcher option in core, and with-help in `missionTasksFor`. A5 proved false, so with-help is an in-memory `helpedBeatIds` with no pack key.
+  - backend-engineer: the flag wired into the voice lesson in `agent.ts` and `tutor.ts`.
+  - implementer-opus-medium: strict ceiling in the bench matcher test.
+  - deploy-engineer: `.env.example`.
+- **work-judge (Fable 5.2, medium): SHIP in round 1.**
+  - 2 of 35 meets the approved bar. The two lines are v02 (typo route) and e04 (content route).
+  - "No small words added" is needed for that bar: f02, f03 and f06 are wrong only by an added small word.
+  - `helpedBeatIds` adds no pack key, and the guard path need not revert it.
+  - Older app readers ignore the new optional `state`.
+- **Gate:** 8,188 tests, green apart from F1342 before the tick. One token-server timing test failed once under load. It is untouched by this diff, passed 3 of 3 alone and passed on the judge's rerun.
+- **Filed:**
+  - F1340 (not built, by the founder's answer);
+  - F1351 (the app's on-device lesson screen is not wired);
+  - F1352 (the recogniser-suspect tag, with phase 1).
+- **Ticked:** F1341, F1342.

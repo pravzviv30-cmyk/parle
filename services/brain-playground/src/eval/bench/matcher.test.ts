@@ -8,9 +8,10 @@ interface Line { id: string; type: string; said: string; target: string; errorSp
 
 const lines: Line[] = JSON.parse(readFileSync(new URL('./lines.json', import.meta.url), 'utf8')).lines;
 
-// Today's count on the oracle text (F1333). Phase 2 tightens the matcher at
-// rungs 3-4 and lowers this ceiling; it must never rise.
+// Counts on the oracle text (F1333, F1342); neither may rise. Lenient is rungs 1-2,
+// strict (small words and word order required) is rungs 3-4.
 const FALSE_ACCEPT_CEILING = 17;
+const STRICT_FALSE_ACCEPT_CEILING = 2;
 
 test("the matcher's false-accept rate on the bench's wrong lines stays at or under the pinned ceiling", () => {
   const accepts = (line: Line) => matchAcceptable({ target: line.target, accepts: [], options: [] } as unknown as LessonTurn, line.said).accepted;
@@ -24,4 +25,11 @@ test("the matcher's false-accept rate on the bench's wrong lines stays at or und
   const falseRejects = controls.filter((l) => !accepts(l)).map((l) => l.id);
   assert.ok(falseAccepts.length <= FALSE_ACCEPT_CEILING, `false accepts ${falseAccepts.length} > ${FALSE_ACCEPT_CEILING}: ${falseAccepts.join(', ')}`);
   assert.deepEqual(falseRejects, []);
+
+  // Strict: a line failing only on small words or order comes back 'near', which is not a reject.
+  const strict = (line: Line) => matchAcceptable({ target: line.target, accepts: [], options: [] } as unknown as LessonTurn, line.said, { strict: true });
+  const strictFalseAccepts = wrong.filter((l) => strict(l).accepted).map((l) => l.id);
+  const strictFalseRejects = controls.filter((l) => strict(l).via === 'none').map((l) => l.id);
+  assert.ok(strictFalseAccepts.length <= STRICT_FALSE_ACCEPT_CEILING, `strict false accepts ${strictFalseAccepts.length} > ${STRICT_FALSE_ACCEPT_CEILING}: ${strictFalseAccepts.join(', ')}`);
+  assert.deepEqual(strictFalseRejects, []);
 });
