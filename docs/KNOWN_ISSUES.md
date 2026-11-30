@@ -14786,3 +14786,10 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `an ask-again reply that asks for a repeat or remarks on the pace is replaced by the carry-on line`
 - verified-by: `a reply that fails the ask-again tone is not spoken early`
 - verified-by: `with the flag on the reply section tells the tutor how to ask again`
+
+### F1360 — An ask-again spoken early can be shown over the carry-on line's English
+- severity: P2
+- status: [ ]
+- where: services/tutor-agent/src/convo.ts:3287
+- note: Gate on, streamed turn, blocking-error. `speakEarly` checks only the reply's French against `asksToRepeat`; `gateTurn` checks French and English. When only the English fails, the French is already spoken, the full turn swaps in the carry-on line, and the disagreement path keeps the spoken French with the carry-on English under it. Found by the work-judge in phase 1 round 3; the backstop fired 0 of 30 times on the bench.
+- verified-by: `an ask-again spoken early is never shown with the carry-on line's English`
