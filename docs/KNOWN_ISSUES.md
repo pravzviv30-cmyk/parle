@@ -14774,9 +14774,10 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 
 ### F1358 — The gate's rescue drops a second rung on the same turn
 - severity: P2
-- status: [ ]
+- status: [x]
 - where: services/tutor-agent/src/convo.ts:3269
 - note: Follow-up, not this round. A second blocking-error grades poor (rung minus 1), then `applyRescue({ type: 'help' })` applies `help-requested` (rung minus 1, rescues plus 1) and spends the third attempt, so the next reply is a forced advance. Over a misheard correct line that is three rungs in two turns and a with-help beat, and `stats.lastRung` sets where tomorrow opens. The capture tags it recogniser-suspect, as the contract asked; whether the ladder should move twice is for learning-science-engineer.
+- note: Fixed: the gate's rescue calls `applyNonSpokenInput` with `{ systemRescue: true }`, which shows the hint with no second rung drop, no rescue counted and no attempt spent. PEDAGOGY.md: a poor turn drops one (the grade already did), `rescues` counts the learner being stuck (they did not ask), and a rescue never advances past the line (charging an attempt forced the advance). Silence and Help taps are unchanged.
 - verified-by: `the gate's rescue does not drop a second rung on the same turn`
 
 ### F1359 — An ask-again reply can still say "on reprend tranquillement" or tell the learner to take their time
@@ -14795,3 +14796,10 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: Gate on, streamed turn, blocking-error. `speakEarly` checks only the reply's French against `asksToRepeat`; `gateTurn` checks French and English. When only the English fails, the French is already spoken, the full turn swaps in the carry-on line, and the disagreement path keeps the spoken French with the carry-on English under it. Found by the work-judge in phase 1 round 3; the backstop fired 0 of 30 times on the bench.
 - note: Fixed: `gateTurn` returns `toneReplaced`, ORed into `replyGuarded` in the disagreement path, so the spoken French shows with `en: ''` and `frWritten: null`.
 - verified-by: `an ask-again spoken early is never shown with the carry-on line's English`
+
+### F1369 — A turn with one finding withheld and another kept still writes every error pattern
+- severity: P2
+- status: [ ]
+- where: services/tutor-agent/src/convo.ts:3292
+- note: Found by fix-verifier on F1357 (2026-11-30). Behind `LUVANI_CORRECTION_GATE`. F1357 empties `profileSignals.errorPatterns` only when the turn blocked or every finding was withheld. When R1 withholds one finding and keeps another, the model's error patterns are all written, including any that came from the withheld finding. Patterns carry no link to a coach item, so a narrow fix needs a way to tie them, which is a schema question for the founder (quote regeneration).
+- verified-by: `an error pattern from a withheld finding is not written when another finding is kept`

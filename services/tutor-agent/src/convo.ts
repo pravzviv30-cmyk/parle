@@ -2990,10 +2990,11 @@ export class LuvaniConversation extends voice.Agent {
   private async applyRescue(
     input: Extract<LearnerTurnInput, { type: 'silence' | 'help' }>,
     rearm: boolean = true,
+    systemRescue: boolean = false,
   ): Promise<TurnView['supportView'] | null> {
     if (this.ended) return null;
 
-    const { state, view } = applyNonSpokenInput(this.state, input);
+    const { state, view } = applyNonSpokenInput(this.state, input, { systemRescue });
     this.state = state;
     await this.checkpoint();
     if (this.ended || !this.lastView) return null;
@@ -3266,8 +3267,9 @@ export class LuvaniConversation extends voice.Agent {
     }
 
     // R2's second blocking-error on this beat: the existing rescue, the help a
-    // tap on Help gives, rather than asking for the same line a third time.
-    if (gated?.gate.rescue && !view.recapDue && this.state.currentBeat === sourceBeat) await this.applyRescue({ type: 'help' });
+    // tap on Help gives, rather than asking for the same line a third time. It
+    // drops no second rung, counts no rescue and spends no attempt (F1358).
+    if (gated?.gate.rescue && !view.recapDue && this.state.currentBeat === sourceBeat) await this.applyRescue({ type: 'help' }, true, true);
 
     if (view.recapDue) { this.exit?.mark('done'); await this.finish(); }
   }

@@ -7263,6 +7263,37 @@ describe('the correction gate (F1337, LUVANI_CORRECTION_GATE)', () => {
     assert.deepEqual(fixesOf(built.convo), []);
   });
 
+  test("the gate's rescue does not drop a second rung on the same turn", async (t) => {
+    const client = new MockLlmClient({ turns: [sampleTurn({ coach: [blocking], sceneReply: askAgain }), sampleTurn({ coach: [blocking], sceneReply: reply })] });
+    // B2 opens on rung 4, so a second drop would show above the floor.
+    const profile = { ...createProfile(), cefr: { estimate: 'B2' as const, confidence: 'low' as const, evidence: [] } };
+    const built = await inScene(t, { client, profile, voiceless: true, correctionGate: true });
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    await built.convo.settled();
+    const before = built.convo.conversationState;
+    assert.ok(before.ladder.rung >= 2, 'above the floor before the second blocking-error');
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    await built.convo.settled();
+
+    const after = built.convo.conversationState;
+    assert.equal(views(built.published).at(-1)!.view.supportView.kind, 'hint', 'the hint still renders');
+    assert.equal(after.ladder.rung, Math.max(1, before.ladder.rung - 1), 'only the poor grade drops the rung');
+    assert.equal(after.ladder.rescues, before.ladder.rescues, 'not counted as a rescue');
+    assert.equal(after.attemptsOnBeat, before.attemptsOnBeat + 1, 'only the graded turn spends an attempt');
+    assert.equal(after.forceAdvance, false, 'the next reply is not forced on');
+  });
+
+  test('with the gate off, Help still drops the rung and counts the rescue', async (t) => {
+    const built = await inScene(t, { client: new MockLlmClient({ turns: [] }), voiceless: true, correctionGate: false });
+    const before = built.convo.conversationState;
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'help' }));
+    await built.convo.settled();
+    const after = built.convo.conversationState;
+    assert.equal(after.ladder.rung, Math.max(1, before.ladder.rung - 1));
+    assert.equal(after.ladder.rescues, before.ladder.rescues + 1);
+    assert.equal(after.attemptsOnBeat, before.attemptsOnBeat + 1);
+  });
+
   test('an ask-again on one beat does not turn a blocking-error on the next beat into a rescue', async (t) => {
     const advance = sampleTurn({ sceneReply: reply, scene: { beat: 'order-drink', beatDone: true, goalMet: true } });
     const client = new MockLlmClient({ turns: [sampleTurn({ coach: [blocking], sceneReply: askAgain }), advance, sampleTurn({ coach: [blocking], sceneReply: askAgain })] });

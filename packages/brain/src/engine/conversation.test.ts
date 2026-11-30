@@ -259,6 +259,29 @@ describe('silence and aide-moi — the rescue, before any model call', () => {
     }
   });
 
+  test('a system rescue keeps the rung, the rescues count and the attempts', () => {
+    const state = { ...fresh(), attemptsOnBeat: 2 };
+    const { state: after, view } = applyNonSpokenInput(state, { type: 'help' }, { systemRescue: true });
+    assert.deepEqual(after.ladder, state.ladder);
+    assert.equal(after.attemptsOnBeat, 2);
+    assert.equal(after.forceAdvance, state.forceAdvance);
+    assert.equal(view.rescued, true);
+    assert.equal(after.directive.rescued, true);
+    assert.equal(view.supportView.kind, 'hint');
+    assert.equal(after.assistanceDepth, 1);
+  });
+
+  test('silence and aide-moi are unchanged without the option', () => {
+    const state = { ...fresh(), attemptsOnBeat: 2 };
+    for (const input of [{ type: 'help' } as const, { type: 'silence', durationMs: STUCK_SILENCE_MS } as const]) {
+      const plain = applyNonSpokenInput(state, input);
+      assert.deepEqual(applyNonSpokenInput(state, input, {}), plain);
+      assert.equal(plain.state.ladder.rung, state.ladder.rung - 1);
+      assert.equal(plain.state.ladder.rescues, state.ladder.rescues + 1);
+      assert.equal(plain.state.attemptsOnBeat, 3);
+    }
+  });
+
   test('a second explicit rescue reveals the full line', () => {
     const first = applyNonSpokenInput(fresh(), { type: 'help' });
     const second = applyNonSpokenInput(first.state, { type: 'help' });
