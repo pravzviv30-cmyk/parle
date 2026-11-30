@@ -182,21 +182,6 @@ function contentHits(said: readonly string[], candidate: readonly string[]): { h
 }
 
 /**
- * Did the learner produce this turn's line?
- *
- * Four routes, tried in order, each one looser than the last. The order matters:
- * the first three are the same line by any reasonable reading, and only the
- * fourth trades strictness for generosity.
- *
- * The pressure here runs both ways. Too strict and a beginner who said the right
- * thing with an "euh" in front of it is told "Not quite" and dropped a rung —
- * which is the failure this product exists to fix, in its purest form. Too loose
- * and the pronunciation claim goes with it, because a learner who said something
- * else entirely gets told they said the line. So: hesitation, small words and one
- * slip are forgiven; a different sentence is not, and the extra-word allowance is
- * what keeps containment from accepting anything that happens to contain a word.
- */
-/**
  * The stricter reading (F1342), for rungs 3 and 4 behind `LUVANI_LEVEL_STRICTNESS`:
  * every word of the line in its order, content words allowing one slip, and the
  * small words exactly as the line has them, none missing and none added.
@@ -221,6 +206,21 @@ export interface MatchOptions {
   strict?: boolean;
 }
 
+/**
+ * Did the learner produce this turn's line?
+ *
+ * Four routes, tried in order, each one looser than the last. The order matters:
+ * the first three are the same line by any reasonable reading, and only the
+ * fourth trades strictness for generosity.
+ *
+ * The pressure here runs both ways. Too strict and a beginner who said the right
+ * thing with an "euh" in front of it is told "Not quite" and dropped a rung —
+ * which is the failure this product exists to fix, in its purest form. Too loose
+ * and the pronunciation claim goes with it, because a learner who said something
+ * else entirely gets told they said the line. So: hesitation, small words and one
+ * slip are forgiven; a different sentence is not, and the extra-word allowance is
+ * what keeps containment from accepting anything that happens to contain a word.
+ */
 export function matchAcceptable(turn: LessonTurn, spoken: string, options: MatchOptions = {}): AcceptanceMatch {
   const said = words(spoken);
   if (said.length === 0) return { accepted: false, via: 'none' };
