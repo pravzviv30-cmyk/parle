@@ -224,3 +224,13 @@ F1332 to F1344 are numbered from the highest entry on origin/main, F1331.
   - the open matcher items F1199, F1220, F1218 and F1262;
   - Jev: no changes to `JEV_PASS` and no switching it on in production.
 - **The PRODUCT.md audience revision.**
+
+## Phase 0 push-check log (2026-11-30)
+- **Reviews:**
+  - push-reviewer backend and tests slices, plus `/code-review` at high effort: all confirmed findings fixed in 5087b0e0 and 70d26caa, each test first.
+  - `/security-review`: no findings.
+- **Left as written-up limits** (dev-only, low, no correctness impact):
+  - The capture's confidence list can include segments the SDK heard over a non-interruptible tutor line. They can't be told apart, so they land in the next spoken turn (documented on `EvalTurnRecord`).
+  - Capture records are written before first audio, so `firstAudio` is usually absent.
+  - `onExit` skips the capture flush if `finish()` throws, and the 1 s flush bound can drop tail lines on a slow disk.
+  - The F1332 test pins the report layout and `configMetas`. The live routing wiring is proven by the smoke run, not by a unit test.
