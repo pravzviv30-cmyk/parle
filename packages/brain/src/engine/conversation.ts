@@ -849,7 +849,7 @@ export function integrateTurn(
   const namedIndex = beats.findIndex((b) => b.id === turn.scene.beat);
   const namedLater = earned && !state.forceAdvance && fromIndex >= 0 && namedIndex > fromIndex;
   const shouldAdvance = ((turn.scene.beatDone || namedLater) && !reachedForEnglish && !wasRescued) || forceAdvance;
-  const helpedBeatIds = state.forceAdvance && shouldAdvance && !evidencedBeatIds.includes(state.currentBeat)
+  const helpedBeatIds = state.forceAdvance && shouldAdvance && state.beatStatus[state.currentBeat] !== 'done' && !evidencedBeatIds.includes(state.currentBeat)
     ? [...(state.helpedBeatIds ?? []), state.currentBeat] : state.helpedBeatIds;
   if (shouldAdvance) {
     beatStatus[state.currentBeat] = 'done';
