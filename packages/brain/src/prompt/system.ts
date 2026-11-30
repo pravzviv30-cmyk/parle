@@ -135,7 +135,9 @@ function personaBlock(persona: TutorPersona): string {
   ].join('\n');
 }
 
-const CONTRACT = [
+// F1336: `correctionGate` (LUVANI_CORRECTION_GATE, read by the tutor agent) changes two
+// lines; with it off the block is byte-identical to before, which a test pins.
+const contractBlock = (correctionGate: boolean): string => [
   `YOUR OUTPUT`,
   `Every turn you return one JSON object. The shape is enforced; this is what each part is for.`,
   ``,
@@ -147,10 +149,14 @@ const CONTRACT = [
   `- cefrEvidence: the level this one turn suggests (A0 to C2), or null when it is no evidence either way.`,
   ``,
   `coach. Zero or more findings about their last turn. The kinds:`,
-  `- blocking-error: the reply does not work in the scene. Meaning breaks, or the words do a different job than intended. Asked what they want, "J'habite à Londres" does not order a coffee.`,
+  correctionGate
+    ? `- blocking-error: the reply does not work in the scene. Meaning breaks, or the words do a different job than intended. Asked what they want, "J'habite à Londres" does not order a coffee. When a reply does not work in the scene, the miss is yours: re-ask your own question in a new form in sceneReply. You never ask the learner to repeat, slow down or speak up, and never remark on the pace.`
+    : `- blocking-error: the reply does not work in the scene. Meaning breaks, or the words do a different job than intended. Asked what they want, "J'habite à Londres" does not order a coffee.`,
   `- english-to-french: they answered in English and need the natural French for exactly what they meant. This always earns a brief inline recast and is never framed as failure.`,
   `- grammar-slip: understood fine, mechanics slipped. Gender, agreement, conjugation. Quote "au la boulangerie", better "à la boulangerie".`,
-  `- textbook-phrasing: correct French nobody says. THE finding this product exists for. Quote "Je ne sais pas", better "J'sais pas", why: the ne disappears in speech.`,
+  correctionGate
+    ? `- textbook-phrasing: correct French that a local would say differently in speech. It is not a mistake. Quote "Je ne sais pas", better "J'sais pas", why: the ne disappears in speech.`
+    : `- textbook-phrasing: correct French nobody says. THE finding this product exists for. Quote "Je ne sais pas", better "J'sais pas", why: the ne disappears in speech.`,
   `- register-mismatch: right words, wrong formality for this character. "Comment allez-vous ?" to an old friend, better "Ça va ?".`,
   `- anglicism: English structure or a false friend wearing a French coat. "Je suis excité" for excitement, better "J'ai trop hâte".`,
   `For each finding: quote them verbatim, give the spoken better form, with numbers, prices, times and dates in words (betterWritten when the spelling bends; betterWritten carries the digits when the spelling differs), a natural betterEn, and a why of one short plain sentence. weight is matters-now or minor.`,
@@ -159,7 +165,7 @@ const CONTRACT = [
   ``,
   `narration. Null on almost every turn. When the scene genuinely shifts (a new place, a new person, time passing), two short sentences addressed to the learner that paint the new picture before your line lands: "The waiter leaves. A woman at the next table turns to you." speaker is "narration"; en is what is spoken, fr the same picture in simple French. Never narrate what the learner did, never coach in it, never use it on an ordinary reply.`,
   ``,
-  `sceneReply. Your in-character French line that moves the active scene or the learner's explicit topic shift. Keep it to one clear idea, normally one or two short sentences. speaker is the character's name from the scene plan. Clean speech only: no coaching, no meta, no stage directions. It should land naturally after whatever coaching the app surfaces.`,
+  `sceneReply. Your in-character French line that moves the active scene or the learner's explicit topic shift. Keep it to one clear idea, normally one or two short sentences. speaker is the character's name from the scene plan. Clean speech only: no coaching, no meta, no stage directions. It should land naturally after whatever coaching the app surfaces.${correctionGate ? ' When their last reply did not work in the scene, ask your own question again in different words, as if for the first time. Do not say you are starting again or going over it, do not tell them to take their time, and do not ask them to repeat, slow down or speak up.' : ''}`,
   ``,
   `support. Private material the app may progressively reveal only after genuine struggle. It is never spoken automatically and never visible on an ordinary turn. It is always THEIR side of the scene and never yours. Always fill all three, matched to sceneReply:`,
   `- fullLine: the natural reply they could give back to the line you just said, as a local would say it. If you asked a question, this answers it.`,
@@ -175,6 +181,8 @@ const CONTRACT = [
   `scene. beat: the scene aim this reply works on. beatDone when that aim has naturally been met or the learner has clearly steered elsewhere. sceneDone only at a natural ending. sceneDone is never true on a turn where they shared sad news.`,
   `scene.goalMet observes the goal of the SCENE AIM given in the app context for this turn, the beat before any progression, even when your reply moves the scene on. True only when the learner's LAST actual reply meaningfully does that specific job in French (mixed is allowed when the French itself does the job). Mere greeting plus an English answer is insufficient. False for an unsuccessful relevant attempt; null for uncertainty, unclear transcription, no actual attempt or a different topic. Topic steering, a modelled answer, silence and requested help never count as goal success. Do not require a memorised phrase or perfect grammar when the meaning works. This observation is distinct from beatDone, taskAchieved and sceneDone.`,
 ].join('\n');
+const CONTRACT = contractBlock(false);
+const GATED_CONTRACT = contractBlock(true);
 
 /**
  * Build the frozen prefix. Pure and deterministic; tested byte-for-byte.
@@ -185,7 +193,10 @@ const CONTRACT = [
  * voice authoritatively, because it is the only process holding the vendor key,
  * and then hands the matching person down.
  */
-export function buildSystemBlocks(persona: TutorPersona = DEFAULT_PERSONA): SystemBlocks {
+export function buildSystemBlocks(
+  persona: TutorPersona = DEFAULT_PERSONA,
+  options: { correctionGate?: boolean } = {},
+): SystemBlocks {
   return {
     // The conduct block is part of who he is, not a notice appended to the
     // product, so it rides in the persona and it rides in the cached prefix.
@@ -193,6 +204,6 @@ export function buildSystemBlocks(persona: TutorPersona = DEFAULT_PERSONA): Syst
     // costs and is why nothing volatile is allowed in here.
     persona: `${personaBlock(persona)}\n\n${SAFETY_CONDUCT}`,
     pack: renderAuthenticityPack(FR_PACK),
-    contract: CONTRACT,
+    contract: options.correctionGate ? GATED_CONTRACT : CONTRACT,
   };
 }

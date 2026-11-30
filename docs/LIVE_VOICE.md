@@ -1118,6 +1118,41 @@ span rather than printed as zero. With first-frame timing off the line ends in
 turns and never enter it. A tap-to-send turn's `speech-to-eot` includes the wait
 for the tap. Phone playout is still not in it.
 
+### The correction gate (F1337, `LUVANI_CORRECTION_GATE`, off by default)
+
+With `LUVANI_CORRECTION_GATE=1` the agent filters the brain's `coach` in code
+(`correctionGate.ts`, synchronous, no call) before `integrateTurn` and
+`applyTurnToProfile`, and `speakEarly` gates the provisional turn the same way.
+So a withheld finding is never shown, spoken (no coach line, no in-character
+recast), kept for the recap or written to the profile, and nothing tells the
+learner it was withheld.
+
+- **R1:** a finding survives only if its quote is in the words the brain was
+  given, by `correctionSourceMatches` after folding case, curly apostrophes and
+  the quote's edge punctuation (the English-mix recast, bench x01, survives).
+- **R2:** a `blocking-error` is never shown or stored. The turn still grades as
+  a miss (`taskAchieved` is passed as false), so the beat stays and the retry
+  ladder carries on. The first on a beat is the ask-again: the model's own
+  in-character reply, a normal tutor turn with its English. A second on the same
+  beat goes to the existing rescue: after the reply, the agent applies the help a
+  tap on Help gives (`applyRescue`), so the support card renders. The beat asked
+  again is held in memory on the tutor class, never in the state or the pack
+  (F970).
+- **R4:** a `textbook-phrasing` finding whose form is not on the authored
+  spoken-form list (`onSpokenList`, `SPOKEN_FORMS` in brain's `grading.ts`) is
+  withheld, not kept for the recap (F1354, founder 2026-11-30). It runs after R2
+  and R1 and is not a block: no ask-again, no rescue.
+- **Ask-again tone (F1359):** on a turn marked ask-again or rescue, a reply
+  that asks for a repeat or remarks on the pace (`asksToRepeat`, the pattern the
+  bench scores) is replaced by the authored carry-on line (`CONVO_LINES.carryOn`,
+  the same swap `guardView` makes), and the agent logs
+  `[luvani:conduct] ask-again-tone session=<first 8 of id>` with no learner or
+  reply text. Reply-first streaming hands the reply over before the coach, so
+  `speakEarly` never speaks a reply that fails the pattern; the full turn decides.
+- **Prompt:** the flag is passed to every `buildSystemBlocks` call and to
+  `prepareTurn` and `integrateTurn` (F1336's prompt and inline rule), so a
+  session keeps one cached prefix. With the flag unset nothing changes.
+
 ### Eval capture (dev only, F1335)
 
 `services/tutor-agent/src/evalCapture.ts` writes one JSON line per learner turn
@@ -1130,10 +1165,15 @@ accuracy bench. It is off unless `LUVANI_EVAL_CAPTURE_DIR` is set.
   and the rung the turn was answered at, `input` (`spoken` or `typed`), `heard`
   (the recogniser's words before repair), `transcript` (the words the brain was
   given), `sttConfidence` (one value per final segment, null where Deepgram gave
-  none), the brain's `findings` (kind, quote, better, weight, and `shown`:
-  `inline` or `recap`, as the engine decided), the turn `quality`, the turn's
-  `stages` from the reply timing record above, and an empty `verdicts` list for
-  Phase 1.
+  none), `sttWords` (each final segment's words with their confidence, null
+  where none came, F1349), the `findings` the gate kept (kind, quote, better,
+  weight, and `shown`: `inline` or `recap`, as the engine decided), the turn
+  `quality`, the turn's `stages` from the reply timing record above, and the
+  correction gate's `withheld` findings (each with its rule, `R1`, `R2` or `R4`),
+  `askAgain` and `rescue`. `recogniserSuspect` marks a forced advance right
+  after a withheld or blocking turn (F1352): recorded as with-help, but maybe
+  the recogniser's doing. Lines are `v: 2` since the gate replaced the empty
+  `verdicts` list.
 - **What it never holds:** audio, the account id, email or name. Scripted
   `LuvaniTutor` lessons are not captured.
 - **What it can still identify:** `heard` and `transcript` are the learner's own

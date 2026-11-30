@@ -200,6 +200,15 @@ describe('prepareTurn', () => {
     assert.deepEqual(prepareTurn(fresh(), spoke()).system, buildSystemBlocks());
   });
 
+  test('prepareTurn carries the correction gate into the system blocks (F1336)', () => {
+    const marie = tutorVoice('marie').persona;
+    const on = prepareTurn(fresh(), spoke(), marie, { correctionGate: true }).system;
+    assert.deepEqual(on, buildSystemBlocks(marie, { correctionGate: true }));
+    assert.notEqual(on.contract, buildSystemBlocks(marie).contract);
+    assert.deepEqual(prepareTurn(fresh(), spoke(), marie, { correctionGate: false }), prepareTurn(fresh(), spoke(), marie));
+    assert.deepEqual(prepareTurn(fresh(), spoke(), marie).system, buildSystemBlocks(marie));
+  });
+
   test('is byte-stable for identical state — cache safety', () => {
     const state = fresh();
     assert.deepEqual(prepareTurn(state, spoke()), prepareTurn(state, spoke()));
@@ -400,6 +409,18 @@ describe('coaching surfaces by policy', () => {
     const { view } = integrateTurn(fresh(), spoke('Je ne sais pas'), turn);
     assert.equal(view.coachLine, 'That works, but a local would say "j\'sais pas".');
     assert.equal(view.coachNow.length, 1);
+  });
+
+  test('the correction gate reaches splitCoach: an unlisted textbook rewrite waits for the recap (F1336)', () => {
+    const turn = sampleTurn({
+      coach: [sampleCoachItem({ quote: 'Très bien', better: 'Super', betterWritten: null })],
+      coachLine: 'That works, but a local would say "super".',
+    });
+    const { state, view } = integrateTurn(fresh(), spoke('Très bien'), turn, { correctionGate: true });
+    assert.equal(view.coachNow.length, 0);
+    assert.equal(view.coachLine, null);
+    assert.equal(state.deferred.length, 1);
+    assert.equal(integrateTurn(fresh(), spoke('Très bien'), turn).view.coachNow.length, 1, 'flag off is unchanged');
   });
 
   test('a scolding model line is replaced by the tested template', () => {

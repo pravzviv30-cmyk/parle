@@ -105,3 +105,51 @@ test('a final segment hands its confidence to an optional listener without chang
   assert.equal(lines.length, 2);
   assert.match(lines[1]!, /confidence=unavailable/);
 });
+
+function finalWords(words: unknown): stt.SpeechEvent {
+  const event = final(0.8);
+  (event.alternatives![0] as unknown as { words: unknown }).words = words;
+  return event;
+}
+
+test('recognition confidence keeps each final word with its confidence', async () => {
+  const first = finalWords([{ text: 'un', confidence: 0.9, startTime: 0 }, { text: 'café', confidence: 0.4 }]);
+  first.alternatives!.push({ ...first.alternatives![0]!, words: [{ text: 'autre', confidence: 1 }] } as never);
+  const heard: unknown[] = [];
+  const lines: string[] = [];
+  const events = (async function* () { yield 'interim'; yield first; yield finalWords([{ text: 'privé', confidence: 0 }]); })();
+  const seen = [];
+  for await (const event of observeRecognitionConfidence(events, line => lines.push(line), (c, w) => heard.push([c, w]))) seen.push(event);
+  assert.equal(seen[1], first);
+  assert.deepEqual(heard, [
+    [0.8, [{ text: 'un', confidence: 0.9 }, { text: 'café', confidence: 0.4 }]],
+    [0.8, [{ text: 'privé', confidence: 0 }]],
+  ]);
+  assert.deepEqual(lines, [
+    '[luvani:recognition] finalSegments=1 known=1 unavailable=0 confidence=0.800',
+    '[luvani:recognition] finalSegments=2 known=2 unavailable=0 confidence=0.800',
+  ]);
+  const meter = new RecognitionConfidence();
+  meter.observe(first);
+  assert.deepEqual(meter.lastWords, [{ text: 'un', confidence: 0.9 }, { text: 'café', confidence: 0.4 }]);
+});
+
+test('recognition confidence drops unusable words and reports none as null', () => {
+  const meter = new RecognitionConfidence();
+  assert.equal(meter.lastWords, null);
+  meter.observe(finalWords([
+    { text: 'bon', confidence: 0.7 }, { text: 'jour' }, { text: 'x', confidence: NaN }, { text: 'y', confidence: 1.2 },
+    { text: 'z', confidence: -0.1 }, { text: 'w', confidence: '0.5' }, { text: '', confidence: 0.5 }, { confidence: 0.5 },
+    { text: 3, confidence: 0.5 }, null,
+  ]));
+  assert.deepEqual(meter.lastWords, [{ text: 'bon', confidence: 0.7 }]);
+  for (const words of [undefined, null, [], [{ text: 'jour' }], 'un café']) {
+    meter.observe(finalWords(words));
+    assert.equal(meter.lastWords, null);
+  }
+  meter.observe(finalWords([{ text: 'oui', confidence: 0.5 }]));
+  assert.equal(meter.observe('interim'), null);
+  assert.deepEqual(meter.lastWords, [{ text: 'oui', confidence: 0.5 }], 'only final segments replace the words');
+  meter.observe({ type: stt.SpeechEventType.FINAL_TRANSCRIPT } as stt.SpeechEvent);
+  assert.equal(meter.lastWords, null);
+});

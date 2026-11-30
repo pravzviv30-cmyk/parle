@@ -13,7 +13,8 @@
  *   2. What surfaces now versus at the recap. Strictness moves *when* feedback
  *      lands, never *whether*. The one hard rule, pinned by test: correct-but-
  *      textbook phrasing surfaces inline at every strictness, because telling
- *      people what locals actually say is the product.
+ *      people what locals actually say is the product. With the correction
+ *      gate on (F1336) that holds only for forms on SPOKEN_FORMS.
  */
 
 import { CORRECTION_COOLDOWN_TURNS, type TurnQuality } from '@luvani/core';
@@ -263,6 +264,42 @@ export function highValueSlip(item: Pick<CoachItem, 'quote' | 'better' | 'better
   return null;
 }
 
+/**
+ * F1336. With the correction gate on, a textbook-phrasing finding interrupts
+ * only when it trades a written form for one of these standard spoken forms;
+ * any other rewrite of correct French waits for the recap (bench a02 rewrote
+ * "très bien" as "super"). Each pair is [form in the quote, form in the better].
+ * Kept small and conservative on purpose: adding a pair widens what interrupts.
+ */
+export const SPOKEN_FORMS: ReadonlyArray<readonly [string, string]> = [
+  ['je ne sais pas', "j'sais pas"], // prompt/system.ts textbook example; eval cases.ts textbook-je-ne-sais-pas
+  ['je ne sais pas', 'je sais pas'], // same case, ne dropped without the elision (samples.ts betterWritten)
+  ['je ne sais pas', 'chais pas'], // eval cases.ts textbook-je-ne-sais-pas betterMatch
+  ['tu as', "t'as"], // eval cases.ts textbook-est-ce-que
+  ['nous allons', 'on va'], // eval cases.ts textbook-nous-allons
+  ['nous avons', 'on a'], // on for nous, as above
+  ["ce n'est pas", "c'est pas"], // ne dropped in speech
+  ["je n'ai pas", "j'ai pas"], // ne dropped in speech
+  ["il n'y a pas", 'y a pas'], // ne and il dropped in speech
+  ['il ne faut pas', 'faut pas'], // ne and il dropped in speech
+  ['tu es', "t'es"], // tu elided in speech
+  ['cela', 'ça'], // cela is written French; ça is spoken
+];
+
+function spokenText(text: string): string {
+  const folded = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘`]/g, "'");
+  return ` ${folded.replace(/[^a-z']+/g, ' ').trim()} `;
+}
+
+export function onSpokenList(item: Pick<CoachItem, 'quote' | 'better' | 'betterWritten'>): boolean {
+  const quote = spokenText(item.quote);
+  const betters = [item.better, item.betterWritten].filter((b): b is string => !!b).map(spokenText);
+  return SPOKEN_FORMS.some(
+    ([written, spoken]) =>
+      quote.includes(spokenText(written)) && betters.some((b) => b.includes(spokenText(spoken))),
+  );
+}
+
 export function surfacePolicy(kind: CoachKind, strictness: Strictness): 'inline' | 'recap' {
   return SURFACE[strictness][kind];
 }
@@ -281,6 +318,7 @@ export function splitCoach(
   coach: readonly CoachItem[],
   strictness: Strictness,
   turnsSinceInterruption: number = Number.POSITIVE_INFINITY,
+  options: { correctionGate?: boolean } = {},
 ): { inline: CoachItem[]; deferred: CoachItem[]; interrupted: boolean; keptForRecap: CoachItem[] } {
   const ordered = [...coach].sort((a, b) => {
     const byKind = KIND_PRIORITY.indexOf(a.kind) - KIND_PRIORITY.indexOf(b.kind);
@@ -311,7 +349,8 @@ export function splitCoach(
   for (const item of ordered) {
     const promoted =
       strictness === 'balanced' && item.kind === 'grammar-slip' && !slipShown && highValueSlip(item) !== null;
-    if (!promoted && surfacePolicy(item.kind, strictness) !== 'inline') {
+    const gated = options.correctionGate === true && item.kind === 'textbook-phrasing' && !onSpokenList(item);
+    if (gated || (!promoted && surfacePolicy(item.kind, strictness) !== 'inline')) {
       deferred.push(item);
     } else if (item.kind === 'english-to-french') {
       inline.push(item);

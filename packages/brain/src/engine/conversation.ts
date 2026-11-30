@@ -641,7 +641,12 @@ function sadNewsInput(input: LearnerTurnInput): boolean {
  * Build the model request for this input. Pure and byte-stable for identical
  * states — the multi-turn prompt cache depends on it.
  */
-export function prepareTurn(state: ConversationState, input: LearnerTurnInput, persona?: TutorPersona): BrainTurnRequest {
+export function prepareTurn(
+  state: ConversationState,
+  input: LearnerTurnInput,
+  persona?: TutorPersona,
+  options: { correctionGate?: boolean } = {},
+): BrainTurnRequest {
   const beat = beatOf(state);
   const context = buildTurnContext({
     directive: state.directive,
@@ -674,7 +679,7 @@ export function prepareTurn(state: ConversationState, input: LearnerTurnInput, p
 
   return {
     kind: 'turn',
-    system: buildSystemBlocks(persona),
+    system: buildSystemBlocks(persona, options),
     messages: [
       { role: 'user', text: frameMessage(state.frame) },
       ...state.history,
@@ -749,13 +754,19 @@ export function integrateTurn(
   state: ConversationState,
   input: LearnerTurnInput,
   rawTurn: TutorTurn,
+  options: { correctionGate?: boolean } = {},
 ): { state: ConversationState; view: TurnView } {
   const turn = sanitizeTurn(rawTurn);
   // How long since the tutor last interrupted the scene to coach. Infinity on
   // the first one, so the very first finding of a session is never held back.
   const turnsSinceInterruption =
     state.lastInterruptedTurn === null ? Number.POSITIVE_INFINITY : state.turnCount - state.lastInterruptedTurn;
-  const { inline, deferred, interrupted, keptForRecap } = splitCoach(turn.coach, state.strictness, turnsSinceInterruption);
+  const { inline, deferred, interrupted, keptForRecap } = splitCoach(
+    turn.coach,
+    state.strictness,
+    turnsSinceInterruption,
+    options,
+  );
 
   // The coach line survives only when something actually surfaces inline, and
   // only when it agrees with that finding; otherwise the tested template speaks.

@@ -22,7 +22,8 @@ import { ReplyAudioScope } from './replyAudioScope.ts';
 import { voice, type llm, type stt } from '@livekit/agents';
 import type { AudioFrame } from '@livekit/rtc-node';
 import { ReadableStream } from 'node:stream/web';
-import { observeRecognitionConfidence } from './recognitionConfidence.ts';
+import { observeRecognitionConfidence, type RecognizedWord } from './recognitionConfidence.ts';
+import { asksToRepeat, gateCorrections, type WithheldFinding } from './correctionGate.ts';
 import { LearnerCaptions, learnerCaptionsEnabled, observeLearnerCaptions, type SplitHeard } from './learnerCaptions.ts';
 import { UtteranceTap, audioScoringEnabled, observeEvents, observeFrames } from './utterance.ts';
 import { LiveScoring, nearHardLimit, saidTheLine } from './liveScoring.ts';
@@ -1216,7 +1217,7 @@ export function frameTargets(profile: Pick<LearnerProfile, 'phrases'>, reviewFoc
 }
 
 /** The recogniser's words and confidences for one spoken turn, for eval capture only. */
-interface Recognition { heard: string; confidence: (number | null)[] }
+interface Recognition { heard: string; confidence: (number | null)[]; words: (readonly RecognizedWord[] | null)[] }
 
 export class LuvaniConversation extends voice.Agent {
   private state: ConversationState;
@@ -1471,11 +1472,21 @@ export class LuvaniConversation extends voice.Agent {
    */
   private readonly missionId: MissionId | undefined;
   private readonly evalCapture: EvalCapture | null;
-  /** Final-segment confidences since the last turn, kept only while eval capture is on. */
+  /** Final-segment confidences and words since the last turn, kept only while eval capture is on. */
   private heardConfidence: (number | null)[] = [];
-  private readonly noteConfidence = (value: number | null) => {
-    if (this.evalCapture && this.heardConfidence.length < 64) this.heardConfidence.push(value);
+  private heardWords: (readonly RecognizedWord[] | null)[] = [];
+  private readonly noteConfidence = (value: number | null, words: readonly RecognizedWord[] | null = null) => {
+    if (this.evalCapture && this.heardConfidence.length < 64) { this.heardConfidence.push(value); this.heardWords.push(words); }
   };
+  /** LUVANI_CORRECTION_GATE, read in agent.ts (F1337, correctionGate.ts). */
+  private readonly correctionGate: boolean;
+  /**
+   * The beat the gate last asked again on, so a second blocking-error there
+   * rescues instead. In memory only: never in the state or the pack (F970).
+   */
+  private askedAgainOn: { frame: ConversationState['frame']; beat: string } | null = null;
+  /** The last brain turn withheld a finding or was a blocking-error (F1352, eval capture). */
+  private lastTurnWithheld = false;
   private readonly canDoLedger: CanDoEvidenceLedger;
   private readonly canDoWork = new AbortController();
   private readonly canDoReader: CanDoEvidenceReader | undefined;
@@ -1571,6 +1582,8 @@ export class LuvaniConversation extends voice.Agent {
       exit?: SessionExit;
       /** Dev-only turn records (F1335); read from the env when not given. */
       evalCapture?: EvalCapture | null;
+      /** LUVANI_CORRECTION_GATE (F1337): withhold findings on words not said, and blocking-errors. */
+      correctionGate?: boolean;
     } = {},
   ) {
     // The pipeline LLM never generates here; see the header. One line keeps
@@ -1578,6 +1591,7 @@ export class LuvaniConversation extends voice.Agent {
     super({ instructions: 'You are unused; replies are generated out of band.' });
     this.exit = opts.exit;
     this.evalCapture = opts.evalCapture === undefined ? evalCaptureFromEnv() : opts.evalCapture;
+    this.correctionGate = opts.correctionGate === true;
     profile = safeModelProfile(repairProfile(profile));
     this.firstPractice = parseFirstPracticeBrief(opts.firstPractice);
     if (this.firstPractice) {
@@ -2262,7 +2276,7 @@ export class LuvaniConversation extends voice.Agent {
         (signal) =>
           this.client.frame({
             kind: 'frame',
-            system: buildSystemBlocks(this.persona),
+            system: buildSystemBlocks(this.persona, { correctionGate: this.correctionGate }),
             request: [buildScenarioRequest({
               request,
               learner: {
@@ -2890,7 +2904,9 @@ export class LuvaniConversation extends voice.Agent {
     // Taken on every turn, scored or not, so audio never carries to a later one.
     const utterance = this.tap?.take() ?? null;
     const confidence = this.heardConfidence;
+    const words = this.heardWords;
     this.heardConfidence = [];
+    this.heardWords = [];
     // Consume even an excluded input's EOU. Choosing, empty input or a safety
     // refusal must not leave a timestamp available to the next scene reply.
     const timing = this.beginReplyTiming?.(
@@ -2949,7 +2965,7 @@ export class LuvaniConversation extends voice.Agent {
             inputTiming?.mark('queueStarted');
             this.learnerTurns += 1;
           this.noteReply();
-            return this.runBrainTurn({ type: 'spoke', text: recognized.text }, timing, correctionGeneration, inputTiming, true, { heard: text, confidence });
+            return this.runBrainTurn({ type: 'spoke', text: recognized.text }, timing, correctionGeneration, inputTiming, true, { heard: text, confidence, words });
           });
         } finally { inputTiming?.finish(this.ended || this.liveWork.signal.aborted ? 'cancelled' : 'failed'); }
       } else {
@@ -3144,6 +3160,14 @@ export class LuvaniConversation extends voice.Agent {
     // not speak into a closed scene or mutate a profile already handed over.
     if (this.ended) return;
 
+    // The correction gate filters the coach before anything reads it (F1337).
+    const blockedRaw = turn.coach.some((item) => item.kind === 'blocking-error');
+    const gated = this.gateTurn(input, turn);
+    if (gated) turn = gated.turn;
+    const suspectBefore = this.lastTurnWithheld;
+    this.lastTurnWithheld = gated !== null && (gated.gate.withheld.length > 0 || blockedRaw);
+    const helpedBefore = this.state.helpedBeatIds?.length ?? 0;
+
     // `this.state` is read fresh after the await: if another input completed
     // while this call was in flight, this turn folds into that newer state.
     const previousGoalEvidence = this.state.evidencedBeatIds;
@@ -3158,7 +3182,10 @@ export class LuvaniConversation extends voice.Agent {
     // The same pre-turn list the end card reads (LEARN-012), so the profile and
     // the card exclude the same session-wide corrections.
     const correctedEarlier = this.state.correctedForms;
-    const { state, view } = integrateTurn(this.state, input, turn);
+    const { state, view } = integrateTurn(this.state, input, turn, { correctionGate: this.correctionGate });
+    if (gated?.gate.askAgain) this.askedAgainOn = { frame: this.state.frame, beat: sourceBeat };
+    // F1352: a forced advance right after a withheld or blocking turn may be the recogniser's doing.
+    const recogniserSuspect = suspectBefore && (state.helpedBeatIds?.length ?? 0) > helpedBefore;
     this.state = state;
     this.profile = applyTurnToProfile(this.profile, turn, new Date().toISOString(), { assisted, correctedEarlier });
 
@@ -3231,34 +3258,59 @@ export class LuvaniConversation extends voice.Agent {
       this.armRescue(this.session);
     }
     inputTiming?.finish('dispatched', !this.voiceless);
-    if (input.type === 'spoke') this.captureTurn(input.text, turn, finalView, rungAnswered, timing, recognition);
+    if (input.type === 'spoke') this.captureTurn(input.text, turn, finalView, rungAnswered, timing, recognition, gated?.gate ?? null, recogniserSuspect);
     if (input.type === 'spoke' && correctionGeneration === this.correctionReasonGeneration
       && turn.assessment.language === 'french' && !view.reachedForEnglish && guarded === recast.view) {
       this.requestCorrectionReason(finalView, input.text);
     }
 
+    // R2's second blocking-error on this beat: the existing rescue, the help a
+    // tap on Help gives, rather than asking for the same line a third time.
+    if (gated?.gate.rescue && !view.recapDue && this.state.currentBeat === sourceBeat) await this.applyRescue({ type: 'help' });
+
     if (view.recapDue) { this.exit?.mark('done'); await this.finish(); }
   }
 
+  /**
+   * The correction gate (F1337), or null when LUVANI_CORRECTION_GATE is off.
+   * Synchronous: no call and no await on the turn path. A withheld
+   * blocking-error still grades the turn as the miss it was (taskAchieved is
+   * false exactly when the model's grade read the blocking-error as one), so
+   * the beat is asked again and the retry ladder carries on.
+   */
+  private gateTurn(input: LearnerTurnInput, turn: TutorTurn): { turn: TutorTurn; gate: ReturnType<typeof gateCorrections> } | null {
+    if (!this.correctionGate) return null;
+    const asked = this.askedAgainOn?.frame === this.state.frame && this.askedAgainOn.beat === this.state.currentBeat;
+    const gate = gateCorrections(input.type === 'spoke' ? input.text : '', turn.coach, asked);
+    const blocked = gate.askAgain || gate.rescue;
+    // F1359: an ask-again never asks for a repeat or remarks on the pace; the authored carry-on line stands in.
+    const toneFails = blocked && asksToRepeat(`${turn.sceneReply.fr} ${turn.sceneReply.en}`);
+    if (toneFails) console.info(`[luvani:conduct] ask-again-tone session=${this.sessionId.slice(0, 8)}`);
+    const sceneReply = toneFails ? { ...turn.sceneReply, fr: CONVO_LINES.carryOn.fr, frWritten: null, en: CONVO_LINES.carryOn.en } : turn.sceneReply;
+    return { gate, turn: { ...turn, coach: gate.coach, sceneReply, ...(blocked ? { assessment: { ...turn.assessment, taskAchieved: false } } : {}) } };
+  }
+
   /** One dev-only eval record (F1335). Reads what was decided and shown; decides nothing. */
-  private captureTurn(text: string, turn: TutorTurn, shown: ConvoView, rung: number, timing?: SceneReplyTimingRecord, recognition?: Recognition): void {
+  private captureTurn(text: string, turn: TutorTurn, shown: ConvoView, rung: number, timing?: SceneReplyTimingRecord, recognition?: Recognition,
+    gate: { withheld: WithheldFinding[]; askAgain: boolean; rescue: boolean } | null = null, recogniserSuspect = false): void {
     if (!this.evalCapture) return;
     try {
       const inline = (c: TutorTurn['coach'][number]) => shown.coachNow.some((n) => n.kind === c.kind && n.quote === c.quote && n.better === c.better);
       this.evalCapture.append({
-        v: 1, at: new Date().toISOString(), sessionId: this.sessionId, turn: this.learnerTurns,
+        v: 2, at: new Date().toISOString(), sessionId: this.sessionId, turn: this.learnerTurns,
         kind: 'conversation', sceneId: this.missionId ?? null, cefr: this.state.learner.cefr, rung,
         input: recognition ? 'spoken' : 'typed', heard: recognition?.heard ?? null, transcript: text,
-        sttConfidence: recognition?.confidence ?? null,
+        sttConfidence: recognition?.confidence ?? null, sttWords: recognition?.words ?? null,
         findings: turn.coach.map((c) => ({ kind: c.kind, quote: c.quote, better: c.better, weight: c.weight, shown: inline(c) ? 'inline' : 'recap' })),
-        quality: assessmentToQuality(turn.assessment, turn.coach), stages: timing?.stages?.() ?? null, verdicts: [],
+        quality: assessmentToQuality(turn.assessment, turn.coach), stages: timing?.stages?.() ?? null,
+        withheld: gate?.withheld ?? [], askAgain: gate?.askAgain ?? false, rescue: gate?.rescue ?? false, recogniserSuspect,
       });
     } catch { /* A record is never worth a turn. */ }
   }
 
   /** The turn request, shared by real turns and the warm-up (F984) so both carry one body shape. */
   private turnRequest(input: LearnerTurnInput) {
-    const prepared = prepareTurn(this.state, input, this.persona);
+    const prepared = prepareTurn(this.state, input, this.persona, { correctionGate: this.correctionGate });
     return {
       ...prepared,
       messages: [...prepared.messages, { role: 'system' as const, text: this.teachingBrief },
@@ -3317,6 +3369,9 @@ export class LuvaniConversation extends voice.Agent {
     // without the French hand-back, which rides an inline coach item. Let the
     // full turn speak it; the head start is lost only on those turns.
     if (fields.coach === undefined && input.type === 'spoke' && fields.assessment.language === 'english') return null;
+    // F1359: reply-first cannot know yet whether the turn is an ask-again, so a reply that
+    // might fail its tone waits for the full turn, which replaces it if it is one.
+    if (this.correctionGate && asksToRepeat(fields.sceneReply.fr)) return null;
     const provisional: TutorTurn = {
       ...fields,
       // Reply-first turns have not streamed their coach when the reply closes.
@@ -3334,7 +3389,8 @@ export class LuvaniConversation extends voice.Agent {
       topicShift: null,
       scene: { beat: this.state.currentBeat, beatDone: false, goalMet: null, sceneDone: false },
     };
-    const { view } = integrateTurn(this.state, input, provisional);
+    // Gated exactly as the full turn will be, so nothing withheld is ever said early.
+    const { view } = integrateTurn(this.state, input, this.gateTurn(input, provisional)?.turn ?? provisional, { correctionGate: this.correctionGate });
     const recast = input.type === 'spoke' ? inCharacterRecast(view, input.text, this.spokenRecastUsed) : { view, used: false };
     if (!surfacesPassGuard(recast.view) || spokenTurn(recast.view).trim().length === 0) return null;
     this.markTiming('brainParsed');
@@ -3731,7 +3787,7 @@ export class LuvaniConversation extends voice.Agent {
       });
       const ms = Math.min(postSessionDeadlineMs('curate'), maximumMs ?? Infinity);
       const result = await withDeadline(
-        (signal) => this.client.curate({ kind: 'curate', system: buildSystemBlocks(this.persona), request, signal }),
+        (signal) => this.client.curate({ kind: 'curate', system: buildSystemBlocks(this.persona, { correctionGate: this.correctionGate }), request, signal }),
         ms,
         'curation',
         () => this.noteAbandoned('curate', ms),
@@ -3759,7 +3815,7 @@ export class LuvaniConversation extends voice.Agent {
       const request = buildExtractionRequest({ history: this.state.history, knownFacts: this.profile.memory.facts, knownGoals: this.profile.memory.learnerGoals ?? [] });
       const ms = Math.min(postSessionDeadlineMs('extract'), maximumMs ?? Infinity);
       const result = await withDeadline(
-        (signal) => this.client.extract({ kind: 'extract', system: buildSystemBlocks(this.persona), request, signal }),
+        (signal) => this.client.extract({ kind: 'extract', system: buildSystemBlocks(this.persona, { correctionGate: this.correctionGate }), request, signal }),
         ms,
         'extraction',
         () => this.noteAbandoned('extract', ms),
@@ -3816,7 +3872,7 @@ export class LuvaniConversation extends voice.Agent {
       });
       const ms = postSessionDeadlineMs('drills');
       const result = await withDeadline(
-        (signal) => this.client.drills({ kind: 'drills', system: buildSystemBlocks(this.persona), request, signal }),
+        (signal) => this.client.drills({ kind: 'drills', system: buildSystemBlocks(this.persona, { correctionGate: this.correctionGate }), request, signal }),
         ms,
         'drills',
         () => this.noteAbandoned('drills', ms),

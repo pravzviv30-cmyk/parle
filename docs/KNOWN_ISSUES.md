@@ -14683,7 +14683,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 
 ### F1352 — A forced advance after a withheld or blocking turn is not tagged recogniser-suspect
 - severity: P2
-- status: [ ]
+- status: [x]
 - where: services/tutor-agent/src/evalCapture.ts:47
 - note: Live tutor contract, Amendment 1, founder answer 3 and the design review. Phase 2 records with-help (`helpedBeatIds`, F1341) but the dev capture does not tag it when the turn before the forced advance was withheld by the correction gate or was a blocking-error. It needs phase 1's gate (F1337), so build it with or after phase 1.
 - verified-by: `a forced advance after a withheld or blocking turn is tagged recogniser-suspect in the eval capture`
@@ -14695,3 +14695,101 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: Found in phase 2's push-check browser pass (2026-11-30). The script promises "nothing paid or remote reached", but `UNSET_NAMES` leaves the `LIVEKIT_*` values from the .env in place. So opening a conversation in the web build makes `/session/start` mint a real token, and the browser opens a `wss` join to the LiveKit cloud project. The app left within about 10 s, and the staging tutor logged no job, but a join could dispatch a paid staging tutor session.
 - verified-by: `the free test learner never reaches LiveKit cloud`
 
+
+### F1336 — The prompt pushes colloquial rewrites of correct French as the product's main finding
+- severity: P1
+- status: [x]
+- where: packages/brain/src/prompt/system.ts:153
+- note: Live tutor contract, Amendment 1, phase 1, flag `LUVANI_CORRECTION_GATE`. The turn prompt calls textbook-phrasing "THE finding this product exists for", so the brain rewrites correct French into street forms (bench a02: "très bien" to "super"). Behind the flag, the prompt no longer ranks it first, a textbook-phrasing finding shows inline only for a form on an authored list (otherwise, since F1354, the gate withholds it as R4), and the prompt gains one sentence on how to ask again: own the miss, re-ask in a new form, never ask the learner to repeat, slow down or speak up, never remark on the pace. With the flag off the prompt is byte-identical. Since F1359 the gated prompt also states that rule in its sceneReply paragraph, and code replaces an ask-again reply that still breaks it with the carry-on line.
+- verified-by: `a textbook-phrasing finding outside the authored list is never shown inline`
+
+### F1337 — A correction is shown for words the learner did not say
+- severity: P1
+- status: [x]
+- where: services/tutor-agent/src/convo.ts:3161
+- note: Live tutor contract, Amendment 1, phase 1, flag `LUVANI_CORRECTION_GATE`. Over Flux, every finding on the founder's correct lines quoted words never said. The gate filters `turn.coach` in code before `integrateTurn` and `applyTurnToProfile`. R1: a finding survives only if its quote is in the words the brain was given (`correctionSourceMatches`). R2: a blocking-error is never shown or stored as a correction; the tutor asks again in character once per beat, and a second blocking-error on the same beat goes to the existing rescue. A withheld finding shows and says nothing to the learner; the dev capture counts it.
+- verified-by: `a finding whose quote is not in the transcript is not shown, spoken, kept for the recap or written to the profile`
+- verified-by: `a blocking-error finding is never shown as a correction and the beat is asked again`
+- verified-by: `a second blocking-error on the same beat goes to the rescue, not a second ask-again`
+
+### F1347 — The bench counts correct fragment fixes as wrong corrections
+- severity: P1
+- status: [x]
+- where: services/brain-playground/src/eval/bench/run.ts:207
+- note: Live tutor contract, Amendment 1, phase 1 bench repair (dev tooling, no production change). The bench judge sees the whole line and the correction but no quote, and requires the meaning kept, so it rejects right fragment fixes ("le voiture" to "la voiture"): 10 of terra's 12 rejections. Precision is scored in code first (a finding on the line's error span is right when its better contains the authored fix), and everything else from a label file outside the repo, with terra, now given the quote, printed beside each label as advisory only.
+- verified-by: `a finding on the error span counts as right when its better contains the authored fix`
+- verified-by: `a finding off the error span is scored from the label file and listed when unlabelled`
+
+### F1348 — The bench credits flags on garbled lines and counts the English-mix recast as a false flag
+- severity: P1
+- status: [x]
+- where: services/brain-playground/src/eval/bench/run.ts:144
+- note: Live tutor contract, Amendment 1, phase 1 bench repair. Flux kept the mistake in only 10 of 35 wrong lines, yet the bench credits a flag on any wrong line (7 of 17 flags were on lost spans). Over a recogniser transcript, detection counts only lines where the transcript kept the mistake; x01 (English mixed in) expects an english-to-french recast and is not counted as a false flag.
+- verified-by: `over a recogniser transcript an error counts as flagged only when the transcript kept the mistake`
+- verified-by: `the english-mix control expects a recast and is not counted as a false flag`
+
+### F1349 — Per-word recognition confidence is thrown away
+- severity: P2
+- status: [x]
+- where: services/tutor-agent/src/recognitionConfidence.ts:15
+- note: Live tutor contract, Amendment 1, phase 1. Flux gives each word its text and confidence (`agents-plugin-deepgram` stt_v2), but the tutor reads only the segment mean, the dev capture stores one number per segment (`evalCapture.ts:47`) and the bench keeps only the mean (`bench/stt.ts:131`). R3 cannot be measured without the words.
+- verified-by: `the bench saves each Flux word with its confidence`
+- verified-by: `eval capture records per-word confidence for a spoken turn`
+
+### F1350 — A correction can quote words the recogniser was unsure of
+- severity: P2
+- status: [ ]
+- where: services/tutor-agent/src/evalCapture.ts:47
+- note: Live tutor contract, Amendment 1, phase 1, R3. Built only if the founder's 24 new recordings pass its bar: a floor on the lowest word confidence inside the quote drops at least 60% of findings whose quote was not said and at most 20% of findings whose quote was said. Otherwise it is not built and stored-finding accuracy waits for phase 3 (hearing).
+- verified-by: `a finding whose quoted words were heard below the confidence floor is not shown or stored`
+
+### F1354 — With the gate on, a correct line still gets a stored textbook-phrasing finding, sometimes the wrong way round
+- severity: P1
+- status: [x]
+- where: services/tutor-agent/src/correctionGate.ts:40
+- note: Phase 1 bench, gate config, exact words, 3 pooled runs: true controls with any finding 5/48 (bar at most 2). c15 "J'sais pas" is stored with better "Je sais pas" (street to textbook) in 2 runs, plus "j'suis un peu fatigué" to "Je suis un peu fatigué"; c13 "je ne l'ai jamais vu" gets a ne-drop note in 3 runs. All are off the authored SPOKEN_FORMS list and held for the recap. Fix A (founder's yes needed): the gate withholds an off-list textbook-phrasing finding. Fix B otherwise: prompt direction at packages/brain/src/prompt/system.ts:151 and a founder ruling on the bar. Founder chose A on 2026-11-30: `gateCorrections` withholds an off-list textbook-phrasing finding as R4 (`onSpokenList` from @luvani/brain); it is not a block. Recap spoken-form notes now come only from the authored list.
+- verified-by: `with the gate on a textbook-phrasing finding outside the authored list is withheld, not kept for the recap`
+
+### F1355 — The bench says R3 does not pass its bar when R3 was not measured
+- severity: P2
+- status: [x]
+- where: services/brain-playground/src/eval/bench/configs.ts:291
+- note: Over the baseline transcripts no Flux words are saved, so there are 0 points, and the report prints "R3 does not pass its bar." The contract reads that sentence as "R3 is not built". It must say not measured when there are no points, or no finding in one of the two classes (said, not said).
+- verified-by: `the bench says R3 is not measured when no Flux words were saved`
+
+### F1356 — The ask-again tone check counts "particulier" as asking the learner to articulate
+- severity: P2
+- status: [x]
+- where: services/brain-playground/src/eval/bench/configs.ts:204
+- note: `asksToRepeat` matches `articul` anywhere, so c07's "Vous cherchez quelque chose en particulier ?" is flagged and the must-be-0 line prints 1 of 21. Real count 0.
+- verified-by: `the ask-again tone check does not flag particulier`
+
+### F1357 — A turn whose corrections were withheld can still write an error pattern to the profile
+- severity: P2
+- status: [ ]
+- where: services/tutor-agent/src/convo.ts:3190
+- note: Follow-up, not this round. The gate filters `turn.coach`; `turn.profileSignals.errorPatterns` from the same turn is not tied to a coach item and passes to `applyTurnToProfile`. A misheard turn (every finding withheld by R1, or an R2 block) can still add or bump an error pattern. Today's behaviour, not a regression, and outside F1337's mechanism as the contract wrote it.
+- verified-by: `a turn whose findings were all withheld writes no error pattern to the profile`
+
+### F1358 — The gate's rescue drops a second rung on the same turn
+- severity: P2
+- status: [ ]
+- where: services/tutor-agent/src/convo.ts:3269
+- note: Follow-up, not this round. A second blocking-error grades poor (rung minus 1), then `applyRescue({ type: 'help' })` applies `help-requested` (rung minus 1, rescues plus 1) and spends the third attempt, so the next reply is a forced advance. Over a misheard correct line that is three rungs in two turns and a with-help beat, and `stats.lastRung` sets where tomorrow opens. The capture tags it recogniser-suspect, as the contract asked; whether the ladder should move twice is for learning-science-engineer.
+- verified-by: `the gate's rescue does not drop a second rung on the same turn`
+
+### F1359 — An ask-again reply can still say "on reprend tranquillement" or tell the learner to take their time
+- severity: P1
+- status: [x]
+- where: services/tutor-agent/src/convo.ts:3281
+- note: Phase 1 bench round 2, gate config over Flux saved transcripts, 3 pooled runs: 2 of 29 ask-again replies fail the tone rule (must be 0). e03 "Bonjour ! On reprend tranquillement. Tu peux me dire bonjour ?" and c07 "Bonjour ! Prenez votre temps pour choisir." The rule is one sentence inside the blocking-error bullet of the gated prompt (packages/brain/src/prompt/system.ts:153) and nothing in code enforces it. Fix: the gated prompt states the rule in the sceneReply paragraph too, and on a turn the gate marked askAgain or rescue a reply that fails `asksToRepeat` is replaced by the existing carry-on line, and is never spoken early.
+- verified-by: `an ask-again reply that asks for a repeat or remarks on the pace is replaced by the carry-on line`
+- verified-by: `a reply that fails the ask-again tone is not spoken early`
+- verified-by: `with the flag on the reply section tells the tutor how to ask again`
+
+### F1360 — An ask-again spoken early can be shown over the carry-on line's English
+- severity: P2
+- status: [ ]
+- where: services/tutor-agent/src/convo.ts:3287
+- note: Gate on, streamed turn, blocking-error. `speakEarly` checks only the reply's French against `asksToRepeat`; `gateTurn` checks French and English. When only the English fails, the French is already spoken, the full turn swaps in the carry-on line, and the disagreement path keeps the spoken French with the carry-on English under it. Found by the work-judge in phase 1 round 3; the backstop fired 0 of 30 times on the bench.
+- verified-by: `an ask-again spoken early is never shown with the carry-on line's English`

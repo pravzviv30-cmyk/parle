@@ -285,3 +285,11 @@ describe('the voice vendor connection is warmed at join (F984)', () => {
     assert.equal(CODE.split('preconnect(').length - 1, 1, 'called once');
   });
 });
+
+describe('the correction gate flag (F1337)', () => {
+  test('the conversation tutor reads LUVANI_CORRECTION_GATE, on only for exactly 1', () => {
+    const build = CODE.slice(CODE.indexOf('new LuvaniConversation('));
+    const call = build.slice(0, build.indexOf('new LuvaniTutor('));
+    assert.match(call, /correctionGate: process\.env\.LUVANI_CORRECTION_GATE === '1'/);
+  });
+});

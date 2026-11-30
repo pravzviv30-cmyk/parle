@@ -1,6 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 import { CAFE_LESSON, RUNGS, TUTOR_VOICES, directiveFor } from '@luvani/core';
 
@@ -674,5 +675,38 @@ describe("the tutor's biography claims no age either — F292", () => {
         assert.match(text, /teacher/i, `the ${where} prompt must preserve its teaching role`);
       }
     }
+  });
+});
+
+describe('the correction gate prompt (F1336)', () => {
+  // sha256 of today's contract block, taken before F1336. Flag off must stay
+  // byte-identical: the paid-quote envelopes are measured from these blocks.
+  const CONTRACT_SHA256_BEFORE_F1336 = '4fd7426bb56d4d5e9a2d00da65b36ff0f6ef483f832fa1c9acd7dc978bc5a54d';
+  const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+
+  test('with the flag off the system blocks are byte-identical to before', () => {
+    assert.equal(sha(buildSystemBlocks().contract), CONTRACT_SHA256_BEFORE_F1336);
+    assert.deepEqual(buildSystemBlocks(undefined, { correctionGate: false }), buildSystemBlocks());
+  });
+
+  test('with the flag on textbook-phrasing is no longer the main finding and the tutor asks again itself', () => {
+    const on = buildSystemBlocks(undefined, { correctionGate: true });
+    const off = buildSystemBlocks();
+    assert.equal(on.persona, off.persona);
+    assert.equal(on.pack, off.pack);
+    assert.doesNotMatch(on.contract, /THE finding/);
+    assert.match(on.contract, /- textbook-phrasing: correct French/);
+    assert.match(on.contract, /re-ask your own question in a new form/);
+    assert.match(on.contract, /never ask the learner to repeat, slow down or speak up/);
+    assert.match(on.contract, /never remark on the pace/);
+    assert.doesNotMatch(on.contract, /—/);
+  });
+
+  test('with the flag on the reply section tells the tutor how to ask again', () => {
+    const on = buildSystemBlocks(undefined, { correctionGate: true });
+    const sceneReply = on.contract.split('\n').find((line) => line.startsWith('sceneReply.')) ?? '';
+    assert.match(sceneReply, /When their last reply did not work in the scene, ask your own question again in different words, as if for the first time\./);
+    assert.match(sceneReply, /Do not say you are starting again or going over it, do not tell them to take their time, and do not ask them to repeat, slow down or speak up\./);
+    assert.doesNotMatch(sceneReply, /—/);
   });
 });

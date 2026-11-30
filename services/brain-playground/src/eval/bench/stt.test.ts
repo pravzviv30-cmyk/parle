@@ -99,3 +99,8 @@ test('a stream the vendor closes before the end of the line is a call error, not
     /nova-3 stream: closed before the end of the line/,
   );
 });
+
+test('the bench saves each Flux word with its confidence', () => {
+  const r = fluxResult(['Je prends le voiture.'], [{ word: 'Je', confidence: 0.99 }, { word: 'prends', confidence: 0.8 }, { word: 'le', confidence: 0.41 }, { word: 'voiture.', confidence: 0.9 }, { confidence: 0.5 }]);
+  assert.deepEqual(r.words, [{ text: 'Je', confidence: 0.99 }, { text: 'prends', confidence: 0.8 }, { text: 'le', confidence: 0.41 }, { text: 'voiture.', confidence: 0.9 }]);
+});

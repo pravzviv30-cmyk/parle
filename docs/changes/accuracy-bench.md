@@ -14,14 +14,36 @@ npm run bench:record -- --dir ~/Developer/StartUps/luvani-bench/recordings [--re
 npm run bench:run -- --dir ~/Developer/StartUps/luvani-bench/recordings \
   --env ~/Developer/StartUps/Luvani/services/tutor-agent/.env \
   [--only c01,g01] [--providers flux,nova3-fr,nova3-fr-stream,nova3-multi,gpt4o,scribe,scribe-stream] \
-  [--configs live,luna-low,talker+verifier]
-npm run bench:run -- --dir <out dir> --env <file> --from-results <results.json> --brain-sources flux,scribe-stream
+  [--configs live,luna-low,talker+verifier,gate]
+npm run bench:run -- --dir <out dir> --env <file> --from-results <results.json> --brain-sources flux,scribe-stream \
+  [--repeat 3] [--labels <label file outside the repo>]
 ```
 
 `--from-results <file>` reruns the brain configurations over a previous run's saved
 transcripts, with no audio and no STT calls (use a different `--dir` from the file's own).
 `--brain-sources` (default `oracle,flux`) picks which transcripts feed the brain: `oracle`
-or any provider in the saved run.
+or any provider in the saved run. A recordings folder may hold only some of the lines;
+the bench runs the ones it finds.
+
+**Phase 1 (Amendment 1).**
+- **`gate`** is the phase 1 configuration: live's model on the correction-gate prompt
+  (`buildSystemBlocks(persona, { correctionGate: true })`), then `gateCorrections` (R1, R2, and R4, which withholds an off-list
+  textbook-phrasing finding, F1354), then `splitCoach` with `{ correctionGate: true }` for inline against recap.
+- **`--repeat n`** (needs `--from-results`) runs the brain n times. The "Done-when bars"
+  section pools every run: exact-words and Flux rows, the ask-again tone check (must be 0),
+  and the R3 floor over Flux words (saved with their confidence since F1349).
+- **The ask-again tone check counts what the learner hears.** As in `gateTurn` (F1359), an
+  ask-again reply that fails `asksToRepeat` (one pattern, exported from `correctionGate.ts`)
+  is stored as the carry-on line. The section adds `Model replies replaced by the code
+  backstop: n of N`, so the prompt's own rate stays visible.
+- **Precision** is scored in code first: a finding on the line's error span is right when
+  its better contains the authored fix. Everything else comes from `--labels`, a JSON list
+  of `{ "id", "quote", "better", "label" }` with label `right`, `wrong` or `pointless`.
+  Unlabelled findings are listed in the report and written to `<dir>/labels-todo.json`
+  (the given labels plus the open ones, label empty), ready to fill and pass back as
+  `--labels`. Terra, now given the quote, is printed beside each as advisory only.
+- **Over a recogniser**, a wrong line counts as flagged only where that transcript kept
+  the mistake, and x01 (English mixed in) expects a recast and is never a false flag.
 
 `tutor-agent/.env` holds the Deepgram, OpenAI and ElevenLabs keys. A provider whose key
 is missing is skipped. `OPENAI_LIVE_MODEL` and `BRAIN_EFFORT` are honoured, so the same
@@ -62,7 +84,7 @@ which require the small words and word order). Lenient accepts 17 of the 35 wron
 strict accepts 2 (v02 via typo, e04 via content). Both accept all 17 controls outright
 (control, control-colloquial, control-english-mix); under strict a control that came back
 `near` would hold the learner's rung, so it counts as a false reject. Both counts are pinned as ceilings
-(17 lenient, 2 strict) and may not rise (F1333, F1342).
+(17 lenient, 2 strict) and may not rise (F1333, F1342). The two phase 1 gender lines (g07, g08) raise the lenient count to 19 of 37 and leave the strict count at 2.
 
 **Phase 2 manual bars (2026-11-30, Amendment 1).**
 - **Strict over recogniser transcripts.** The saved control transcripts were run through both matchers: the baseline's five recognisers and the streaming rerun's three. No control that the lenient matcher accepts or near-misses becomes `none` under strict, 0 in all eight sets. That holds by construction: a strict-only miss sets the near score (`packages/core/src/lessons/types.ts:256`).

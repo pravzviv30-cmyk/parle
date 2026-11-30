@@ -104,7 +104,7 @@ import {
 import { AUTHORED_SPEECH_LINES } from './authoredSpeech.ts';
 import { LuvaniTutor } from './tutor.ts';
 import { createInputReplyTiming, createSceneReplyTiming } from './sceneReplyTiming.ts';
-import { evalCaptureFromEnv, type EvalCapture } from './evalCapture.ts';
+import { evalCaptureFromEnv, type EvalCapture, type EvalTurnRecord } from './evalCapture.ts';
 import { SCORE_SETTLE_MS, nearHardLimit, saidTheLine } from './liveScoring.ts';
 import type { scoreUtterance } from '../../shared/pronunciation.ts';
 import { pcmAudioMillis } from '../../shared/paidExecution.ts';
@@ -621,6 +621,7 @@ function buildConvo(
     enrichBeforeComplete?: boolean;
     exit?: SessionExit;
     evalCapture?: EvalCapture | null;
+    correctionGate?: boolean;
   } = {},
 ) {
   const client = opts.client ?? new MockLlmClient();
@@ -646,6 +647,7 @@ function buildConvo(
     ...(opts.enrichBeforeComplete !== undefined ? { enrichBeforeComplete: opts.enrichBeforeComplete } : {}),
     ...(opts.exit ? { exit: opts.exit } : {}),
     ...(opts.evalCapture !== undefined ? { evalCapture: opts.evalCapture } : {}),
+    ...(opts.correctionGate !== undefined ? { correctionGate: opts.correctionGate } : {}),
   });
   const { session, said } = stubSession();
   Object.defineProperty(convo, 'session', { value: session, configurable: true });
@@ -723,6 +725,7 @@ async function inScene(
     thinkingTime?: ThinkingTimeSink;
     exit?: SessionExit;
     evalCapture?: EvalCapture | null;
+    correctionGate?: boolean;
   } = {},
 ) {
   const built = buildConvo(t, opts);
@@ -2539,7 +2542,8 @@ describe('latency marks', () => {
     assert.equal(typeof spoken.stages.turnEnd, 'number');
     assert.equal(typeof spoken.stages.brainSent, 'number');
     assert.equal(typeof spoken.stages.sayCalled, 'number');
-    assert.deepEqual(spoken.verdicts, []);
+    assert.deepEqual(spoken.withheld, [], 'the gate is off: nothing withheld');
+    assert.equal(spoken.recogniserSuspect, false);
     assert.equal(typed.input, 'typed');
     assert.equal(typed.transcript, 'Merci');
     assert.equal(typed.heard, null);
@@ -2548,8 +2552,8 @@ describe('latency marks', () => {
     assert.deepEqual(typed.findings, []);
     // Room or session id only: nothing else that names the learner.
     for (const record of records) {
-      assert.deepEqual(Object.keys(record).sort(), ['at', 'cefr', 'findings', 'heard', 'input', 'kind', 'quality', 'rung',
-        'sceneId', 'sessionId', 'stages', 'sttConfidence', 'transcript', 'turn', 'v', 'verdicts']);
+      assert.deepEqual(Object.keys(record).sort(), ['askAgain', 'at', 'cefr', 'findings', 'heard', 'input', 'kind', 'quality',
+        'recogniserSuspect', 'rescue', 'rung', 'sceneId', 'sessionId', 'stages', 'sttConfidence', 'sttWords', 'transcript', 'turn', 'v', 'withheld']);
     }
   });
 
@@ -4414,7 +4418,7 @@ describe('the conversation speaks as the person the learner chose', () => {
       'a buildSystemBlocks() call in convo.ts names nobody: that path opens as the default tutor while the session is somebody else',
     );
     // Four written out; the fifth, the spoken turn, is prepareTurn's (F298).
-    const carried = code.match(/buildSystemBlocks\(this\.persona\)|prepareTurn\([^)]*this\.persona\)/g) ?? [];
+    const carried = code.match(/buildSystemBlocks\(this\.persona[,)]|prepareTurn\([^)]*this\.persona[,)]/g) ?? [];
     assert.ok(
       carried.length >= 5,
       `convo.ts builds the system blocks in ${carried.length} places carrying the persona; there are five and this tripwire has gone stale`,
@@ -4433,7 +4437,7 @@ describe('the conversation speaks as the person the learner chose', () => {
 
     const source = readFileSync(fileURLToPath(new URL('./convo.ts', import.meta.url)), 'utf8');
     const body = source.slice(source.indexOf('private turnRequest('), source.indexOf('private readonly brainWarmup'));
-    assert.match(body, /prepareTurn\(this\.state, input, this\.persona\)/, 'turnRequest does not tell prepareTurn who is speaking');
+    assert.match(body, /prepareTurn\(this\.state, input, this\.persona[,)]/, 'turnRequest does not tell prepareTurn who is speaking');
     assert.doesNotMatch(body, /\bsystem:/, 'turnRequest still overrides the system block prepareTurn built');
   });
 
@@ -7090,5 +7094,248 @@ describe('the tutor\'s words arrive with its voice (F988)', () => {
     assert.equal(toConvoView({ ...base, wayBack: true }).coachSpoken, true);
     assert.equal(Object.hasOwn(toConvoView(base), 'coachSpoken'), false);
     assert.equal(Object.hasOwn(toConvoView({ ...base, coachLine: null, reachedForEnglish: true }), 'coachSpoken'), false, 'nothing was spoken');
+  });
+});
+
+describe('the correction gate (F1337, LUVANI_CORRECTION_GATE)', () => {
+  /** Learner French the recogniser heard right, and a reply that names none of the findings. */
+  const SAID = 'Un café, s’il vous plaît.';
+  const reply = { speaker: 'Karim', fr: 'Très bien. Sur place ?', frWritten: null, en: 'Very good. To have here?' };
+  // Neither quote is in SAID: the model corrected words the learner never said.
+  const invented = [
+    sampleCoachItem({ kind: 'anglicism', quote: 'a coffee', better: 'un café', weight: 'matters-now' }),
+    sampleCoachItem({ kind: 'grammar-slip', quote: 'plait', better: 'plaît', weight: 'minor' }),
+  ];
+  const blocking = sampleCoachItem({ kind: 'blocking-error', quote: 'J’habite à Londres', better: 'Un café, s’il vous plaît', weight: 'matters-now' });
+  /** The tutor's own in-character ask-again, which the model already writes on such turns. */
+  const askAgain = { speaker: 'Karim', fr: 'Pardon, je me suis perdu. Qu’est-ce que je vous sers ?', frWritten: null, en: 'Sorry, I lost track. What can I get you?' };
+  /** A phrase the learner already owns, so a turn that names it can block its credit. */
+  function withCafe() {
+    const profile = createProfile();
+    profile.phrases['un café'] = { fr: 'un café', frWritten: null, en: 'a coffee', register: 'courant',
+      introducedAt: '2026-11-01T00:00:00.000Z', timesUsedWell: 0, timesAssisted: 0, mastered: false };
+    return profile;
+  }
+  const profileOf = (convo: LuvaniConversation) => (convo as unknown as { profile: LearnerProfile }).profile;
+  const fixesOf = (convo: LuvaniConversation) => assembleRecap(convo.conversationState, { estimate: 'A1', confidence: 'low' }).recap.fixes;
+
+  test('a finding whose quote is not in the transcript is not shown, spoken, kept for the recap or written to the profile', async (t) => {
+    const client = new MockLlmClient({ turns: [sampleTurn({ coach: invented, sceneReply: reply,
+      profileSignals: { errorPatterns: [], usedWell: ['un café'] } })] });
+    const built = await inScene(t, { client, profile: withCafe(), correctionGate: true });
+    await assert.rejects(built.convo.onUserTurnCompleted({} as never, heard(SAID)), voice.StopResponse);
+    await built.convo.settled();
+
+    const shown = views(built.published).at(-1)!.view;
+    assert.deepEqual(shown.coachNow, [], 'not shown');
+    assert.equal(shown.coachLine, null);
+    assert.equal(built.said.at(-1), reply.fr, 'not spoken: the learner hears the reply alone');
+    assert.deepEqual(fixesOf(built.convo), [], 'not kept for the recap');
+    assert.equal(profileOf(built.convo).phrases['un café']!.timesUsedWell, 1, 'not written to the profile: the credit it would have blocked lands');
+  });
+
+  test('nothing withheld is spoken early from a streamed turn', async (t) => {
+    // Ungated, a blocking-error on words the learner did say is echoed in character ("Ah, ...").
+    const client = new StreamingBrain(sampleTurn({ coach: [blocking], sceneReply: askAgain }));
+    const built = await inScene(t, { client, correctionGate: true });
+    const answered = built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    assert.equal(built.said.at(-1), askAgain.fr, 'the early line carries no withheld correction');
+    client.finish();
+    await answered;
+    await built.convo.settled();
+    assert.deepEqual(views(built.published).at(-1)!.view.coachNow, []);
+  });
+
+  /** Bench e03 (F1359): an ask-again that says it is going over things gently. */
+  const toneFails = { speaker: 'Karim', fr: 'Bonjour ! On reprend tranquillement. Tu peux me dire bonjour ?', frWritten: null, en: 'Hello! Let us go over it gently. Can you say hello to me?' };
+
+  test('an ask-again reply that asks for a repeat or remarks on the pace is replaced by the carry-on line', async (t) => {
+    const run = async (coach: ReturnType<typeof sampleCoachItem>[], sceneReply: typeof reply, correctionGate: boolean) => {
+      const built = await inScene(t, { client: new MockLlmClient({ turns: [sampleTurn({ coach, sceneReply })] }), correctionGate });
+      await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+      await built.convo.settled();
+      return { shown: views(built.published).at(-1)!.view.sceneReply, said: built.said.at(-1) };
+    };
+    const replaced = await run([blocking], toneFails, true);
+    assert.equal(replaced.shown.fr, CONVO_LINES.carryOn.fr);
+    assert.equal(replaced.shown.en, CONVO_LINES.carryOn.en, 'with its English');
+    assert.equal(replaced.said, CONVO_LINES.carryOn.fr, 'the learner hears the carry-on line');
+    assert.equal((await run([blocking], askAgain, true)).shown.fr, askAgain.fr, 'a clean ask-again is untouched');
+    assert.equal((await run([], toneFails, true)).shown.fr, toneFails.fr, 'no blocking-error: scene talk, untouched');
+    assert.ok((await run([blocking], toneFails, false)).shown.fr.endsWith(toneFails.fr), 'gate off: untouched (behind the in-character echo)');
+  });
+
+  test('a reply that fails the ask-again tone is not spoken early', async (t) => {
+    const client = new StreamingBrain(sampleTurn({ coach: [blocking], sceneReply: toneFails }));
+    const built = await inScene(t, { client, correctionGate: true });
+    const before = built.said.length;
+    const answered = built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    assert.equal(built.said.length, before, 'nothing said before the full turn');
+    client.finish();
+    await answered;
+    await built.convo.settled();
+    assert.deepEqual(built.said.slice(before).filter((s) => s === CONVO_LINES.carryOn.fr), [CONVO_LINES.carryOn.fr], 'the carry-on line, once');
+    assert.ok(!built.said.includes(toneFails.fr));
+  });
+
+  test('with the flag off the coach passes untouched', async (t) => {
+    const client = new MockLlmClient({ turns: [sampleTurn({ coach: invented, sceneReply: reply })] });
+    const built = await inScene(t, { client, voiceless: true });
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: SAID }));
+    await built.convo.settled();
+    assert.deepEqual(views(built.published).at(-1)!.view.coachNow.map((c) => c.quote), ['a coffee']);
+    assert.deepEqual(fixesOf(built.convo).map((f) => f.quote), ['plait']);
+    assert.deepEqual(client.turnRequests.at(-1)!.system, buildSystemBlocks(undefined), 'the ungated prompt');
+  });
+
+  test('with the flag on every turn asks with the gated prompt', async (t) => {
+    const client = new MockLlmClient();
+    const built = await inScene(t, { client, voiceless: true, correctionGate: true });
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: SAID }));
+    await built.convo.settled();
+    assert.deepEqual(client.turnRequests.at(-1)!.system, buildSystemBlocks(undefined, { correctionGate: true }));
+  });
+
+  test('a blocking-error finding is never shown as a correction and the beat is asked again', async (t) => {
+    const client = new MockLlmClient({ turns: [sampleTurn({ coach: [blocking], sceneReply: askAgain })] });
+    const built = await inScene(t, { client, voiceless: true, correctionGate: true });
+    const before = built.convo.conversationState;
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    await built.convo.settled();
+
+    const shown = views(built.published).at(-1)!.view;
+    assert.deepEqual(shown.coachNow, [], 'no correction shown');
+    assert.equal(shown.coachLine, null);
+    assert.deepEqual(fixesOf(built.convo), [], 'nor kept for the recap');
+    assert.deepEqual(shown.sceneReply, askAgain, 'the ask-again is a normal tutor turn, with its English');
+    const after = built.convo.conversationState;
+    assert.equal(after.currentBeat, before.currentBeat, 'the same beat, asked again');
+    assert.equal(after.attemptsOnBeat, before.attemptsOnBeat + 1, 'the retry ladder carries on: the turn still grades as a miss');
+    assert.equal(after.assistanceDepth, 0, 'no rescue on the first');
+  });
+
+  test('a second blocking-error on the same beat goes to the rescue, not a second ask-again', async (t) => {
+    const client = new MockLlmClient({ turns: [sampleTurn({ coach: [blocking], sceneReply: askAgain }), sampleTurn({ coach: [blocking], sceneReply: reply })] });
+    const built = await inScene(t, { client, voiceless: true, correctionGate: true });
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    await built.convo.settled();
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    await built.convo.settled();
+
+    const shown = views(built.published).at(-1)!.view;
+    assert.equal(shown.supportView.kind, 'hint', 'the existing rescue: the help a tap on Help gives');
+    assert.deepEqual(shown.coachNow, []);
+    assert.equal(built.convo.conversationState.assistanceDepth, 1);
+    assert.deepEqual(fixesOf(built.convo), []);
+  });
+
+  test('an ask-again on one beat does not turn a blocking-error on the next beat into a rescue', async (t) => {
+    const advance = sampleTurn({ sceneReply: reply, scene: { beat: 'order-drink', beatDone: true, goalMet: true } });
+    const client = new MockLlmClient({ turns: [sampleTurn({ coach: [blocking], sceneReply: askAgain }), advance, sampleTurn({ coach: [blocking], sceneReply: askAgain })] });
+    const built = await inScene(t, { client, voiceless: true, correctionGate: true });
+    const beatA = built.convo.conversationState.currentBeat;
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    await built.convo.settled();
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: SAID }));
+    await built.convo.settled();
+    assert.notEqual(built.convo.conversationState.currentBeat, beatA, 'the beat advanced');
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    await built.convo.settled();
+
+    const shown = views(built.published).at(-1)!.view;
+    assert.deepEqual(shown.sceneReply, askAgain, 'beat B is asked again');
+    assert.notEqual(shown.supportView.kind, 'hint', 'not rescued');
+    assert.equal(built.convo.conversationState.assistanceDepth, 0);
+  });
+
+  test('the ask-again tone line is logged once per turn', async (t) => {
+    // Coach streamed first, the French passes the tone check, the English fails it.
+    const client = new StreamingBrain(sampleTurn({ coach: [blocking], sceneReply: { ...askAgain, en: 'Sorry, can you say that again?' } }));
+    const built = await inScene(t, { client, correctionGate: true });
+    const logs: string[] = [];
+    t.mock.method(console, 'info', (...args: unknown[]) => { logs.push(args.join(' ')); });
+    const before = built.said.length;
+    const answered = built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    assert.equal(built.said.length, before + 1, 'the provisional turn was gated and spoken early');
+    client.finish();
+    await answered;
+    await built.convo.settled();
+    assert.equal(logs.filter((l) => l.includes('[luvani:conduct] ask-again-tone')).length, 1);
+  });
+
+  test('with the gate off the eval capture never tags recogniser-suspect', async (t) => {
+    const records: EvalTurnRecord[] = [];
+    const capture: EvalCapture = { append: (r) => { records.push(r); }, flushed: async () => {} };
+    const missed = { understood: true, taskAchieved: false, comprehensibility: 'clear', language: 'french', cefrEvidence: 'A1' } as const;
+    const miss = () => sampleTurn({ sceneReply: reply, assessment: missed });
+    const client = new MockLlmClient({ turns: [miss(), miss(), sampleTurn({ coach: [blocking], sceneReply: askAgain, assessment: missed }), sampleTurn({ sceneReply: reply })] });
+    const built = await inScene(t, { client, voiceless: true, evalCapture: capture });
+    for (let i = 0; i < 4; i += 1) {
+      await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: SAID }));
+      await built.convo.settled();
+    }
+    assert.equal(built.convo.conversationState.helpedBeatIds?.length, 1, 'the fourth turn was a forced advance');
+    assert.deepEqual(records.map((r) => r.recogniserSuspect), [false, false, false, false]);
+  });
+
+  test('eval capture records per-word confidence for a spoken turn', async (t) => {
+    const records: EvalTurnRecord[] = [];
+    const capture: EvalCapture = { append: (r) => { records.push(r); }, flushed: async () => {} };
+    const client = new MockLlmClient({ turns: [sampleTurn({ coach: [...invented, blocking], sceneReply: askAgain })] });
+    const built = await inScene(t, { client, evalCapture: capture, correctionGate: true });
+    const segment = (words: unknown) => ({ type: stt.SpeechEventType.FINAL_TRANSCRIPT,
+      alternatives: [{ text: 'x', language: 'fr', startTime: 0, endTime: 0, confidence: 0.9, words }] }) as unknown as stt.SpeechEvent;
+    t.mock.method(voice.Agent.default, 'sttNode', async () => ReadableStream.from([
+      segment([{ text: 'un', confidence: 0.97 }, { text: 'café', confidence: 0.41 }]), segment(undefined)]));
+    const events = await built.convo.sttNode(ReadableStream.from([]), {} as never);
+    for await (const _ of events!) { /* drain */ }
+    await assert.rejects(() => built.convo.onUserTurnCompleted({} as never, heard(SAID)), voice.StopResponse);
+    await built.convo.settled();
+
+    const [spoken] = records;
+    assert.deepEqual(spoken!.sttWords, [[{ text: 'un', confidence: 0.97 }, { text: 'café', confidence: 0.41 }], null]);
+    assert.deepEqual(spoken!.withheld.map((w) => w.rule), ['R1', 'R1', 'R2'], 'withheld findings, by rule');
+    assert.deepEqual(spoken!.findings, []);
+    assert.equal(spoken!.askAgain, true);
+    assert.equal(spoken!.rescue, false);
+    assert.equal(spoken!.recogniserSuspect, false);
+  });
+
+  test('with the gate on a textbook-phrasing finding outside the authored list is withheld, not kept for the recap', async (t) => {
+    // Bench a02: a right line, and a "better" that is not on SPOKEN_FORMS (F1354).
+    const offList = sampleCoachItem({ kind: 'textbook-phrasing', quote: 'Très bien', better: 'Super', betterWritten: null });
+    const plain = { speaker: 'Karim', fr: 'Sur place ou à emporter ?', frWritten: null, en: 'To have here or to take away?' };
+    const records: EvalTurnRecord[] = [];
+    const capture: EvalCapture = { append: (r) => { records.push(r); }, flushed: async () => {} };
+    const gated = await inScene(t, { client: new MockLlmClient({ turns: [sampleTurn({ coach: [offList], sceneReply: plain })] }),
+      voiceless: true, evalCapture: capture, correctionGate: true });
+    await gated.convo.handleClientMessage(gated.session, tapped({ t: 'say', text: 'Très bien' }));
+    await gated.convo.settled();
+    assert.deepEqual(views(gated.published).at(-1)!.view.coachNow, [], 'not shown');
+    assert.deepEqual(fixesOf(gated.convo), [], 'not kept for the recap');
+    assert.deepEqual(records.at(-1)!.withheld.map((w) => w.rule), ['R4']);
+
+    const open = await inScene(t, { client: new MockLlmClient({ turns: [sampleTurn({ coach: [offList], sceneReply: plain })] }), voiceless: true });
+    await open.convo.handleClientMessage(open.session, tapped({ t: 'say', text: 'Très bien' }));
+    await open.convo.settled();
+    assert.deepEqual(views(open.published).at(-1)!.view.coachNow.map((c) => c.quote), ['Très bien'], 'gate off: still inline');
+  });
+
+  test('a forced advance after a withheld or blocking turn is tagged recogniser-suspect in the eval capture', async (t) => {
+    const records: EvalTurnRecord[] = [];
+    const capture: EvalCapture = { append: (r) => { records.push(r); }, flushed: async () => {} };
+    // Three misses on one beat, each with a correction of words never said, so the fourth turn is a forced advance.
+    const miss = () => sampleTurn({ coach: [invented[1]!], sceneReply: reply, assessment: { understood: true, taskAchieved: false, comprehensibility: 'clear', language: 'french', cefrEvidence: 'A1' } });
+    const client = new MockLlmClient({ turns: [miss(), miss(), miss(), sampleTurn({ sceneReply: reply })] });
+    const built = await inScene(t, { client, voiceless: true, evalCapture: capture, correctionGate: true });
+    for (let i = 0; i < 4; i += 1) {
+      await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: SAID }));
+      await built.convo.settled();
+    }
+    assert.equal(built.convo.conversationState.helpedBeatIds?.length, 1, 'the fourth turn was a forced advance');
+    assert.deepEqual(records.map((r) => r.recogniserSuspect), [false, false, false, true]);
   });
 });
