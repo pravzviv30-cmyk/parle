@@ -242,3 +242,30 @@ it would give up Flux's end-of-turn model. The gap is still hearing (94% of mist
 flagged over the exact words, about half over either recogniser), but a different
 recogniser does not close it. Holding back corrections on lines the tutor may have
 misheard (phase 1 and 2) is the likelier lever.
+
+## Phase 1 (gate config, 2026-11-30)
+
+The `gate` configuration over the baseline's saved exact words and Flux transcripts
+(`--from-results`, no audio), three pooled brain runs, with the founder's 19 labels
+(`--labels`). g07 and g08 have no recordings yet, so the counts cover the baseline's 35
+wrong lines and 16 true controls. Cost: LLM ~$0.27 for both sources, no STT. The work-judge
+said SHIP on this run (round 3), and the gate landed in PR #64 with `LUVANI_CORRECTION_GATE`
+off.
+
+| bar | source | threshold | gate (3 runs) |
+|---|---|---|---|
+| True controls (x01 apart) with any finding | exact words | at most 2 of 48 | 0/48 |
+| x01 gets an english-to-french recast | exact words | 3 of 3 | 3/3 |
+| Wrong lines flagged | exact words | at least 95 of 105 | 98/105 |
+| Shown findings that are right | exact words | at least 95% | 98% (99/101); 95.2% if the 3 unlabelled are wrong |
+| True controls with an inline correction | Flux | at most 6 of 48 | 5/48 |
+| Flagged where Flux kept the mistake | Flux | at least 24 of 30 | 27/30 |
+| Controls with any stored finding | Flux | reported | 22/48 |
+| Ask-again replies asking for a repeat, volume or pace | both | 0 | 0 of 30 (code backstop replaced 0) |
+| Added cost over live | both | at most $0.004/min | $0.0000 per line |
+| End of turn to first audio, p95 | staging | moves by at most 50 ms | open until F1346 |
+
+- **Withheld by the gate:** 13 findings over exact words and 31 over Flux, across the three runs.
+- **Three findings still need the founder's label** (w02, w06, x02). They cannot fail the bar.
+- **R3 was not measured.** The baseline transcripts carry no per-word Flux confidence, so
+  R3 waits on the founder's 24 new recordings (F1350).
