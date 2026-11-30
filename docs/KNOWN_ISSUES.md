@@ -14636,9 +14636,10 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 
 ### F1345 — The founder's baseline bench numbers are not recorded
 - severity: P2
-- status: [ ]
+- status: [x]
 - where: docs/changes/accuracy-bench.md:1
 - note: Split from F1332 on 2026-11-29. Needs the founder's 52 recordings (luvani-bench/recordings, outside the repo). Run `bench:run` with all three configurations, record the table in docs/changes/accuracy-bench.md, then delete the recordings. Phase 1 of the live tutor architecture does not start until this closes.
+- note: 2026-11-30: the founder recorded all 52 lines and the full run (5 recognisers, 3 configurations) is recorded under "Baseline" in docs/changes/accuracy-bench.md, with a streaming rerun of Nova-3 fr and Scribe beside Flux. The founder asked to keep the WAVs for that rerun; they were deleted after it. baseline.test.ts pins the table.
 - verified-by: `the accuracy bench baseline table is filled in from the founder's recordings`
 
 ### F1346 — No staging session has logged the session latency line yet
