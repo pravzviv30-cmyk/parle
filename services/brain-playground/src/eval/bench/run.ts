@@ -4,14 +4,17 @@
  *
  *   npm run bench:run -- --dir <outside repo> --env <file> [--env <file>] [--only g01,v01] [--providers flux,gpt4o]
  *     [--configs live,luna-low,talker+verifier]
+ *   npm run bench:run -- --dir <out dir> --env <file> --from-results <results.json> --brain-sources flux,scribe-stream [--configs ...] [--only ...]
  *
  * The brain part runs in each configuration (configs.ts) and reports them side by side.
+ * --brain-sources picks which transcripts feed it (oracle, or a provider that ran; default oracle,flux).
+ * --from-results reruns the brain over a previous run's saved transcripts: no audio, no STT calls.
  *
- * Reads <dir>/<id>.wav, writes <dir>/report.md and <dir>/results.json. Nothing
+ * Reads <dir>/<id>.wav (not with --from-results), writes <dir>/report.md and <dir>/results.json. Nothing
  * is written inside the repo (paths.ts).
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -34,9 +37,9 @@ import {
 import { matchAcceptable, type LessonTurn } from '@luvani/core';
 
 import { addUsage, evalCostUsd, ZERO_USAGE } from '../../usage.ts';
-import { BRAIN_CONFIGS, configMetas, configRoutes, configSection, errorClass, verifyFindings, type BrainConfigId, type BrainResult, type BrainSource } from './configs.ts';
+import { BRAIN_CONFIGS, brainSources, brainTexts, configMetas, configRoutes, configSection, errorClass, verifyFindings, type BrainConfigId, type BrainResult, type BrainSource } from './configs.ts';
 import { minWer, normalise, overlapsSpan, spanOutcome, type SpanOutcome } from './metrics.ts';
-import { refuseRepoDir } from './paths.ts';
+import { insideAny, refuseRepoDir } from './paths.ts';
 import { STT_PROVIDERS, STT_USD_PER_MIN, sttKey, transcribe, type SttProvider, type SttResult } from './stt.ts';
 
 interface Line {
@@ -69,23 +72,40 @@ const { values } = parseArgs({
     only: { type: 'string' },
     providers: { type: 'string' },
     configs: { type: 'string' },
+    'from-results': { type: 'string' },
+    'brain-sources': { type: 'string' },
   },
 });
 if (!values.dir) {
-  console.error('usage: bench:run --dir <path> --env <file> [--env <file>] [--only ids] [--providers a,b] [--configs live,luna-low,talker+verifier]');
+  console.error('usage: bench:run --dir <path> --env <file> [--env <file>] [--only ids] [--providers a,b] [--configs live,luna-low,talker+verifier] [--from-results results.json --brain-sources a,b]');
   process.exit(1);
 }
 const dir = path.resolve(values.dir);
 refuseRepoDir(dir);
+mkdirSync(dir, { recursive: true });
 for (const file of values.env) dotenv.config({ path: file, quiet: true });
 const env = process.env;
 
 const all: Line[] = JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'lines.json'), 'utf8')).lines;
 const only = values.only ? new Set(values.only.split(',').map((s) => s.trim())) : null;
-const lines = all.filter((l) => (only === null || only.has(l.id)) && existsSync(path.join(dir, `${l.id}.wav`)));
+const fromResults = values['from-results'] ? path.resolve(values['from-results']) : null;
+if (fromResults && insideAny(path.join(dir, 'results.json'), [fromResults])) {
+  console.error('--from-results: that file is <dir>/results.json, which this run would overwrite. Use another --dir.');
+  process.exit(1);
+}
+const saved: { providers: SttProvider[]; results: Array<{ id: string; stt: LineResult['stt'] }> } | null = fromResults ? JSON.parse(readFileSync(fromResults, 'utf8')) : null;
+const savedStt = new Map(saved?.results.map((r) => [r.id, r.stt]));
+const lines = all.filter((l) => (only === null || only.has(l.id)) && (saved ? savedStt.has(l.id) : existsSync(path.join(dir, `${l.id}.wav`))));
 const wanted = values.providers ? values.providers.split(',').map((s) => s.trim()) : STT_PROVIDERS;
-const providers = STT_PROVIDERS.filter((p) => wanted.includes(p) && sttKey(p, env) !== undefined);
-for (const p of STT_PROVIDERS.filter((p) => wanted.includes(p) && !providers.includes(p))) console.log(`skip ${p}: no key`);
+const providers = saved ? saved.providers : STT_PROVIDERS.filter((p) => wanted.includes(p) && sttKey(p, env) !== undefined);
+if (!saved) for (const p of STT_PROVIDERS.filter((p) => wanted.includes(p) && !providers.includes(p))) console.log(`skip ${p}: no key`);
+let sources: BrainSource[];
+try {
+  sources = brainSources(values['brain-sources'], providers);
+} catch (error) {
+  console.error((error as Error).message);
+  process.exit(1);
+}
 
 const configs = values.configs ? BRAIN_CONFIGS.filter((c) => values.configs!.split(',').map((s) => s.trim()).includes(c)) : BRAIN_CONFIGS;
 if (configs.length === 0) {
@@ -148,26 +168,34 @@ async function brainTurn(client: OpenAiResponsesBrainClient, bucket: 'live' | 'l
 }
 
 async function runLine(line: Line): Promise<LineResult> {
-  const wav = readFileSync(path.join(dir, `${line.id}.wav`));
-  audioSeconds += Math.max(0, wav.length - 44) / 32_000;
   const refs = [line.said, ...(line.alternates ?? [])];
   const result: LineResult = { id: line.id, type: line.type, control: line.errorSpan === null, said: line.said, stt: {}, matcher: {}, brain: {} };
   result.matcher.oracle = matcherAccepts(line.target, line.said);
-  await Promise.all(providers.map(async (p) => {
-    try {
-      const r = await transcribe(p, wav, sttKey(p, env)!);
-      result.stt[p] = { ...r, wer: minWer(refs, r.text, true), werStrict: minWer(refs, r.text), span: line.errorSpan === null ? null : spanOutcome(r.text, line.errorSpan, line.fixedSpan) };
-      result.matcher[p] = matcherAccepts(line.target, r.text);
-    } catch (error) {
-      result.stt[p] = { error: String(error) };
+  const savedLine = savedStt.get(line.id);
+  if (savedLine) {
+    result.stt = savedLine;
+    for (const p of providers) {
+      const s = savedLine[p];
+      if (s && 'text' in s) result.matcher[p] = matcherAccepts(line.target, s.text);
     }
-  }));
+  } else {
+    const wav = readFileSync(path.join(dir, `${line.id}.wav`));
+    audioSeconds += Math.max(0, wav.length - 44) / 32_000;
+    await Promise.all(providers.map(async (p) => {
+      try {
+        const r = await transcribe(p, wav, sttKey(p, env)!);
+        result.stt[p] = { ...r, wer: minWer(refs, r.text, true), werStrict: minWer(refs, r.text), span: line.errorSpan === null ? null : spanOutcome(r.text, line.errorSpan, line.fixedSpan) };
+        result.matcher[p] = matcherAccepts(line.target, r.text);
+      } catch (error) {
+        result.stt[p] = { error: String(error) };
+      }
+    }));
+  }
   if (brain && lowClient) {
-    const flux = result.stt.flux;
-    const texts: Partial<Record<BrainSource, string>> = { oracle: line.said, ...(flux && 'text' in flux ? { flux: flux.text } : {}) };
-    const sources = Object.keys(texts) as BrainSource[];
+    const texts = brainTexts(line.said, result.stt, sources);
+    const have = Object.keys(texts) as BrainSource[];
     const run = async (client: OpenAiResponsesBrainClient, bucket: 'live' | 'low') =>
-      Object.fromEntries(await Promise.all(sources.map(async (s) => [s, await brainTurn(client, bucket, line, texts[s]!)] as const)));
+      Object.fromEntries(await Promise.all(have.map(async (s) => [s, await brainTurn(client, bucket, line, texts[s]!)] as const)));
     const [live, low] = await Promise.all([
       runsLive ? run(brain, 'live') : Promise.resolve(undefined),
       configs.includes('luna-low') ? run(lowClient, 'low') : Promise.resolve(undefined),
@@ -176,7 +204,7 @@ async function runLine(line: Line): Promise<LineResult> {
     if (low) result.brain['luna-low'] = low;
     if (live && configs.includes('talker+verifier')) {
       const checked: Partial<Record<BrainSource, BrainResult>> = {};
-      for (const s of sources) {
+      for (const s of have) {
         const b = live[s]!;
         const ok = await Promise.all(b.findings.map(async (f) => {
           const v = await verify(texts[s]!, f.quote, f.better);
@@ -246,7 +274,7 @@ const results = await pool(lines, 4, runLine);
 const betters = new Map<string, string>();
 for (const r of results) {
   for (const config of configs) {
-    for (const source of ['oracle', 'flux'] as const) {
+    for (const source of sources) {
       for (const f of r.brain[config]?.[source]?.findings ?? []) betters.set(JSON.stringify([normalise(r.said), normalise(f.better)]), JSON.stringify([r.said, f.better]));
     }
   }
@@ -299,11 +327,11 @@ for (const source of ['oracle', ...providers]) {
   out.push(`| ${source} | ${pct(e.filter((r) => r.matcher[source]).length, e.length)} | ${pct(c.filter((r) => !r.matcher[source]).length, c.length)} |`);
 }
 
-out.push('', ...configSection(metas, results, (learner, better) => verdictFor.get(pairKey(learner, better))));
+out.push('', ...configSection(metas, results, (learner, better) => verdictFor.get(pairKey(learner, better)), sources));
 out.push('', '## Correction check (advisory)', '', `${pct(verdicts.filter((v) => 'correct' in v && v.correct).length, verdicts.length)} judged correct and natural.`, '');
 for (const v of verdicts) out.push(`- ${'correct' in v ? (v.correct ? 'yes' : 'NO') : 'error'}: "${v.better}" (for "${v.learner}") ${'reason' in v ? v.reason : v.error}`);
 
-out.push('', '## Per line', '', `| id | type | said | ${providers.join(' | ')} | brain live oracle | brain live flux |`, `|---|---|---|${providers.map(() => '---').join('|')}|---|---|`);
+out.push('', '## Per line', '', `| id | type | said | ${providers.join(' | ')} | ${sources.map((s) => `brain live ${s}`).join(' | ')} |`, `|---|---|---|${providers.map(() => '---').join('|')}|${sources.map(() => '---').join('|')}|`);
 const cell = (s: string) => s.replace(/\|/g, '/');
 const brainCell = (b?: BrainResult) => (!b ? '' : b.error ? 'error' : `${b.quality}; ${b.findings.map((f) => `${f.onError ? '*' : ''}${f.kind}[${f.surface}] "${f.quote}"→"${f.better}"`).join('; ') || 'no findings'}`);
 for (const r of results) {
@@ -312,7 +340,7 @@ for (const r of results) {
     if (!s) return '';
     if ('error' in s) return 'error';
     return cell(`${s.text} (wer ${s.wer.toFixed(2)}${s.span ? `, ${s.span}` : ''}${r.matcher[p] ? ', match' : ''})`);
-  }).join(' | ')} | ${cell(brainCell(r.brain.live?.oracle))} | ${cell(brainCell(r.brain.live?.flux))} |`);
+  }).join(' | ')} | ${sources.map((s) => cell(brainCell(r.brain.live?.[s]))).join(' | ')} |`);
 }
 out.push('', '`*` = the finding overlaps the error span. "match" = the lesson matcher accepted the transcript as the target.');
 
