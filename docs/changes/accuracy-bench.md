@@ -53,9 +53,9 @@ terra judge accepts. It is advisory: the judge and the verifier share a model.
 `matcher.test.ts` runs core's `matchAcceptable` (acceptable = [target]) on every line's
 `said` text, once lenient (rungs 1 and 2) and once with `{ strict: true }` (rungs 3 and 4,
 which require the small words and word order). Lenient accepts 17 of the 35 wrong lines;
-strict accepts 2 (v02 via typo, e04 via content). Neither rejects any of the 17 controls
-(control, control-colloquial, control-english-mix); under strict a control that comes back
-`near` counts as not rejected, only `none` is a reject. Both counts are pinned as ceilings
+strict accepts 2 (v02 via typo, e04 via content). Both accept all 17 controls outright
+(control, control-colloquial, control-english-mix); under strict a control that came back
+`near` would hold the learner's rung, so it counts as a false reject. Both counts are pinned as ceilings
 (17 lenient, 2 strict) and may not rise (F1333, F1342).
 
 **Phase 2 manual bars (2026-11-30, Amendment 1).**

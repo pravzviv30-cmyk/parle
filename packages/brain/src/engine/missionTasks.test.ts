@@ -225,6 +225,20 @@ test('a forced advance is recorded as helped, not as achieved', () => {
   assert.equal(Object.hasOwn(missionTasksFor(walked)!.items[0]!, 'state'), false);
 });
 
+test('a goal the learner met is achieved, never with-help, even when the cap moved them on', () => {
+  const state = fresh();
+  const first = state.frame.beats[0]!.id;
+  // Met on an earlier turn, then the cap rose on the same beat before it advanced.
+  const forced = integrateTurn({ ...state, evidencedBeatIds: [first], forceAdvance: true }, spoke, sampleTurn({ scene: { beat: first, beatDone: false, goalMet: false } })).state;
+  assert.notEqual(forced.currentBeat, first, 'the cap moved the scene on');
+  assert.deepEqual(forced.helpedBeatIds ?? [], [], 'an evidenced beat is not recorded as helped');
+  // And if a state ever carries both, the reader shows achieved.
+  const both: ConversationState = { ...state, evidencedBeatIds: [first], helpedBeatIds: [first] };
+  const item = missionTasksFor(both)!.items[0]!;
+  assert.equal(item.achieved, true);
+  assert.equal(Object.hasOwn(item, 'state'), false);
+});
+
 test('a beat already finished is never recorded as helped, however long the talk goes on', () => {
   const state = fresh();
   const done = Object.fromEntries(state.frame.beats.map((b) => [b.id, 'done' as const]));

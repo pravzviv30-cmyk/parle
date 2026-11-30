@@ -26,10 +26,11 @@ test("the matcher's false-accept rate on the bench's wrong lines stays at or und
   assert.ok(falseAccepts.length <= FALSE_ACCEPT_CEILING, `false accepts ${falseAccepts.length} > ${FALSE_ACCEPT_CEILING}: ${falseAccepts.join(', ')}`);
   assert.deepEqual(falseRejects, []);
 
-  // Strict: a line failing only on small words or order comes back 'near', which is not a reject.
+  // Strict (rungs 3 and 4): every control is still accepted outright. A near miss on a correct
+  // line would hold the learner's rung, so it counts as a false reject here.
   const strict = (line: Line) => matchAcceptable({ target: line.target, accepts: [], options: [] } as unknown as LessonTurn, line.said, { strict: true });
   const strictFalseAccepts = wrong.filter((l) => strict(l).accepted).map((l) => l.id);
-  const strictFalseRejects = controls.filter((l) => strict(l).via === 'none').map((l) => l.id);
+  const strictFalseRejects = controls.filter((l) => !strict(l).accepted).map((l) => l.id);
   assert.ok(strictFalseAccepts.length <= STRICT_FALSE_ACCEPT_CEILING, `strict false accepts ${strictFalseAccepts.length} > ${STRICT_FALSE_ACCEPT_CEILING}: ${strictFalseAccepts.join(', ')}`);
   assert.deepEqual(strictFalseRejects, []);
 });
