@@ -143,7 +143,7 @@ async function flux(wav: Buffer, key: string): Promise<Omit<SttResult, 'ms'>> {
  * it (recognitionPlan with LUVANI_STT_NOVA_KINDS, then deepgram.STT's defaults),
  * fed exactly like Flux.
  */
-async function nova3Stream(wav: Buffer, key: string): Promise<Omit<SttResult, 'ms'>> {
+export async function nova3Stream(wav: Buffer, key: string, Ws: typeof WebSocket = WebSocket): Promise<Omit<SttResult, 'ms'>> {
   const plan = recognitionPlan('convo', 'fr', { LUVANI_STT_NOVA_KINDS: 'convo' });
   if (plan.flux) throw new Error('production plan is not Nova-3');
   const params = new URLSearchParams({
@@ -161,14 +161,16 @@ async function nova3Stream(wav: Buffer, key: string): Promise<Omit<SttResult, 'm
     filler_words: 'false',
     mip_opt_out: 'true',
   });
-  const ws = new WebSocket(`wss://api.deepgram.com/v1/listen?${params}`, ['token', key]);
+  const ws = new Ws(`wss://api.deepgram.com/v1/listen?${params}`, ['token', key]);
   ws.binaryType = 'arraybuffer';
+  let ended = false;
   const finals: string[] = [];
   const words: { confidence?: number }[] = [];
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => { ws.close(); reject(new Error('nova-3 stream timed out')); }, 60_000);
     const finish = () => {
       clearTimeout(timer);
+      if (!ended) { reject(new Error('nova-3 stream: closed before the end of the line')); return; }
       try { resolve(streamResult('nova-3 stream', finals, words)); } catch (error) { reject(error); }
     };
     ws.onerror = () => { clearTimeout(timer); reject(new Error('nova-3 stream websocket error')); };
@@ -185,6 +187,7 @@ async function nova3Stream(wav: Buffer, key: string): Promise<Omit<SttResult, 'm
     };
     ws.onopen = async () => {
       await sendPaced(streamedPcm(wav, SAMPLE_RATE), SAMPLE_RATE, (frame) => ws.send(frame));
+      ended = true;
       ws.send(JSON.stringify({ type: 'CloseStream' }));
     };
   });
@@ -213,6 +216,7 @@ export async function scribeStream(wav: Buffer, key: string, Ws: typeof WebSocke
     const timer = setTimeout(() => { ws.close(); reject(new Error('scribe stream timed out')); }, 60_000);
     const finish = () => {
       clearTimeout(timer);
+      if (!committed) { reject(new Error('scribe stream: closed before the end of the line')); return; }
       try { resolve(streamResult('scribe stream', commits, [])); } catch (error) { reject(error); }
     };
     ws.onerror = () => { clearTimeout(timer); reject(new Error('scribe stream websocket error')); };

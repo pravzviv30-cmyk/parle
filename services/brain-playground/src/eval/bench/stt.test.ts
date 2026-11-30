@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { fluxResult, ok, scribeStream, scribeStreamUrl, sendPaced, streamResult, sttKey } from './stt.ts';
+import { fluxResult, nova3Stream, ok, scribeStream, scribeStreamUrl, sendPaced, streamResult, sttKey } from './stt.ts';
 
 test('a vendor error result carries only the provider and HTTP status, never the body', async () => {
   const res = new Response('{"error":"Invalid key sk-proj-****abcd"}', { status: 401 });
@@ -45,6 +45,9 @@ test('Scribe realtime is asked for French at 16 kHz with a manual commit, and th
   assert.equal([...url.searchParams.keys()].some((k) => /key|token/i.test(k)), false);
 });
 
+const u32 = (n: number) => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
+const wav = Buffer.concat([Buffer.from('RIFF'), u32(28 + 3200), Buffer.from('WAVE'), Buffer.from('data'), u32(3200), Buffer.alloc(3200)]);
+
 test('a Scribe stream keeps its committed transcript when the socket then drops', async () => {
   // Seen live on 2026-11-30: after the commit's transcript, ElevenLabs drops the socket (1006).
   class DroppingScribe {
@@ -52,7 +55,11 @@ test('a Scribe stream keeps its committed transcript when the socket then drops'
     onmessage?: (event: { data: string }) => void;
     onerror?: () => void;
     onclose?: () => void;
-    constructor() { setTimeout(() => this.onopen?.(), 0); }
+    static headers: Record<string, string> | undefined;
+    constructor(_url: string, opts: { headers?: Record<string, string> }) {
+      DroppingScribe.headers = opts.headers;
+      setTimeout(() => this.onopen?.(), 0);
+    }
     send(data: string) {
       if (!JSON.parse(data).commit) return;
       setTimeout(() => {
@@ -63,9 +70,32 @@ test('a Scribe stream keeps its committed transcript when the socket then drops'
     }
     close() {}
   }
-  const pcm = Buffer.alloc(3200);
-  const u32 = (n: number) => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
-  const wav = Buffer.concat([Buffer.from('RIFF'), u32(28 + pcm.length), Buffer.from('WAVE'), Buffer.from('data'), u32(pcm.length), pcm]);
   const result = await scribeStream(wav, 'k', DroppingScribe as unknown as typeof WebSocket);
   assert.equal(result.text, 'Je voudrais un café.');
+  assert.equal(DroppingScribe.headers?.['xi-api-key'], 'k', 'the key rides in a header');
+});
+
+test('a stream the vendor closes before the end of the line is a call error, not a short transcript', async () => {
+  // A final arrives mid-line, then the socket closes before the bench's commit or CloseStream.
+  const closingEarly = (message: object) => class {
+    binaryType = '';
+    onopen?: () => void;
+    onmessage?: (event: { data: string }) => void;
+    onerror?: () => void;
+    onclose?: () => void;
+    constructor() {
+      setTimeout(() => this.onopen?.(), 0);
+      setTimeout(() => { this.onmessage?.({ data: JSON.stringify(message) }); this.onclose?.(); }, 100);
+    }
+    send() {}
+    close() {}
+  } as unknown as typeof WebSocket;
+  await assert.rejects(
+    scribeStream(wav, 'k', closingEarly({ message_type: 'committed_transcript', text: 'Je voudrais' })),
+    /scribe stream: closed before the end of the line/,
+  );
+  await assert.rejects(
+    nova3Stream(wav, 'k', closingEarly({ type: 'Results', is_final: true, channel: { alternatives: [{ transcript: 'Je voudrais' }] } })),
+    /nova-3 stream: closed before the end of the line/,
+  );
 });
