@@ -7231,6 +7231,56 @@ describe('the correction gate (F1337, LUVANI_CORRECTION_GATE)', () => {
     assert.deepEqual(fixesOf(built.convo), []);
   });
 
+  test('an ask-again on one beat does not turn a blocking-error on the next beat into a rescue', async (t) => {
+    const advance = sampleTurn({ sceneReply: reply, scene: { beat: 'order-drink', beatDone: true, goalMet: true } });
+    const client = new MockLlmClient({ turns: [sampleTurn({ coach: [blocking], sceneReply: askAgain }), advance, sampleTurn({ coach: [blocking], sceneReply: askAgain })] });
+    const built = await inScene(t, { client, voiceless: true, correctionGate: true });
+    const beatA = built.convo.conversationState.currentBeat;
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    await built.convo.settled();
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: SAID }));
+    await built.convo.settled();
+    assert.notEqual(built.convo.conversationState.currentBeat, beatA, 'the beat advanced');
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    await built.convo.settled();
+
+    const shown = views(built.published).at(-1)!.view;
+    assert.deepEqual(shown.sceneReply, askAgain, 'beat B is asked again');
+    assert.notEqual(shown.supportView.kind, 'hint', 'not rescued');
+    assert.equal(built.convo.conversationState.assistanceDepth, 0);
+  });
+
+  test('the ask-again tone line is logged once per turn', async (t) => {
+    // Coach streamed first, the French passes the tone check, the English fails it.
+    const client = new StreamingBrain(sampleTurn({ coach: [blocking], sceneReply: { ...askAgain, en: 'Sorry, can you say that again?' } }));
+    const built = await inScene(t, { client, correctionGate: true });
+    const logs: string[] = [];
+    t.mock.method(console, 'info', (...args: unknown[]) => { logs.push(args.join(' ')); });
+    const before = built.said.length;
+    const answered = built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    assert.equal(built.said.length, before + 1, 'the provisional turn was gated and spoken early');
+    client.finish();
+    await answered;
+    await built.convo.settled();
+    assert.equal(logs.filter((l) => l.includes('[luvani:conduct] ask-again-tone')).length, 1);
+  });
+
+  test('with the gate off the eval capture never tags recogniser-suspect', async (t) => {
+    const records: EvalTurnRecord[] = [];
+    const capture: EvalCapture = { append: (r) => { records.push(r); }, flushed: async () => {} };
+    const missed = { understood: true, taskAchieved: false, comprehensibility: 'clear', language: 'french', cefrEvidence: 'A1' } as const;
+    const miss = () => sampleTurn({ sceneReply: reply, assessment: missed });
+    const client = new MockLlmClient({ turns: [miss(), miss(), sampleTurn({ coach: [blocking], sceneReply: askAgain, assessment: missed }), sampleTurn({ sceneReply: reply })] });
+    const built = await inScene(t, { client, voiceless: true, evalCapture: capture });
+    for (let i = 0; i < 4; i += 1) {
+      await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: SAID }));
+      await built.convo.settled();
+    }
+    assert.equal(built.convo.conversationState.helpedBeatIds?.length, 1, 'the fourth turn was a forced advance');
+    assert.deepEqual(records.map((r) => r.recogniserSuspect), [false, false, false, false]);
+  });
+
   test('eval capture records per-word confidence for a spoken turn', async (t) => {
     const records: EvalTurnRecord[] = [];
     const capture: EvalCapture = { append: (r) => { records.push(r); }, flushed: async () => {} };

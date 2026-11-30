@@ -3165,7 +3165,7 @@ export class LuvaniConversation extends voice.Agent {
     const gated = this.gateTurn(input, turn);
     if (gated) turn = gated.turn;
     const suspectBefore = this.lastTurnWithheld;
-    this.lastTurnWithheld = (gated?.gate.withheld.length ?? 0) > 0 || blockedRaw;
+    this.lastTurnWithheld = gated !== null && (gated.gate.withheld.length > 0 || blockedRaw);
     const helpedBefore = this.state.helpedBeatIds?.length ?? 0;
 
     // `this.state` is read fresh after the await: if another input completed
