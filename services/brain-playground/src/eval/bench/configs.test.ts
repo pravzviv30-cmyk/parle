@@ -180,3 +180,15 @@ test('ask-again replies that ask for a repeat, more volume or a slower pace, or 
   assert.match(text, /Ask-again replies that ask for a repeat, volume or pace \(must be 0\): 1 of 2/);
   assert.match(text, /- NO c15 flux: On reprend tranquillement\./);
 });
+
+test('the ask-again tone check does not flag particulier', () => {
+  assert.equal(asksToRepeat('Vous cherchez quelque chose en particulier ?'), false);
+  assert.equal(asksToRepeat('Articulez, s’il vous plaît.'), true);
+});
+
+test('the bench says R3 is not measured when no Flux words were saved', () => {
+  const lines = [bar({ id: 'g01', type: 'gender', control: false, errorSpan: 'un baguette', fixedSpan: 'une baguette', stt: { flux: { text: '', span: 'kept' } }, brain: { gate: { flux: turn([fix('une baguette')]) } } })];
+  const text = barsSection(lines, ['gate'], new Map(), () => undefined).out.join('\n');
+  assert.match(text, /R3 not measured/);
+  assert.doesNotMatch(text, /does not pass/);
+});

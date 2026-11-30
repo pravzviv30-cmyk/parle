@@ -110,6 +110,9 @@ Order of work:
   - R1, R2 and F1336 ship either way.
 - **Needs the founder's explicit yes:** a production verifier, any new field in the turn schema, and quote regeneration if A3 bites.
 - **Needs none:** R1, R2, R3 (no vendor, model or schema change), the bench repairs, and the dev capture change.
+- **Notes from the judge's round 1 (2026-11-30):**
+  - The conversation's rescue is the Help hint (`applyRescue({ type: 'help' })`). "Let's take that one together." is the lesson path's line (`packages/core/src/session/session.ts:399`) and is not said in a conversation.
+  - The latency bar (end of turn to first audio, p95 within 50 ms) stays open until F1346, the staging latency line, closes.
 
 ### Phase 2 (replacement): honest strictness. Flag `LUVANI_LEVEL_STRICTNESS`.
 - **Matcher, confirmed.**

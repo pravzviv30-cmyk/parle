@@ -14742,3 +14742,38 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - where: services/tutor-agent/src/evalCapture.ts:47
 - note: Live tutor contract, Amendment 1, phase 1, R3. Built only if the founder's 24 new recordings pass its bar: a floor on the lowest word confidence inside the quote drops at least 60% of findings whose quote was not said and at most 20% of findings whose quote was said. Otherwise it is not built and stored-finding accuracy waits for phase 3 (hearing).
 - verified-by: `a finding whose quoted words were heard below the confidence floor is not shown or stored`
+
+### F1354 — With the gate on, a correct line still gets a stored textbook-phrasing finding, sometimes the wrong way round
+- severity: P1
+- status: [ ]
+- where: services/tutor-agent/src/correctionGate.ts:40
+- note: Phase 1 bench, gate config, exact words, 3 pooled runs: true controls with any finding 5/48 (bar at most 2). c15 "J'sais pas" is stored with better "Je sais pas" (street to textbook) in 2 runs, plus "j'suis un peu fatigué" to "Je suis un peu fatigué"; c13 "je ne l'ai jamais vu" gets a ne-drop note in 3 runs. All are off the authored SPOKEN_FORMS list and held for the recap. Fix A (founder's yes needed): the gate withholds an off-list textbook-phrasing finding. Fix B otherwise: prompt direction at packages/brain/src/prompt/system.ts:151 and a founder ruling on the bar.
+- verified-by: `with the gate on a textbook-phrasing finding outside the authored list is withheld, not kept for the recap`
+
+### F1355 — The bench says R3 does not pass its bar when R3 was not measured
+- severity: P2
+- status: [x]
+- where: services/brain-playground/src/eval/bench/configs.ts:291
+- note: Over the baseline transcripts no Flux words are saved, so there are 0 points, and the report prints "R3 does not pass its bar." The contract reads that sentence as "R3 is not built". It must say not measured when there are no points, or no finding in one of the two classes (said, not said).
+- verified-by: `the bench says R3 is not measured when no Flux words were saved`
+
+### F1356 — The ask-again tone check counts "particulier" as asking the learner to articulate
+- severity: P2
+- status: [x]
+- where: services/brain-playground/src/eval/bench/configs.ts:204
+- note: `asksToRepeat` matches `articul` anywhere, so c07's "Vous cherchez quelque chose en particulier ?" is flagged and the must-be-0 line prints 1 of 21. Real count 0.
+- verified-by: `the ask-again tone check does not flag particulier`
+
+### F1357 — A turn whose corrections were withheld can still write an error pattern to the profile
+- severity: P2
+- status: [ ]
+- where: services/tutor-agent/src/convo.ts:3190
+- note: Follow-up, not this round. The gate filters `turn.coach`; `turn.profileSignals.errorPatterns` from the same turn is not tied to a coach item and passes to `applyTurnToProfile`. A misheard turn (every finding withheld by R1, or an R2 block) can still add or bump an error pattern. Today's behaviour, not a regression, and outside F1337's mechanism as the contract wrote it.
+- verified-by: `a turn whose findings were all withheld writes no error pattern to the profile`
+
+### F1358 — The gate's rescue drops a second rung on the same turn
+- severity: P2
+- status: [ ]
+- where: services/tutor-agent/src/convo.ts:3269
+- note: Follow-up, not this round. A second blocking-error grades poor (rung minus 1), then `applyRescue({ type: 'help' })` applies `help-requested` (rung minus 1, rescues plus 1) and spends the third attempt, so the next reply is a forced advance. Over a misheard correct line that is three rungs in two turns and a with-help beat, and `stats.lastRung` sets where tomorrow opens. The capture tags it recogniser-suspect, as the contract asked; whether the ladder should move twice is for learning-science-engineer.
+- verified-by: `the gate's rescue does not drop a second rung on the same turn`

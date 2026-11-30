@@ -201,7 +201,7 @@ export function countsAsFlagged(line: BarLine, source: BrainSource, b: BrainResu
 
 /** The tutor owns the miss: an ask-again never asks for a repeat, volume or pace, nor remarks on the pace. */
 export function asksToRepeat(reply: string): boolean {
-  return /r[ée]p[ée]t|\bredi[st]|\bredire\b|encore une fois|plus fort|plus lentement|moins vite|lentement|doucement|tranquille|articul|plus clairement|prends? ton temps|prenez votre temps|\brepeat|say (that|it) again|louder|speak up|slow(ly)? down|more clearly|take your time|\bpace\b/i.test(reply);
+  return /r[ée]p[ée]t|\bredi[st]|\bredire\b|encore une fois|plus fort|plus lentement|moins vite|lentement|doucement|tranquille|\barticul|plus clairement|prends? ton temps|prenez votre temps|\brepeat|say (that|it) again|louder|speak up|slow(ly)? down|more clearly|take your time|\bpace\b/i.test(reply);
 }
 
 export interface Unlabelled { id: string; said: string; quote: string; better: string; terra: 'yes' | 'no' | null }
@@ -288,7 +288,8 @@ export function barsSection(lines: readonly BarLine[], configs: readonly BrainCo
       }) : [];
     });
     const best = r3Floor(points);
-    out.push('', `### R3 (${id}, Flux words)`, '', `${points.length} findings with saved words (${points.filter((p) => !p.said).length} quote not said, ${points.filter((p) => p.said).length} said). ${best ? `Best floor ${best.floor.toFixed(3)} drops ${best.droppedNotSaid}/${best.notSaid} not said and ${best.droppedSaid}/${best.said} said.` : 'R3 does not pass its bar.'}`);
+    const measured = points.some((p) => p.said) && points.some((p) => !p.said);
+    out.push('', `### R3 (${id}, Flux words)`, '', `${points.length} findings with saved words (${points.filter((p) => !p.said).length} quote not said, ${points.filter((p) => p.said).length} said). ${!measured ? 'R3 not measured: no findings with saved Flux words in both classes.' : best ? `Best floor ${best.floor.toFixed(3)} drops ${best.droppedNotSaid}/${best.notSaid} not said and ${best.droppedSaid}/${best.said} said.` : 'R3 does not pass its bar.'}`);
   }
 
   const todo = [...unlabelled.values()];
