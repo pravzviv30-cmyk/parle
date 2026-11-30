@@ -473,3 +473,22 @@ F1332 to F1344 are numbered from the highest entry on origin/main, F1331. Rows F
   - F1351 (the app's on-device lesson screen is not wired);
   - F1352 (the recogniser-suspect tag, with phase 1).
 - **Ticked:** F1341, F1342.
+
+## Phase 2 push-check log (2026-11-30)
+- **Browser** (`dev:canvas-free`, Playwright, 375 and 320, light and dark): home, the plans wall, mission entry, a drill and its end card, the conversations list, and the Recap (screen-preview build, no token server). No console errors and no failed requests.
+  - The live room was not captured: opening it joins a real LiveKit room (F1353), so the pass stopped before a staging session could start.
+  - The lesson screen (`SessionScreen`) is unrouted on web.
+- **Reviews:**
+  - **push-reviewer backend:** 1 low (a finished beat re-tagged with-help after the mission), fixed test-first in c07c4ab7. It was the same as a `/code-review` nit.
+  - **push-reviewer tests:** 2 medium, mutation-proven (strict near misses on controls were not counted; no test of achieved over with-help), plus 1 low (the run-together near miss). All fixed in a1a1b0e2, each seen failing under its mutation.
+  - **push-reviewer frontend:** 1 low (doc comment order), fixed in faa57fe8.
+  - **`/code-review` high:** 4 nits. 1 fixed, 2 by design, 1 left (the source-regex check of the flag wiring).
+- **Impeccable: ship.** No slop in this diff, and 3 new proposals queued. Disclosed gap: the room's near-miss feedback was not seen on this branch.
+- **unslop: pass.** No slop, and 2 proposals queued.
+- **`/security-review`:** no findings.
+- **Left as written-up limits** (pre-existing, outside this diff):
+  - The Recap preview fixture pairs an independent finish with an open goal (`apps/mobile/src/dev/recapFixtures.ts:46-47`), so review captures show "Earned on your own" beside "Ask for the bill" unticked. The production path cannot do this (`packages/core/src/canDoEvidence.ts:37`).
+  - At 320: the mascot overlaps the "Order at a café" title on mission entry; the drill feedback sheet covers the second option; the home "Practise twice today" row sits under the tab bar.
+  - The drill web URL shows `node=[object Object]`.
+  - Recap and mission-entry eyebrows remain until their redesign (DESIGN.md:1027).
+

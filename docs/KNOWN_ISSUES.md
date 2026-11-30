@@ -14687,3 +14687,11 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - where: services/tutor-agent/src/evalCapture.ts:47
 - note: Live tutor contract, Amendment 1, founder answer 3 and the design review. Phase 2 records with-help (`helpedBeatIds`, F1341) but the dev capture does not tag it when the turn before the forced advance was withheld by the correction gate or was a blocking-error. It needs phase 1's gate (F1337), so build it with or after phase 1.
 - verified-by: `a forced advance after a withheld or blocking turn is tagged recogniser-suspect in the eval capture`
+
+### F1353 — The free test learner's dev script joins a real LiveKit room
+- severity: P2
+- status: [ ]
+- where: scripts/dev/canvasFree.mjs:31
+- note: Found in phase 2's push-check browser pass (2026-11-30). The script promises "nothing paid or remote reached", but `UNSET_NAMES` leaves the `LIVEKIT_*` values from the .env in place. So opening a conversation in the web build makes `/session/start` mint a real token, and the browser opens a `wss` join to the LiveKit cloud project. The app left within about 10 s, and the staging tutor logged no job, but a join could dispatch a paid staging tutor session.
+- verified-by: `the free test learner never reaches LiveKit cloud`
+
