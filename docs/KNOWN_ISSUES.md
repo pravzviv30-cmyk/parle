@@ -14766,9 +14766,10 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 
 ### F1357 — A turn whose corrections were withheld can still write an error pattern to the profile
 - severity: P2
-- status: [ ]
+- status: [x]
 - where: services/tutor-agent/src/convo.ts:3190
 - note: Follow-up, not this round. The gate filters `turn.coach`; `turn.profileSignals.errorPatterns` from the same turn is not tied to a coach item and passes to `applyTurnToProfile`. A misheard turn (every finding withheld by R1, or an R2 block) can still add or bump an error pattern. Today's behaviour, not a regression, and outside F1337's mechanism as the contract wrote it.
+- note: Fixed: `gateTurn` empties `profileSignals.errorPatterns` when the turn blocked or every finding was withheld; `usedWell` is untouched.
 - verified-by: `a turn whose findings were all withheld writes no error pattern to the profile`
 
 ### F1358 — The gate's rescue drops a second rung on the same turn
@@ -14789,7 +14790,8 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 
 ### F1360 — An ask-again spoken early can be shown over the carry-on line's English
 - severity: P2
-- status: [ ]
+- status: [x]
 - where: services/tutor-agent/src/convo.ts:3287
 - note: Gate on, streamed turn, blocking-error. `speakEarly` checks only the reply's French against `asksToRepeat`; `gateTurn` checks French and English. When only the English fails, the French is already spoken, the full turn swaps in the carry-on line, and the disagreement path keeps the spoken French with the carry-on English under it. Found by the work-judge in phase 1 round 3; the backstop fired 0 of 30 times on the bench.
+- note: Fixed: `gateTurn` returns `toneReplaced`, ORed into `replyGuarded` in the disagreement path, so the spoken French shows with `en: ''` and `frWritten: null`.
 - verified-by: `an ask-again spoken early is never shown with the carry-on line's English`

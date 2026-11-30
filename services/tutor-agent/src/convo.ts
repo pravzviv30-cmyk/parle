@@ -3216,7 +3216,8 @@ export class LuvaniConversation extends voice.Agent {
       // words heard, and the original English failed the guard, so the
       // translation is left empty rather than show either.
       console.warn('[luvani] early speech and the final turn disagreed; showing what was spoken');
-      const replyGuarded = guarded.sceneReply !== recast.view.sceneReply; // guardView keeps the object when it passes
+      // F1360: the gate's tone replacement is a replacement too; its English is the carry-on line's.
+      const replyGuarded = guarded.sceneReply !== recast.view.sceneReply || gated?.toneReplaced === true; // guardView keeps the object when it passes
       guarded = {
         ...guarded,
         sceneReply: {
@@ -3278,7 +3279,7 @@ export class LuvaniConversation extends voice.Agent {
    * false exactly when the model's grade read the blocking-error as one), so
    * the beat is asked again and the retry ladder carries on.
    */
-  private gateTurn(input: LearnerTurnInput, turn: TutorTurn): { turn: TutorTurn; gate: ReturnType<typeof gateCorrections> } | null {
+  private gateTurn(input: LearnerTurnInput, turn: TutorTurn): { turn: TutorTurn; gate: ReturnType<typeof gateCorrections>; toneReplaced: boolean } | null {
     if (!this.correctionGate) return null;
     const asked = this.askedAgainOn?.frame === this.state.frame && this.askedAgainOn.beat === this.state.currentBeat;
     const gate = gateCorrections(input.type === 'spoke' ? input.text : '', turn.coach, asked);
@@ -3287,7 +3288,10 @@ export class LuvaniConversation extends voice.Agent {
     const toneFails = blocked && asksToRepeat(`${turn.sceneReply.fr} ${turn.sceneReply.en}`);
     if (toneFails) console.info(`[luvani:conduct] ask-again-tone session=${this.sessionId.slice(0, 8)}`);
     const sceneReply = toneFails ? { ...turn.sceneReply, fr: CONVO_LINES.carryOn.fr, frWritten: null, en: CONVO_LINES.carryOn.en } : turn.sceneReply;
-    return { gate, turn: { ...turn, coach: gate.coach, sceneReply, ...(blocked ? { assessment: { ...turn.assessment, taskAchieved: false } } : {}) } };
+    // F1357: a blocked turn, or one whose every finding was withheld, is no evidence of a slip.
+    const noEvidence = blocked || (gate.withheld.length > 0 && gate.coach.length === 0);
+    const profileSignals = noEvidence ? { ...turn.profileSignals, errorPatterns: [] } : turn.profileSignals;
+    return { gate, toneReplaced: toneFails, turn: { ...turn, coach: gate.coach, sceneReply, profileSignals, ...(blocked ? { assessment: { ...turn.assessment, taskAchieved: false } } : {}) } };
   }
 
   /** One dev-only eval record (F1335). Reads what was decided and shown; decides nothing. */
