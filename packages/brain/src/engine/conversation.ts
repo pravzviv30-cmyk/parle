@@ -568,6 +568,10 @@ export function supportViewForAssistance(depth: AssistanceDepth, material: Suppo
 export function applyNonSpokenInput(
   state: ConversationState,
   input: Extract<LearnerTurnInput, { type: 'silence' | 'help' }>,
+  // The correction gate's rescue (F1358): the poor grade on the same turn
+  // already dropped the rung and spent the attempt, and the learner did not
+  // ask, so it shows the hint without a second drop, a rescue or an attempt.
+  opts: { systemRescue?: boolean } = {},
 ): { state: ConversationState; view: RescueView } {
   // A short pause is thinking, not being stuck. Nothing happens at all.
   if (input.type === 'silence' && input.durationMs < STUCK_SILENCE_MS) {
@@ -582,8 +586,10 @@ export function applyNonSpokenInput(
       ? ({ type: 'silence', durationMs: input.durationMs } as const)
       : ({ type: 'help-requested' } as const);
 
-  const { state: ladder, directive } = applyTurn(state.ladder, event);
-  const attempts = state.attemptsOnBeat + 1;
+  const { state: ladder, directive } = opts.systemRescue
+    ? { state: state.ladder, directive: directiveFor(state.ladder.rung, true) }
+    : applyTurn(state.ladder, event);
+  const attempts = state.attemptsOnBeat + (opts.systemRescue ? 0 : 1);
   const assistanceDepth: AssistanceDepth = state.assistanceDepth === 0 ? 1 : 2;
 
   const supportView = supportViewForAssistance(assistanceDepth, state.lastSupport);

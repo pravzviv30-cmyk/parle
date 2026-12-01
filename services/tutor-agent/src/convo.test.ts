@@ -7180,6 +7180,40 @@ describe('the correction gate (F1337, LUVANI_CORRECTION_GATE)', () => {
     assert.ok(!built.said.includes(toneFails.fr));
   });
 
+  test('a turn whose findings were all withheld writes no error pattern to the profile', async (t) => {
+    const signals = { errorPatterns: [{ tag: 'article-cafe', example: 'a coffee' }], usedWell: [] };
+    const run = async (coach: ReturnType<typeof sampleCoachItem>[], correctionGate: boolean) => {
+      const built = await inScene(t, { client: new MockLlmClient({ turns: [sampleTurn({ coach, sceneReply: reply, profileSignals: signals })] }), voiceless: true, correctionGate });
+      await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: SAID }));
+      await built.convo.settled();
+      return Object.keys(profileOf(built.convo).errorPatterns);
+    };
+    assert.deepEqual(await run(invented, true), [], 'every finding withheld: a misheard turn is no evidence of a slip');
+    assert.deepEqual(await run([blocking], true), [], 'an R2 block is no evidence of a slip either');
+    const said = sampleCoachItem({ kind: 'grammar-slip', quote: 'Un café', better: 'Un petit café', weight: 'minor' });
+    assert.deepEqual(await run([blocking, said], true), [], 'a block keeps no pattern even beside a finding the gate kept');
+    assert.deepEqual(await run([], true), ['article-cafe'], 'nothing withheld: the pattern is written');
+    assert.deepEqual(await run(invented, false), ['article-cafe'], 'gate off: unchanged');
+  });
+
+  test('an ask-again spoken early is never shown with the carry-on line\'s English', async (t) => {
+    t.mock.method(console, 'warn', () => {});
+    // The French passes the tone check and is spoken early; only the English fails it.
+    const client = new StreamingBrain(sampleTurn({ coach: [blocking], sceneReply: { ...askAgain, en: 'Sorry, can you say that again?' } }));
+    const built = await inScene(t, { client, correctionGate: true });
+    const answered = built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    assert.equal(built.said.at(-1), askAgain.fr, 'spoken early');
+    client.finish();
+    await answered;
+    await built.convo.settled();
+    const shown = views(built.published).at(-1)!.view.sceneReply;
+    assert.equal(shown.fr, askAgain.fr, 'the words heard are the words shown');
+    assert.notEqual(shown.en, CONVO_LINES.carryOn.en, 'never the carry-on English under other French');
+    assert.equal(shown.en, '', 'the failing English is not shown either');
+    assert.equal(shown.frWritten, null);
+  });
+
   test('with the flag off the coach passes untouched', async (t) => {
     const client = new MockLlmClient({ turns: [sampleTurn({ coach: invented, sceneReply: reply })] });
     const built = await inScene(t, { client, voiceless: true });
@@ -7229,6 +7263,37 @@ describe('the correction gate (F1337, LUVANI_CORRECTION_GATE)', () => {
     assert.deepEqual(shown.coachNow, []);
     assert.equal(built.convo.conversationState.assistanceDepth, 1);
     assert.deepEqual(fixesOf(built.convo), []);
+  });
+
+  test("the gate's rescue does not drop a second rung on the same turn", async (t) => {
+    const client = new MockLlmClient({ turns: [sampleTurn({ coach: [blocking], sceneReply: askAgain }), sampleTurn({ coach: [blocking], sceneReply: reply })] });
+    // B2 opens on rung 4, so a second drop would show above the floor.
+    const profile = { ...createProfile(), cefr: { estimate: 'B2' as const, confidence: 'low' as const, evidence: [] } };
+    const built = await inScene(t, { client, profile, voiceless: true, correctionGate: true });
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    await built.convo.settled();
+    const before = built.convo.conversationState;
+    assert.ok(before.ladder.rung >= 2, 'above the floor before the second blocking-error');
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'say', text: 'J’habite à Londres' }));
+    await built.convo.settled();
+
+    const after = built.convo.conversationState;
+    assert.equal(views(built.published).at(-1)!.view.supportView.kind, 'hint', 'the hint still renders');
+    assert.equal(after.ladder.rung, Math.max(1, before.ladder.rung - 1), 'only the poor grade drops the rung');
+    assert.equal(after.ladder.rescues, before.ladder.rescues, 'not counted as a rescue');
+    assert.equal(after.attemptsOnBeat, before.attemptsOnBeat + 1, 'only the graded turn spends an attempt');
+    assert.equal(after.forceAdvance, false, 'the next reply is not forced on');
+  });
+
+  test('with the gate off, Help still drops the rung and counts the rescue', async (t) => {
+    const built = await inScene(t, { client: new MockLlmClient({ turns: [] }), voiceless: true, correctionGate: false });
+    const before = built.convo.conversationState;
+    await built.convo.handleClientMessage(built.session, tapped({ t: 'help' }));
+    await built.convo.settled();
+    const after = built.convo.conversationState;
+    assert.equal(after.ladder.rung, Math.max(1, before.ladder.rung - 1));
+    assert.equal(after.ladder.rescues, before.ladder.rescues + 1);
+    assert.equal(after.attemptsOnBeat, before.attemptsOnBeat + 1);
   });
 
   test('an ask-again on one beat does not turn a blocking-error on the next beat into a rescue', async (t) => {

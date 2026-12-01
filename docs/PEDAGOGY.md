@@ -47,6 +47,9 @@ is returned unchanged.
 
 Four seconds of silence (`STUCK_SILENCE_MS`) or an explicit "aide-moi" are the
 same event: the rung drops, `rescues` increments, and `rescued` is set.
+The correction gate's rescue after a second blocking-error (F1358) only sets
+`rescued` and shows the support: the poor grade already dropped the rung, and
+the learner did not ask.
 
 In a scripted lesson, a rescue can still render the known target line, and the
 tutor says that line for the learner to repeat straight from the script (see

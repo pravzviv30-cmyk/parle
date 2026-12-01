@@ -1125,7 +1125,8 @@ With `LUVANI_CORRECTION_GATE=1` the agent filters the brain's `coach` in code
 `applyTurnToProfile`, and `speakEarly` gates the provisional turn the same way.
 So a withheld finding is never shown, spoken (no coach line, no in-character
 recast), kept for the recap or written to the profile, and nothing tells the
-learner it was withheld.
+learner it was withheld. A turn that blocked, or whose every finding was
+withheld, writes no error pattern to the profile (F1357); `usedWell` still lands.
 
 - **R1:** a finding survives only if its quote is in the words the brain was
   given, by `correctionSourceMatches` after folding case, curly apostrophes and
@@ -1135,9 +1136,11 @@ learner it was withheld.
   ladder carries on. The first on a beat is the ask-again: the model's own
   in-character reply, a normal tutor turn with its English. A second on the same
   beat goes to the existing rescue: after the reply, the agent applies the help a
-  tap on Help gives (`applyRescue`), so the support card renders. The beat asked
-  again is held in memory on the tutor class, never in the state or the pack
-  (F970).
+  tap on Help gives (`applyRescue`), so the support card renders. It is a
+  system rescue (F1358): the poor grade already dropped the rung and spent the
+  attempt, so it drops no second rung, counts no rescue and spends no attempt.
+  The beat asked again is held in memory on the tutor class, never in the state
+  or the pack (F970).
 - **R4:** a `textbook-phrasing` finding whose form is not on the authored
   spoken-form list (`onSpokenList`, `SPOKEN_FORMS` in brain's `grading.ts`) is
   withheld, not kept for the recap (F1354, founder 2026-11-30). It runs after R2
@@ -1149,6 +1152,8 @@ learner it was withheld.
   `[luvani:conduct] ask-again-tone session=<first 8 of id>` with no learner or
   reply text. Reply-first streaming hands the reply over before the coach, so
   `speakEarly` never speaks a reply that fails the pattern; the full turn decides.
+  When only the English fails after the French was spoken early, the screen
+  shows the spoken French with no English, never the carry-on line's (F1360).
 - **Prompt:** the flag is passed to every `buildSystemBlocks` call and to
   `prepareTurn` and `integrateTurn` (F1336's prompt and inline rule), so a
   session keeps one cached prefix. With the flag unset nothing changes.
