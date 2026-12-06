@@ -36,7 +36,7 @@ before it builds.
 
 In a worktree, run `npm ci` and test from that checkout's root; a worktree without its own
 `node_modules` binds to the wrong copies (`docs/TESTING.md`). Read the test count, not only
-the failures.
+the failures. An unchanged main checkout's green tests never prove a worktree change.
 
 ## How to build
 
@@ -70,6 +70,8 @@ one owner).
 | A backend architecture review | `/backend-review <scope>` |
 | Check and stamp the version about to be pushed | `/push-check` (`--main` before landing) |
 | Does this belong on main | `/land` |
+| One pass at the ledger's top open item | `/bug-sweep` (founder's OK first) |
+| A specific specialist | ask for it by name |
 
 ## graphify
 
@@ -77,7 +79,9 @@ one owner).
 Seed on symbol names, never a sentence; prefer `affected` and `explain`; pass `--context call`
 to `query`; `path` needs `--undirected`. After modifying code, run `graphify update .`
 (community names are placeholders until `graphify label . --backend claude-cli`, then
-`graphify export wiki`, runs from a signed-in `claude` CLI).
+`graphify export wiki`, runs from a signed-in `claude` CLI). Run `update` first, then `label`
+with the `claude-cli` backend (plain `claude` silently falls back to filename labels), then
+`export wiki`. On a truncated result narrow the query; never just raise `--budget`.
 
 ## TypeSafe Jev
 
@@ -95,8 +99,9 @@ designing, and say so in the plan. Writing stays on the brain.
 Decide it out loud when work reaches a stopping point: **LAND**, **HOLD**, **SPLIT** or
 **ASK** (`.claude/commands/land.md`). Landing on a clear LAND is authorised standing work;
 so is holding. HOLD beats a marginal LAND; SPLIT fits a session that drifted into a second topic.
+Saying nothing is the only wrong answer.
 
-- **Code reaches main by pull request** (founder, 2026-11-15): app, services, database, scripts and workflow tooling. `/land` pushes, opens the PR with the push-check results and the founder's OK, waits for `gate` and `source-contract`, and merges with a merge commit. Docs-only records (decisions, ledger notes, logs) may go straight to main after `/push-check --main`. Main deploys to staging and the iOS preview channel.
+- **Code reaches main by pull request** (founder, 2026-11-15): app, services, database, scripts and workflow tooling. `/land` pushes, opens the PR with the push-check results and the founder's OK, waits for `gate` and `source-contract`, and merges with a merge commit. `gh` is installed with Homebrew; the founder signs in with `gh auth login` in their own terminal. Docs-only records (decisions, ledger notes, logs) may go straight to main after `/push-check --main`. Main deploys to staging and the iOS preview channel.
 - **Push check before every push** (founder, 2026-10-31, tiered 2026-12-06). `/push-check` runs, by tier:
   - every push: the gate, and the browser pass (Playwright at 375 and 320, light and dark) or a backend smoke;
   - standard and high: one Sonnet `push-reviewer` on the diff;
