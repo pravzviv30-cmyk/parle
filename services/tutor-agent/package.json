@@ -26,7 +26,7 @@
     "@luvani/core": "*",
     "dotenv": "^16.4.7",
     "zod": "^4.6.6",
-    "ws": "8.21.3"
+    "ws": "8.23.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
