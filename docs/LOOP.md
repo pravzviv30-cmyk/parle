@@ -116,23 +116,24 @@ write scopes. Paths cannot escape the repo or traverse known symlinks.
 
 ## Before every push
 
-`/push-check` (`.claude/commands/push-check.md`, founder rule 2026-10-31) runs before any
-push: the gate, a Playwright pass over the screens the diff touches at 320 and 375 in
-light and dark, a local boot and smoke of touched services, parallel `push-reviewer`
-agents (frontend, backend, tests) with the built-in `/code-review`, and for frontend
-changes the Impeccable and unslop design reviews (`impeccable:impeccable-finish-reviewer`
-and `unslop-reviewer` with `scripts/unslop-scan.mjs`: slop is fixed in the push, redesign
-ideas are asked of the founder and never applied), then a fix
-loop until nothing new above low is found. `--main` adds the built-in `/security-review` on the
-merge diff. It ends by stamping the commit
+`/push-check` (`.claude/commands/push-check.md`, founder rule 2026-10-31, tiered
+2026-12-06) runs before any push, scaled by `--tier low|standard|high`: every push gets the
+gate and a Playwright pass over the screens the diff touches at 320 and 375 in light and
+dark, or a local boot and smoke of touched services; standard and high add one
+`push-reviewer` on the whole diff; frontend changes add one design review
+(`unslop-reviewer`, covering the unslop and Impeccable checklists, with
+`scripts/unslop-scan.mjs`: slop is fixed in the push, redesign ideas are queued for a board
+and never applied); then a fix loop of at most two cycles, each finding failing-test first.
+`--tier high` and `--main` add the built-in `/security-review` on the merge diff. It ends by stamping the commit
 (`<git common dir>/push-check/<sha>.json`); the `PreToolUse` hook
 `scripts/push-check-guard.mjs hook` refuses:
 
 - a `git push` or `gh pr merge` without a passing stamp;
 - a push or merge to `main` without `security: pass`;
-- frontend work without `impeccable: pass` and `unslop: pass` (the stamp takes
-  `--impeccable` and `--unslop`, each `<pass|fail|n/a>`, and `n/a` is refused on a frontend
-  commit);
+- a stamp without `review: pass`, unless its tier is `low` and every changed path is in
+  `apps/mobile/`, `packages/core/`, `docs/` or a root `*.md`;
+- frontend work without a passing design review (the stamp takes `--design <pass|fail|n/a>`,
+  and `n/a` is refused on a frontend commit);
 - a direct push to `main` that touches anything beyond docs.
 
 Code lands by GitHub PR: `/land` pushes the branch, runs `gh pr create`, waits for the

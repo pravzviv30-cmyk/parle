@@ -1,6 +1,6 @@
 ---
 name: implementer-opus-medium
-description: Opus 5.5 at medium effort, the Fable route's builder for an approved Fable plan when no specialist owns the files. Implements one bounded step (named files, acceptance checks, the judge's fix plan) and runs its tests.
+description: Opus 5.5 at medium effort for a bounded build step the lead delegates when work splits into parallel parts or would overflow its context and no specialist owns the files. Implements one step (named files, acceptance checks) and runs its tests.
 tools: Read, Grep, Glob, Bash, Edit, Write
 model: opus
 effort: medium

@@ -17,6 +17,7 @@ import {
   hookDecision,
   touchesFrontend,
   isDocPath,
+  lowTierPaths,
   CHECK_NAMES,
 } from './push-check-guard.mjs';
 
@@ -31,11 +32,13 @@ const stampOf = (checks, result = 'pass', sha = SHA) => ({
 
 // A fake git. `refs` maps a ref to its sha (anything else resolves to SHA);
 // `stamps` maps a sha to its stamp; `stamp` is shorthand for stamps[SHA];
-// `missing` lists refs that do not exist; `tags` lists tag-only names.
-function fakeGit({ stamp = null, stamps = {}, refs = {}, missing = [], tags = [], branch = 'claude/today-sky', frontend = false, codePaths = [], pr = null, local = false } = {}) {
+// `missing` lists refs that do not exist; `tags` lists tag-only names;
+// `paths` is what changedPaths returns for any commit.
+function fakeGit({ stamp = null, stamps = {}, refs = {}, missing = [], tags = [], branch = 'claude/today-sky', frontend = false, codePaths = [], paths = [], pr = null, local = false } = {}) {
   return {
     hasCommit: () => local,
     codePathsAt: () => codePaths,
+    changedPaths: () => paths,
     prInfo: (_dir, selector, repo) => {
       if (typeof pr === 'function') return pr(selector, repo);
       if (!pr) throw new Error('no PR');
@@ -228,7 +231,7 @@ test('end to end: deny, stamp, allow, and main needs security', () => {
   const status = runScript(['status', '--dir', dir]);
   assert.equal(status.stdout.trim(), 'no stamp');
 
-  const stamped = runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--notes', 'ok', '--dir', dir]);
+  const stamped = runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--notes', 'ok', '--dir', dir]);
   assert.equal(stamped.status, 0, stamped.stderr);
   assert.match(stamped.stdout, /result: pass/);
   assert.ok(existsSync(stamped.stdout.split('\n')[0]));
@@ -244,7 +247,7 @@ test('end to end: deny, stamp, allow, and main needs security', () => {
   const mainDenied = runScript(['hook'], { input: hookInput('git push origin HEAD:main', dir) });
   assert.match(JSON.parse(mainDenied.stdout).hookSpecificOutput.permissionDecisionReason, /security review/);
 
-  runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--security', 'pass', '--dir', dir]);
+  runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--security', 'pass', '--dir', dir]);
   const mainAllowed = runScript(['hook'], { input: hookInput('git push origin HEAD:main', dir) });
   assert.equal(mainAllowed.stdout, '');
 
@@ -253,7 +256,7 @@ test('end to end: deny, stamp, allow, and main needs security', () => {
 
 test('end to end: a failed stamp denies and names the check', () => {
   const dir = tempRepo();
-  runScript(['stamp', '--gate', 'fail', '--review', 'pass', '--dir', dir]);
+  runScript(['stamp', '--tier', 'standard', '--gate', 'fail', '--review', 'pass', '--dir', dir]);
   const r = runScript(['hook'], { input: hookInput('git push origin work', dir) });
   assert.match(JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason, /failed: gate/);
 });
@@ -269,7 +272,7 @@ test('end to end: unparsable stdin allows, an unresolvable push denies', () => {
 
 test('end to end: commit then push in one call is denied, even with a stamp on HEAD', () => {
   const dir = tempRepo();
-  runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--dir', dir]);
+  runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--dir', dir]);
   const r = runScript(['hook'], {
     input: hookInput('git commit --allow-empty -m x && git push origin work', dir),
   });
@@ -278,7 +281,7 @@ test('end to end: commit then push in one call is denied, even with a stamp on H
 
 test('end to end: a glob refspec is denied', () => {
   const dir = tempRepo();
-  runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--dir', dir]);
+  runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--dir', dir]);
   const r = runScript(['hook'], { input: hookInput("git push origin 'refs/heads/*:refs/heads/*'", dir) });
   assert.match(JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason, /could not tell/);
 });
@@ -291,7 +294,7 @@ test('stamp rejects bad args with a usage line', () => {
     ['--gate', 'maybe', '--review', 'pass'],
     ['--gate', 'pass', '--review', 'pass', '--bogus', 'x'],
   ]) {
-    const r = runScript(['stamp', ...args, '--dir', dir]);
+    const r = runScript(['stamp', '--tier', 'standard', ...args, '--dir', dir]);
     assert.equal(r.status, 1, args.join(' '));
     assert.match(r.stderr, /usage:/);
   }
@@ -483,7 +486,7 @@ test('frontend stamps need a passing Impeccable review', () => {
 
 test('hook: frontend pushes need Impeccable, backend pushes do not', () => {
   const d = hookDecision(bash('git push origin HEAD'), fakeGit({ frontend: true, stamp: stampOf({}) }));
-  assert.match(d.reason, /Impeccable/);
+  assert.match(d.reason, /has no passing design review/);
   assert.ok(!d.reason.includes('—'));
   assert.equal(hookDecision(bash('git push origin HEAD'), fakeGit({ frontend: true, stamp: stampOf({ impeccable: 'pass', unslop: 'pass' }) })), null);
   assert.equal(hookDecision(bash('git push origin HEAD'), fakeGit({ frontend: false, stamp: stampOf({}) })), null);
@@ -492,7 +495,7 @@ test('hook: frontend pushes need Impeccable, backend pushes do not', () => {
 test('denyReason for a missing Impeccable review', () => {
   const r = denyReason({ kind: 'impeccable' }, SHA, 'feat');
   assert.match(r, /^Push blocked\. commit aaaaaaa for feat changes frontend files/);
-  assert.match(r, /no passing Impeccable design review/);
+  assert.match(r, /has no passing design review/);
   assert.match(r, /Run \/push-check/);
 });
 
@@ -513,20 +516,20 @@ const repoWithOriginMain = () => {
 test('end to end: a frontend commit needs --impeccable pass or fail', () => {
   const dir = repoWithOriginMain();
   commitFile(dir, 'apps/mobile/a.tsx');
-  for (const extra of [[], ['--impeccable', 'n/a']]) {
-    const r = runScript(['stamp', '--gate', 'pass', '--review', 'pass', ...extra, '--dir', dir]);
+  for (const extra of [[], ['--design', 'n/a']]) {
+    const r = runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', ...extra, '--dir', dir]);
     assert.equal(r.status, 1, extra.join(' '));
-    assert.match(r.stderr, /changes frontend files .*--impeccable must be pass or fail, not n\/a/);
+    assert.match(r.stderr, /changes frontend files .*--design must be pass or fail, not n\/a/);
     assert.equal(runScript(['status', '--dir', dir]).stdout.trim(), 'no stamp');
   }
-  const failed = runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--impeccable', 'fail', '--unslop', 'pass', '--dir', dir]);
+  const failed = runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--design', 'fail', '--dir', dir]);
   assert.equal(failed.status, 0, failed.stderr);
   assert.match(failed.stdout, /result: fail/);
   // unslop is required too on a frontend commit, checked after impeccable.
   const denied = runScript(['hook'], { input: hookInput('git push origin work', dir) });
   assert.match(JSON.parse(denied.stdout).hookSpecificOutput.permissionDecisionReason, /impeccable/);
 
-  const passed = runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--impeccable', 'pass', '--unslop', 'pass', '--dir', dir]);
+  const passed = runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--design', 'pass', '--dir', dir]);
   assert.equal(passed.status, 0, passed.stderr);
   assert.equal(runScript(['hook'], { input: hookInput('git push origin work', dir) }).stdout, '');
 });
@@ -534,7 +537,7 @@ test('end to end: a frontend commit needs --impeccable pass or fail', () => {
 test('end to end: a docs-only commit needs no Impeccable review', () => {
   const dir = repoWithOriginMain();
   commitFile(dir, 'docs/x.md');
-  const r = runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--dir', dir]);
+  const r = runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--dir', dir]);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(runScript(['hook'], { input: hookInput('git push origin work', dir) }).stdout, '');
 });
@@ -542,15 +545,15 @@ test('end to end: a docs-only commit needs no Impeccable review', () => {
 test('end to end: without origin/main every file in the commit counts', () => {
   const dir = tempRepo();
   commitFile(dir, 'packages/core/x.ts');
-  const r = runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--impeccable', 'n/a', '--dir', dir]);
+  const r = runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--design', 'n/a', '--dir', dir]);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /--impeccable must be pass or fail/);
+  assert.match(r.stderr, /--design must be pass or fail/);
 });
 
 test('end to end: unusual names and moves out of the frontend still count', () => {
   const dir = repoWithOriginMain();
   commitFile(dir, 'apps/mobile/\u00e9t\u00e9 \u2603.tsx');
-  let r = runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--impeccable', 'n/a', '--dir', dir]);
+  let r = runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--design', 'n/a', '--dir', dir]);
   assert.equal(r.status, 1, 'a non-ASCII name under apps/mobile/ is frontend');
 
   const moved = repoWithOriginMain();
@@ -558,14 +561,14 @@ test('end to end: unusual names and moves out of the frontend still count', () =
   execFileSync('git', ['update-ref', 'refs/remotes/origin/main', 'HEAD'], { cwd: moved });
   execFileSync('git', ['mv', 'apps/mobile/screen.tsx', 'screen.tsx'], { cwd: moved });
   execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'move'], { cwd: moved });
-  r = runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--impeccable', 'n/a', '--dir', moved]);
+  r = runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--design', 'n/a', '--dir', moved]);
   assert.equal(r.status, 1, 'moving a file out of apps/mobile/ is frontend');
 });
 
 test('end to end: a sibling folder that only starts like the frontend is not frontend', () => {
   const dir = repoWithOriginMain();
   commitFile(dir, 'apps/mobile-old/x.tsx');
-  const r = runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--dir', dir]);
+  const r = runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--dir', dir]);
   assert.equal(r.status, 0, r.stderr);
 });
 
@@ -575,7 +578,7 @@ test('end to end: run from a subfolder, a frontend commit still counts', () => {
     commitFile(dir, 'apps/mobile/a.tsx');
     commitFile(dir, 'docs/x.md');
     for (const sub of ['docs', 'apps/mobile']) {
-      const r = runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--impeccable', 'n/a', '--dir', join(dir, sub)]);
+      const r = runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--design', 'n/a', '--dir', join(dir, sub)]);
       assert.equal(r.status, 1, `${sub}, origin/main ${withOrigin}`);
     }
   }
@@ -590,7 +593,7 @@ test('end to end: the real hook refuses a passing stamp without Impeccable on a 
   mkdirSync(join(dir, common, 'push-check'), { recursive: true });
   writeFileSync(join(dir, common, 'push-check', `${sha}.json`), JSON.stringify(stampOf({}, 'pass', sha)));
   const r = runScript(['hook'], { input: hookInput('git push origin work', join(dir, 'apps/mobile')) });
-  assert.match(JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason, /no passing Impeccable design review/);
+  assert.match(JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason, /has no passing design review/);
 });
 
 // ---- unslop (founder, 2026-11-15) ----
@@ -605,21 +608,174 @@ test('frontend stamps need a passing unslop review', () => {
   assert.ok(checkStamp(stampOf({ impeccable: 'pass', unslop: 'pass' }), SHA, false, true).ok);
   assert.ok(checkStamp(stampOf({}), SHA, false, false).ok);
   const r = denyReason({ kind: 'unslop' }, SHA, 'feat');
-  assert.match(r, /changes frontend files, and its push check has no passing unslop design review/);
+  assert.match(r, /changes frontend files, and its push check has no passing design review/);
 });
 
-test('end to end: a frontend commit needs --unslop pass or fail', () => {
+test('end to end: --impeccable and --unslop are replaced by --design', () => {
   const dir = repoWithOriginMain();
   commitFile(dir, 'apps/mobile/a.tsx');
-  for (const extra of [[], ['--unslop', 'n/a']]) {
-    const r = runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--impeccable', 'pass', ...extra, '--dir', dir]);
+  for (const extra of [['--impeccable', 'pass'], ['--unslop', 'pass']]) {
+    const r = runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--design', 'pass', ...extra, '--dir', dir]);
     assert.equal(r.status, 1, extra.join(' '));
-    assert.match(r.stderr, /--unslop must be pass or fail, not n\/a/);
+    assert.match(r.stderr, /usage:/);
   }
-  const ok = runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--impeccable', 'pass', '--unslop', 'pass', '--dir', dir]);
+  const ok = runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--design', 'pass', '--dir', dir]);
   assert.equal(ok.status, 0, ok.stderr);
-  const usage = runScript(['stamp', '--bogus']);
-  assert.match(usage.stderr, /--unslop pass\|fail\|n\/a/);
+  const usage = runScript(['stamp', '--tier', 'standard', '--bogus']);
+  assert.match(usage.stderr, /--design pass\|fail\|n\/a/);
+});
+
+// ---- risk tiers (founder, 2026-12-06) ----
+
+const tiered = (tier, checks = {}, sha = SHA) => ({ ...stampOf(checks, 'pass', sha), tier });
+
+test('lowTierPaths allows apps/mobile/, packages/core/, docs/ and root markdown only', () => {
+  assert.ok(lowTierPaths(['apps/mobile/a.tsx', 'packages/core/b.ts', 'docs/c.md', 'README.md']));
+  for (const p of ['scripts/a.mjs', 'services/x.ts', 'supabase/m.sql', '.claude/commands/x.md', 'apps/mobile-old/x', '.github/workflows/a.yml', 'packages/brain/x.ts', 'README.mdx']) {
+    assert.equal(lowTierPaths(['docs/a.md', p]), false, p);
+  }
+});
+
+test('low tier: review n/a passes a branch push with only allowlisted paths', () => {
+  const stamp = tiered('low', { review: 'n/a' });
+  assert.equal(hookDecision(bash('git push origin HEAD'), fakeGit({ stamp, paths: ['docs/a.md', 'README.md'] })), null);
+  const ui = tiered('low', { review: 'n/a', impeccable: 'pass', unslop: 'pass' });
+  assert.equal(hookDecision(bash('git push origin HEAD'), fakeGit({ stamp: ui, frontend: true, paths: ['apps/mobile/a.tsx', 'packages/core/b.ts'] })), null);
+});
+
+test('low tier: review n/a is denied as review when a path is outside the allowlist', () => {
+  const stamp = tiered('low', { review: 'n/a' });
+  const d = hookDecision(bash('git push origin HEAD'), fakeGit({ stamp, paths: ['docs/a.md', 'scripts/x.mjs'] }));
+  assert.match(d?.reason ?? '', /stamped low but changes files outside apps\/mobile\/, packages\/core\/, docs\/ and root \*\.md, so it needs a passing diff review/);
+  assert.equal(checkStamp(stamp, SHA, false, false, false).kind, 'review');
+  // a low stamp with a passing review needs no allowlist
+  assert.equal(hookDecision(bash('git push origin HEAD'), fakeGit({ stamp: tiered('low'), paths: ['scripts/x.mjs'] })), null);
+});
+
+test('low tier on gh pr merge: local commit paths, else PR files', () => {
+  const stamps = { [PR_SHA]: tiered('low', { review: 'n/a', security: 'pass' }, PR_SHA) };
+  // local commit: git's paths decide, whatever gh lists
+  assert.equal(hookDecision(bash('gh pr merge 3'), fakeGit({ pr: prOf(['scripts/x.mjs']), local: true, paths: ['docs/a.md'], stamps })), null);
+  assert.match(hookDecision(bash('gh pr merge 3'), fakeGit({ pr: prOf(['docs/a.md']), local: true, paths: ['services/x.ts'], stamps }))?.reason ?? '', /needs a passing diff review/);
+  // no local commit: gh lists only a rename's new path, so its file list cannot prove the allowlist
+  assert.match(hookDecision(bash('gh pr merge 3'), fakeGit({ pr: prOf(['docs/a.md']), stamps }))?.reason ?? '', /needs a passing diff review/);
+  assert.match(hookDecision(bash('gh pr merge 3'), fakeGit({ pr: prOf(['docs/a.md', 'scripts/x.mjs']), stamps }))?.reason ?? '', /needs a passing diff review/);
+  assert.equal(hookDecision(bash('gh pr merge 3'), fakeGit({ pr: prOf(['docs/a.md']), stamps: { [PR_SHA]: tiered('low', { security: 'pass' }, PR_SHA) } })), null);
+  // gh lists at most 100 files, so a capped list cannot prove the allowlist
+  const capped = [...Array.from({ length: 100 }, (_, i) => `docs/${i}.md`), 'apps/mobile/'];
+  assert.match(hookDecision(bash('gh pr merge 3'), fakeGit({ pr: prOf(capped), stamps: { [PR_SHA]: tiered('low', { review: 'n/a', security: 'pass', impeccable: 'pass', unslop: 'pass' }, PR_SHA) } }))?.reason ?? '', /needs a passing diff review/);
+});
+
+test('review n/a is denied for every tier but exactly low', () => {
+  for (const tier of ['standard', 'high', undefined, 'Low', 'lowest']) {
+    const stamp = tiered(tier, { review: 'n/a', security: 'pass' });
+    assert.deepEqual(checkStamp(stamp, SHA, false, false, true), { ok: false, kind: 'failed', failed: ['review'] }, String(tier));
+    const d = hookDecision(bash('git push origin HEAD'), fakeGit({ stamp, paths: ['docs/a.md'] }));
+    assert.match(d?.reason ?? '', /failed: review/, String(tier));
+  }
+});
+
+test('high tier: a branch push needs a passing security review', () => {
+  const d = hookDecision(bash('git push origin HEAD'), fakeGit({ stamp: tiered('high') }));
+  assert.match(d?.reason ?? '', /high risk needs a security review/);
+  assert.equal(checkStamp(tiered('high'), SHA, false).kind, 'security');
+  assert.equal(hookDecision(bash('git push origin HEAD'), fakeGit({ stamp: tiered('high', { security: 'pass' }) })), null);
+  // standard and low branch pushes stay as today
+  assert.equal(hookDecision(bash('git push origin HEAD'), fakeGit({ stamp: tiered('standard') })), null);
+});
+
+test('frontend: old-format stamps with impeccable and unslop pass still pass, either n/a denies', () => {
+  assert.equal(hookDecision(bash('git push origin HEAD'), fakeGit({ frontend: true, stamp: stampOf({ impeccable: 'pass', unslop: 'pass' }) })), null);
+  for (const checks of [{ impeccable: 'pass' }, { unslop: 'pass' }]) {
+    const d = hookDecision(bash('git push origin HEAD'), fakeGit({ frontend: true, stamp: stampOf(checks) }));
+    assert.match(d?.reason ?? '', /has no passing design review/, JSON.stringify(checks));
+  }
+});
+
+// Today's checkStamp, verbatim, so the table below can prove a new stamp is never
+// more permissive under the guard still running from the main checkout.
+function oldCheckStamp(stamp, sha, toMain, frontend = false) {
+  if (!stamp || typeof stamp !== 'object' || stamp.sha !== sha) {
+    return { ok: false, kind: 'missing', failed: [] };
+  }
+  const checks = stamp.checks && typeof stamp.checks === 'object' ? stamp.checks : {};
+  const failed = CHECK_NAMES.filter((name) => checks[name] === 'fail');
+  // The gate and the review always apply; a stamp that skips them is not a pass.
+  for (const name of ['gate', 'review']) if (checks[name] !== 'pass' && !failed.includes(name)) failed.push(name);
+  if (stamp.result !== 'pass' || failed.length) {
+    return { ok: false, kind: 'failed', failed };
+  }
+  if (toMain && checks.security !== 'pass') {
+    return { ok: false, kind: 'security', failed: [] };
+  }
+  if (frontend && checks.impeccable !== 'pass') {
+    return { ok: false, kind: 'impeccable', failed: [] };
+  }
+  if (frontend && checks.unslop !== 'pass') {
+    return { ok: false, kind: 'unslop', failed: [] };
+  }
+  return { ok: true };
+}
+
+test('compatibility: whatever the new checkStamp denies on main, the old one denies too', () => {
+  let rows = 0;
+  for (const tier of ['low', 'standard', 'high', undefined, 'Low', 'lowest'])
+    for (const review of ['pass', 'n/a'])
+      for (const security of ['pass', 'n/a'])
+        for (const design of ['pass', 'n/a'])
+          for (const frontend of [true, false])
+            for (const lowPathsOk of [true, false]) {
+              const stamp = tiered(tier, { review, security, impeccable: design, unslop: design });
+              if (checkStamp(stamp, SHA, true, frontend, lowPathsOk).ok) continue;
+              rows++;
+              assert.equal(oldCheckStamp(stamp, SHA, true, frontend).ok, false, JSON.stringify({ tier, review, security, design, frontend, lowPathsOk }));
+            }
+  assert.ok(rows > 0);
+});
+
+test('end to end: stamp needs --tier low, standard or high', () => {
+  const dir = tempRepo();
+  for (const tier of [null, 'Low', 'medium']) {
+    const r = runScript(['stamp', ...(tier ? ['--tier', tier] : []), '--gate', 'pass', '--review', 'pass', '--dir', dir]);
+    assert.equal(r.status, 1, String(tier));
+    assert.match(r.stderr, /usage:.*--tier low\|standard\|high/s, String(tier));
+  }
+  assert.equal(runScript(['status', '--dir', dir]).stdout.trim(), 'no stamp');
+});
+
+test('end to end: stamp refuses --design n/a on a frontend commit, and --design pass writes both fields', () => {
+  const dir = repoWithOriginMain();
+  commitFile(dir, 'apps/mobile/a.tsx');
+  const r = runScript(['stamp', '--tier', 'low', '--gate', 'pass', '--review', 'pass', '--design', 'n/a', '--dir', dir]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /--design must be pass or fail, not n\/a\. Run the design review step of \/push-check/);
+  const ok = runScript(['stamp', '--tier', 'low', '--gate', 'pass', '--review', 'pass', '--design', 'pass', '--dir', dir]);
+  assert.equal(ok.status, 0, ok.stderr);
+  const stamp = JSON.parse(runScript(['status', '--dir', dir]).stdout);
+  assert.equal(stamp.tier, 'low');
+  assert.equal(stamp.checks.impeccable, 'pass');
+  assert.equal(stamp.checks.unslop, 'pass');
+});
+
+test('end to end: --review n/a only with --tier low on an allowlisted commit', () => {
+  const dir = repoWithOriginMain();
+  commitFile(dir, 'docs/a.md');
+  for (const tier of ['standard', 'high']) {
+    const r = runScript(['stamp', '--tier', tier, '--gate', 'pass', '--review', 'n/a', '--dir', dir]);
+    assert.equal(r.status, 1, tier);
+    assert.match(r.stderr, /--review n\/a is allowed only with --tier low/, tier);
+  }
+  const low = runScript(['stamp', '--tier', 'low', '--gate', 'pass', '--review', 'n/a', '--dir', dir]);
+  assert.equal(low.status, 0, low.stderr);
+  assert.equal(runScript(['hook'], { input: hookInput('git push origin work', dir) }).stdout, '');
+
+  const code = repoWithOriginMain();
+  commitFile(code, 'docs/a.md');
+  commitFile(code, 'scripts/x.mjs');
+  const r = runScript(['stamp', '--tier', 'low', '--gate', 'pass', '--review', 'n/a', '--dir', code]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /changes files outside apps\/mobile\/, packages\/core\/, docs\/ and root \*\.md, so --review must be pass or fail/);
+  assert.equal(runScript(['status', '--dir', code]).stdout.trim(), 'no stamp');
 });
 
 // ---- docs-only direct pushes to main (founder, 2026-11-15) ----
@@ -648,14 +804,14 @@ test('hook: code pushed straight to main is refused, docs-only is not', () => {
 test('end to end: a code commit pushed to main is refused, a docs commit is allowed', () => {
   const dir = repoWithOriginMain();
   commitFile(dir, 'scripts/x.mjs');
-  runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--security', 'pass', '--dir', dir]);
+  runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--security', 'pass', '--dir', dir]);
   const r = runScript(['hook'], { input: hookInput('git push origin HEAD:main', dir) });
   assert.match(JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason, /pull request/);
 
   const docs = repoWithOriginMain();
   commitFile(docs, 'docs/x.md');
   commitFile(docs, 'DECISIONS.md');
-  runScript(['stamp', '--gate', 'pass', '--review', 'pass', '--security', 'pass', '--dir', docs]);
+  runScript(['stamp', '--tier', 'standard', '--gate', 'pass', '--review', 'pass', '--security', 'pass', '--dir', docs]);
   assert.equal(runScript(['hook'], { input: hookInput('git push origin HEAD:main', docs) }).stdout, '');
 });
 
@@ -705,8 +861,8 @@ test('hook: gh pr merge --auto needs --match-head-commit equal to the PR head', 
 test('hook: gh pr merge with frontend files needs Impeccable and unslop', () => {
   const pr = prOf(['apps/mobile/a.tsx']);
   const at = (checks) => fakeGit({ pr, stamps: { [PR_SHA]: stampOf({ security: 'pass', ...checks }, 'pass', PR_SHA) } });
-  assert.match(hookDecision(bash('gh pr merge 3'), at({})).reason, /Impeccable/);
-  assert.match(hookDecision(bash('gh pr merge 3'), at({ impeccable: 'pass' })).reason, /unslop/);
+  assert.match(hookDecision(bash('gh pr merge 3'), at({})).reason, /has no passing design review/);
+  assert.match(hookDecision(bash('gh pr merge 3'), at({ impeccable: 'pass' })).reason, /has no passing design review/);
   assert.equal(hookDecision(bash('gh pr merge 3'), at({ impeccable: 'pass', unslop: 'pass' })), null);
 });
 
@@ -760,7 +916,7 @@ test('hook: the merge deny names the head branch, not the base', () => {
 
 test('hook: a local head commit decides frontend with git, not gh files', () => {
   const g = fakeGit({ pr: prOf(['scripts/moved.ts']), local: true, frontend: true, stamps: { [PR_SHA]: stampOf({ security: 'pass' }, 'pass', PR_SHA) } });
-  assert.match(hookDecision(bash('gh pr merge 3'), g)?.reason ?? '', /Impeccable/);
+  assert.match(hookDecision(bash('gh pr merge 3'), g)?.reason ?? '', /has no passing design review/);
   const remote = fakeGit({ pr: prOf(['scripts/moved.ts']), local: false, frontend: true, stamps: { [PR_SHA]: stampOf({ security: 'pass' }, 'pass', PR_SHA) } });
   assert.equal(hookDecision(bash('gh pr merge 3'), remote), null);
 });

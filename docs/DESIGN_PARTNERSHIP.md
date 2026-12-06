@@ -152,10 +152,11 @@ show where you went.
 
 ## Proposals from push-check
 
-The Impeccable reviewer in `/push-check` looks at every frontend push, and since 2026-11-15 so
-does `unslop-reviewer`. What breaks our own rules they fix in the push; redesign ideas they
-would not apply land here, with the reviewer named in the row, and the founder chooses per
-row. A screen's redesign session reads its rows here before its brief.
+The design review in `/push-check` looks at every frontend push: since 2026-12-06 it is one
+`unslop-reviewer` covering both the unslop and the Impeccable checklists (before that, the
+Impeccable reviewer and `unslop-reviewer` ran side by side). What breaks our own rules is
+fixed in the push; redesign ideas land here, with the reviewer named in the row (`design`
+from 2026-12-06), and the founder chooses per row. A screen's redesign session reads its rows here before its brief.
 
 | Date | Screen | Problem | Direction | Branch | State |
 |---|---|---|---|---|---|
@@ -297,10 +298,10 @@ row. A screen's redesign session reads its rows here before its brief.
 - **Appllama** (claude.ai connector, 1,500 credits a month): two to four targeted
   references per screen. Media links expire in an hour.
 - **Impeccable**: a reviewer for critique and polish. Its detector reads web markup, so
-  every suggestion is checked for React Native fit before use. Its
-  `impeccable-finish-reviewer` reviews every frontend push in `/push-check`: slop is fixed
-  in the push, redesign ideas are queued for a board (founder rule, 2026-11-19) and logged
-  under "Proposals from push-check".
+  every suggestion is checked for React Native fit before use. Its native audit checklist
+  is part of the one design review in `/push-check` (`unslop-reviewer`, since 2026-12-06):
+  slop is fixed in the push, redesign ideas are queued for a board (founder rule,
+  2026-11-19) and logged under "Proposals from push-check".
 - **Design canvas** (Artifact): direction boards with interactive prototypes.
 - **iOS simulator**: a dev client built with `npx expo run:ios` (needs a UTF-8 locale:
   `LANG=en_US.UTF-8`, or CocoaPods fails). The `luvani-metro-design` launch entry serves

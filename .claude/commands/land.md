@@ -111,8 +111,8 @@ through a GitHub pull request (founder, 2026-11-15), in this order:
    ```
 
 2. On the committed branch tip, run **`/push-check --main`** (founder rule, 2026-10-31):
-   the Playwright pass on the version being landed, the review fan-out, the built-in
-   `/code-review`, the Impeccable and unslop design reviews for frontend changes, and the
+   the Playwright pass on the version being landed, the one `push-reviewer` diff review,
+   the one design review for frontend changes, and the
    built-in `/security-review` on `git diff origin/main...HEAD`. A high or medium security
    finding is **HOLD** until it is fixed or the founder accepts it in chat.
 3. Push the branch: `git push -u origin <branch>` (pre-push runs the full gate).
@@ -137,7 +137,7 @@ through a GitHub pull request (founder, 2026-11-15), in this order:
    wait with `gh pr checks <n> --watch` until `gate` and `source-contract` are green, then
    `gh pr merge <n> --merge --delete-branch`. `--merge` keeps one revertable merge
    commit, like `--no-ff`. The guard checks the PR's head commit for a passing stamp with
-   `security: pass` (and `impeccable: pass` and `unslop: pass` for frontend files), so the
+   `security: pass` (and a passing design review for frontend files), so the
    stamp from step 2 must be on the tip GitHub holds.
 7. Come back to main and confirm:
 

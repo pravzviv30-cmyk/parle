@@ -4,9 +4,10 @@ The fleet combines loop roles, subsystem engineers, and product specialists. The
 difference matters when deciding who may build, who coordinates, and who must remain an
 independent reviewer.
 
-The loop roles are about *when*: `design-architect` decides the shape before anything is
-written, `bug-hunter` repairs a defect, `fix-verifier` tries to refute the repair,
-`work-judge` says SHIP or REVISE. They are documented in [LOOP.md](LOOP.md) and
+The loop roles are about *when*: `design-architect` audits the lead's plan for high-risk
+work before anything is written, `bug-hunter` repairs a defect, `fix-verifier` tries to
+refute the repair. `work-judge` (SHIP or REVISE) is retired from the default route since
+2026-12-06 and runs only when the founder asks. They are documented in [LOOP.md](LOOP.md) and
 [FORGE.md](FORGE.md).
 
 The engineers are about *where*. Each one owns a set of paths the way a senior dev owns a
@@ -16,9 +17,10 @@ subsystem, and knows the things about those paths that a generalist gets wrong.
 
 Since 2026-10-19 every Opus specialist and `implementer-opus-low` runs at `effort: low`
 (founder routing rule in `StartUps/CLAUDE.md`). Since 2026-11-15 the Fable agents are pinned
-to `claude-fable-5-2` at `effort: medium`, and `implementer-opus-medium` (Opus 5.5, medium)
-builds approved Fable plans; that is the `/forge` route, described in
-[FORGE.md](FORGE.md). The gate pins both model and effort.
+to `claude-fable-5-2` at `effort: medium`, except the plan auditor `design-architect` at
+`effort: high` (founder, 2026-12-06). `implementer-opus-medium` (Opus 5.5, medium) takes a
+delegated build step when no specialist owns the files. The high-risk route is `/forge`,
+described in [FORGE.md](FORGE.md). The gate pins both model and effort.
 
 | Engineer | Model | Edits? | Territory |
 |---|---|---|---|
@@ -34,7 +36,7 @@ builds approved Fable plans; that is the `/forge` route, described in
 | `deploy-engineer` | opus | yes | `app.json`, `eas.json`, CI, containers |
 | `implementer` | claude-sonnet-5-5 | yes | one bounded step of an approved plan that no specialist owns |
 | `implementer-opus-low` | opus (low effort) | yes | the same, when the step needs more reasoning than Sonnet |
-| `implementer-opus-medium` | opus (medium effort) | yes | the same, as the Fable route's builder for an approved Fable plan |
+| `implementer-opus-medium` | opus (medium effort) | yes | the same, for a delegated build step when work splits into parallel parts or would overflow the lead's context |
 | `release-engineer` | opus | **no** | git: branch shape, commit shaping, revert paths |
 | `scaling-engineer` | claude-fable-5-2 (medium effort) | **no** | nothing. It answers "should we", and usually says no |
 | `product-orchestrator` | opus | yes | phased plan, evidence matrix, ownership, risk and release gates |
@@ -50,9 +52,8 @@ builds approved Fable plans; that is the `/forge` route, described in
 | `privacy-safety-engineer` | opus | yes | minimisation, consent, retention, deletion and safety policy |
 | `social-systems-engineer` | claude-fable-5-2 (medium effort) | **no** | approval gate for social, moderation and abuse systems |
 | `qa-release-engineer` | opus | **no** | independent product/security/learning/build release evidence |
-| `push-reviewer` | claude-sonnet-5-5 | **no** | one slice (frontend, backend or tests) of a diff about to be pushed, for `/push-check` |
-| `impeccable:impeccable-finish-reviewer` | opus (`model: "opus"` at dispatch), effort high from the plugin | **no** | design review of every frontend push for `/push-check`: slop fixed in the push, redesign ideas asked of the founder. A plugin agent, not pinned by the gate because it lives outside `.claude/agents/` |
-| `unslop-reviewer` | opus (high effort) | **no** | unslop design review of every frontend push for `/push-check`, run beside the Impeccable reviewer with `scripts/unslop-scan.mjs`: slop fixed in the push, redesign ideas asked of the founder. Pinned by the gate |
+| `push-reviewer` | claude-sonnet-5-5 (high effort) | **no** | the one review of the whole diff for `/push-check` (standard and high tiers) and `/forge` |
+| `unslop-reviewer` | opus (high effort) | **no** | the one design review of every frontend push for `/push-check`, covering the unslop and Impeccable checklists, with `scripts/unslop-scan.mjs` run by the session: slop fixed in the push, redesign ideas queued for a board. Pinned by the gate |
 | `backend-architect` | claude-fable-5-2 (medium effort) | **no** | cross-service contracts and architecture review routing |
 | `database-security-architect` | claude-fable-5-2 (medium effort) | **no** | auth, RLS, privileged RPCs, migrations and privacy |
 | `voice-reliability-architect` | claude-fable-5-2 (medium effort) | **no** | admission across jobs, voice/typed input, settlement and recovery |
@@ -87,7 +88,7 @@ cross-cutting test files belong to one integrator and nobody else edits them.
 ## The independent reviewers
 
 `release-engineer`, `scaling-engineer`, `repository-archaeologist`,
-`social-systems-engineer`, `qa-release-engineer`, `push-reviewer`, `impeccable:impeccable-finish-reviewer`, `unslop-reviewer`, and the four backend architects have no `Edit` and no `Write`, for the
+`social-systems-engineer`, `qa-release-engineer`, `push-reviewer`, `unslop-reviewer`, and the four backend architects have no `Edit` and no `Write`, for the
 same reason `design-architect` and `work-judge` do not: an agent that can quietly fix what
 it found has stopped being a second opinion.
 
@@ -114,7 +115,8 @@ fixtures and cannot be treated as a deployable fallback.
 ## Calling them
 
 **`/backend-review <change or candidate commit>`** selects the relevant backend
-architects. `/forge` uses their advice for the design contract; `/ship` uses the
+architects. `/forge` does not dispatch them by default (only through `/backend-review` or
+with the founder's OK); `/ship` uses the
 deployment architect and any specialists touched by the release. Existing engineers
 retain implementation ownership. Reviews return evidence, blockers, acceptance
 checks and owners; they neither deploy nor schedule recurring work. Definitions are
@@ -125,8 +127,9 @@ Use these roles on each relevant change and release, rather than dispatching eve
 architect for unrelated edits. Missing critical deployed evidence is a release hold
 even where the issue ledger has no failing P1 test.
 
-**`/forge <what you want built>`** is the normal path. The architect designs, step 5 routes
-to whoever owns the files, the gate runs, the judge decides. See [FORGE.md](FORGE.md).
+**`/forge <what you want built>`** is the high-risk route. Opus plans, `design-architect`
+audits the plan once, Opus builds (delegating to whoever owns the files only when needed),
+tests and the gate decide, and `push-reviewer` reviews the diff once. See [FORGE.md](FORGE.md).
 
 **`/ship`** runs the guards over the current state and reports what blocks a release. It
 edits nothing. Proposed ledger entries use **P2 unless demonstrated with a failing test** —
