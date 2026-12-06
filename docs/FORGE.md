@@ -25,10 +25,17 @@ a build step only when parts are parallel or would overflow its context, to the 
 specialist, or `implementer-opus-medium` when no specialist owns the files. `work-judge` is
 retired from the route and runs only when the founder asks.
 
-The risk tiers are in `../CLAUDE.md`. `/forge` is for high risk: frontend, backend and
-database together, auth, billing, security, database, migrations or RLS, a significant API
-contract change, infrastructure or CI, voice pipeline timing, repo-wide passes, and changes
-across 3 or more packages or services.
+The risk tiers (founder, 2026-12-06; `StartUps/CLAUDE.md` holds the same table):
+
+| Tier | When | Route |
+|---|---|---|
+| Low | copy, colours, spacing, a small fix, a rename | Opus alone, targeted tests, gate |
+| Standard | one feature, endpoint or logic change | Opus plans briefly, builds, tests; one Sonnet review at push |
+| High | frontend + backend + database together; auth, billing, money, security; database, migrations or RLS; a significant API contract; infrastructure or CI; voice pipeline timing; repo-wide passes; 3 or more packages or services | `/forge`: Opus plans, one Fable audit at high, Opus builds and tests, one Sonnet review, at most 2 fix cycles, at most 1 extra Fable audit for critical leftover risk |
+
+Ceilings: low and standard work 0 Fable and at most 1 Sonnet; high risk 1 Fable before,
+1 Sonnet after, at most 1 extra Fable, at most 2 review-and-fix cycles, then report what
+remains.
 
 This is a subagent split rather than a setting because it has to be. Claude Code's only
 mode-dependent model setting is `opusplan`, which means Opus while planning and Sonnet

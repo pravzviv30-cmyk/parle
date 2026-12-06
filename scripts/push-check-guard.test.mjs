@@ -657,9 +657,10 @@ test('low tier on gh pr merge: local commit paths, else PR files', () => {
   // local commit: git's paths decide, whatever gh lists
   assert.equal(hookDecision(bash('gh pr merge 3'), fakeGit({ pr: prOf(['scripts/x.mjs']), local: true, paths: ['docs/a.md'], stamps })), null);
   assert.match(hookDecision(bash('gh pr merge 3'), fakeGit({ pr: prOf(['docs/a.md']), local: true, paths: ['services/x.ts'], stamps }))?.reason ?? '', /needs a passing diff review/);
-  // no local commit: the PR files decide
-  assert.equal(hookDecision(bash('gh pr merge 3'), fakeGit({ pr: prOf(['docs/a.md']), stamps })), null);
+  // no local commit: gh lists only a rename's new path, so its file list cannot prove the allowlist
+  assert.match(hookDecision(bash('gh pr merge 3'), fakeGit({ pr: prOf(['docs/a.md']), stamps }))?.reason ?? '', /needs a passing diff review/);
   assert.match(hookDecision(bash('gh pr merge 3'), fakeGit({ pr: prOf(['docs/a.md', 'scripts/x.mjs']), stamps }))?.reason ?? '', /needs a passing diff review/);
+  assert.equal(hookDecision(bash('gh pr merge 3'), fakeGit({ pr: prOf(['docs/a.md']), stamps: { [PR_SHA]: tiered('low', { security: 'pass' }, PR_SHA) } })), null);
   // gh lists at most 100 files, so a capped list cannot prove the allowlist
   const capped = [...Array.from({ length: 100 }, (_, i) => `docs/${i}.md`), 'apps/mobile/'];
   assert.match(hookDecision(bash('gh pr merge 3'), fakeGit({ pr: prOf(capped), stamps: { [PR_SHA]: tiered('low', { review: 'n/a', security: 'pass', impeccable: 'pass', unslop: 'pass' }, PR_SHA) } }))?.reason ?? '', /needs a passing diff review/);

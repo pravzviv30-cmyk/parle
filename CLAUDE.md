@@ -54,7 +54,7 @@ the failures.
 - **Surgical changes.** Touch only the lines the ask needs: no drive-by refactors, renames or reformatting.
 - **Test first.** Every confirmed review finding and every bug gets a failing test, then the fix. A doc or copy-only fix needs no failing test; copy a test already pins still updates that test.
 
-Which model does what, the risk tiers and the call ceilings are in `../CLAUDE.md`.
+Which model does what, the risk tiers and the call ceilings are in `docs/FORGE.md`.
 
 ## The team
 

@@ -777,8 +777,8 @@ export function hookDecision(input, git) {
         const local = git.hasCommit(ev.dir, sha);
         const frontend = local ? git.touchesFrontendAt(ev.dir, sha) : touchesFrontend(pr.files);
         const stamp = git.readStamp(ev.dir, sha);
-        // gh lists at most 100 files, so a list at the cap cannot prove the allowlist.
-        const lowPathsOk = stamp?.tier === 'low' && (local ? lowTierPaths(git.changedPaths(ev.dir, sha)) : pr.files.length < 100 && lowTierPaths(pr.files));
+        // gh lists only a rename's new path (and at most 100 files), so only git can prove the allowlist.
+        const lowPathsOk = stamp?.tier === 'low' && local && lowTierPaths(git.changedPaths(ev.dir, sha));
         const verdict = checkStamp(stamp, sha, true, frontend, lowPathsOk);
         if (!verdict.ok) deny(denyReason(verdict, sha, pr.headRefName));
       } catch {

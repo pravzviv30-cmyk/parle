@@ -13,7 +13,7 @@ decide pass or fail, not a judge.
 High risk: frontend, backend and database together; auth, billing, money, security;
 database, migrations or RLS; a significant API contract change; infrastructure or CI;
 voice pipeline timing; repo-wide passes; 3 or more packages or services. Low and standard
-work does not use it (`../CLAUDE.md` has the tiers).
+work does not use it (`docs/FORGE.md` has the tiers).
 
 Ceilings: 1 Fable audit before, 1 Sonnet review after, at most 2 review-and-fix cycles, at
 most 1 extra Fable audit.

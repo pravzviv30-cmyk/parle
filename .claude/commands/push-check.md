@@ -10,7 +10,7 @@ and `gh pr merge` from a Claude session until this command has stamped the commi
 
 `$ARGUMENTS`:
 - `--tier low|standard|high` (required; when unsure, use `standard`). The tiers are in
-  `../CLAUDE.md`.
+  `docs/FORGE.md`.
 - `--main` means the next push is a landing on `main` (`/land` runs it that way).
 - Anything else is what the branch does, for the reviewers.
 
