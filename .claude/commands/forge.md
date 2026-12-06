@@ -1,61 +1,49 @@
 ---
-description: The Fable route. Plan on Fable 5.2 (medium), build on Opus 5.5 (medium), judge on Fable — repeat until the judge says SHIP and the gate is green.
+description: The high-risk route. Opus plans, one Fable 5.2 audit at high, the founder approves, Opus builds and tests, one Sonnet review, at most two fix cycles. Tests and the gate decide.
 argument-hint: [what you want built]
 ---
 
-Build `$ARGUMENTS` properly. The thinking happens on Fable 5.2 (`claude-fable-5-2`, medium
-effort), the building happens on Opus 5.5 at medium effort, and Fable checks the result
-before anyone calls it done.
+Build `$ARGUMENTS` through the high-risk route (founder, 2026-12-06). Opus, the lead, plans
+and builds; `design-architect` on Fable 5.2 at high audits the plan once before any edit;
+`push-reviewer` on Sonnet at high reviews the diff once after. Tests and `npm run gate`
+decide pass or fail, not a judge.
 
 ## When to use this route
 
-Founder decision, 2026-11-15. Use `/forge` for: repo-wide passes (structure, code review,
-the systemic pass), changes across 3 or more packages or services, security, auth, billing,
-database or migrations, and voice pipeline timing. Everything else takes the normal route:
-Opus plans, Sonnet or Opus at low effort builds.
+High risk: frontend, backend and database together; auth, billing, money, security;
+database, migrations or RLS; a significant API contract change; infrastructure or CI;
+voice pipeline timing; repo-wide passes; 3 or more packages or services. Low and standard
+work does not use it (`../CLAUDE.md` has the tiers).
 
-Do not start editing. Step 2 is where the design comes from, and it is not you.
+Ceilings: 1 Fable audit before, 1 Sonnet review after, at most 2 review-and-fix cycles, at
+most 1 extra Fable audit.
 
-1. **Gather the brief.** Work out what the architect needs to know: the files in play, the
-   existing pattern this would follow, anything already broken nearby. Use graphify to orient
-   (`affected` and `explain` for named symbols, `query --context call` seeded on symbol
-   names for how they connect, never a bare `query` and never a prose question — the
-   first truncates and the second seeds on the wrong nodes). Keep it to a brief, not a dump.
+1. **Scope the work.** The files in play, the existing pattern this would follow, anything
+   already broken nearby. Orient with graphify (`affected` and `explain` for named symbols,
+   `query --context call` seeded on symbol names, never a prose question). Keep it short.
 
-2. **Dispatch the design-architect agent.** Give it the request verbatim and the brief. It
-   runs on `claude-fable-5-2` at medium effort and returns the contract. Write that to `.forge/<slug>/contract.md`, where
-   `<slug>` is a few kebab-case words from the request.
+2. **Write the plan** to `.forge/<slug>/plan.md`, where `<slug>` is a few kebab-case words
+   from the request: the files to touch, the risks, the tests, the acceptance criteria, and
+   the ledger entries in the format `scripts/gate.mjs` parses (the Format section of `docs/KNOWN_ISSUES.md`), each
+   with a `verified-by` test title. Continue the `F` numbering from the highest in
+   `docs/KNOWN_ISSUES.md`.
 
-   For a backend change, obtain the applicable specialist input before finalising the
-   contract. `backend-architect` coordinates cross-service invariants; these reviewers
-   advise the design-architect and never replace the territory builders or final judge.
+3. **One Fable audit.** Dispatch `design-architect` (Fable 5.2, high, read-only) with the
+   request, the plan path and pointers to the code, contracts and constraints it touches.
+   Fold in the valid findings; note the ones you reject and why.
 
-   | Design decision | Architect |
-   |---|---|
-   | cross-service ownership, protocol and state transitions | **backend-architect** |
-   | auth, RLS, grants, migrations, privacy, money storage | **database-security-architect** |
-   | voice admission, media, typed commands, settlement and recovery | **voice-reliability-architect** |
-   | hosting, CI enforcement, release compatibility and restore | **deployment-architect** |
+4. **Get approval before any edit.** Show the plan. In plan mode that means
+   `ExitPlanMode`; otherwise ask plainly and wait. A stage with learner-facing copy or new
+   states gets the design review on its plan before the build, folded into the one founder
+   question round (founder rule, 2026-11-19).
 
-   Select only roles touched by the change. `/backend-review` documents the shared
-   evidence handoff. An unavailable pinned reviewer remains an explicit review gap.
+5. **File the ledger entries** from the plan into `docs/KNOWN_ISSUES.md`, verbatim, before
+   the work, so the gate is watching while you build.
 
-3. **Get approval before any edit.** Show the contract. In plan mode that means
-   `ExitPlanMode`; otherwise ask plainly and wait. Nothing is written to the repo until the
-   contract is approved. A stage with learner-facing copy or new states gets Impeccable and
-   unslop on its plan before the build, folded into the one founder question round (founder
-   rule, 2026-11-19).
-
-4. **File the ledger entries** from the contract into `docs/KNOWN_ISSUES.md`, verbatim.
-   Continue the `F` numbering from the highest already there. This happens *before* the work,
-   so the gate is watching while you build rather than after.
-
-5. **Route it to whoever owns the files.** Read the contract's *Files to touch* and
-   dispatch the engineer whose territory they fall in, with `effort: "medium"` on the
-   dispatch (the specialists are pinned to low). Where no specialist owns the files,
-   dispatch **implementer-opus-medium**. Give it the contract and the ledger entries
-   verbatim. Where an item is a **defect** rather than new work, dispatch
-   **bug-hunter** instead — that is what it is for.
+6. **Build.** Opus builds. Delegate only when parts are parallel or would overflow your
+   context, to whoever owns the files, with the plan and the ledger entries verbatim. Where
+   no specialist owns the files, use **implementer-opus-medium**. Where an item is a
+   **defect** rather than new work, dispatch **bug-hunter**.
 
    | Files to touch | Engineer |
    |---|---|
@@ -89,24 +77,28 @@ Do not start editing. Step 2 is where the design comes from, and it is not you.
    on its own files rather than letting one reach across. Work outside every territory is a
    new ledger entry, not a quiet extra edit.
 
-6. **Run `npm run gate`.** From the repo root, never a worktree.
+   The backend architects are not dispatched by default: only through `/backend-review` or
+   with the founder's OK.
 
-7. **Dispatch the work-judge agent.** Give it the contract, the diff, and the gate output. It
-   runs on `claude-fable-5-2` at medium effort and answers `SHIP` or `REVISE`.
+   | Design decision | Architect |
+   |---|---|
+   | cross-service ownership, protocol and state transitions | **backend-architect** |
+   | auth, RLS, grants, migrations, privacy, money storage | **database-security-architect** |
+   | voice admission, media, typed commands, settlement and recovery | **voice-reliability-architect** |
+   | hosting, CI enforcement, release compatibility and restore | **deployment-architect** |
 
-8. **On `REVISE`:** the judge returns a written fix plan (it has no `Write`, so save it
-   to `.forge/<slug>/round-<n>.md` yourself). File its
-   ledger entries verbatim, hand the builder exactly that plan, and go back to step 6. The
-   loop runs until `SHIP` and the gate is green. **At most five rounds.** If the fifth does
-   not reach `SHIP`, stop and bring the evidence to the founder. Grinding past the cap is
-   how a loop turns into a runaway.
+7. **Test.** Targeted tests first, then `npm run gate`.
 
-9. **On `SHIP` with the gate green:** tick each ledger box whose named test actually passed,
-   append the round log to `.forge/<slug>/contract.md`, and report in four lines — what was
-   asked, what was built, the gate's before and after numbers, and how many rounds it took.
-   If something was deferred, say so plainly rather than describing effort.
+8. **One Sonnet review.** Dispatch `push-reviewer` (Sonnet, high, read-only) with the diff
+   written to a file, the plan and the test results. It is the push-check review for that
+   commit.
 
-Never weaken a test, lower a floor, tick a box the gate cannot confirm, or let the judge grow
-the job it was given.
+9. **Fix confirmed findings**, each with a failing test first, then rerun the affected
+   tests and the gate. At most 2 review-and-fix cycles; then report what remains. One extra
+   Fable audit only for critical leftover risk.
 
-Designed to be looped: `/loop /forge` to let it pace itself, or `/loop 30m /forge`.
+10. **Report.** **PASS**, **CONDITIONAL PASS** or **FAIL**: what was asked, what was built,
+    the gate before and after, what remains. Tick each ledger box whose named test passed.
+    Then one usage line: the models and efforts, why each agent ran, and the tests run.
+
+Never weaken a test, lower a floor, or tick a box the gate cannot confirm.

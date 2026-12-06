@@ -2784,3 +2784,29 @@ no second cleanup queue, motion state store or navigation owner was introduced.
 - Consequence: built slice by slice from `.forge/review-m1` to `review-m6`; landed so far:
   F1324 (#48), M2a (#49), F1165 (#50), F1172 and F1327 (#51), the sound check fixes
   F1144 to F1147, F1328 and F1329 (#52).
+
+## DEV-007 — The lean workflow: risk tiers, one audit, one review
+
+- Date: 2026-12-06
+- Status: accepted (founder, in chat, four answers on 2026-12-06)
+- Decision:
+  - **Who builds: "Opus builds, delegates by need".** Opus does low and standard work
+    itself and delegates only when work splits into parallel parts or would overflow its
+    context.
+  - **High risk: "New shape, Fable high".** Opus plans, one `design-architect` audit on
+    Fable at high, Opus builds, one Sonnet `push-reviewer` review, at most two fix
+    cycles; this replaces the `/forge` judge loop, and `work-judge` runs only when the
+    founder asks.
+  - **Push check: "Scale by risk".** Every push gets the gate and the browser pass or
+    smoke; standard and high add one Sonnet review; frontend adds one design review
+    (`unslop-reviewer` with both checklists); high and main add `/security-review`.
+  - **CLAUDE.md: "One short guide, details moved".** Every founder rule stays, written
+    once; long procedures live in the commands and docs.
+- Reason: fewer model calls for the same verified quality, within a weekly usage
+  allowance.
+- Consequence: the push guard (`scripts/push-check-guard.mjs`) tiers stamps: `--tier`
+  and `--design` replace `--impeccable` and `--unslop`, and a low-tier stamp may skip the
+  review only when every changed path is in `apps/mobile/`, `packages/core/`, `docs/` or
+  a root `*.md`. Mercury's routing moves to `MERCURY.md`.
+- Sources: [forge](.claude/commands/forge.md), [push-check](.claude/commands/push-check.md),
+  [FORGE.md](docs/FORGE.md).

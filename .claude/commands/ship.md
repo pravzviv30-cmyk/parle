@@ -36,8 +36,7 @@ look, and you report. If they find work, it becomes ledger entries for `/forge` 
 
    **Propose P2 unless a finding was demonstrated with a failing test.** P0 and P1 block the
    gate for the whole repo, so a guard that files them freely stops everyone's work on a
-   hunch. A real exploit or a measured regression earns P1; an opinion does not. This is the
-   same release valve `/forge`'s judge already relies on.
+   hunch. A real exploit or a measured regression earns P1; an opinion does not.
 
 4. **Report in five lines**: the verdict, what the gate says, the one thing most likely to
    bite a real learner, which ledger entries are proposed, and the outstanding evidence. If the honest

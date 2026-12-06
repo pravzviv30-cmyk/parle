@@ -13,7 +13,7 @@
  *
  * Data boundary: send repo code, docs, diffs, plans and agent reports only.
  * Never .env contents, keys, learner or account data, or production logs.
- * See ../CLAUDE.md, "Jev in the session workflow".
+ * See CLAUDE.md, "TypeSafe Jev".
  */
 
 import { readFileSync, realpathSync } from 'node:fs';

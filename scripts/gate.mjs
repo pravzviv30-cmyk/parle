@@ -297,8 +297,9 @@ for (const rel of unrunTestFiles(trackedTestFiles(ROOT), floored, releaseProofTe
 // looks exactly the same from the outside. Nothing else in this repo would ever notice.
 
 /**
- * Agent name -> the model it must stay pinned to. Fable (claude-fable-5-2, medium effort)
- * thinks and judges, Opus builds.
+ * Agent name -> the model it must stay pinned to. Fable (claude-fable-5-2) thinks and judges at
+ * medium effort, except the plan auditor `design-architect` at high (founder, 2026-12-06); Opus
+ * builds; the Sonnet diff reviewer `push-reviewer` runs at high.
  *
  * The four loop roles came first. The subsystem and product specialists below own a
  * territory the way a senior lead owns a subsystem, and /forge routes a contract to
@@ -352,9 +353,10 @@ const AGENT_MODELS = {
 };
 
 /**
- * Agent name -> the effort it must declare. The Fable route runs at medium (founder
- * decision, 2026-11-15) and the cheap generic builder at low; a missing `effort:` line
- * means the session's effort, which is the same silent drift the model pin guards.
+ * Agent name -> the effort it must declare. Fable agents run at medium (founder decision,
+ * 2026-11-15), except the plan auditor `design-architect` at high (founder, 2026-12-06); the
+ * Sonnet diff reviewer runs at high and the cheap generic builder at low; a missing `effort:`
+ * line means the session's effort, which is the same silent drift the model pin guards.
  */
 const AGENT_EFFORTS = {
   ...Object.fromEntries(
@@ -362,6 +364,8 @@ const AGENT_EFFORTS = {
       .filter(([, model]) => model === 'claude-fable-5-2')
       .map(([agent]) => [agent, 'medium']),
   ),
+  'design-architect': 'high',
+  'push-reviewer': 'high',
   'implementer-opus-medium': 'medium',
   'implementer-opus-low': 'low',
   'unslop-reviewer': 'high',

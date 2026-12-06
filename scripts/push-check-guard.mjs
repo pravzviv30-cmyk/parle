@@ -14,8 +14,9 @@
 //   status  Print the stamp for HEAD (or --sha), or "no stamp".
 //
 // Contract for `hook`: it only ever denies for the known reasons (no
-// stamp, failed stamp, main without a passing security review, frontend
-// changes without passing Impeccable and unslop design reviews, code pushed
+// stamp, failed stamp, main or a high tier without a passing security review,
+// frontend changes without a passing design review, a low tier without a
+// passing review on files outside the low-tier allowlist, code pushed
 // straight to main, a `gh pr merge` it cannot verify, a git or gh command it
 // cannot read). Anything
 // unexpected (not a git repo, git missing, unparsable stdin) allows the call,
@@ -33,6 +34,13 @@
 //     `find -exec`, `xcrun`, `trap` or a zsh precommand modifier (F1227);
 //   - a GraphQL query read from a file (`gh api graphql -F query=@file`).
 // The pre-push hook still runs the gate on any spelling of git push.
+//
+// Risk tiers (founder, 2026-12-06). `stamp --tier low|standard|high` writes a
+// top-level `tier`; a missing or unknown tier reads as standard. Gate always
+// passes. The review may be n/a only at tier low, and only when every changed
+// path is in apps/mobile/, packages/core/, docs/ or a root *.md. A high tier
+// needs a passing security review on any push. `--design` writes both
+// `impeccable` and `unslop`, so older guards read new stamps the same way.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -52,6 +60,11 @@ export const FRONTEND_PREFIXES = ['apps/mobile/', 'packages/core/'];
 // True when any path starts with a frontend prefix.
 export function touchesFrontend(paths) {
   return paths.some((p) => FRONTEND_PREFIXES.some((prefix) => p.startsWith(prefix)));
+}
+
+// Paths a low-tier stamp may carry without a diff review (founder, 2026-12-06).
+export function lowTierPaths(paths) {
+  return paths.every((p) => ['apps/mobile/', 'packages/core/', 'docs/'].some((prefix) => p.startsWith(prefix)) || /^[^/]+\.md$/.test(p));
 }
 
 // Paths that may still be pushed straight to main (founder, 2026-11-15):
@@ -645,22 +658,28 @@ export function pushTargets(push, currentBranch) {
 // Judge one stamp for one commit. { ok: true } or { ok: false, kind, failed }.
 //   kind 'missing'  no usable stamp for this commit
 //   kind 'failed'   the stamp says a check failed (failed lists their names)
-//   kind 'security' going to main without a passing security review
+//   kind 'review'   tier low with no passing review, on paths outside lowTierPaths
+//   kind 'security' going to main, or tier high, without a passing security review
 //   kind 'impeccable' frontend changes without a passing Impeccable review
 //   kind 'unslop'   frontend changes without a passing unslop review
-export function checkStamp(stamp, sha, toMain, frontend = false) {
+// `lowPathsOk` is true when every changed path passes lowTierPaths.
+export function checkStamp(stamp, sha, toMain, frontend = false, lowPathsOk = false) {
   if (!stamp || typeof stamp !== 'object' || stamp.sha !== sha) {
     return { ok: false, kind: 'missing', failed: [] };
   }
   const checks = stamp.checks && typeof stamp.checks === 'object' ? stamp.checks : {};
+  const tier = ['low', 'standard', 'high'].includes(stamp.tier) ? stamp.tier : 'standard';
   const failed = CHECK_NAMES.filter((name) => checks[name] === 'fail');
-  // The gate and the review always apply; a stamp that skips them is not a pass.
-  for (const name of ['gate', 'review']) if (checks[name] !== 'pass' && !failed.includes(name)) failed.push(name);
+  // The gate always applies, and the review does above tier low; a stamp that skips them is not a pass.
+  for (const name of tier === 'low' ? ['gate'] : ['gate', 'review']) if (checks[name] !== 'pass' && !failed.includes(name)) failed.push(name);
   if (stamp.result !== 'pass' || failed.length) {
     return { ok: false, kind: 'failed', failed };
   }
-  if (toMain && checks.security !== 'pass') {
-    return { ok: false, kind: 'security', failed: [] };
+  if (tier === 'low' && !lowPathsOk && checks.review !== 'pass') {
+    return { ok: false, kind: 'review', failed: [] };
+  }
+  if ((toMain || tier === 'high') && checks.security !== 'pass') {
+    return { ok: false, kind: 'security', failed: [], ...(toMain ? {} : { high: true }) };
   }
   if (frontend && checks.impeccable !== 'pass') {
     return { ok: false, kind: 'impeccable', failed: [] };
@@ -671,19 +690,21 @@ export function checkStamp(stamp, sha, toMain, frontend = false) {
   return { ok: true };
 }
 
-export function denyReason({ kind, failed = [] }, sha, branch) {
+export function denyReason({ kind, failed = [], high = false }, sha, branch) {
   const where = `commit ${sha.slice(0, 7)}${branch ? ` for ${branch}` : ''}`;
   let what;
   if (kind === 'failed') {
     what = failed.length
       ? `The push check for ${where} failed: ${failed.join(', ')}.`
       : `The push check for ${where} did not pass.`;
+  } else if (kind === 'review') {
+    what = `${where} is stamped low but changes files outside apps/mobile/, packages/core/, docs/ and root *.md, so it needs a passing diff review.`;
+  } else if (kind === 'security' && high) {
+    what = `${where} is stamped high risk, and high risk needs a security review.`;
   } else if (kind === 'security') {
     what = `${where} is going to main, and its push check has no passing security review.`;
-  } else if (kind === 'impeccable') {
-    what = `${where} changes frontend files, and its push check has no passing Impeccable design review.`;
-  } else if (kind === 'unslop') {
-    what = `${where} changes frontend files, and its push check has no passing unslop design review.`;
+  } else if (kind === 'impeccable' || kind === 'unslop') {
+    what = `${where} changes frontend files, and its push check has no passing design review.`;
   } else {
     what = `${where} has no push check yet.`;
   }
@@ -721,6 +742,7 @@ const AUTO_REASON =
 //   git.isTagOnly(dir, name)    -> true when name is a tag and not a branch
 //   git.touchesFrontendAt(dir, sha) -> true when the commit changes frontend files
 //   git.codePathsAt(dir, sha)   -> changed paths outside the docs allowlist
+//   git.changedPaths(dir, sha)  -> every path the commit changes (read for a low-tier stamp)
 //   git.prInfo(dir, selector, repo) -> { headRefOid, files: [path], headRefName } (throws on failure)
 //   git.hasCommit(dir, sha)     -> true when the commit exists locally
 export function hookDecision(input, git) {
@@ -752,8 +774,12 @@ export function hookDecision(input, git) {
           continue;
         }
         // gh lists only a rename's new path, so a local commit is judged by git (--no-renames).
-        const frontend = git.hasCommit(ev.dir, sha) ? git.touchesFrontendAt(ev.dir, sha) : touchesFrontend(pr.files);
-        const verdict = checkStamp(git.readStamp(ev.dir, sha), sha, true, frontend);
+        const local = git.hasCommit(ev.dir, sha);
+        const frontend = local ? git.touchesFrontendAt(ev.dir, sha) : touchesFrontend(pr.files);
+        const stamp = git.readStamp(ev.dir, sha);
+        // gh lists at most 100 files, so a list at the cap cannot prove the allowlist.
+        const lowPathsOk = stamp?.tier === 'low' && (local ? lowTierPaths(git.changedPaths(ev.dir, sha)) : pr.files.length < 100 && lowTierPaths(pr.files));
+        const verdict = checkStamp(stamp, sha, true, frontend, lowPathsOk);
         if (!verdict.ok) deny(denyReason(verdict, sha, pr.headRefName));
       } catch {
         deny(GH_REASON);
@@ -782,7 +808,9 @@ export function hookDecision(input, git) {
           continue;
         }
         const frontend = git.touchesFrontendAt(ev.dir, sha);
-        const verdict = checkStamp(git.readStamp(ev.dir, sha), sha, toMain, frontend);
+        const stamp = git.readStamp(ev.dir, sha);
+        const lowPathsOk = stamp?.tier === 'low' && lowTierPaths(git.changedPaths(ev.dir, sha));
+        const verdict = checkStamp(stamp, sha, toMain, frontend, lowPathsOk);
         if (!verdict.ok) deny(denyReason(verdict, sha, stripHeads(target.dst) || current));
         // `git push origin HEAD:$B`: the shell picks the branch, so the stamp cannot vouch for where it lands.
         else if (SHELL_EXPANDS.test(`${target.src}${target.dst ?? ''}`)) deny(UNREADABLE_REASON);
@@ -902,7 +930,7 @@ export function hasCommit(dir, sha) {
   }
 }
 
-const realGit = { hasCommit, resolveCommit, currentBranch, readStamp, isTagOnly, touchesFrontendAt, codePathsAt, prInfo };
+const realGit = { hasCommit, resolveCommit, currentBranch, readStamp, isTagOnly, touchesFrontendAt, codePathsAt, changedPaths, prInfo };
 
 // ---------------------------------------------------------------------------
 // Subcommands
@@ -931,9 +959,9 @@ function runHook() {
 }
 
 const STAMP_USAGE =
-  'usage: push-check-guard.mjs stamp --gate pass|fail --review pass|fail ' +
+  'usage: push-check-guard.mjs stamp --tier low|standard|high --gate pass|fail --review pass|fail|n/a ' +
   '[--playwright pass|fail|n/a] [--backend pass|fail|n/a] [--security pass|fail|n/a] ' +
-  '[--impeccable pass|fail|n/a] [--unslop pass|fail|n/a] ' +
+  '[--design pass|fail|n/a] ' +
   '[--notes "text"] [--sha rev] [--dir path]';
 
 function runStamp(argv) {
@@ -950,16 +978,20 @@ function runStamp(argv) {
         backend: { type: 'string' },
         review: { type: 'string' },
         security: { type: 'string' },
-        impeccable: { type: 'string' },
-        unslop: { type: 'string' },
+        tier: { type: 'string' },
+        design: { type: 'string' },
       },
       strict: true,
     }));
+    if (!['low', 'standard', 'high'].includes(values.tier)) throw new Error('--tier must be low, standard or high');
     const checks = {};
     for (const name of CHECK_NAMES) {
-      const value = values[name] ?? (name === 'gate' || name === 'review' ? undefined : 'n/a');
-      if (!CHECK_VALUES.includes(value)) throw new Error(`bad --${name}`);
-      if ((name === 'gate' || name === 'review') && value === 'n/a') throw new Error(`--${name} is required`);
+      // --design stands for both design reviews, so every guard reads the stamp the same way.
+      const flag = name === 'impeccable' || name === 'unslop' ? 'design' : name;
+      const value = values[flag] ?? (name === 'gate' || name === 'review' ? undefined : 'n/a');
+      if (!CHECK_VALUES.includes(value)) throw new Error(`bad --${flag}`);
+      if (name === 'gate' && value === 'n/a') throw new Error(`--${name} is required`);
+      if (name === 'review' && value === 'n/a' && values.tier !== 'low') throw new Error('--review n/a is allowed only with --tier low');
       checks[name] = value;
     }
     values.checks = checks;
@@ -973,15 +1005,15 @@ function runStamp(argv) {
     const sha = resolveCommit(dir, values.sha ?? 'HEAD');
     if (values.checks.impeccable === 'n/a' && touchesFrontendAt(dir, sha)) {
       process.stderr.write(
-        'This commit changes frontend files (apps/mobile/, packages/core/), so --impeccable must be pass or fail, not n/a. ' +
-          'Run the Impeccable design review step of /push-check.\n',
+        'This commit changes frontend files (apps/mobile/, packages/core/), so --design must be pass or fail, not n/a. ' +
+          'Run the design review step of /push-check.\n',
       );
       process.exit(1);
     }
-    if (values.checks.unslop === 'n/a' && touchesFrontendAt(dir, sha)) {
+    if (values.checks.review === 'n/a' && !lowTierPaths(changedPaths(dir, sha))) {
       process.stderr.write(
-        'This commit changes frontend files (apps/mobile/, packages/core/), so --unslop must be pass or fail, not n/a. ' +
-          'Run the unslop design review step of /push-check.\n',
+        'This commit changes files outside apps/mobile/, packages/core/, docs/ and root *.md, so --review must be pass or fail, not n/a, even at --tier low. ' +
+          'Run the diff review step of /push-check.\n',
       );
       process.exit(1);
     }
@@ -991,6 +1023,7 @@ function runStamp(argv) {
       branch: currentBranch(dir),
       createdAt: new Date().toISOString(),
       result,
+      tier: values.tier,
       checks: values.checks,
       notes: values.notes ?? '',
     };
