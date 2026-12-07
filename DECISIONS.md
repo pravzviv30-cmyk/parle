@@ -2828,3 +2828,20 @@ no second cleanup queue, motion state store or navigation owner was introduced.
   a root `*.md`. Mercury's routing moves to `MERCURY.md`.
 - Sources: [forge](.claude/commands/forge.md), [push-check](.claude/commands/push-check.md),
   [FORGE.md](docs/FORGE.md).
+
+## UI-027 — The redesign builds Citron and Corail behind a flag, pinned off
+
+- Date: 2026-12-07
+- Status: accepted (founder, stage 6 plan approval, 2026-12-07)
+- Decision:
+  - The direction is Citron and Corail, from the stage 4 boards and the stage 5 tokens.
+  - Both are built behind `EXPO_PUBLIC_LUVANI_REDESIGN`, pinned "0" in staging, production
+    and the hosted preview. Only a local development build can turn it on.
+  - A route or a named non-route surface (`SURFACES`) draws the new look only with the flag
+    on and its name in `REDESIGN_READY` (`nav/redesignReady.ts`). The list starts empty.
+  - The theme choice is per device (`@luvani/look-theme/v1`), never per account, and is
+    read only with the flag on. Settings shows a Theme row only with the flag on.
+  - Both themes are kept until the founder picks one on a phone after S3.
+- Consequence: Bright Luvani governs every other screen until S11. DESIGN.md "Citron and
+  Corail (building behind the flag)" records the tokens; F1374 to F1380 pin the invariants.
+- Sources: `handoffs/redesign-2026-12/stage6/plan.md`, `stage5/tokens.md` there.

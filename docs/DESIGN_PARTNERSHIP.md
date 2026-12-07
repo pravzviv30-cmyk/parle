@@ -138,6 +138,8 @@ Working principles drawn from these (to confirm on the first screens):
 | 9 | Journey (My French) | Queued |
 | 10 | Profile and Settings: A's Settings with B's Profile ([board](https://claude.ai/artifact/XsB1g1G2V8t4j244S5P8zS)). The 2026-11-01 "Profile, Pause personal memory" proposal stays in its side lane; the build takes its line only if that lane has not landed it | Board picked (founder, 2026-11-06); build queued after Journey |
 
+Stage 6 of the redesign (UI-027) builds Citron and Corail behind a flag that is pinned off; S1 (tokens, flag, ready list, theme row) is on `claude/redesign-s1-seam-tokens`.
+
 Founder's order, 2026-10-31: one screen per session, each starting only after the one before lands.
 Reordered by journey on 2026-11-02 (founder, Journey map board): recap, onboarding (added after
 the recap), Speak tab, Practice hub, Journey.
@@ -289,6 +291,10 @@ from 2026-12-06), and the founder chooses per row. A screen's redesign session r
 | 2026-11-30 | Recap header | The labels above the headline and above the postcard ("At the café, 4 min", "You can now", "Your postcard") compete with the one focal point; DESIGN.md retires eyebrows. | Fold "You can now" into the headline, move "At the café, 4 min" into the subtitle line, and drop "Your postcard" so the stamp line stands alone. (Impeccable) | `claude/level-strictness` | queued for a board |
 | 2026-11-30 | Conversations library | Two display-size headings on one screen ("Your conversations" and "Your spoken journeys"), and a card wraps a second card. | One heading; Recorded and Phrases as the landed chunky stat tiles straight on the ground, without the outer card. (Impeccable) | `claude/level-strictness` | queued for a board |
 | 2026-11-30 | Mission entry | "Bonjour, un café s'il vous plaît" shows twice: under "One line you could use" and first under "Lines you'll likely need". | Take it off before rearranging: keep the one featured line and list only the other lines below it. (Impeccable) | `claude/level-strictness` | queued for a board |
+| 2026-12-07 | Citron and Corail, the dark errors | Corail's dark error `#FF8FA3` (hue about 349°) sits about 20° from Corail's dark action `#FF6F52` at a similar lightness, so the pink outline next to the coral "Try again" can read as the action (Citron's pink is about 58° from its yellow). | The founder's call with the S1 specimen: keep it, or move Corail's dark error further from the coral (cooler or deeper pink) and re-pin the contrast. (design) | `claude/redesign-s1-seam-tokens` | queued for a board |
+| 2026-12-07 | Citron, small text tracking | Citron's -0.02 em tracking reaches the 14 and 11 pt text; the board sanctions it (stage5/tokens.md), but negative tracking on small text is an unslop sign, and DESIGN.md's frozen set (R11) does not record tracking. | Decide whether the tracking stops above body size, and write it into DESIGN.md either way. (design) | `claude/redesign-s1-seam-tokens` | queued for a board |
+| 2026-12-07 | Settings, the Theme sheet | The options are only the names "Citron" and "Corail"; R4 says results are shown, not implied. | A small swatch per option, when the theme pick on a phone comes after S3. (design) | `claude/redesign-s1-seam-tokens` | queued for a board |
+| 2026-12-07 | Citron and Corail, spacing | The new look has no spacing scale: the specimen uses 6, 8, 16, 24 and 28, and the board's 14 is off the 4 pt grid. | Record one spacing scale before S2 builds the shared parts. (design) | `claude/redesign-s1-seam-tokens` | queued for a board |
 
 ## Tools and how they are used
 

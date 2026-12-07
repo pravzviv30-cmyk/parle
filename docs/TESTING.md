@@ -64,6 +64,21 @@ preview keeps its switch in local state and never writes the stored setting.
 Screenshots for VOICE-018 and VOICE-019 are in
 `artifacts/heads-up-tap-send-2026-10-25/`.
 
+### The redesign look (Citron and Corail)
+
+Add `&look=<citron|corail>&mode=<light|dark>` to any `?preview=` key to pick the
+theme and mode it draws in. A screen draws Citron or Corail only once it is rebuilt
+and on `REDESIGN_READY`; in S1 only the specimen does. `&theme=` still works as the
+mode. `?preview=look-specimen` is a dev-only specimen: the tokens, the type scale,
+the buttons and a failure block in dark, in both themes. Its fonts load only with
+`EXPO_PUBLIC_LUVANI_REDESIGN=1`. Metro's cache does not see a change to that flag,
+so start the web build with `--clear` (`npx expo start --web --clear`) when you
+switch it, or the old bundle comes back.
+`npm run dev:canvas-free` pins the flag "0"; pass `--redesign` to turn it on, or
+`--look citron|corail` (which implies `--redesign`). The hosted preview check
+needs `EXPO_PUBLIC_LUVANI_REDESIGN=0` in the EAS "preview" environment, or it
+refuses to publish.
+
 ## Writing
 
 Node's built-in runner. No Jest, no Vitest, no test dependencies anywhere.
