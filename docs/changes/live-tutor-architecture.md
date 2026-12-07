@@ -230,7 +230,7 @@ Order of work:
 - Rewriting `convo.ts`; Jev as a live judge.
 
 ## Findings that change the brief
-- **Jev cannot be the live judge today.** `packages/brain/src/llm/factory.ts:79` disables Jev when `NODE_ENV=production`. Both in-session Jev readers (`canDoEvidence.ts`, `correctionReason.ts`) are inert because no calibration on real French is approved.
+- **Jev cannot be the live judge today.** `packages/brain/src/llm/factory.ts:79` disables Jev when `NODE_ENV=production`. Both in-session Jev readers (`canDoEvidence.ts`, `correctionReason.ts`) were inert because no calibration on real French was approved; they were deleted on 2026-12-07 (review of main, M4).
 - **Every vendor request is bound by a paid quote.** `scripts/paidQuotes.mjs` hashes model, voice and config per component. Any change to model, STT, TTS or schema is refused as `quote-mismatch` until the quotes are regenerated and the SQL is owner-run.
   - A quote holds at most 16 components. The F989 note says conversations already use 15; that count is not verified.
 - **A per-account daily seconds cap already exists.** It is `max_account_daily_seconds` in paid admission (migration `20261004010327`, 1,200 s on staging). Fair use should extend it rather than add a second cap.

@@ -601,8 +601,8 @@ function buildConvo(
     revision?: unknown;
     previousCorrection?: unknown;
     missionId?: unknown;
-    canDoEvidenceReader?: import('./canDoEvidence.ts').CanDoEvidenceReader;
-    correctionReasonReader?: import('./correctionReason.ts').CorrectionReasonReader;
+    canDoEvidenceReader?: import('./convo.ts').CanDoEvidenceReader;
+    correctionReasonReader?: import('./convo.ts').CorrectionReasonReader;
     profile?: LearnerProfile;
     /**
      * The rung the token was signed for, already clamped by agent.ts. A `Rung`
@@ -4711,7 +4711,7 @@ test('independent can-do enrichment uses accepted goal sources and stops on real
   const billing = captureDebits(); t.after(() => billing.restore());
   t.mock.method(console,'warn', () => {});t.mock.method(console,'info', () => {});
   let calls = 0;let quotes: string[] = [];
-  const reader: import('./canDoEvidence.ts').CanDoEvidenceReader = { async read(ledger, sessionId) {
+  const reader: import('./convo.ts').CanDoEvidenceReader = { async read(ledger, sessionId) {
     calls++;quotes = ledger.sources.map(row => row.quote);
     return { evidence: ledger.resolve(sessionId,ledger.sources[0]!.sourceId), usage: ZERO_USAGE };
   } };
@@ -4734,7 +4734,7 @@ test('independent can-do enrichment uses accepted goal sources and stops on real
 test('optional authored reasons launch from the final guarded view and a queued newer attempt suppresses an older call', async t => {
   const billing=captureDebits();t.after(()=>billing.restore());
   let calls=0;const ids:string[]=[];
-  const reader:import('./correctionReason.ts').CorrectionReasonReader={async read(sessionId,view,_text,_signal,meter){
+  const reader:import('./convo.ts').CorrectionReasonReader={async read(sessionId,view,_text,_signal,meter){
     calls++;ids.push(view.textTurnId!);meter(ZERO_USAGE);
     return {sessionId,textTurnId:view.textTurnId!,correctionIndex:0,quote:view.coachNow[0]!.quote,better:view.coachNow[0]!.better,reason:'verb-form'};
   }};
@@ -4760,15 +4760,17 @@ test('optional authored reasons launch from the final guarded view and a queued 
 
 test('late optional reason usage updates the session-linked total after finish',async t=>{
   const billing=captureDebits();t.after(()=>billing.restore());const logs:string[]=[];t.mock.method(console,'info',(value:unknown)=>logs.push(String(value)));
-  const {createCorrectionReasonReader}=await import('./correctionReason.ts');let complete!: (value:import('@luvani/brain/llm').JevResult)=>void;
-  const reader=createCorrectionReasonReader({systemOne(){return new Promise(resolve=>{complete=resolve;});}}, {revision:'invented-unit-fixture-only',model:'jev-1.13.0',task:'correction-reason',humanApproved:true,threshold:0.9});
+  let complete!: (usage:import('@luvani/brain/llm').LlmUsage)=>void;
+  const reader:import('./convo.ts').CorrectionReasonReader={read(_sessionId,_view,_text,signal,meter,onDispatch){
+    onDispatch?.();return new Promise(resolve=>{signal.addEventListener('abort',()=>resolve(null),{once:true});complete=meter;});
+  }};
   const profile=createProfile();profile.preferences.strictness='strict';
   const turn=sampleTurn({coach:[sampleCoachItem({kind:'grammar-slip',quote:'Je aller au café',better:'Je vais au café',betterEn:'I am going to the café',why:'The form follows je.'})]});
   const built=buildConvo(t,{profile,missionId:'mission:premier-cafe',voiceless:true,client:new MockLlmClient({turns:[turn]}),correctionReasonReader:reader,sessionId:'efefefef-efef-4fef-8fef-efefefefefef'});
   built.convo.open(built.session);await built.convo.settled();
   await built.convo.handleClientMessage(built.session,tapped({t:'say',text:'Je aller au café.'}));await built.convo.settled();
   assert.ok(complete);await built.convo.finish();assert.ok(logs.some(line=>line.includes('[luvani:brain:summary]')));
-  complete({model:'jev-1.13.0',answers:{reason:{type:'choice',choice:'verb-form',confidence:1,probabilities:{gender:0,'verb-form':1,register:0,'word-order':0,'missing-word':0,none:0}}},usage:{...ZERO_USAGE,inputTokens:100,model:'jev-1.13.0'}});
+  complete({...ZERO_USAGE,inputTokens:100,model:'jev-1.13.0'});
   await new Promise(resolve=>setImmediate(resolve));
   const late=logs.find(line=>line.includes('[luvani:brain:late-usage]'));assert.ok(late);
   assert.ok(late.includes('session=efefefef'));assert.ok(late.includes('activity=correction-reason'));assert.ok(late.includes('in=100'));assert.ok(late.includes('usd='));

@@ -1,12 +1,11 @@
 /** Ephemeral correction retry. Shares the scoring budget; never writes a grade. */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { buildFixLineJudgeRequest, parseFixLineVerdict } from '@luvani/brain/llm';
-import type { FixLineObserver } from './fixLineObserver.ts';
 import { JUDGE_TIMEOUT_MS, cefrOf, json, line, readJudgeBody, type DrillJudgeDeps } from './drillJudge.ts';
 import { answerRequestError } from './requestBoundary.ts';
 import { normaliseAttempt } from './judgeMemo.ts';
 
-export async function handleFixLineJudge(req: IncomingMessage, res: ServerResponse, deps: DrillJudgeDeps & { fixLineObserver?: FixLineObserver }): Promise<void> {
+export async function handleFixLineJudge(req: IncomingMessage, res: ServerResponse, deps: DrillJudgeDeps): Promise<void> {
   if (!(await deps.limits(req, res, null))) return;
   let body: Record<string, unknown> | null;
   try { body = await readJudgeBody(req); }
@@ -41,15 +40,6 @@ export async function handleFixLineJudge(req: IncomingMessage, res: ServerRespon
   req.once('aborted', cancel);
   res.once('close', cancel);
   try {
-    if (deps.fixLineObserver) {
-      const accepted = await Promise.race([deps.fixLineObserver.read({original, better, attempt}, controller.signal, usage => deps.usage?.(usage)), expiry]);
-      if (controller.signal.aborted || req.aborted || res.destroyed || res.writableEnded) return;
-      if (accepted) {
-        const verdict = { fixed: true, hint: null };
-        deps.memo?.set(resolved.userId, 'fix-line', buildFixLineJudgeRequest(input), verdict);
-        return json(res, 200, { verdict });
-      }
-    }
     if (controller.signal.aborted || req.aborted || res.destroyed || res.writableEnded) return;
     const admittedClient=await (deps.clientFor?.(resolved,controller.signal) ?? Promise.resolve(deps.client));
     const pending = admittedClient.judge(buildFixLineJudgeRequest(input, controller.signal))

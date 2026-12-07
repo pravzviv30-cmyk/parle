@@ -30,7 +30,7 @@ import { LiveScoring, nearHardLimit, saidTheLine } from './liveScoring.ts';
 import { CONVO_SCORING_EFFECTS } from '../../shared/lessonScoringQuote.ts';
 import type { scoreUtterance } from '../../shared/pronunciation.ts';
 import { buildReport, MAX_PACK_CORRECTIONS, recognitionPhrases, repairRecognizedFrench } from '@luvani/core';
-import { CanDoEvidenceLedger, correctionSourceMatches, parseTutorRevision, parseReviewFocus, parsePreviousCorrection, tutorSessionBrief, type TutorReviewFocus } from '@luvani/core';
+import { CanDoEvidenceLedger, correctionSourceMatches, parseTutorRevision, parseReviewFocus, parsePreviousCorrection, tutorSessionBrief, type CanDoEvidence, type CorrectionReasonEvidence, type TutorReviewFocus } from '@luvani/core';
 import { selectedBrain } from './preflight.ts';
 import { CommandBudget, replayPlayout, TurnQueue } from './queue.ts';
 import { safeError } from './safeError.ts';
@@ -115,9 +115,6 @@ import {
 
 import { reportUsage } from './usage.ts';
 import type { RuntimeLifecycle } from './sessionLifecycle.ts';
-import type { CorrectionReasonReader } from './correctionReason.ts';
-import type { CanDoEvidenceReader } from './canDoEvidence.ts';
-import { CAN_DO_EVIDENCE_TIMEOUT_MS } from './canDoEvidence.ts';
 import { terminalServiceFailure } from './serviceFailure.ts';
 import type { ServiceFailure } from '@luvani/core';
 import { reportConversationPack } from './conversationPacks.ts';
@@ -133,6 +130,20 @@ import { outputGuard, isAcceptedLearnerText, recordSafetyDecision, safetyDecisio
  */
 export type ConvoView = Extract<ServerMessage, { t: 'convo' }>['view'];
 export type RecapPayload = Extract<ServerMessage, { t: 'recap' }>['recap'];
+
+/**
+ * Optional post-turn readers. No production reader exists: the uncalibrated
+ * TypeSafe ones were deleted on 2026-12-07 (review of main, M4), so the worker
+ * passes none and these stay off.
+ */
+export interface CanDoEvidenceReader {
+  read(ledger: CanDoEvidenceLedger, sessionId: string, missionId: string, signal: AbortSignal): Promise<{ evidence: CanDoEvidence | null; usage: LlmUsage } | null>;
+}
+const CAN_DO_EVIDENCE_TIMEOUT_MS = 2500;
+export interface CorrectionReasonReader {
+  read(sessionId: string, view: ConvoView, learnerText: string, signal: AbortSignal,
+    usage: (value: LlmUsage) => void, onDispatch?: () => void): Promise<CorrectionReasonEvidence | null>;
+}
 
 /**
  * Anything that can carry a message back to the app.

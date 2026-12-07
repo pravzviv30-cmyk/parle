@@ -9563,6 +9563,7 @@ That is the whole discipline: a goal you can check beats a goal you can argue ab
 - where: packages/core/src/canDoEvidence.ts
 - note: Sol design review: lifetime earned progress can stay earned after an assisted replay. Optional quoted proof must require this session's independent first complete mission win and exact accepted worker source; arbitrary history or last-line guesses are not evidence. Jev probability validation, public recipient disclosure and real French calibration are required before enabling.
 - verified-by: `can-do evidence is bound to the current independent finish and exact accepted learner source`
+- note (2026-12-07, review of main M4): the worker's uncalibrated Jev can-do reader (`services/tutor-agent/src/canDoEvidence.ts`) was deleted, so the worker sends no can-do quote. The core checks above still hold for any evidence the phone reads.
 
 
 ### F679 — Correction-specific Jev passes must never use the paraphrase question
@@ -9570,7 +9571,8 @@ That is the whole discipline: a goal you can check beats a goal you can argue ab
 - status: [x]
 - where: services/token-server/src/fixLineObserver.ts
 - note: Report 2 requires a distinct Noul on original, better and retry, at 0.9. Only an accepted repair skips the brain; below threshold, malformed, provider failure or timeout must preserve the existing brain request. The feature needs a reviewed real-French artifact before activation and a separate public recipient purpose. Unit fixtures are not calibration.
-- verified-by: `a correction-specific Noul may remove one brain call but never change its fallback request`
+- note (2026-12-07, review of main M3): the observer never ran, because `approvedFixLineCalibration()` returned null, and it was deleted. Every Fix your line check now goes to the brain, and no correction-specific Jev pass exists. The guard below fails if the observer, its wiring or its switch comes back.
+- verified-by: `the calibration-gated Jev readers stay deleted, with their wiring and switches`
 
 ### F680 — Live correction reasons need exact provenance and authored copy
 - severity: P2
@@ -9578,6 +9580,7 @@ That is the whole discipline: a goal you can check beats a goal you can argue ab
 - where: services/tutor-agent/src/correctionReason.ts
 - note: Report 2 and independent Sol design review require closed authored reasons, a calibrated Choice probability, exact published correction identity and confirmed input source. Never explain an invented quote or reuse a late result for a newer correction. No threshold artifact exists, so the new purpose stays dark.
 - verified-by: `authored correction reasons require exact current learner recast provenance`
+- note (2026-12-07, review of main M4): the worker's uncalibrated reason reader (`services/tutor-agent/src/correctionReason.ts`) was deleted, so no reason reaches the phone. The provenance checks above still hold for any reason the phone reads.
 
 ### F681 — A cancelled TypeSafe request must not retry after its wait
 - severity: P2
