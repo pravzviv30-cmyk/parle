@@ -33,7 +33,7 @@ Luvani, below, governs every other screen until S11.
 | `second` | Citron's "today" dot; icon accents |
 | `error` | the error line and danger links |
 | `iconLine` | icon strokes |
-| `inkOnAccent` | text on sun and second |
+| `inkOnAccent` | text on sun and on Citron's second; Corail's second carries no text (its "today" is the sun) |
 | `speakMark` | the mark inside the Speak icon |
 | `halo` | the sun disc behind Cloud (Citron only; transparent in Corail) |
 | `splash` | the splash's sky |

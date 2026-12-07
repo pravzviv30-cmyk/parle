@@ -14857,8 +14857,9 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P2
 - status: [x]
 - where: apps/mobile/src/palette.ts, apps/mobile/src/look/tokens.ts
-- note: Stage 6 S1 (UI-027). The pairs from stage5/contrast.py are pinned, Corail's 4.55 exactly.
+- note: Stage 6 S1 (UI-027). The pairs from stage5/contrast.py are pinned, Corail's 4.55 exactly. Text pairs are held to 4.5 and shapes to 3 (R10); Corail's second accent carries no text (its "today" is the sun), so its pair is an icon's, at 3.
 - verified-by: `every pair contrast.py measures holds its measured ratio exactly, and clears its floor`
+- verified-by: `text pairs are held to 4.5 and shapes to 3 (R10)`
 - verified-by: `Corail light's label on its coral passes by a hair, 4.55, and may not drift`
 
 ### F1376 — look/ could import purchases, auth, storage or store modules
@@ -14873,22 +14874,33 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P2
 - status: [x]
 - where: apps/mobile/src/brightRatchet.test.ts
-- note: Stage 6 S1 (UI-027). A ratchet: 158 reads in 25 files at 19c16323, and the count can only fall.
+- note: Stage 6 S1 (UI-027). A ratchet: 158 reads in 25 files at 19c16323, and the count can only fall. look/ also imports no hook that hands out Bright (`useB`, `useThemedStyles`, `useMainAppearance`).
 - verified-by: `no themed file reads more fixed Bright colours than the table, and the table is exact`
+- verified-by: `the hooks that hand out Bright colours are seen, whatever the quotes`
 - verified-by: `look/ reads no Bright Luvani set at all`
 
 ### F1378 — The theme choice could follow the account or be read with the flag off
 - severity: P2
 - status: [x]
 - where: apps/mobile/src/main/themeChoice.ts, apps/mobile/src/main/useLookThemeChoice.ts
-- note: Stage 6 S1 (UI-027). Device key `@luvani/look-theme/v1`, read at the app root only with the flag on.
+- note: Stage 6 S1 (UI-027). Device key `@luvani/look-theme/v1`, read at the app root only with the flag on. A choice made while the stored theme is read wins over it, and writes run in order.
 - verified-by: `the key is a device key, never an account key`
-- verified-by: `the store is read only with the flag on, and writes are serial`
+- verified-by: `the store is read only with the flag on, through the choice below`
+- verified-by: `a choice made before the stored theme arrives wins over it`
+- verified-by: `writes run one after another, the last choice last, and a failed write does not stop the next`
 
 ### F1379 — The new fonts could load with the flag off
 - severity: P2
 - status: [x]
 - where: apps/mobile/App.tsx
-- note: Stage 6 S1 (UI-027). The fonts are asked for behind the literal flag, so a flag-off bundle drops them.
+- note: Stage 6 S1 (UI-027). The fonts are asked for behind the literal flag, so a flag-off bundle drops them. A text style names the face and sets no fontWeight, as Outfit's do, so no platform draws a fake bold.
 - verified-by: `App.tsx asks for them behind the literal flag, so a flag-off bundle drops them`
+- verified-by: `a text style carries its weight in the face name and sets no fontWeight, as Outfit does`
 - verified-by: `each font file and its licence is in the repo`
+
+### F1380 — With the flag on, the launch could draw before the stored theme arrives
+- severity: P2
+- status: [ ]
+- where: apps/mobile/App.tsx, apps/mobile/src/main/useLookThemeChoice.ts
+- verified-by: `the launch holds its first frame until the stored theme is read`
+- note: Stage 6 S1 push review. The app root starts on the default theme (Citron) and applies the stored one when the device read lands; the launch waits for the fonts but not for that read. Nothing draws Citron or Corail before S8, so nothing shows yet. When the launch, welcome or a takeover joins the ready list (S8), hold the first frame on the read too, or a Corail phone can flash Citron.

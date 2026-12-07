@@ -25,14 +25,16 @@ export function roomColours(theme: LookTheme): LookColours {
 
 /** The type scale, one for both themes. Sizes in points; line heights as multiples. */
 export const lookType = {
-  display: { wordmark: 68, title1: 44, title2: 34, title3: 24, weight: '800', lineHeight: 1.12 },
+  display: { wordmark: 68, title1: 44, title2: 34, title3: 24, lineHeight: 1.12 },
   text: { large: 18, body: 16, small: 14, bodyLineHeight: 1.4, caps: 13, capsTracking: 0.08, tab: 11 },
   lineHeights: { tile: 1.35, row: 1.4, french: 1.18 },
 } as const;
 
 /**
- * Each theme's two fonts (loaded in App.tsx only with the flag on), the weight
- * its bold text takes, and its tracking in em.
+ * Each theme's two fonts (loaded in App.tsx only with the flag on) and its
+ * tracking in em. A text style names the face and sets no fontWeight, as
+ * Outfit's do: a weight beside a named face can draw a fake bold. `bold` is the
+ * weight of `textBold`, for React Navigation's theme fonts only (nav/theme.ts).
  */
 export const lookFonts = {
   citron: { display: 'BricolageGrotesque-ExtraBold', text: 'Figtree-Regular', textBold: 'Figtree-SemiBold', textStrong: 'Figtree-Bold', bold: '600', tracking: -0.02 },

@@ -21,3 +21,33 @@ type Env = { EXPO_PUBLIC_LUVANI_LOCAL_DEVELOPMENT?: string | undefined; EXPO_PUB
 export function defaultLookTheme(env: Env): LookTheme {
   return env.EXPO_PUBLIC_LUVANI_LOCAL_DEVELOPMENT === '1' && env.EXPO_PUBLIC_LUVANI_LOOK === 'corail' ? 'corail' : 'citron';
 }
+
+/** The two calls of the device store the choice uses (AsyncStorage in the app). */
+type DeviceStore = {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
+};
+
+/**
+ * The stored read and the writes. A choice made before the stored theme
+ * arrives wins over it, and writes run one after another, so the last choice
+ * is the one stored. `apply` draws a theme; `live` says the reader is still there.
+ */
+export function createThemeChoice(store: DeviceStore, fallback: LookTheme, apply: (theme: LookTheme) => void) {
+  let chosen = false;
+  let writes: Promise<void> = Promise.resolve();
+  return {
+    load(live: () => boolean = () => true): Promise<void> {
+      return store.getItem(LOOK_THEME_KEY).then(
+        (value) => { if (live() && !chosen) apply(parseLookTheme(value, fallback)); },
+        () => { /* A device preference is best effort: the default stands. */ },
+      );
+    },
+    choose(value: LookTheme): Promise<void> {
+      chosen = true;
+      apply(value);
+      writes = writes.then(() => store.setItem(LOOK_THEME_KEY, value)).catch(() => {});
+      return writes;
+    },
+  };
+}

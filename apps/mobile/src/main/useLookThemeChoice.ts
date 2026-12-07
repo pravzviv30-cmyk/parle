@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { LookTheme } from '../look/tokens.ts';
-import { LOOK_THEME_KEY, defaultLookTheme, parseLookTheme } from './themeChoice.ts';
+import { createThemeChoice, defaultLookTheme } from './themeChoice.ts';
 
 // Read as literals, because Expo inlines EXPO_PUBLIC_ names at build time.
 const FALLBACK = defaultLookTheme({
@@ -16,24 +16,14 @@ const FALLBACK = defaultLookTheme({
 
 export function useLookThemeChoice(enabled: boolean): { theme: LookTheme; setTheme: (value: LookTheme) => void } {
   const [theme, setState] = useState<LookTheme>(FALLBACK);
-  /** A choice made before the stored one arrives wins over it. */
-  const chosen = useRef(false);
-  const writes = useRef<Promise<unknown>>(Promise.resolve());
+  const choice = useRef<ReturnType<typeof createThemeChoice> | null>(null);
+  choice.current ??= createThemeChoice(AsyncStorage, FALLBACK, setState);
   useEffect(() => {
     if (!enabled) return;
     let live = true;
-    AsyncStorage.getItem(LOOK_THEME_KEY).then(
-      (value) => { if (live && !chosen.current) setState(parseLookTheme(value, FALLBACK)); },
-      () => { /* A device preference is best effort: the default stands. */ },
-    );
+    void choice.current!.load(() => live);
     return () => { live = false; };
   }, [enabled]);
-  const setTheme = useCallback((value: LookTheme) => {
-    chosen.current = true;
-    setState(value);
-    // One write after another, so the last choice is the one stored.
-    const work = writes.current.then(() => AsyncStorage.setItem(LOOK_THEME_KEY, value));
-    writes.current = work.catch(() => {});
-  }, []);
+  const setTheme = useCallback((value: LookTheme) => { void choice.current!.choose(value); }, []);
   return { theme, setTheme };
 }

@@ -44,6 +44,11 @@ describe('the preview seam takes a look and a mode (stage 6 S1)', () => {
 });
 
 describe('the new fonts load only with the flag on (stage 6 S1, audit M1)', () => {
+  test('a text style carries its weight in the face name and sets no fontWeight, as Outfit does', () => {
+    assert.doesNotMatch(strip(read('./LookSpecimen.tsx')), /fontWeight/, 'a weight beside a named face can draw a fake bold or fall back to the system font');
+    assert.doesNotMatch(strip(read('../look/tokens.ts')), /\bweight:/, 'the type scale carries a weight for text styles to set');
+  });
+
   const FILES = ['BricolageGrotesque-ExtraBold', 'Figtree-Regular', 'Figtree-SemiBold', 'Figtree-Bold', 'Baloo2-ExtraBold', 'Nunito-Regular', 'Nunito-Bold'];
 
   test('App.tsx asks for them behind the literal flag, so a flag-off bundle drops them', () => {

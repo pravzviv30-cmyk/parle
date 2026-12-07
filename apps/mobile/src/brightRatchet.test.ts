@@ -30,6 +30,21 @@ const BY_MODE = ['b', 'mainApp'];
 // providerBrand, welcomeDividerInk, welcomeGlowColour (required or founder art),
 // and the Citron and Corail sets (look/tokens.ts).
 
+/** Hooks that hand out Bright Luvani's colours, which a look/ file reads through useLook() instead. */
+const BRIGHT_HOOKS = ['useB', 'useThemedStyles', 'useMainAppearance'];
+
+/** The Bright hooks a file imports, by their exported names. */
+export function brightHooks(src: string): string[] {
+  const names: string[] = [];
+  for (const m of src.matchAll(/import\s*(?:type\s+)?\{([^}]*)\}\s*from\s*['"][^'"]*['"]/g)) {
+    for (const part of m[1]!.split(',')) {
+      const name = part.trim().split(/\s+as\s+/)[0]!;
+      if (BRIGHT_HOOKS.includes(name)) names.push(name);
+    }
+  }
+  return names;
+}
+
 /** The lines of a themed file that read a fixed Bright colour, or null when the file is not themed. */
 export function fixedBrightReads(src: string): number[] | null {
   if (!/\bconst \w+ = useB\(\)/.test(src) && !/[(,]\s*\w+: B\b(?![\w.])/.test(src)) return null;
@@ -129,9 +144,16 @@ describe('the fixed Bright Luvani colours in themed files can only fall (stage 6
     }
   });
 
+  test('the hooks that hand out Bright colours are seen, whatever the quotes', () => {
+    assert.deepEqual(brightHooks(`import { useB, useLook } from '../main/bTheme.tsx';\nimport { useThemedStyles as styled } from "../main/bTheme";\nimport { useMainAppearance } from '../main/MainAppearance.tsx';`),
+      ['useB', 'useThemedStyles', 'useMainAppearance']);
+    assert.deepEqual(brightHooks(`import { useLook } from '../main/bTheme.tsx';\nimport { lookColours } from './tokens.ts';`), []);
+  });
+
   test('look/ reads no Bright Luvani set at all', () => {
     for (const file of walk(join(SRC, 'look'))) {
       const src = readFileSync(file, 'utf8');
+      assert.deepEqual(brightHooks(src), [], `${relative(SRC, file)} reads Bright through a hook; use useLook()`);
       for (const m of src.matchAll(/import\s*(?:type\s+)?\{([^}]*)\}\s*from\s*'[^']*\/(?:palette|theme)(?:\.ts)?'/g)) {
         const names = m[1]!.split(',').map((part) => part.trim().split(/\s+as\s+/)[0]!).filter((name) => name in FIXED_BRIGHT || BY_MODE.includes(name));
         assert.deepEqual(names, [], `${relative(SRC, file)} imports Bright's ${names.join(', ')}`);

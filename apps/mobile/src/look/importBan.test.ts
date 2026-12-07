@@ -26,8 +26,8 @@ export function bannedImport(specifier: string): string | null {
 
 function specifiers(source: string): string[] {
   const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-  return [...code.matchAll(/(?:import|export)\s[^'"]*?from\s*'([^']+)'|import\s*\(\s*'([^']+)'\s*\)|require\(\s*'([^']+)'\s*\)/g)]
-    .map((m) => m[1] ?? m[2] ?? m[3]!);
+  return [...code.matchAll(/(?:import|export)\s[^'"]*?from\s*(['"])([^'"]+)\1|import\s*(['"])([^'"]+)\3|import\s*\(\s*(['"])([^'"]+)\5\s*\)|require\(\s*(['"])([^'"]+)\7\s*\)/g)]
+    .map((m) => m[2] ?? m[4] ?? m[6] ?? m[8]!);
 }
 
 function files(dir = LOOK): string[] {
@@ -50,8 +50,8 @@ describe('look/ may not import purchases, auth or store modules (audit C1)', () 
     for (const ok of ['../palette.ts', './tokens.ts', 'react-native', '../journey/journeyView.ts', '../wall/wallCopy.ts', '../main/bTheme.tsx', '../nav/redesignReady.ts']) {
       assert.equal(bannedImport(ok), null, `${ok} was banned`);
     }
-    assert.deepEqual(specifiers(`import { a } from '../auth/x.ts';\nexport { b } from './y.ts';\nconst z = require('../purchases/z');\n// import q from '../storage/q';`),
-      ['../auth/x.ts', './y.ts', '../purchases/z']);
+    assert.deepEqual(specifiers(`import { a } from '../auth/x.ts';\nexport { b } from './y.ts';\nconst z = require('../purchases/z');\n// import q from '../storage/q';\nimport { c } from "../purchases/c";\nimport '../auth/effect';\nimport "../storage/side";\nconst d = await import("../wall/useLaunchWall");`),
+      ['../auth/x.ts', './y.ts', '../purchases/z', '../purchases/c', '../auth/effect', '../storage/side', '../wall/useLaunchWall']);
   });
 
   test('no file under look/ names one', () => {
