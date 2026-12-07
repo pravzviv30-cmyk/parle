@@ -582,3 +582,22 @@ const corailDark = {
 
 export const citron = { light: citronLight, dark: citronDark } as const;
 export const corail = { light: corailLight, dark: corailDark } as const;
+
+/**
+ * Cloud's five colours per theme and place (stage 6, S2; stage5/tokens.md
+ * "Cloud's colours"). Citron uses one set everywhere. Corail has its screens'
+ * set in light, a room-and-dark set, and the splash's limb and shadow on the
+ * coral sky. White fills inside Cloud's things (the cup, the card) take `body`.
+ */
+const cloudCitron = { body: '#FFFFFF', limb: '#FF6A48', ink: '#1B1A3A', accent: '#2A45E8', shadow: '#E5B700' } as const;
+export const cloudColours = {
+  citron: { screen: cloudCitron, dark: cloudCitron, splash: cloudCitron },
+  corail: {
+    screen: { body: '#FFFFFF', limb: '#F04A2A', ink: '#2B1436', accent: '#7B4DFF', shadow: '#F5C4B3' },
+    dark: { body: '#FFF6F2', limb: '#FF6F52', ink: '#2B1436', accent: '#FFC93C', shadow: '#120818' },
+    splash: { body: '#FFFFFF', limb: '#FFC93C', ink: '#2B1436', accent: '#7B4DFF', shadow: '#D9401F' },
+  },
+} as const;
+
+/** The scrim under a sheet, in both themes and modes (theme.css: rgba(8,6,20,.6)). */
+export const lookScrim = { colour: '#080614', opacity: 0.6 } as const;

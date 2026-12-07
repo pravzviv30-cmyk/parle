@@ -44,7 +44,8 @@ Each theme has a light and a dark set with these 17 names. The room is dark in
 both themes, always, with the dark set.
 
 - **Dark errors** are a soft pink in each theme, so they never read as the
-  action or the second accent. They await the founder's look on the S1 specimen.
+  action or the second accent. The founder saw them on the S1 specimen and said
+  "OK, merge them" (2026-12-07).
 - **`.tl.b` is dropped.** White on the second accent failed contrast in three sets.
 - **Corail's 4.55 is held exactly.** Its light label on the coral passes by a
   hair. No lighter label and no deeper coral.
@@ -53,6 +54,37 @@ both themes, always, with the dark set.
   type scale, one set of radii (cards differ: 28 and 30), heights (every target
   44 at least) and lines, all in `look/tokens.ts`. Every pair is pinned in
   `look/tokens.test.ts`.
+
+### Parts (S2)
+
+A rebuilt view draws with the parts in `apps/mobile/src/look/parts/`, the marks
+in `look/marks/` and Cloud in `look/cloud/`, and nothing else.
+`look/parts/partsContract.test.ts` holds the rules:
+
+- **One filled button.** `Page` and `Sheet` take one `primary`. `LeadCard`
+  places the page's primary and never takes its own. A view never imports the
+  filled button, a raw `Pressable` or an old part (P4, P1, R5).
+- **Sizes live in the parts.** The filled button is 58, the quiet button 52,
+  links and round buttons 44, fields 56, options and rows 60, tabs 52. No part
+  takes a style from outside (R6).
+- **Loading is blocks.** `Skeleton` draws quiet blocks. There is no spinner
+  under `look/` (P5, R12).
+- **Every control has a name.** `IconButton` needs a label. The header's back
+  is a plain chevron called "Back" and never names the parent (R4, P6).
+- **Moving parts hold still.** The toast, the sheet and the tab press take
+  their motion from `partMotion`. With Reduce Motion nothing travels. The toast
+  still leaves after its hold, 176 above a pinned footer (R15).
+- **ConfirmSheet keeps the weights.** Cancel is filled and confirm is quiet. An
+  irreversible confirm is the danger link (`.lnk.dng`).
+- **The room** wraps itself in `RoomScope`: dark, with a light status bar.
+- **Cloud** comes from `CloudSlot` only. A host declares its ground. In Corail,
+  Cloud never sits on the coral action ground; the slot draws nothing there
+  (P7). S2 draws stills of the moods and poses S3 uses, and the rest fall back
+  to `idle` and `sit`. S10 swaps in Rive behind the same props. The marks and
+  Cloud's new faces and positions wait on the illustrator's written OK.
+
+Specimens: `?preview=look-parts` and `?preview=look-cloud`, with `&look=` and
+`&mode=`.
 
 ## UX rules (the founder's standing checklist, 2026-12-01)
 
