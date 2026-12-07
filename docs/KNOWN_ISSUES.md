@@ -14835,3 +14835,12 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `the paid runtime refuses an agent secret shorter than 32 characters`
 - verified-by: `the paid runtime asks only the token server agent paid route, with the agent secret`
 - verified-by: `the paid runtime treats any answer but 200 as unavailable`
+
+### F1373 — The iOS preview update carries 2,444 assets and EAS refuses it
+- severity: P2
+- status: [x]
+- where: apps/mobile/app.json:77
+- note: EAS Update takes at most 1,000 assets per platform per update. 2,400 of ours are the daily tutor clips, so `mobile-preview.yml` failed at upload on every run that passed the readiness check (2026-11-02 to 11-16, run 43857703621). Updates now leave the clips out; they stay embedded in the binary, and the runtime fingerprint covers the clips and the manifest that requires them, so a clip change needs a new build.
+- verified-by: `an update leaves out every daily tutor clip and nothing else`
+- verified-by: `every file an update leaves out is in the runtime fingerprint`
+- verified-by: `the code that requires a left-out clip is in the runtime fingerprint too`

@@ -46,6 +46,8 @@ airplane-mode, routing/interruption and fluent-speaker listening QA remain open.
   preserve paid PCM and request checkpoints to avoid accidental repeat billing.
 - [ ] Append the new recordings and IDs to the existing bundle and Home pools.
   Do not replace batch 1. Expected cumulative coverage: 400 words + 400 phrases.
+- [ ] Ship the batch in a new build. Clips are left out of over-the-air updates and
+  are part of the runtime fingerprint (DEPLOY-006), so an update cannot carry them.
 - [ ] Validate all six voices, file hashes/decoding, playback level, native
   airplane-mode playback, tutor changes, slow replay and bundle size.
 - [ ] Run the full gate and ask the user to review before any push/publication.
