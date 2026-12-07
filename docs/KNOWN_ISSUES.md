@@ -14957,3 +14957,18 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: Stage 6 S2 (R4, P6; nav finding N3 for rebuilt screens). IconButton needs a label; the header's back is a plain chevron called "Back" with no parent's name.
 - verified-by: `IconButton requires a label and gives it to the screen reader`
 - verified-by: `the header's back is a plain chevron named "Back", with no parent's name (P6)`
+
+### F1387 — The lead card's filled button vanished in Citron dark
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/Card.tsx, apps/mobile/src/look/parts/partModel.ts
+- note: Stage 6 S2 design review. The page's one filled button in the lead was the action colour on the sun, #FFD12E on #FFD12E in Citron dark (1 to 1), and Corail dark's light pill on coral was about 2.5 to 1. leadButton follows the board: inkOnAccent with a white label everywhere but Citron light (R10).
+- verified-by: `the lead card's button stands off the lead (3 to 1) and its words off the button (4.5 to 1) in all four sets (R10)`
+
+### F1388 — A sheet could trap a screen-reader user, and a replaced toast dismissed the next one
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/Sheet.tsx, apps/mobile/src/look/parts/Toast.tsx
+- note: Stage 6 S2 reviews. The sheet's modal hid the scrim's Close with no escape, no title focus, no drag, no exit and no scroll, where the old Sheet had all five; the toast's leave called onDone when a new message cancelled it, so the new toast vanished. Both now run on the engine, whose callback says whether the animation finished.
+- verified-by: `the sheet can be left without sight and scrolls a long body (audit.native, DESIGN.md Layout)`
+- verified-by: `a toast replaced or cut short is not reported done; a sheet leaves the way it came`

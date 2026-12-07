@@ -5,6 +5,7 @@ import { useLook } from '../../main/bTheme.tsx';
 import { lookRadii } from '../tokens.ts';
 import { FilledButton } from './Buttons.tsx';
 import { usePagePrimary } from './Page.tsx';
+import { leadButton } from './partModel.ts';
 
 export function Card({ children, quiet, list }: { children: ReactNode; /** theme.css .card in the quiet colour */ quiet?: boolean; /** .ls: rows inside */ list?: boolean }) {
   const { theme, colours: c } = useLook();
@@ -17,15 +18,15 @@ export function Card({ children, quiet, list }: { children: ReactNode; /** theme
  * page's primary (Page primaryIn="lead") and never takes an action of its own.
  */
 export function LeadCard({ children }: { children: ReactNode }) {
-  const { theme, colours: c } = useLook();
+  const { theme, mode, colours: c } = useLook();
   const primary = usePagePrimary();
-  const corail = theme === 'corail';
-  return <View style={{ backgroundColor: corail ? c.action : c.sun, borderRadius: lookRadii.lead[theme],
+  const { lead, fill, ink } = leadButton(theme, mode, c);
+  return <View style={{ backgroundColor: lead, borderRadius: lookRadii.lead[theme],
     paddingTop: 18, paddingHorizontal: 20, paddingBottom: primary ? 20 : 18, alignItems: 'center', gap: 4 }}>
     {children}
     {primary ? <View style={{ alignSelf: 'stretch', marginTop: 8 }}>
       <FilledButton label={primary.label} onPress={primary.onPress} waiting={primary.waiting} waitingLabel={primary.waitingLabel}
-        fill={corail ? c.ink : undefined} ink={corail ? c.onInk : undefined} />
+        fill={fill} ink={ink} />
     </View> : null}
   </View>;
 }

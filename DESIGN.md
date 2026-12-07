@@ -62,8 +62,16 @@ in `look/marks/` and Cloud in `look/cloud/`, and nothing else.
 `look/parts/partsContract.test.ts` holds the rules:
 
 - **One filled button.** `Page` and `Sheet` take one `primary`. `LeadCard`
-  places the page's primary and never takes its own. A view never imports the
-  filled button, a raw `Pressable` or an old part (P4, P1, R5).
+  places the page's primary and never takes its own; a page that puts it in
+  the lead draws exactly one `LeadCard`, and a sheet's contents never see it.
+  A view never imports the filled button, a raw `Pressable`, `Tap` or an old
+  part (P4, P1, R5).
+- **The lead's button stays visible.** On Citron's light sun it is the action
+  pill. Everywhere else it is `inkOnAccent` with a white label, as the board
+  does for Corail and the room's sun card; Citron dark would otherwise be sun
+  on sun (`leadButton`, R10).
+- **The press** is `Tap`, the parts' own copy of The press: the surface scales
+  to 0.97, options and round buttons to 0.95, still under Reduce Motion.
 - **Sizes live in the parts.** The filled button is 58, the quiet button 52,
   links and round buttons 44, fields 56, options and rows 60, tabs 52. No part
   takes a style from outside (R6).
@@ -71,13 +79,20 @@ in `look/marks/` and Cloud in `look/cloud/`, and nothing else.
   under `look/` (P5, R12).
 - **Every control has a name.** `IconButton` needs a label. The header's back
   is a plain chevron called "Back" and never names the parent (R4, P6).
-- **Moving parts hold still.** The toast, the sheet and the tab press take
-  their motion from `partMotion`. With Reduce Motion nothing travels. The toast
-  still leaves after its hold, 176 above a pinned footer (R15).
+- **Moving parts hold still.** The toast, the sheet and the tab press move
+  through the engine and take their motion from `partMotion`. With Reduce
+  Motion nothing travels. The toast still leaves after its hold, 176 above a
+  pinned footer (R15), and is spoken on iOS, as a field's error is.
+- **The sheet** rises in and leaves the way it came. It closes on a scrim
+  press, a drag down on the grabber, Android back and VoiceOver's escape;
+  focus moves to its title; a long body scrolls and the keyboard lifts it.
+  `Page` keeps a field and its footer above the keyboard too.
 - **ConfirmSheet keeps the weights.** Cancel is filled and confirm is quiet. An
-  irreversible confirm is the danger link (`.lnk.dng`).
+  irreversible confirm is the danger link (`.lnk.dng`). While it works, the
+  confirm is off and says so.
 - **The room** wraps itself in `RoomScope`: dark, with a light status bar.
-- **Cloud** comes from `CloudSlot` only. A host declares its ground. In Corail,
+- **Cloud** comes from `CloudSlot` only; a view never draws `CloudStill`. A
+  host declares its ground. In Corail,
   Cloud never sits on the coral action ground; the slot draws nothing there
   (P7). S2 draws stills of the moods and poses S3 uses, and the rest fall back
   to `idle` and `sit`. S10 swaps in Rive behind the same props. The marks and

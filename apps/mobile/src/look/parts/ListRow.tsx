@@ -1,8 +1,9 @@
 /** A list row (theme.css .li): 60 high, a rule in the ground colour between rows. Put rows in a Card. */
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useLook } from '../../main/bTheme.tsx';
 import { lookHeights, lookLines } from '../tokens.ts';
+import { Tap } from './Tap.tsx';
 import { lookText } from './text.ts';
 
 export function ListRow({ title, detail, value, leading, trailing, first, danger, onPress }: {
@@ -23,6 +24,5 @@ export function ListRow({ title, detail, value, leading, trailing, first, danger
   const frame = { minHeight: lookHeights.row, paddingVertical: 8, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12,
     borderTopWidth: first ? 0 : lookLines.field, borderTopColor: c.ground };
   if (!onPress) return <View style={frame}>{body}</View>;
-  return <Pressable accessibilityRole="button" accessibilityLabel={[title, detail, value].filter(Boolean).join(', ')} onPress={onPress}
-    style={({ pressed }) => [frame, { opacity: pressed ? 0.7 : 1 }]}>{body}</Pressable>;
+  return <Tap label={[title, detail, value].filter(Boolean).join(', ')} onPress={onPress} surface={frame}>{body}</Tap>;
 }

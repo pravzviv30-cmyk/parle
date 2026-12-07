@@ -4,7 +4,7 @@
  * inside the lead card when primaryIn="lead". A quiet secondary sits under it.
  */
 import { createContext, useContext, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLook } from '../../main/bTheme.tsx';
 import { lookPage } from '../tokens.ts';
@@ -18,6 +18,11 @@ export function usePagePrimary(): PrimaryAction | undefined {
   return useContext(PagePrimary);
 }
 
+/** A sheet's contents sit apart from the page, so a lead card there cannot draw the page's primary again (P4). */
+export function WithoutPagePrimary({ children }: { children: ReactNode }) {
+  return <PagePrimary.Provider value={undefined}>{children}</PagePrimary.Provider>;
+}
+
 export function Page({ header, children, primary, primaryIn = 'footer', secondary, overlay }: {
   header?: ReactNode; children: ReactNode;
   primary?: PrimaryAction;
@@ -29,9 +34,9 @@ export function Page({ header, children, primary, primaryIn = 'footer', secondar
   const insets = useSafeAreaInsets();
   const footer = primary && primaryIn === 'footer';
   return <PagePrimary.Provider value={primaryIn === 'lead' ? primary : undefined}>
-    <View style={{ flex: 1, backgroundColor: c.ground, paddingTop: insets.top }}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.ground, paddingTop: insets.top }}>
       {header ? <View style={{ paddingHorizontal: lookPage.side }}>{header}</View> : null}
-      <ScrollView contentContainerStyle={{ paddingHorizontal: lookPage.side, paddingTop: lookPage.gap, paddingBottom: 24, gap: lookPage.gap }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: lookPage.side, paddingTop: lookPage.gap, paddingBottom: 24, gap: lookPage.gap }}>
         {children}
       </ScrollView>
       {footer || secondary ? <View style={{ paddingHorizontal: lookPage.side, paddingTop: 8, paddingBottom: insets.bottom + 12, gap: 4 }}>
@@ -39,6 +44,6 @@ export function Page({ header, children, primary, primaryIn = 'footer', secondar
         {secondary}
       </View> : null}
       {overlay}
-    </View>
+    </KeyboardAvoidingView>
   </PagePrimary.Provider>;
 }

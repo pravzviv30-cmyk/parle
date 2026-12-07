@@ -67,7 +67,7 @@ function Parts({ onBack }: { onBack?: () => void }) {
     <Note>You can change this later.</Note>
     <Note bad>That did not save. Try again.</Note>
     {label('Bar')}
-    <View style={{ flexDirection: 'row' }}><Bar done={3} total={5} label="3 of 5 done" /></View>
+    <Bar done={3} total={5} label="3 of 5 done" />
     <Skeleton height={60} /><Skeleton height={20} width="60%" />
     {label('Marks')}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>

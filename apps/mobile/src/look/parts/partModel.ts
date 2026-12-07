@@ -4,9 +4,11 @@
  * nothing travels, fades over time or springs (R15, audit L4). The toast still
  * leaves by itself after the same hold, because it has no button.
  *
- * Takes its durations from the app's motion vocabulary (motion/tokens.ts) and imports nothing else, so it is tested without React Native.
+ * Takes its durations from the app's motion vocabulary (motion/tokens.ts) and its
+ * colours from look/tokens.ts, and imports nothing else, so it is tested without React Native.
  */
 import { DUR } from '../../motion/tokens.ts';
+import type { LookColours, LookTheme } from '../tokens.ts';
 
 export type MovingPart = 'toast' | 'sheet' | 'tab';
 export type PartMotion = { readonly durationMs: number; readonly travel: number; readonly spring: boolean };
@@ -35,3 +37,14 @@ export type PrimaryAction = {
   readonly waiting?: boolean;
   readonly waitingLabel?: string;
 };
+
+/**
+ * The lead card and its button (theme.css .lead, .co .lead .btn, .rm .card.sun .btn):
+ * the action's own pill on Citron's light sun; elsewhere the action would sink
+ * into the lead (Citron dark is sun on sun), so the button is inkOnAccent with
+ * a white label, as the board does for Corail and for the room's sun card (R10).
+ */
+export function leadButton(theme: LookTheme, mode: 'light' | 'dark', c: LookColours): { lead: string; fill: string; ink: string } {
+  const lead = theme === 'corail' ? c.action : c.sun;
+  return theme === 'citron' && mode === 'light' ? { lead, fill: c.action, ink: c.onAction } : { lead, fill: c.inkOnAccent, ink: c.onInkOnAccent };
+}
