@@ -14836,7 +14836,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `the paid runtime asks only the token server agent paid route, with the agent secret`
 - verified-by: `the paid runtime treats any answer but 200 as unavailable`
 
-### F1373 — The redesign flag could reach a store build or the hosted preview
+### F1374 — The redesign flag could reach a store build or the hosted preview
 - severity: P1
 - status: [x]
 - where: apps/mobile/eas.json, scripts/checkMobilePreview.mjs
@@ -14844,7 +14844,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `the redesign flag is pinned off in every non-development build and the hosted preview`
 - verified-by: `the web env pins the redesign flag off, and turns it on with the look only when asked`
 
-### F1374 — A route or surface could draw the new look without the flag and the ready list
+### F1375 — A route or surface could draw the new look without the flag and the ready list
 - severity: P1
 - status: [x]
 - where: apps/mobile/src/nav/redesignReady.ts
@@ -14853,7 +14853,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `with the flag on, only listed names draw the new look`
 - verified-by: `a listed name is a route or a named surface`
 
-### F1375 — The Citron and Corail contrast pairs could drift
+### F1376 — The Citron and Corail contrast pairs could drift
 - severity: P2
 - status: [x]
 - where: apps/mobile/src/palette.ts, apps/mobile/src/look/tokens.ts
@@ -14862,7 +14862,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `text pairs are held to 4.5 and shapes to 3 (R10)`
 - verified-by: `Corail light's label on its coral passes by a hair, 4.55, and may not drift`
 
-### F1376 — look/ could import purchases, auth, storage or store modules
+### F1377 — look/ could import purchases, auth, storage or store modules
 - severity: P2
 - status: [x]
 - where: apps/mobile/src/look/
@@ -14870,7 +14870,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `the ban sees each banned shape and lets the allowed ones through`
 - verified-by: `no file under look/ names one`
 
-### F1377 — Fixed Bright Luvani reads in themed files could grow
+### F1378 — Fixed Bright Luvani reads in themed files could grow
 - severity: P2
 - status: [x]
 - where: apps/mobile/src/brightRatchet.test.ts
@@ -14879,7 +14879,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `the hooks that hand out Bright colours are seen, whatever the quotes`
 - verified-by: `look/ reads no Bright Luvani set at all`
 
-### F1378 — The theme choice could follow the account or be read with the flag off
+### F1379 — The theme choice could follow the account or be read with the flag off
 - severity: P2
 - status: [x]
 - where: apps/mobile/src/main/themeChoice.ts, apps/mobile/src/main/useLookThemeChoice.ts
@@ -14889,7 +14889,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `a choice made before the stored theme arrives wins over it`
 - verified-by: `writes run one after another, the last choice last, and a failed write does not stop the next`
 
-### F1379 — The new fonts could load with the flag off
+### F1380 — The new fonts could load with the flag off
 - severity: P2
 - status: [x]
 - where: apps/mobile/App.tsx
@@ -14898,7 +14898,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `a text style carries its weight in the face name and sets no fontWeight, as Outfit does`
 - verified-by: `each font file and its licence is in the repo`
 
-### F1380 — With the flag on, the launch could draw before the stored theme arrives
+### F1381 — With the flag on, the launch could draw before the stored theme arrives
 - severity: P2
 - status: [ ]
 - where: apps/mobile/App.tsx, apps/mobile/src/main/useLookThemeChoice.ts

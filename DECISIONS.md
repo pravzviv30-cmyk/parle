@@ -2825,5 +2825,5 @@ no second cleanup queue, motion state store or navigation owner was introduced.
     read only with the flag on. Settings shows a Theme row only with the flag on.
   - Both themes are kept until the founder picks one on a phone after S3.
 - Consequence: Bright Luvani governs every other screen until S11. DESIGN.md "Citron and
-  Corail (building behind the flag)" records the tokens; F1373 to F1379 pin the invariants.
+  Corail (building behind the flag)" records the tokens; F1374 to F1380 pin the invariants.
 - Sources: `handoffs/redesign-2026-12/stage6/plan.md`, `stage5/tokens.md` there.
