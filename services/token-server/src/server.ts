@@ -70,7 +70,6 @@ import { claimTrialWithEvidence, recordMinutesRefusal } from './sessionEvents.ts
 import { insertProductEvent, parseProductEvent } from './productEvents.ts';
 import { handleDrillJudge, judgeUsageLine } from './drillJudge.ts';
 import { judgeMemoFromEnv, judgeMemoHitLine } from './judgeMemo.ts';
-import { fixLineObserverFromEnv } from './fixLineObserver.ts';
 import { handleFixLineJudge } from './fixLineJudge.ts';
 import { isServiceFailure } from '@luvani/core';
 import { handlePhraseAudio } from './phraseAudioRoute.ts';
@@ -946,7 +945,6 @@ const server = createServer({ connectionsCheckingInterval: 5_000 }, protectHttpH
         ...(paid ? {clientFor:async (user,signal)=>brainClientFromEnv(process.env,paid.apiTransport(user,url.pathname==='/drill/fix-line'?'api-fix-judge':'api-judge',signal))} : {}),
         usage: (usage) => console.log(judgeUsageLine(usage)),
         ...(judgeMemo ? { memo: judgeMemo, memoHit: (endpoint: 'own-words' | 'fix-line') => console.log(judgeMemoHitLine(endpoint)) } : {}),
-        ...(url.pathname === '/drill/fix-line' ? { fixLineObserver: fixLineObserverFromEnv() } : {}),
       });
     }
 

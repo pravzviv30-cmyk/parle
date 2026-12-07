@@ -1280,43 +1280,16 @@ Generation remains disabled; these bounds do not verify actual vendor rates or
 playback and do not cap all live tutoring charges.
 
 
-### Default-off can-do and correction-repair TypeSafe purposes
-The conditional public notice now covers two additional purposes, both dark.
-The worker can-do reader sends only the authored can-do and at most eight exact
-accepted-goal fragments with transient source IDs. No account, session, name,
-profile or level goes to TypeSafe. Code selects the fixed outcome and projects
-one exact source only after this session's first independent complete win and
-strict pinned-model Choice distributions clear the report's 0.8 threshold. No
-transcript or achievement is added. Room exit and safety/service failure cancel it.
-The phone binds the result to the issued session, observed independent win and
-exact current learner line. No French calibration artifact is approved.
-
-The distinct Fix your line Noul sends only original, better and learner_retry,
-without the reason, level, account or profile. A pinned jev-1.13.0 finite Noul at
-least 0.9 can remove the correction brain call. Every uncertain/malformed/provider/
-timeout result preserves the same correction brain request; departure starts no
-fallback. Returned Jev usage is numeric/model-only and metered even if late.
-A separate default-zero switch and real-French approved artifact are required;
-approvedFixLineCalibration() returns null, so no normal request reaches TypeSafe.
-The public notice says today's direct model routing and the future conditional
-shortcut separately. No transcript, grade, recording or new table is written.
-Real French/ASR calibration and both vendors' retention/use remain unverified.
-
-
-### Default-off authored live correction reasons
-A third additional TypeSafe purpose, also dark, receives only a confirmed attempt
-fragment and its exact guarded correction. Closed authored reason IDs plus none
-are compared with strict complete Choice distributions under pinned jev-1.13.0.
-The report gives no threshold; an approved real-French artifact must supply it.
-No artifact exists. No account/session/profile/level goes to TypeSafe, and no
-new durable record is written. Issued-session, published view ID/index and exact
-pair bind the optional wire to an existing learner recast on the phone. The live
-Why? link appears only for accepted authored copy, never the generated why;
-existing recap/drill why remains unchanged. At most three optional requests per
-session, one active, with a 2.5-second bound. A newer input before the turn queue,
-finish, safety/service failure or room departure cancels it. Late results cannot
-publish, but returned usage is still metered. Cancelled TypeSafe retry waits
-check cancellation before sending again. Vendor retention remains unverified.
+### Deleted calibration-gated TypeSafe purposes (2026-12-07)
+Three dark TypeSafe purposes waited on a real-French calibration that was never
+approved: the worker's can-do quote reader, the Fix your line Noul shortcut and
+the live Why? reason reader. Each `approved...Calibration()` returned null, so none
+could run. All three were deleted on 2026-12-07 (review of main, M3 and M4), with
+their default-zero switches. No can-do, fix-line or correction-reason request can
+reach TypeSafe, and the public notice no longer describes them. The phone still
+validates can-do and reason messages, but the worker sends none
+(`docs/DELETION_LEDGER.md`). Cancelled TypeSafe retry waits still check
+cancellation before sending again (F681).
 
 ### 4 October production-hardening supersession (repository only)
 

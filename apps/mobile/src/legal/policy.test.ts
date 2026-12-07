@@ -471,6 +471,10 @@ describe('the privacy notice — F479', () => {
     assert.match(repair, /saves no copy of the retry or its verdict/);
     assert.match(repair, /An uncertain check stays unjudged/);
     assert.match(repair, /directly to the language model, without TypeSafe/);
+    // M3 and M4 of the review of main (2026-12-07): the Fix your line, can-do and
+    // Why? TypeSafe checks were deleted, so the notice no longer describes them.
+    assert.doesNotMatch(repair, /TypeSafe shortcut|currently off/, 'the notice still describes the deleted Fix your line shortcut');
+    assert.ok(!seen.body.some(paragraph => /TypeSafe check/.test(paragraph)), 'the notice still describes a deleted TypeSafe check');
 
     // The "nothing more" bound, true again. The unqualified close is gone, and
     // the exception it carries is the practice the two paragraphs describe.
