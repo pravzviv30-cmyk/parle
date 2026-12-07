@@ -170,13 +170,6 @@ describe('a sitting says how much of it was active learning — Phase 1B', () =>
     assert.doesNotMatch(body, /activeMs: [^,}]*openedAt/, 'the room being open is counted as practice');
   });
 
-  test('lesson: the session screen reports active time through its finish callback', () => {
-    const body = flat('../SessionScreen.tsx');
-    assert.match(body, /useActiveClock\('lesson'\)/, 'the lesson holds no active clock');
-    assert.match(body, /onFinish\(summarise\(state\), \{ activeMs: clock\.read\(\) \}\)/, 'the lesson does not report its active time');
-    assert.match(body, /onFinish: \(s: SessionSummary, timing\?: \{ activeMs: number \}\) => void/, 'the finish callback shape moved; tell the navigator owner');
-  });
-
   test('lesson: the navigator writes the reported active time, and only when it was reported', () => {
     const body = flat('../nav/RootNavigator.tsx');
     const at = body.indexOf("recordActivity( 'lesson'") >= 0 ? body.indexOf("recordActivity( 'lesson'") : body.indexOf("recordActivity('lesson'");

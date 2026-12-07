@@ -31,8 +31,6 @@ const SCREEN = stripComments(read('./MyFrenchTab.tsx'));
 /** The B parts the tab is drawn from (2026-10-20 UI-008, artboard B-Journey), flattened. */
 const PARTS_OF = (): string => stripComments(read('../journey/JourneyParts.tsx')).replace(/\s+/g, ' ');
 const FLAT = SCREEN.replace(/\s+/g, ' ');
-const BANK = stripComments(read('../myfrench/PhraseBank.tsx'));
-const MAP = stripComments(read('../myfrench/SoundsMap.tsx'));
 
 /** Every `<Tag ...>` in a body, whole, counting braces, so a glyph prop's own `/>` is not the end. */
 function tags(body: string, tag: string): string[] {
@@ -139,14 +137,12 @@ describe('Journey is Your French, the stage, the level, abilities, then and now,
     assert.match(FLAT, /phrases: savedPhraseCount\(deck\)/);
     assert.match(FLAT, /row.kind === 'phrases'\) nav.navigate\('Phrasebook'\)/);
     assert.doesNotMatch(SCREEN, /tutorVoice.speak|useAudioPlayer|useRecordedLine/);
-    assert.match(BANK, /row.audio.label/);
   });
 
   test('the sounds map lays the inventory out example word first, and marks only what a measured check called out', () => {
     assert.match(FLAT, /sounds: soundsMapFrom\(checks, now\).show/);
     assert.match(FLAT, /row.kind === 'sounds'/);
     assert.match(FLAT, /journey !== null \? 'SoundJourney' : 'SoundCheck'/);
-    assert.match(MAP, /cell.calledOut/);
     assert.doesNotMatch(SCREEN, /mastered|accuracy|percent/);
   });
 
@@ -274,7 +270,7 @@ describe('Journey is Your French, the stage, the level, abilities, then and now,
     for (const line of [...MY_FRENCH_COPY, ...NOTEBOOK_COPY]) {
       assert.ok(!SCREEN.includes(`'${line}'`), `My French spells "${line}" itself`);
     }
-    for (const line of [...literals(SCREEN), ...literals(BANK), ...literals(MAP)]) {
+    for (const line of literals(SCREEN)) {
       assert.equal(guiltIn(line), undefined, `My French says ${line}, which carries a banned word`);
       assert.doesNotMatch(line, /—/, `${line} carries an em dash`);
     }
@@ -284,7 +280,7 @@ describe('Journey is Your French, the stage, the level, abilities, then and now,
   });
 
   test('the page grows with the reading size instead of clipping', () => {
-    for (const body of [SCREEN, BANK, MAP]) {
+    for (const body of [SCREEN]) {
       for (const capped of ['numberOfLines', 'maxFontSizeMultiplier', 'allowFontScaling', 'fontSize', 'flexGrow']) {
         assert.ok(!body.includes(capped), `My French writes ${capped}`);
       }
@@ -330,16 +326,14 @@ describe('My French speaks, and stops — F470', () => {
         `${name} plays ${plays} things and labels a different number`,
       );
     }
-    assert.ok(SPEAKERS.includes('PhraseBank.tsx'));
   });
 
   // 2026-09-27, Phase 3 review (P2), reopening F470: My French and Practice
   // stay mounted when the learner switches tab, so an unmount-only stop never
   // ran and a voice or a recording followed the learner off the tab.
   test('leaving the tab or the app stops a voice or a recording that My French or Practice started', () => {
-    const bank = BANK.replace(/\s+/g, ' ');
     const player = stripComments(read('../practice/recordedPlayer.ts')).replace(/\s+/g, ' ');
-    for (const [name, body] of [['PhraseBank.tsx', bank], ['recordedPlayer.ts', player]] as const) {
+    for (const [name, body] of [['recordedPlayer.ts', player]] as const) {
       assert.match(body, /const focused = useIsFocused\(\);/, `${name} cannot tell when its tab loses focus`);
       assert.match(body, /if \(!focused\) /, `${name} does nothing when its tab loses focus`);
       if (name === 'recordedPlayer.ts') {
@@ -350,9 +344,6 @@ describe('My French speaks, and stops — F470', () => {
       }
       assert.match(body, /subscription\.remove\(\)/, `${name} leaves its background listener behind`);
     }
-    // The bank stops only a voice it started, so a blur never silences the next screen.
-    assert.match(bank, /if \(speakingRef\.current !== null\) \{ tutorVoice\.stop\(\);/, 'the bank stops a voice it did not start, or none at all');
-    assert.match(bank, /recorded\.stop\(\)/, 'the bank leaves its recording playing');
     // The player lets go of its own recording, and cancels one still loading.
     assert.match(player, /const stop = useCallback\(\(\) => \{ gate\.cancel\(\); releaseDailyPlayback\(player\);/, 'stopping the player leaves a loading recording free to start');
   });
@@ -366,7 +357,6 @@ describe('My French speaks, and stops — F470', () => {
     const playing = phraseControlLabel!('Bonjour', 'Your phone reads this one', true);
     assert.equal(rest, 'Hear Bonjour. Your phone reads this one');
     assert.equal(playing, 'Stop Bonjour');
-    assert.match(BANK.replace(/\s+/g, ' '), /accessibilityLabel=\{phraseControlLabel\(row\.fr, row\.audio\.label, isPlaying\(row\)\)\}/, 'the control announces Hear while it shows Stop');
   });
 
   test('nothing here listens, records or scores', () => {

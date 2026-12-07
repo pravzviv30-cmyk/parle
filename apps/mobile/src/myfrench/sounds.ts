@@ -5,9 +5,8 @@
  * known reference, so it is the only place a pronunciation claim may come from
  * at all. PEDAGOGY.md states the invariant: a score is never invented, implied
  * or displayed unless it was measured that way, and an unscored session says
- * so. Everything else that looks like pronunciation data is not: the offline
- * lesson path builds its observations in `mockSpeech.ts`, the live path keeps
- * real scoring behind a flag, and a spoken drill attempt is scored for one line
+ * so. Everything else that looks like pronunciation data is not: the live path
+ * keeps real scoring behind a flag, and a spoken drill attempt is scored for one line
  * on screen and then thrown away.
  *
  * ## Why this is a module and not four lines in the screen

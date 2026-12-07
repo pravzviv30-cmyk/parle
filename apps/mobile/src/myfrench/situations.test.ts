@@ -9,8 +9,6 @@
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import type { MissionState } from '@luvani/core';
 
 import { guiltIn } from '../copy/guilt.ts';
@@ -18,8 +16,6 @@ import { STAMP_STATES } from '../progress/passport.ts';
 import { CHIP, NEXT_PLACES, TRY_NEXT_LIMIT, YOU_CAN_NOW, chipFor, splitByStamp, tryNext } from './situations.ts';
 
 const STATES: MissionState[] = ['new', 'in-progress', 'complete', 'needs-review'];
-
-const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
 describe('the situation chip — F467', () => {
   test('only a scene handled with nothing handed over is filled', () => {
@@ -146,15 +142,5 @@ describe('the situations, in two groups — F575', () => {
     // lock in either.
     assert.equal(YOU_CAN_NOW.label, 'French you can use');
     assert.equal(NEXT_PLACES.label, 'Try next');
-  });
-
-  test('the card draws the split it did not make, and names no state of its own', () => {
-    const card = read('./SituationsCard.tsx');
-    assert.match(card, /const \{ own, next \} = splitByStamp\(model\.situations, model\.suggestedId\)/, 'the card splits the rows itself');
-    assert.match(card, /\{own\.length > 0 && \(/, 'the you-can-now group draws with nothing in it');
-    assert.match(card, /<Label>\{YOU_CAN_NOW\.label\}<\/Label>/, 'the card spells its own heading');
-    assert.match(card, /<Label>\{NEXT_PLACES\.label\}<\/Label>/, 'the rest is not headed by the module\'s word');
-    assert.ok(!card.includes("'on-your-own'") && !card.includes('isStamped('), 'the card decides who is stamped');
-    assert.ok(!card.includes('ownLine'), 'the count above the situations came back; revamp A draws no digit on this page');
   });
 });

@@ -40,22 +40,6 @@
     "label": "\"Finish here\""
   },
   {
-    "file": "friends/AddFriendsScreen.tsx",
-    "label": "\"Add\""
-  },
-  {
-    "file": "friends/AddFriendsScreen.tsx",
-    "label": "\"Save the request\""
-  },
-  {
-    "file": "friends/AddFriendsScreen.tsx",
-    "label": "\"Accept\""
-  },
-  {
-    "file": "friends/AddFriendsScreen.tsx",
-    "label": "\"Decline\""
-  },
-  {
     "file": "friends/InviteFriendsScreen.tsx",
     "label": "{r.direction === 'incoming' ? 'Decline' : 'Cancel request'}"
   },

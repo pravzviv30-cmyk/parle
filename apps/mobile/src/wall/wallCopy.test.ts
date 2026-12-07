@@ -19,7 +19,6 @@ import { MISSIONS } from '@luvani/core';
 import { guiltIn } from '../copy/guilt.ts';
 import * as copy from './wallCopy.ts';
 import { PLANS_RENEWAL, WALL_COPY, YOURS_BANK, YOURS_SUB, PLANS_TITLE } from './wallCopy.ts';
-import { WELCOME_PATH } from './welcomePath.ts';
 
 const SOURCE = readFileSync(fileURLToPath(new URL('./wallCopy.ts', import.meta.url)), 'utf8');
 
@@ -144,7 +143,7 @@ describe("the two promises the founder wrote, in their words", () => {
 
 describe('no sentence carries a number that prose cannot keep true', () => {
   test('no line counts the situations on the path', () => {
-    // "Four situations" would drift the day WELCOME_PATH changes, silently,
+    // "Four situations" would drift the day the path changes, silently,
     // because prose does not typecheck. The rows say how many there are by
     // being there.
     const counts = ['one', 'two', 'three', 'four', 'five', 'six', 'seven'];
@@ -154,7 +153,6 @@ describe('no sentence carries a number that prose cannot keep true', () => {
           `${line} counts something that can change`);
       }
     }
-    assert.equal(WELCOME_PATH.length, 4, 'the path changed size, which is fine, and no sentence had to move');
   });
 
   test('the plans page says what a subscription is, which Apple asks for and a learner is owed', () => {

@@ -30,7 +30,7 @@
  * compiled into a binary is a price that goes stale in a country nobody checked.
  *
  * No count of the path either. "Four situations" would be a number that drifts
- * the day `WELCOME_PATH` changes, and it would drift silently, because prose
+ * the day the path changes, and it would drift silently, because prose
  * does not typecheck. The rows say how many there are by being there.
  */
 

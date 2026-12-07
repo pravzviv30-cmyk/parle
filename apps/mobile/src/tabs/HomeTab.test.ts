@@ -1040,3 +1040,14 @@ describe('Today is drawn to B-Today, 2026-10-20, B5', () => {
     }
   });
 });
+
+// F453, re-pointed 2026-12-07: the gentlest-word module this title once ran was never
+// wired, and it went with the review of main. Home keeps the promise itself: the word
+// starts at the gentlest tier before any read, and a failed read leaves it there.
+test('a learner with no readable standing meets the gentlest tier, not an empty card', () => {
+  assert.match(FLAT, /const \[daily, setDaily\] = useState\(\(\) => todayItems\(0, Date\.now\(\)\)\);/, 'Home has no word until the disk answers');
+  const at = FLAT.indexOf('.catch(() => {', FLAT.indexOf('void Promise.all('));
+  const failed = FLAT.slice(at, FLAT.indexOf('});', at));
+  assert.match(failed, /setReadFailed\(true\)/, 'this reads the wrong catch: the folded reads no longer mark a failure here');
+  assert.doesNotMatch(failed, /setDaily\(/, 'a failed read changes the word, so it can leave the card empty');
+});
