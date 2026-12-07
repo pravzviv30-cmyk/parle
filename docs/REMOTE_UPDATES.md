@@ -58,6 +58,25 @@ cannot silently ship to an incompatible installed build. Native changes still ne
 a new binary. Onboarding copy, layouts and JavaScript animations can normally travel
 as compatible updates. See [Expo runtime versions](https://docs.expo.dev/eas-update/runtime-versions/).
 
+## What an update carries
+
+EAS Update takes at most 1,000 assets per platform in one update, and the 2,400 daily
+tutor clips alone pass that (F1373). So `assetPatternsToBeBundled` in `app.json` lets
+every asset into an update except `assets/daily-tutors/**`, and a downloaded update
+plays the clips from the copy built into the binary. On 2026-12-07 an iOS update came
+to 44 assets, down from 2,444.
+See [asset selection](https://docs.expo.dev/eas-update/asset-selection/) and DEPLOY-006.
+
+- `fingerprint.config.js` adds the clips folder and `src/daily/tutorAudioManifest.ts`
+  to the runtime fingerprint. A new or changed clip is a new runtime version and needs
+  a new build; an update cannot carry it.
+- A Debug development build that opens a preview plays no daily clips: its launcher
+  has no embedded update to fall back to. The Release and `staging` builds play them.
+- The pattern follows picomatch's default, so a file under a dot-directory is left out
+  too. No asset lives under one; keep it that way.
+- `src/app/updateAssets.test.ts` holds all three rules. At the next phone build, also run
+  `npx expo-updates assets:verify` against that build's `app.manifest`.
+
 ## Opening updates
 
 After installing the new development binary, open its launcher, sign in to the Expo

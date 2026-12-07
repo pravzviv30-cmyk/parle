@@ -2099,6 +2099,24 @@ no second cleanup queue, motion state store or navigation owner was introduced.
 - Consequence: a build reaches npm and the Node, decoder and Docker registries
   only. A GPU host would need this revisited before it could use CUDA.
 
+## DEPLOY-006 — OTA updates leave out the daily tutor clips; the fingerprint covers them
+
+- Date: 2026-12-07
+- Status: accepted
+- Decision: `expo.updates.assetPatternsToBeBundled` in `apps/mobile/app.json` lets
+  every asset into an update except `assets/daily-tutors/**`. A downloaded update
+  plays the clips from the copy embedded in the binary. `apps/mobile/fingerprint.config.js`
+  adds the clips folder and `src/daily/tutorAudioManifest.ts` to the runtime
+  fingerprint.
+- Reason: EAS Update takes at most 1,000 assets per platform, and the 2,400 clips
+  made every preview update 2,444 assets, so none was ever published (F1373). The
+  fingerprint did not see the clips or their manifest, so without the extra sources
+  a clip change could reach a binary that never embedded it.
+- Consequence: a new or changed clip is a new runtime version and needs a new
+  build; an update cannot carry it. A Debug development build that opens a preview
+  plays no daily clips, because its launcher has no embedded update; the Release
+  and `staging` builds do.
+
 ## COST-001 — No cheaper memory extraction without the extraction eval
 
 - Date: 2026-10-28
