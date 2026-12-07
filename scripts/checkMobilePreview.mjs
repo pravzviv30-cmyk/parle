@@ -19,7 +19,7 @@ export function publicEndpoint(value, name) {
 
 export function previewEnvironment(env) {
   for (const name of ['EXPO_PUBLIC_LUVANI_LOCAL_DEVELOPMENT', 'EXPO_PUBLIC_LUVANI_WALL_PREVIEW',
-    'EXPO_PUBLIC_LUVANI_KEPT_PHRASE_AUDIO', 'EXPO_PUBLIC_LUVANI_WALK_MODE']) {
+    'EXPO_PUBLIC_LUVANI_KEPT_PHRASE_AUDIO', 'EXPO_PUBLIC_LUVANI_WALK_MODE', 'EXPO_PUBLIC_LUVANI_REDESIGN']) {
     if (env[name] !== '0') throw new Error(`${name} must be explicitly 0 in the hosted preview environment.`);
   }
   const api = publicEndpoint(env.EXPO_PUBLIC_TOKEN_SERVER_URL, 'EXPO_PUBLIC_TOKEN_SERVER_URL');

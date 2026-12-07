@@ -232,11 +232,22 @@ describe('the revamp tokens are named once, in the theme — F569', () => {
     for (const [name, file] of pairs) {
       assert.equal(name, file, `App.tsx loads ${file}.ttf under the name ${name}, so the theme's name and the file disagree`);
     }
+    // Stage 6 S1: Citron's and Corail's faces load only behind the redesign flag
+    // (lookSpecimen.test.ts pins the gate); Bright Luvani loads the six Outfit cuts always.
+    const gate = loader.indexOf("...(process.env.EXPO_PUBLIC_LUVANI_REDESIGN === '1' ? {");
+    assert.notEqual(gate, -1, 'the redesign faces are not behind the flag');
+    const always = [...loader.slice(0, gate).matchAll(/'([\w-]+)': require\(/g)].map((m) => m[1]!).sort();
+    const flagged = [...loader.slice(gate).matchAll(/'([\w-]+)': require\(/g)].map((m) => m[1]!).sort();
     const loaded = pairs.map(([name]) => name).sort();
     assert.deepEqual(
-      loaded,
+      always,
       ['Outfit-Black', 'Outfit-Bold', 'Outfit-ExtraBold', 'Outfit-Medium', 'Outfit-Regular', 'Outfit-SemiBold'],
       'App.tsx does not load exactly the six Outfit cuts',
+    );
+    assert.deepEqual(
+      flagged,
+      ['Baloo2-ExtraBold', 'BricolageGrotesque-ExtraBold', 'Figtree-Bold', 'Figtree-Regular', 'Figtree-SemiBold', 'Nunito-Bold', 'Nunito-Regular'],
+      'App.tsx does not load exactly the seven Citron and Corail faces behind the flag',
     );
 
     // Dotfiles are the file system's, not the bundle's: nothing requires them.
@@ -245,7 +256,9 @@ describe('the revamp tokens are named once, in the theme — F569', () => {
       .sort();
     assert.deepEqual(
       folder,
-      ['OFL-Outfit.txt', 'Outfit-Black.ttf', 'Outfit-Bold.ttf', 'Outfit-ExtraBold.ttf', 'Outfit-Medium.ttf', 'Outfit-Regular.ttf', 'Outfit-SemiBold.ttf'],
+      ['Baloo2-ExtraBold.ttf', 'BricolageGrotesque-ExtraBold.ttf', 'Figtree-Bold.ttf', 'Figtree-Regular.ttf', 'Figtree-SemiBold.ttf', 'Nunito-Bold.ttf', 'Nunito-Regular.ttf',
+        'OFL-Baloo2.txt', 'OFL-BricolageGrotesque.txt', 'OFL-Figtree.txt', 'OFL-Nunito.txt', 'OFL-Outfit.txt',
+        'Outfit-Black.ttf', 'Outfit-Bold.ttf', 'Outfit-ExtraBold.ttf', 'Outfit-Medium.ttf', 'Outfit-Regular.ttf', 'Outfit-SemiBold.ttf'],
       'the fonts folder carries a face nothing loads, or has lost one the loader needs, or its licence',
     );
 

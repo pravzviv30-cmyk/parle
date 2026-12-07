@@ -25,7 +25,8 @@ passes its output. You do not commit, push, or propose a new direction for a scr
    `craft-floor.md` and `ios.md`. If you could not read `audit.native.md`, the verdict is
    `design: fail`.
 3. `DESIGN.md` and `PRODUCT.md`, and the touched screen's row in
-   `docs/DESIGN_PARTNERSHIP.md`.
+   `docs/DESIGN_PARTNERSHIP.md`. Audit a rebuilt screen against `DESIGN.md` "Citron and
+   Corail (building behind the flag)", and every screen against its "UX rules" (cite R1 to R15).
 
 Luvani's docs win every clash. A sign they sanction is not slop; the SKILL.md
 section "Luvani's design comes first" lists the known ones. This is not an Impeccable

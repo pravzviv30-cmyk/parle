@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { STOP_SIGNALS, UNSET_NAMES, buildTokenEnv, buildWebEnv, mainCheckoutRoot, printable, redact, removeFile, secretValues } from './canvasFree.mjs';
+import { STOP_SIGNALS, UNSET_NAMES, buildTokenEnv, buildWebEnv, mainCheckoutRoot, parseLook, printable, redact, removeFile, secretValues } from './canvasFree.mjs';
 
 const ENV_TEXT = [
   '# token server',
@@ -84,9 +84,29 @@ test('the web env points at the local token server and drops every other EXPO_PU
   assert.equal('EXPO_PUBLIC_REVENUECAT_IOS_KEY' in env, false);
   assert.equal('EXPO_PUBLIC_OTHER' in env, false);
   assert.deepEqual(Object.keys(env).filter((name) => name.startsWith('EXPO_PUBLIC_')).sort(), [
-    'EXPO_PUBLIC_LUVANI_CANVAS_LEARNER', 'EXPO_PUBLIC_LUVANI_LOCAL_DEVELOPMENT', 'EXPO_PUBLIC_SUPABASE_ANON_KEY',
+    'EXPO_PUBLIC_LUVANI_CANVAS_LEARNER', 'EXPO_PUBLIC_LUVANI_LOCAL_DEVELOPMENT', 'EXPO_PUBLIC_LUVANI_REDESIGN', 'EXPO_PUBLIC_SUPABASE_ANON_KEY',
     'EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_TOKEN_SERVER_URL',
   ]);
+});
+
+// Stage 6 S1: the script strips the shell's EXPO_PUBLIC_ values, so it sets the redesign flag and the look itself.
+test('the web env pins the redesign flag off, and turns it on with the look only when asked', () => {
+  const off = buildWebEnv({ base: { PATH: '/bin', EXPO_PUBLIC_LUVANI_REDESIGN: '1', EXPO_PUBLIC_LUVANI_LOOK: 'corail' } });
+  assert.equal(off.EXPO_PUBLIC_LUVANI_REDESIGN, '0', 'the shell turned the redesign on');
+  assert.equal('EXPO_PUBLIC_LUVANI_LOOK' in off, false);
+  const on = buildWebEnv({ base: { PATH: '/bin' }, redesign: true, look: 'corail' });
+  assert.equal(on.EXPO_PUBLIC_LUVANI_REDESIGN, '1');
+  assert.equal(on.EXPO_PUBLIC_LUVANI_LOOK, 'corail');
+  assert.equal('EXPO_PUBLIC_LUVANI_LOOK' in buildWebEnv({ base: {}, redesign: true }), false);
+});
+
+test('--redesign and --look are read from the arguments, and an unknown look is refused', () => {
+  assert.deepEqual(parseLook([]), { redesign: false, look: null });
+  assert.deepEqual(parseLook(['--port', '8094', '--redesign']), { redesign: true, look: null });
+  assert.deepEqual(parseLook(['--redesign', '--look', 'citron']), { redesign: true, look: 'citron' });
+  assert.deepEqual(parseLook(['--look', 'corail']), { redesign: true, look: 'corail' });
+  assert.throws(() => parseLook(['--look', 'rose']), /citron or corail/);
+  assert.throws(() => parseLook(['--look']), /citron or corail/);
 });
 
 test('the printed text never carries a secret value', () => {

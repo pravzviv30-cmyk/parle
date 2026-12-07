@@ -103,6 +103,9 @@ import { LaunchScreen } from './src/launch/LaunchScreen.tsx';
 import { AppErrorBoundary } from './src/app/errorBoundary.ts';
 import { AppErrorScreen } from './src/app/AppErrorScreen.tsx';
 import { OnboardingPreview } from './src/dev/OnboardingPreview.tsx';
+import { REDESIGN_ON } from './src/nav/redesignReady.ts';
+import { useLookThemeChoice } from './src/main/useLookThemeChoice.ts';
+import { ThemeScope } from './src/main/bTheme.tsx';
 import { OnboardingLayout } from './src/onboarding/OnboardingLayout.tsx';
 import { onboardingProgress } from './src/onboarding/onboardingProgress.ts';
 import { setLaunchWelcome, useLaunchHold } from './src/launch/useLaunch.ts';
@@ -896,6 +899,9 @@ export default function App() {
   }, []);
   useEffect(() => { void loadHapticPreference(); }, []);
   useEffect(() => { void loadSoundPreference(); }, []);
+  // Citron or Corail, the device's choice, read here so the launch, onboarding
+  // and the takeovers have it (stage 6 S1, audit H2). Nothing is read with the flag off.
+  const lookTheme = useLookThemeChoice(REDESIGN_ON);
   const [loaded, error] = useFonts({
     'Outfit-Regular': require('./assets/fonts/Outfit-Regular.ttf'),
     'Outfit-Medium': require('./assets/fonts/Outfit-Medium.ttf'),
@@ -903,6 +909,18 @@ export default function App() {
     'Outfit-Bold': require('./assets/fonts/Outfit-Bold.ttf'),
     'Outfit-ExtraBold': require('./assets/fonts/Outfit-ExtraBold.ttf'),
     'Outfit-Black': require('./assets/fonts/Outfit-Black.ttf'),
+    // Citron's and Corail's fonts load only with the redesign flag on, because
+    // the first render waits on fonts: with it off the launch is unchanged, and
+    // the literal lets a production bundle drop the files (stage 6 S1, audit M1).
+    ...(process.env.EXPO_PUBLIC_LUVANI_REDESIGN === '1' ? {
+      'BricolageGrotesque-ExtraBold': require('./assets/fonts/BricolageGrotesque-ExtraBold.ttf'),
+      'Figtree-Regular': require('./assets/fonts/Figtree-Regular.ttf'),
+      'Figtree-SemiBold': require('./assets/fonts/Figtree-SemiBold.ttf'),
+      'Figtree-Bold': require('./assets/fonts/Figtree-Bold.ttf'),
+      'Baloo2-ExtraBold': require('./assets/fonts/Baloo2-ExtraBold.ttf'),
+      'Nunito-Regular': require('./assets/fonts/Nunito-Regular.ttf'),
+      'Nunito-Bold': require('./assets/fonts/Nunito-Bold.ttf'),
+    } : {}),
   });
   /**
    * Whether the launch screen has finished. It is drawn over the app from the
@@ -920,7 +938,9 @@ export default function App() {
       <ReduceMotionBridge />
       {/* Everything outside the main app's own provider is light: the launch,
           sign up, onboarding and the first run (UI-008, 2026-10-20). The
-          provider inside the signed-in tree re-provides the learner's mode. */}
+          provider inside the signed-in tree re-provides the learner's mode.
+          The device's theme is provided above all of it (stage 6 S1). */}
+      <ThemeScope theme={lookTheme.theme} setTheme={lookTheme.setTheme}>
       <PinLight>
       <AuthProvider adapter={auth}>
         {/* Out of a screen reader's reach until the launch has gone, on both
@@ -949,6 +969,7 @@ export default function App() {
         {!launched && <LaunchScreen onDone={finishLaunch} />}
       </AuthProvider>
       </PinLight>
+      </ThemeScope>
     </SafeAreaProvider>
   );
 }

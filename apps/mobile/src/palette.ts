@@ -538,3 +538,47 @@ export const sky = {
     night: { ground: '#0D0A1A', disc: mainArtColours.dark.cream, chip: b.dark.heroChip, lip: '#0D0A1A' },
   },
 } as const;
+
+/**
+ * Citron and Corail, the redesign's two themes (stage 6, S1; DESIGN.md
+ * "Citron and Corail (building behind the flag)"). Raw values only: they live
+ * here because palette.ts is the one file allowed to hold hex, and
+ * look/tokens.ts names them. Nothing draws them until a route or surface joins
+ * REDESIGN_READY with EXPO_PUBLIC_LUVANI_REDESIGN on.
+ *
+ * Source: handoffs/redesign-2026-12/stage5/tokens.md, from the stage 4 boards
+ * (theme.css). The room is dark in both themes and uses the dark set. Every pair
+ * is pinned in look/tokens.test.ts.
+ * - Dark had no error colour on the boards; #FF9EB0 and #FF8FA3 are the
+ *   founder's S1 check (2026-12-07).
+ * - On ink is white in light and the ground in dark (white on the dark ink is 1.06).
+ * - On ink-on-accent is white in every set (the room's sun-card button).
+ * - Corail light's label on its coral is 4.55: no lighter label or deeper coral.
+ */
+const citronLight = {
+  ground: '#FFF6CC', surface: '#FFFFFF', quiet: '#FFE98A', ink: '#1B1A3A', muted: '#57547A',
+  action: '#2A45E8', onAction: '#FFFFFF', sun: '#FFD12E', second: '#FF6A48', error: '#B3261E',
+  iconLine: '#1B1A3A', inkOnAccent: '#1B1A3A', speakMark: '#FFFFFF', halo: '#FFD12E', splash: '#FFF6CC',
+  onInk: '#FFFFFF', onInkOnAccent: '#FFFFFF',
+} as const;
+const citronDark = {
+  ground: '#14132B', surface: '#201F45', quiet: '#2C2A5C', ink: '#FFF8E0', muted: '#B5B2D6',
+  action: '#FFD12E', onAction: '#1B1A3A', sun: '#FFD12E', second: '#FF7A5C', error: '#FF9EB0',
+  iconLine: '#FFF8E0', inkOnAccent: '#1B1A3A', speakMark: '#1B1A3A', halo: '#FFD12E', splash: '#14132B',
+  onInk: '#14132B', onInkOnAccent: '#FFFFFF',
+} as const;
+const corailLight = {
+  ground: '#FFEBE3', surface: '#FFFFFF', quiet: '#FFD3C4', ink: '#2B1436', muted: '#6B4A70',
+  action: '#F04A2A', onAction: '#2B1436', sun: '#FFC93C', second: '#7B4DFF', error: '#A81C3A',
+  iconLine: '#2B1436', inkOnAccent: '#2B1436', speakMark: '#2B1436', halo: 'transparent', splash: '#F04A2A',
+  onInk: '#FFFFFF', onInkOnAccent: '#FFFFFF',
+} as const;
+const corailDark = {
+  ground: '#1E0F27', surface: '#2E1A3A', quiet: '#40264F', ink: '#FFEFE8', muted: '#CDB0CF',
+  action: '#FF6F52', onAction: '#1E0F27', sun: '#FFC93C', second: '#A98BFF', error: '#FF8FA3',
+  iconLine: '#FFEFE8', inkOnAccent: '#2B1436', speakMark: '#1E0F27', halo: 'transparent', splash: '#1E0F27',
+  onInk: '#1E0F27', onInkOnAccent: '#FFFFFF',
+} as const;
+
+export const citron = { light: citronLight, dark: citronDark } as const;
+export const corail = { light: corailLight, dark: corailDark } as const;

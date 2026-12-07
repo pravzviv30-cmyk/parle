@@ -91,6 +91,9 @@ export const PRIVACY_GROUP = 'Data and privacy';
 export const HELP_GROUP = 'Help and about';
 export const DISPLAY_ROW = 'Appearance';
 export const DISPLAY_SUB = 'Follow your device, or choose Light or Dark';
+/** Citron or Corail (stage 6 S1). Shown only while the redesign flag is on. */
+export const THEME_ROW = 'Theme';
+export const THEME_SUB = 'Choose how Luvani looks on this phone.';
 
 /** The seven, in the order the screen draws them. A test reads this list. */
 export const SETTINGS_GROUPS: readonly string[] = [
@@ -235,6 +238,7 @@ export const SETTINGS_COPY: readonly string[] = [
   LOCAL_PRACTICE_ROW, LOCAL_PRACTICE_SUB,
   SETTINGS_TITLE,
   DISPLAY_ROW, DISPLAY_SUB,
+  THEME_ROW, THEME_SUB,
   SETTINGS_ROW,
   SETTINGS_ROW_SUB,
   ...SETTINGS_GROUPS,

@@ -15,6 +15,7 @@ const valid = {
   EXPO_PUBLIC_LUVANI_WALL_PREVIEW: '0',
   EXPO_PUBLIC_LUVANI_KEPT_PHRASE_AUDIO: '0',
   EXPO_PUBLIC_LUVANI_WALK_MODE: '0',
+  EXPO_PUBLIC_LUVANI_REDESIGN: '0',
 };
 
 test('hosted preview refuses laptop addresses, placeholders and privileged keys before making requests', async () => {
@@ -27,7 +28,7 @@ test('hosted preview refuses laptop addresses, placeholders and privileged keys 
     assert.throws(() => previewEnvironment({ ...valid, EXPO_PUBLIC_SUPABASE_ANON_KEY: key }));
   }
   for (const name of ['EXPO_PUBLIC_LUVANI_LOCAL_DEVELOPMENT', 'EXPO_PUBLIC_LUVANI_WALL_PREVIEW',
-    'EXPO_PUBLIC_LUVANI_KEPT_PHRASE_AUDIO', 'EXPO_PUBLIC_LUVANI_WALK_MODE']) {
+    'EXPO_PUBLIC_LUVANI_KEPT_PHRASE_AUDIO', 'EXPO_PUBLIC_LUVANI_WALK_MODE', 'EXPO_PUBLIC_LUVANI_REDESIGN']) {
     assert.throws(() => previewEnvironment({ ...valid, [name]: '1' }));
     assert.throws(() => previewEnvironment({ ...valid, [name]: undefined }));
   }
@@ -92,4 +93,19 @@ test('automatic updates publish only a successful, trusted main push after check
   assert.match(workflow, /EXPO_NO_DOTENV: '1'/);
   assert.match(workflow, /contents: read/);
   assert.doesNotMatch(workflow, /pull_request_target|--channel production|--branch production|contents: write/);
+});
+
+// Stage 6 S1 (audit H1): Citron and Corail build on main behind a flag, so every
+// hosted build and the preview channel are pinned to the old look until S11.
+test('the redesign flag is pinned off in every non-development build and the hosted preview', () => {
+  const profiles = JSON.parse(read('apps/mobile/eas.json')).build;
+  for (const [name, profile] of Object.entries(profiles) as [string, { env?: Record<string, string> }][]) {
+    if (name === 'development') {
+      assert.notEqual(profile.env?.EXPO_PUBLIC_LUVANI_REDESIGN, '1', 'the development profile turns the redesign on for every dev client');
+      continue;
+    }
+    assert.equal(profile.env?.EXPO_PUBLIC_LUVANI_REDESIGN, '0', `the ${name} profile does not pin the redesign off`);
+  }
+  assert.throws(() => previewEnvironment({ ...valid, EXPO_PUBLIC_LUVANI_REDESIGN: '1' }), /EXPO_PUBLIC_LUVANI_REDESIGN/);
+  assert.throws(() => previewEnvironment({ ...valid, EXPO_PUBLIC_LUVANI_REDESIGN: undefined }), /EXPO_PUBLIC_LUVANI_REDESIGN/);
 });

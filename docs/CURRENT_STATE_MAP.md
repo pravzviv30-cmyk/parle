@@ -36,6 +36,9 @@
 
 ## Current presentation and preview
 
+Every screen draws Bright Luvani. Citron and Corail (UI-027) are built behind
+`EXPO_PUBLIC_LUVANI_REDESIGN`, pinned off, with an empty ready list in `nav/redesignReady.ts`.
+
 `index.ts` registers `App.tsx`; `nav/RootNavigator.tsx` is the only app navigator.
 The five tab routes are Home, Explore, Tutor, Practice and MyFrench, displayed as
 Today, Explore, Speak, Practice and Journey (direction B, A3, 20 October 2026).

@@ -1143,6 +1143,7 @@ const SAFE_AREA_ALLOW = [
   'launch/LaunchScreen.tsx', // Startup overlay is outside Screen; its Get Started footer owns the bottom inset.
   'onboarding/OnboardingLayout.tsx', // The shared onboarding frame owns the inset and scrolling once for all routes.
   'dev/OnboardingPreview.tsx', // Developer-only overlay controls sit outside the shared frame and clear the notch themselves.
+  'dev/LookSpecimen.tsx', // Stage 6 S1: the developer-only Citron and Corail specimen draws on its own ground, outside the Bright frame, and clears the notch itself.
   'live/C2LiveRoom.tsx', // The shared C2 live frame owns keyboard and safe-area insets for every live session.
   'ConvoScreen.tsx',
   'RecapScreen.tsx',
