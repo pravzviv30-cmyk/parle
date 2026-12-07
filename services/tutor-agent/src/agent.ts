@@ -29,8 +29,6 @@
  *               session.
  */
 
-import { correctionReasonReaderFromEnv } from './correctionReason.ts';
-import { canDoEvidenceReaderFromEnv } from './canDoEvidence.ts';
 import { fileURLToPath } from 'node:url';
 import {
   type JobContext,
@@ -344,8 +342,6 @@ export default defineAgent({
           reviewFocus,
           previousCorrection,
           missionId,
-          canDoEvidenceReader: paid ? undefined : canDoEvidenceReaderFromEnv(),
-          correctionReasonReader: paid ? undefined : correctionReasonReaderFromEnv(),
           // The same clamped rung the scripted lesson below already got, now
           // reaching the branch a mission actually runs on. It rode this far
           // and then died here: missions are conversations, so handing it only

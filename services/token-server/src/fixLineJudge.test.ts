@@ -79,55 +79,19 @@ test('timeout and disconnect abort a held correction check and release its respo
   }
 });
 
-test('a correction-specific Noul may remove one brain call but never change its fallback request', async () => {
-  const { createFixLineObserver } = await import('./fixLineObserver.ts');
-  const calibration = { revision:'invented-unit-fixture-only',model:'jev-1.13.0',threshold:0.9,task:'fix-line',humanApproved:true } as const;
-  for (const probability of [0.9,0.899,0]) {
-    const d = setup();const r = response();
-    const fixLineObserver = createFixLineObserver({async systemOne() {return {model:'jev-1.13.0',answers:{fixed:{type:'noul',noul:probability}},usage};}},calibration);
-    await handleFixLineJudge(req(correction),r.res,{...d.deps,fixLineObserver});
-    assert.equal(r.status(),200);assert.deepEqual(r.body(),{verdict:{fixed:true,hint:null}});
-    assert.equal(d.seen.calls.length,probability>=0.9?0:1);assert.equal(d.seen.usage.length,probability>=0.9?1:2);
-    if (probability<0.9) {
-      const plain = setup();const baseline = response();await handleFixLineJudge(req(correction),baseline.res,plain.deps);
-      const omitSignal = (value: unknown) => {const {signal,...fields} = value as {signal:unknown};return fields;};
-      assert.deepEqual(omitSignal(d.seen.calls[0]),omitSignal(plain.seen.calls[0]));
-    }
-    assert.deepEqual(d.seen.limits,[null,'learner']);
-  }
-});
-
-test('a slow or failed correction observer falls back inside the same overall budget; departure starts no brain', async () => {
-  const { createFixLineObserver } = await import('./fixLineObserver.ts');
-  const calibration = {revision:'invented-unit-fixture-only',model:'jev-1.13.0',threshold:0.9,task:'fix-line',humanApproved:true} as const;
-  for (const kind of ['failure','timeout','departure']) {
-    const d = setup();const r = response();let signal: AbortSignal | undefined;
-    const fixLineObserver = createFixLineObserver({systemOne(_state,_questions,abort) {
-      signal=abort;if (kind==='failure') return Promise.reject(new Error('offline'));
-      return new Promise((_resolve,reject)=>abort?.addEventListener('abort',()=>reject(new Error('abort')),{once:true}));
-    }},calibration,5);
-    const task = handleFixLineJudge(req(correction),r.res,{...d.deps,fixLineObserver});
-    for (let i=0;!signal&&i<30;i++) await new Promise(resolve=>setImmediate(resolve));
-    if (kind==='departure') {r.res.destroyed=true;r.res.emit('close');}
-    await task;assert.equal(d.seen.calls.length,kind==='departure'?0:1);
-    assert.equal(r.status(),kind==='departure'?0:200);
-  }
-});
-
-test('a repeated correction retry is memoised per user, before the observer and the paid transport', async () => {
+test('a repeated correction retry is memoised per user, before the paid transport', async () => {
   const memo = new JudgeMemo({ model: () => 'm' });
-  let admitted = 0; let observed = 0;
+  let admitted = 0;
   const { seen, deps } = setup({ memo });
   deps.clientFor = async () => { admitted += 1; return deps.client; };
-  const withObserver = { ...deps, fixLineObserver: { read: async () => { observed += 1; return false; } } as never };
-  const first = response(); await handleFixLineJudge(req(correction), first.res, withObserver);
+  const first = response(); await handleFixLineJudge(req(correction), first.res, deps);
   const logged: unknown[][] = [];
   const second = response();
-  await handleFixLineJudge(req({ ...correction, attempt: ` J’ai  vingt\nans. ` }), second.res, { ...withObserver, memoHit: (...args: unknown[]) => { logged.push(args); } });
-  assert.equal(seen.calls.length, 1); assert.equal(admitted, 1); assert.equal(observed, 1);
+  await handleFixLineJudge(req({ ...correction, attempt: ` J’ai  vingt\nans. ` }), second.res, { ...deps, memoHit: (...args: unknown[]) => { logged.push(args); } });
+  assert.equal(seen.calls.length, 1); assert.equal(admitted, 1);
   assert.deepEqual(second.body(), first.body());
   assert.deepEqual(logged, [['fix-line']]);
-  const changed = response(); await handleFixLineJudge(req({ ...correction, why: 'Age takes avoir.' }), changed.res, withObserver);
+  const changed = response(); await handleFixLineJudge(req({ ...correction, why: 'Age takes avoir.' }), changed.res, deps);
   assert.equal(seen.calls.length, 2);
   const failing = setup({ memo, client: { judge: async () => { throw new Error('down'); } } });
   const failed = response(); await handleFixLineJudge(req({ ...correction, attempt: 'J’ai 20 ans.' }), failed.res, failing.deps);
