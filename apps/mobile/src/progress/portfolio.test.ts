@@ -110,26 +110,14 @@ describe('the portfolio — a situation row and the next-situation words, decide
     // held here.
     const home = stripComments(read('../tabs/HomeTab.tsx'));
     const myFrench = stripComments(read('../tabs/MyFrenchTab.tsx'));
-    const card = stripComments(read('../myfrench/SituationsCard.tsx'));
     const model = stripComments(read('../myfrench/model.ts'));
 
-    // The card is gone from both tabs and from the file that replaced it, so a
+    // The card is gone from both tabs, so a
     // reader arriving at this module is not sent looking for it.
-    for (const [name, source] of [['Home', home], ['My French', myFrench], ['the situations card', card]] as const) {
+    for (const [name, source] of [['Home', home], ['My French', myFrench]] as const) {
       assert.ok(!source.includes('<NextSituationCard'), `${name} draws a next-situation card, and the card was folded into the rows`);
     }
     assert.match(home, /<NextTaskCard/, 'Home draws neither a card nor the hero, so there is no next step at all');
-
-    // The two headings are the group module's words, read rather than spelled,
-    // and which place comes first is `splitByStamp`'s answer rather than the
-    // card's.
-    assert.match(card, /<Label>\{YOU_CAN_NOW\.label\}<\/Label>/, 'the card spells the first heading instead of reading it from situations.ts');
-    assert.match(card, /<Label>\{NEXT_PLACES\.label\}<\/Label>/, 'the card spells the second heading instead of reading it from situations.ts');
-    assert.match(
-      card,
-      /splitByStamp\(model\.situations, model\.suggestedId\)/,
-      'the card decides which place a learner meets first instead of asking situations.ts, which is where the suggestion is folded in',
-    );
 
     // The verb, and the sentence that travels with it, still come from here.
     assert.match(model, /situationAction\(progress\)/, 'the model no longer reads the row action from portfolio.ts');
@@ -137,7 +125,7 @@ describe('the portfolio — a situation row and the next-situation words, decide
 
     // And nothing on the way to the screen spells any of portfolio's four words
     // itself, which is the guarantee F351 was filed for.
-    for (const [name, source] of [['My French', myFrench], ['the situations card', card], ['the model', model]] as const) {
+    for (const [name, source] of [['My French', myFrench], ['the model', model]] as const) {
       for (const words of [SITUATION_ACTION.start, SITUATION_ACTION.refine, NEXT_SITUATION.label, NEXT_SITUATION.action]) {
         assert.ok(
           !source.includes(`'${words}'`) && !source.includes(`>${words}<`),
@@ -154,25 +142,8 @@ describe('the portfolio — a situation row and the next-situation words, decide
   });
 
   test('my french draws one next-situation card, with the place, the goal and the status — F363', () => {
-    // One shape, and now literally one: both groups go through the same `Row`,
-    // so the place a learner has handled and the place they have not cannot
-    // drift apart. The row carries what the card used to: the place as its
-    // paper and its mark, the French title, the English under it, and the state
-    // reached as a chip before the chevron.
-    const card = stripComments(read('../myfrench/SituationsCard.tsx'));
-    assert.equal(
-      (card.match(/<LedgerRow\b/g) ?? []).length,
-      1,
-      'the two groups are drawn by two different rows, so one of them can be restyled without the other',
-    );
-    assert.doesNotMatch(card, /\btint\b|TintRow|TintPanel/, 'the situation row must not retain retired tint presentation');
-    assert.match(card, /<PlaceGlyph place=\{row\.place\}/, 'the row does not show the place on its disc');
-    assert.match(card, /title=\{row\.title\}/, 'the row lost the French title');
-    assert.match(card, /gloss=\{row\.gloss\}/, 'the row lost the English title');
-    assert.match(card, /trailing=\{<StateChip chip=\{row\.chip\} \/>\}/, 'the state the learner reached is no longer the row trailing');
-    assert.match(card, /accessibilityLabel=\{row\.accessibilityLabel\}/, 'the row names itself twice to a screen reader instead of once, in the model words');
-    assert.doesNotMatch(card, /<PillButton|<OutlineButton|<GhostButton/, 'a row carries a button of its own, so the tab could end up with two primaries');
-
+    // The rows themselves were drawn by SituationsCard, deleted on 2026-12-07
+    // (review of main, M1); what is left to hold is that the model decides.
     // And it decides none of it. The tint, the chip and the verb are all the
     // model's, which is what stops a screen growing a second opinion about
     // whether a place has been handled.

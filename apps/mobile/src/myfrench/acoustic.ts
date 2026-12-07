@@ -20,8 +20,7 @@
  *
  * No score, no percentage, no "mastered" or "contrast" badge on either word.
  * The mockup had them and they cannot be earned: there is no per-word history
- * to read, the offline path's observations are built in `mockSpeech.ts` and the
- * live path's scoring is behind a flag that is off. A badge would be a
+ * to read, and the live path's scoring is behind a flag that is off. A badge would be a
  * measurement invented to fill a slot, which PEDAGOGY.md names as the one thing
  * pronunciation feedback may never do.
  *

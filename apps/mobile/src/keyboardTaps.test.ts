@@ -37,7 +37,6 @@ const TYPING_SCREENS = [
   'ReviewScreen.tsx',
   'auth/SignInScreen.tsx',
   'auth/SignUpScreen.tsx',
-  'friends/AddFriendsScreen.tsx',
   'onboarding/OnboardingFlow.tsx',
   // The thread sits directly above the reply box on both live surfaces.
   'tutor/Transcript.tsx',

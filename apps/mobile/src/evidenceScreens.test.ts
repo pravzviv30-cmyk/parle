@@ -24,7 +24,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { drillSource } from './testing/drillSource.ts';
 
-import { FRENCH_LIFE_COPY, PROFILE_PURPOSE } from './profile/frenchLife.ts';
 import { FRIENDS_PURPOSE, FRIENDS_NO_POINTS } from './friends/friendsView.ts';
 
 const SRC = fileURLToPath(new URL('.', import.meta.url));
@@ -160,7 +159,7 @@ describe('the practice and evidence screens wear the notebook — Phase 4 B2', (
       const body = read(rel);
       for (const line of TAGLINES) assert.ok(!body.includes(line), `${rel} still says "${line}"`);
     }
-    for (const line of [PROFILE_PURPOSE, FRIENDS_PURPOSE, FRIENDS_NO_POINTS, ...FRENCH_LIFE_COPY]) {
+    for (const line of [FRIENDS_PURPOSE, FRIENDS_NO_POINTS]) {
       assert.ok(!TAGLINES.includes(line), `"${line}" is a tagline the copy pass cut`);
       assert.doesNotMatch(line, /—|\byour way\b|journey/i, `"${line}" reads as a tagline or carries an em dash`);
     }

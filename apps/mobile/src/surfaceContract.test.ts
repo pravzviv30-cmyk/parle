@@ -409,7 +409,7 @@ describe('nothing ships that nothing renders — J14', () => {
 
   test('the shared Chip has callers, so it is not the retired one come back (B0, 2026-10-20)', () => {
     const callers = SOURCES.filter(({ body }) => /<Chip\b/.test(body)).map(({ path }) => rel(path));
-    for (const file of ['SessionFilters.tsx', 'SituationsCard.tsx']) {
+    for (const file of ['SessionFilters.tsx']) {
       assert.ok(callers.some((c) => c.endsWith(file)), `${file} no longer draws the shared Chip`);
     }
   });
@@ -1147,7 +1147,6 @@ const SAFE_AREA_ALLOW = [
   'ConvoScreen.tsx',
   'RecapScreen.tsx',
   'auth/SetNewPasswordScreen.tsx',
-  'friends/AddFriendsScreen.tsx',
   // 2026-10-20 UI-008, artboard B-Profile: the tab bar drawn under Profile, outside the tab navigator, pays the bottom inset as the navigator's bar does.
   'nav/LuvaniTabBar.tsx',
   // 2026-10-31 drill B v2 (UI-016): the drill's frame on ScrollScreen with its
@@ -1158,14 +1157,13 @@ const SAFE_AREA_ALLOW = [
 
 /**
  * The only files that may still draw a chevron by hand. `components.tsx` draws
- * the one every adopted screen now borrows; the rest are the not-yet-adopted
- * friends screen. The auth and onboarding screens gave theirs up in Pass 3.
+ * the one every adopted screen now borrows. The auth and onboarding screens
+ * gave theirs up in Pass 3.
  */
 const CHEVRON_ALLOW = [
   // F629. Revamp B: RoundButton's back mark, which ScreenHeader draws. The
   // frame's header no longer lays out a chevron of its own.
   'components.tsx',
-  'friends/AddFriendsScreen.tsx',
 ];
 
 describe('every screen sits inside the one frame — F307', () => {
@@ -1347,9 +1345,7 @@ describe('one way back, and it is the shared header — F309', () => {
       /<LiveRoomHeader[\s\S]{0,120}onEnd=\{props\.onLeave\}/,
       'the session surface has no end-session control',
     );
-    // Leading slash so this reads the mock driver and not LiveSessionScreen,
-    // whose filename also ends with "SessionScreen.tsx".
-    assert.match(named('/SessionScreen.tsx'), /onLeave=\{onExit\}/, 'the mock lesson never wires its exit to the surface Leave');
+    // The mock lesson itself was deleted on 2026-12-07 (review of main, M1).
   });
 });
 
@@ -2193,12 +2189,8 @@ describe('one Monogram, borrowed everywhere — F344', () => {
   test('the app exports one Monogram, and Profile borrows it', () => {
     // Two Monograms is two initials that drift: friends/ui.tsx drew a sans disc
     // with radius.pill, components.tsx draws the serif decorative one. The tab
-    // that shows the learner their own row used the friends copy. One export now.
-    assert.doesNotMatch(
-      named('friends/ui.tsx'),
-      /export function Monogram/,
-      'friends/ui.tsx still exports its own Monogram',
-    );
+    // that shows the learner their own row used the friends copy. One export now,
+    // and friends/ui.tsx itself was deleted on 2026-12-07.
     assert.match(
       named('profile/ProfileButton.tsx'),
       /import \{[^}]*\bMonogram\b[^}]*\} from '\.\.\/components\.tsx'/,

@@ -191,6 +191,24 @@ describe('what the sweep deleted stays deleted', () => {
     'apps/mobile/src/tutor/TutorMark.tsx',
     'apps/mobile/src/tutor/continuity.ts',
     'apps/mobile/src/tutor/continuity.test.ts',
+    // 2026-12-07 (review of main, M1 and M2): retired screens and orphan modules
+    // that only tests still read, and the two files only they imported.
+    'apps/mobile/src/SessionScreen.tsx',
+    'apps/mobile/src/mockSpeech.ts',
+    'apps/mobile/src/friends/AddFriendsScreen.tsx',
+    'apps/mobile/src/friends/ui.tsx',
+    'apps/mobile/src/game/ProfileStats.tsx',
+    'apps/mobile/src/myfrench/PhraseBank.tsx',
+    'apps/mobile/src/myfrench/SituationsCard.tsx',
+    'apps/mobile/src/myfrench/SoundsMap.tsx',
+    'apps/mobile/src/progress/PostcardShelf.tsx',
+    'apps/mobile/src/auth/useEmailAutoAdvance.ts',
+    'apps/mobile/src/home/activitySections.ts',
+    'apps/mobile/src/myfrench/abilityProof.ts',
+    'apps/mobile/src/profile/frenchLife.ts',
+    'apps/mobile/src/progress/gentlestWord.ts',
+    'apps/mobile/src/wall/welcomePath.ts',
+    'apps/mobile/src/settings/usePracticeDays.ts',
   ];
   const NAMES = [
     'QUIET_DOOR', 'showQuietDoor', 'OPEN_MIC_LABEL', 'SpeakerSlowGlyph', 'ContinuityCard', 'continuityRow',

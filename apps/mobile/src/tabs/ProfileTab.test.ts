@@ -17,8 +17,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { guiltIn } from '../copy/guilt.ts';
-import { FRENCH_LIFE_COPY } from '../profile/frenchLife.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
@@ -122,12 +120,6 @@ describe('the tab that is a person — P2, 2026-10-19', () => {
     assert.match(stripComments(read('../nav/LuvaniTabBar.tsx')), /focused: false,/, 'the detached bar selects a tab');
     for (const spelled of ['Your tutor', 'Learning preferences', 'Your French', '>Plan<', '>Edit<']) {
       assert.ok(!TAB.includes(spelled), `Profile writes "${spelled}" in JSX, so the copy sweeps cannot read it`);
-    }
-
-    // The words themselves, held to the bar the whole surface keeps.
-    for (const line of FRENCH_LIFE_COPY) {
-      assert.equal(guiltIn(line), undefined, `"${line}" carries a word Luvani does not say to learners`);
-      assert.doesNotMatch(line, /[—–]/, `"${line}" carries an em dash`);
     }
 
     // ─────────────────────────────────────────────── the checks bite

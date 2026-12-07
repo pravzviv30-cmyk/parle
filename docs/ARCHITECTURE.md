@@ -66,13 +66,9 @@ The app decides once, by probing the token server's `/health`
 `apps/mobile/src/nav/RootNavigator.tsx`:
 
 - **live** → `LiveSessionScreen` — a real room, a real agent, real STT.
-- **demo** → `SessionScreen` — `mockSpeech.ts` fabricates a genuine anglophone
-  error pattern so the full loop (ladder, rescue, scoring, drill selection) is
-  real with no keys at all.
-
-The demo is honest about being a demo, and it is the reason the whole pedagogy can
-be developed and reviewed without a cent of vendor spend. It is also why a bug can
-hide in the live path while the demo looks perfect — see LIVE_VOICE.md.
+- **offline** (no token server, or no signed-in learner) → `LocalPracticeCard`
+  and a retry. There is no mock lesson: the old demo screen (`SessionScreen` with
+  `mockSpeech.ts`) was no longer mounted and was deleted on 2026-12-07.
 
 ## No build step
 

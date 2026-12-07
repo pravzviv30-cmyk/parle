@@ -220,8 +220,5 @@ describe('Progress from its own records — F769', () => {
     assert.match(prefs, /onPress=\{\(\) => update\(withDailyGoal\(profile, choice\.minutes\)\)\}/);
     assert.doesNotMatch(prefs, /Days a week|reminderDays|daysAWeek/, 'the days-a-week question is back');
     assert.doesNotMatch(tab, /Days a week|reminderDays|daysAWeek/, 'the days-a-week question is back');
-    const tiles = read('./ProfileStats.tsx');
-    assert.match(tiles, /profileStatsView\(\{ streak: run, level: useLevel\(\)/);
-    assert.doesNotMatch(tiles, /\b(?:levelFor|xpLevelFor|totalXp|displayXp|capabilitiesFor)\(/);
   });
 });

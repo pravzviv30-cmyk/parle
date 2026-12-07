@@ -35,7 +35,6 @@ const WHOLE_DIRS = ['settings', 'legal'];
 const SINGLE = [
   'ConvoScreen.tsx',
   'LiveSessionScreen.tsx',
-  'SessionScreen.tsx',
   'SessionView.tsx',
   'RecapScreen.tsx',
   'SummaryScreen.tsx',

@@ -6957,6 +6957,7 @@ That is the whole discipline: a goal you can check beats a goal you can argue ab
   asserted one noun along in tabs/TutorTab.test.ts.
 - verified-by: `a storage read that fails offers local practice and retry without guessing a scene`
 - verified-by: `a learner with no readable standing meets the gentlest tier, not an empty card`
+- note (2026-12-07, review of main M2): `progress/gentlestWord.ts` was never wired and was deleted. The test of that title now reads `tabs/HomeTab.tsx`: the word starts at the gentlest tier and a failed read leaves it there.
 - note (2026-10-20, B2, B-Speak): the remembers row left Speak; a failed read still resets nothing.
 - verified-by: `a disk that will not answer takes nothing off the tab`
 
@@ -8169,8 +8170,7 @@ That is the whole discipline: a goal you can check beats a goal you can argue ab
   The live welcome-path partition and ordering tests below are preserved, not aliased.
 - verified-by: `the retired map and French wall pages have no source, renderer or analytics page`
 - verified-by: `no door ever draws more than two pages, or the retired map and French pages`
-- verified-by: `every situation is either on the path or beyond it, and none is both`
-- verified-by: `the path climbs, rather than putting both A1 rooms first`
+- note: 2026-12-07 (review of main, M2): nothing imported `welcomePath.ts` once the wall drew only its yours and plans pages, so it and its four catalogue tests were deleted. The two retired-pages tests above still hold.
 
 ### F517 — Every decision the wall makes had nowhere to live but a screen
 - severity: P2
@@ -9353,7 +9353,8 @@ That is the whole discipline: a goal you can check beats a goal you can argue ab
 - status: [x]
 - where: apps/mobile/src/wall/WallYoursPage.tsx:68
 - note: found by the F602 judge. `Ledger` now draws one hairline between its rows (components.tsx), but `WallYoursPage.tsx` (`st.ruled`) and `myfrench/PhraseBank.tsx` still give each row its own bottom border, so inside the white card they show two rules between rows and a stray rule under the last. The Wall's Yours page is where Home's "See the plans" lands. Take the row's own border off so the list's rule is the only one: the Wall in F607, PhraseBank in F605 (or leave it if F605 stops drawing it).
-- verified-by: `a row inside the white list draws no rule of its own, so the list's hairline is the only one between rows`
+- note (2026-12-07, review of main M1): `myfrench/PhraseBank.tsx` was deleted, and the Yours page now draws its rows in cards with no `Ledger`. The proof moved to the Yours page.
+- verified-by: `the rows on the Yours page draw no rule of their own`
 
 ### F651 — A trial with under two minutes left leads Home with Start, and only the token server says there is not enough time
 - severity: P2
@@ -10575,8 +10576,8 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - status: [x]
 - where: apps/mobile/src/auth/useEmailAutoAdvance.ts, apps/mobile/src/auth/AccountField.tsx, apps/mobile/src/auth/SignInScreen.tsx, apps/mobile/src/auth/SignUpScreen.tsx
 - note: 10 October founder check found the 900 ms auto-advance pause slow. Both forms now use the same 300 ms cancellation-aware handoff; explicit Next keeps the keyboard open. Account text stays left-aligned with even vertical padding, native vertical centring and no Android font padding. Show/Hide overlays the trailing inset without taking width from the input. Browser focus, left alignment and Show/Hide were checked at desktop and 393-point width; physical iOS/Android keyboard timing remains to be checked.
-- verified-by: `email progression waits for a complete domain and a pause after the last keystroke`
-- verified-by: `auth work, moving to another input and unmounting prevent a queued focus change`
+- note: 2026-12-07 (review of main, M2): both forms later moved to explicit Next, and nothing imported `useEmailAutoAdvance.ts` after that, so it and its five hook tests were deleted. The screens' explicit-Next test below holds what ships.
+- verified-by: `SignInScreen.tsx advances email only on explicit Next to the native password input and hides its action during keyboard use`
 
 ### F786 — The local loop stops at a green baseline and can discard unrelated edits
 - severity: P2

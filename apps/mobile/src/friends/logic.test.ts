@@ -1,7 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { readFileSync } from 'node:fs';
 
 import {
   SEARCH_UNUSABLE,
@@ -184,14 +183,8 @@ describe('what typed text is worth as a username', () => {
 });
 
 describe('a search that finds nobody — F159', () => {
-  /**
-   * Ceiling: the last block of this test reads AddFriendsScreen.tsx as text,
-   * because there is no renderer here (docs/TESTING.md). It proves the screen
-   * asks this module and draws both answers. It cannot prove either one landed
-   * on a pixel.
-   */
-  const screen = readFileSync(new URL('./AddFriendsScreen.tsx', import.meta.url).pathname, 'utf8');
-
+  // The screen that drew these answers, AddFriendsScreen.tsx, was deleted on
+  // 2026-12-07 (review of main, M1); the module's answers are what is held.
   test('a search that slugs to nothing still says something', () => {
     // The bug. "!!!" and "🙂" are perfectly reasonable things to type by
     // accident, they match no roster name, and asUsername strips them to the
@@ -237,18 +230,5 @@ describe('a search that finds nobody — F159', () => {
     // Latin can, which is exactly the sort of thing that gets found in
     // production rather than here.
     assert.deepEqual(searchMiss('!!!', ['theo.lyon']), null, 'a card said nothing was found above the thing it found');
-
-    // The wiring: the screen asks the module rather than testing a string for
-    // emptiness, and it draws both answers.
-    assert.match(screen, /searchMiss\(/, 'the screen still decides this for itself');
-    assert.doesNotMatch(
-      screen,
-      /const showInvite = typed !== ''/,
-      'the screen keeps the emptiness test that produced the blank area',
-    );
-    assert.match(screen, /miss\?\.kind === 'invite'/, 'the screen lost the ordinary zero-result card');
-    assert.match(screen, /miss\?\.kind === 'unusable'/, 'the unusable answer has no card of its own');
-    assert.match(screen, /\{miss\.headline\}/, 'the unusable answer is decided and then never drawn');
-    assert.match(screen, /\{miss\.body\}/, 'the second line never reaches the screen');
   });
 });

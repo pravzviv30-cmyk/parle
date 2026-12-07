@@ -122,10 +122,8 @@ const KEPT_IN_A_MODULE: readonly { words: string; from: string; name: string }[]
   // "More ways to practise" (tutor/speakView.ts MORE_WAYS_LABEL), drawn as a heading, not a caps label.
   // 2026-10-20, B2, B-Speak: that heading left Speak too; its sections are headings from tutor/speakTabView.ts.
   { words: 'Your next practice', from: 'practice/copy.ts', name: 'NEXT_PRACTICE_LABEL' },
-  // Reworded by decision in whole-app phase 2 (2026-09-25): the approved My
-  // French structure names the group "French you can use". Same constant, same
-  // module, still drawn as a caps label by SituationsCard.
-  { words: 'French you can use', from: 'myfrench/situations.ts', name: 'YOU_CAN_NOW' },
+  // 'French you can use' (myfrench/situations.ts YOU_CAN_NOW) left with SituationsCard,
+  // its only drawer, deleted on 2026-12-07 (review of main, M1).
   { words: 'One sound to practise next', from: 'tutor/soundExample.ts', name: 'SOUND_FOCUS_LABEL' },
   // 'Your tutor' and 'Your learning' left with P2 (2026-10-19): Profile is
   // grouped lists under quiet headings from `settings/profileView.ts` now.

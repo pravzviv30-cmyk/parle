@@ -38,8 +38,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { guiltIn } from '../copy/guilt.ts';
-import { FRENCH_LIFE_COPY } from './frenchLife.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
@@ -154,21 +152,9 @@ describe("the week on Profile — F561, F577, and F233's importer count", () => 
     assert.doesNotMatch(COMPONENTS, /export function WeekRail\b/, 'components.tsx exports the week rail again');
     assert.doesNotMatch(COMPONENTS, /\bmarkDone\b|\bmarkWaiting\b/, 'the rail\'s mark styles are back in the sheet');
 
-    // Words a learner reads: ink, no digit typed here, no banned word, no em
-    // dash, and nothing on the card counting anything.
+    // Words a learner reads: ink, no digit typed here, and nothing on the card
+    // counting anything.
     assert.doesNotMatch(FLAT.replace(/space\([\d.]+\)/g, ''), /\d/, 'the card types a number of its own; every digit about a week comes from a module');
-    for (const line of FRENCH_LIFE_COPY) {
-      assert.equal(guiltIn(line), undefined, `"${line}" carries "${guiltIn(line)}"`);
-      assert.doesNotMatch(line, /\d|%|—/, `"${line}" counts, marks a percentage or dashes`);
-      // A weekday is the momentum module's to name (`WEEKDAY_LABELS`), and the
-      // sentence never names one. A heading or a caption naming a day is this
-      // card having an opinion about it.
-      assert.doesNotMatch(
-        line,
-        /\b(mon|tue|wed|thu|fri|sat|sun)(day|sday|nesday|rsday|urday)?s?\b/i,
-        `"${line}" names a day of the week, which is the module's to name and not the card's to say`,
-      );
-    }
     assert.ok(!CARD.includes('inkFaint'), 'a sentence a learner reads is set in the faint ink');
   });
 });

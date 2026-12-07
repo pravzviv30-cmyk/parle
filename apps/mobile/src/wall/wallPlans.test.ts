@@ -371,3 +371,14 @@ test('tier comparison preserves period and uses actual products only', () => {
   assert.equal(offerForTier(starter, max.offers.find(offer => offer.period === 'year')!)?.productId, starterMonth.productId);
   assert.equal(offerForTier({ ...max, offers: [] }, starter.offers[0]!), null);
 });
+
+// F650, re-pointed 2026-12-07: PhraseBank, the other list it named, went with the review
+// of main. The Yours page is what is left, and its rows still rule nothing of their own.
+test('the rows on the Yours page draw no rule of their own', () => {
+  const page = code('./WallYoursPage.tsx');
+  const start = page.indexOf('  row: {');
+  assert.ok(start >= 0, 'the Yours page has no row style, so this reads the wrong thing');
+  const row = page.slice(start, page.indexOf('}', start) + 1);
+  assert.doesNotMatch(row, /border(?:Top|Bottom)Width/, 'a Yours row draws its own rule again');
+  assert.doesNotMatch(page, /st\.(?:ruled|divided)|hairlineWidth/, 'the Yours page rules its rows again');
+});
