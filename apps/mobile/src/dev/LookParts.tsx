@@ -45,7 +45,7 @@ function Parts({ onBack }: { onBack?: () => void }) {
   const [tab, setTab] = useState('today');
   const label = (s: string) => <Text style={[t.caps(), { color: c.muted }]}>{s}</Text>;
   return <Page primaryIn="lead" primary={{ label: 'Show a toast', onPress: () => setToast('Saved to your words') }}
-    header={<ScreenHeader title="Parts" onBack={onBack} trailing={<IconButton label="More" onPress={() => setSheet(true)}><M.MoreMark size={24} /></IconButton>} />}
+    header={<ScreenHeader title="Parts" onBack={onBack} trailing={<IconButton label="More" onPress={() => setSheet(true)} icon={<M.MoreMark size={24} />} />} />}
     overlay={<Toast message={toast} onDone={() => setToast(null)} />}>
     <LeadCard><Text style={[t.display(34), { color: c.inkOnAccent }]}>Ready to speak?</Text></LeadCard>
     {label('Buttons')}
@@ -66,7 +66,7 @@ function Parts({ onBack }: { onBack?: () => void }) {
     <Card><Text style={[t.body(16), { color: c.ink }]}>A plain card.</Text></Card>
     <Note>You can change this later.</Note>
     <Note bad>That did not save. Try again.</Note>
-    {label('Progress')}
+    {label('Bar')}
     <View style={{ flexDirection: 'row' }}><Bar done={3} total={5} label="3 of 5 done" /></View>
     <Skeleton height={60} /><Skeleton height={20} width="60%" />
     {label('Marks')}

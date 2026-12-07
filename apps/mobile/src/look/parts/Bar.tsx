@@ -1,4 +1,4 @@
-/** Honest progress (theme.css .bar): 8 high, ink on the quiet tint. */
+/** Honest progress (theme.css .bar): 8 high, ink on the quiet colour. */
 import { View } from 'react-native';
 import { useLook } from '../../main/bTheme.tsx';
 import { lookRadii } from '../tokens.ts';

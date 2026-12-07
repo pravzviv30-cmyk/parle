@@ -148,6 +148,12 @@ describe('views use the parts, never their own controls or old parts', () => {
 });
 
 describe('icon-only controls carry a label (R4)', () => {
+  test('decorative drawings hide with aria-hidden, which every platform reads; the iOS and Android props reach the web DOM', () => {
+    for (const file of sources(LOOK)) {
+      assert.doesNotMatch(strip(readFileSync(file, 'utf8')), /accessibilityElementsHidden|importantForAccessibility/, `look/${relative(LOOK, file)} hides with platform props, which React warns about on web; use aria-hidden`);
+    }
+  });
+
   test('IconButton requires a label and gives it to the screen reader', () => {
     const buttons = part('Buttons.tsx');
     assert.match(buttons, /function IconButton\(\{[^}]*\blabel\b[^}]*\}: \{[^}]*\blabel: string;/, 'IconButton\'s label is optional');

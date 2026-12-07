@@ -38,11 +38,11 @@ export function LinkButton({ label, onPress, danger }: { label: string; onPress:
 }
 
 /** A round icon-only button. The label is required: it is all a screen reader hears (R4). */
-export function IconButton({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) {
+export function IconButton({ label, onPress, icon }: { label: string; onPress: () => void; icon: ReactNode }) {
   const { colours: c } = useLook();
   return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4}
     style={({ pressed }) => ({ width: lookHeights.target, height: lookHeights.target, borderRadius: lookRadii.pill,
       backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
-    {children}
+    {icon}
   </Pressable>;
 }

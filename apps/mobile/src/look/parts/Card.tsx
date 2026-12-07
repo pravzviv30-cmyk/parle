@@ -6,9 +6,9 @@ import { lookRadii } from '../tokens.ts';
 import { FilledButton } from './Buttons.tsx';
 import { usePagePrimary } from './Page.tsx';
 
-export function Card({ children, tint, list }: { children: ReactNode; /** .card.tint */ tint?: boolean; /** .ls: rows inside */ list?: boolean }) {
+export function Card({ children, quiet, list }: { children: ReactNode; /** theme.css .card in the quiet colour */ quiet?: boolean; /** .ls: rows inside */ list?: boolean }) {
   const { theme, colours: c } = useLook();
-  return <View style={{ backgroundColor: tint ? c.quiet : c.surface, borderRadius: lookRadii.card[theme],
+  return <View style={{ backgroundColor: quiet ? c.quiet : c.surface, borderRadius: lookRadii.card[theme],
     paddingVertical: list ? 2 : 16, paddingHorizontal: list ? 16 : 18 }}>{children}</View>;
 }
 

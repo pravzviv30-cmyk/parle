@@ -173,6 +173,8 @@ const ENGINE_FILES = [
   'nav/TabGlyph.tsx',
   // The selected tab's sliding pill (item 7, UI-018): transform only, jumps under Reduce Motion.
   'nav/TabPill.tsx',
+  // Stage 6 S2: Citron and Corail's tab press, through motion.ts pressTo and the SPRING tokens; still under Reduce Motion (partModel.ts).
+  'look/parts/TabBar.tsx',
   'drill/AnswerSheet.tsx',
   'speech/useRecorderLevel.ts',
   // The password meter animates a stable fill transform and its strength colour.
@@ -205,6 +207,9 @@ const LEGACY_ANIMATED = [
   'onboarding/PreAccountOnboarding.tsx',
   'auth/AuthFlow.tsx',
   'dev/OnboardingPreview.tsx',
+  // Stage 6 S2: Citron and Corail's toast and sheet, transform and opacity only, durations from partModel.ts, still under Reduce Motion.
+  'look/parts/Toast.tsx',
+  'look/parts/Sheet.tsx',
 ];
 const usesLegacyAnimated = (body: string): boolean =>
   /\bAnimated\./.test(body) ||

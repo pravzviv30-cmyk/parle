@@ -1,4 +1,4 @@
-/** A choice (theme.css .opt): 60 high; chosen is an ink border on the quiet tint. */
+/** A choice (theme.css .opt): 60 high; chosen is an ink border on the quiet colour. */
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useLook } from '../../main/bTheme.tsx';

@@ -28,7 +28,7 @@ export function CloudStill({ mood, pose, item = 'cup', size, colours: c }: { moo
   const shadowTransform = pose === 'float' ? 'translate(160 299.2) scale(0.6)' : undefined;
   const shadowOpacity = pose === 'float' ? 0.6 : 1;
   return (
-    <Svg width={size} height={size} viewBox="0 0 800 800">
+    <Svg width={size} height={size} viewBox="0 0 800 800" aria-hidden>
 {shadow && (<Ellipse cx="400" cy="748" rx="200" ry="20" fill={c.shadow} transform={shadowTransform} opacity={shadowOpacity} />)}
 {marks && mood === 'cheer' && (<G>
 <Circle cx="118" cy="196" r="14" fill={c.accent} />

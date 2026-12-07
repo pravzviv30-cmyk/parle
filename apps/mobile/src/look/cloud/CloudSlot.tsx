@@ -27,7 +27,7 @@ export function CloudSlot({ mood, pose, item, size, ground, host = 'free', splas
   const drawing = <CloudStill mood={still.mood} pose={still.pose} item={item} size={size} colours={cloudColoursFor(theme, cloudPlace(mode, splash))} />;
   const label = accessibilityLabel
     ? { accessible: true, accessibilityRole: 'image' as const, accessibilityLabel }
-    : { accessible: false, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
+    : { accessible: false, 'aria-hidden': true };
   if (host === 'peek') {
     const box = peekBox(size);
     return <View {...label} style={{ width: box.width, height: box.height, overflow: 'hidden', alignSelf: 'flex-start' }}>{drawing}</View>;

@@ -26,7 +26,7 @@ function usePaint(off?: boolean): Paint {
 function mark(draw: (k: Paint) => ReactNode) {
   return function Mark({ size, off }: MarkProps) {
     const k = usePaint(off);
-    return <Svg width={size} height={size} viewBox="0 0 48 48" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{draw(k)}</Svg>;
+    return <Svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>{draw(k)}</Svg>;
   };
 }
 

@@ -1,4 +1,4 @@
-/** A note (theme.css .note): the quiet tint; `bad` is the surface with an error outline. */
+/** A note (theme.css .note): the quiet colour; `bad` is the surface with an error outline. */
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { useLook } from '../../main/bTheme.tsx';

@@ -10,7 +10,7 @@ import { lookText } from './text.ts';
 export function ScreenHeader({ title, onBack, trailing }: { title?: string; onBack?: () => void; trailing?: ReactNode }) {
   const { theme, colours: c } = useLook();
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: lookHeights.target + 4 }}>
-    {onBack ? <IconButton label="Back" onPress={onBack}><BackMark size={24} /></IconButton> : null}
+    {onBack ? <IconButton label="Back" onPress={onBack} icon={<BackMark size={24} />} /> : null}
     <Text accessibilityRole="header" numberOfLines={2} style={[lookText(theme).display(24), { color: c.ink, flex: 1 }]}>{title ?? ''}</Text>
     {trailing}
   </View>;

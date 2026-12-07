@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLook } from '../../main/bTheme.tsx';
 import { NATIVE_DRIVER, useReduceMotion } from '../../motion.ts';
 import { lookScrim } from '../../palette.ts';
-import { lookPage } from '../tokens.ts';
+import { lookPage, lookRadii } from '../tokens.ts';
 import { FilledButton } from './Buttons.tsx';
 import type { PrimaryAction } from './partModel.ts';
 import { partMotion } from './partModel.ts';
@@ -38,9 +38,9 @@ export function Sheet({ open, onClose, title, children, primary }: {
       </Animated.View>
       <Animated.View accessibilityViewIsModal style={{ opacity: shown,
         transform: [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [motion.travel, 0] }) }],
-        backgroundColor: c.ground, borderTopLeftRadius: 32, borderTopRightRadius: 32,
+        backgroundColor: c.ground, borderTopLeftRadius: lookRadii.sheet, borderTopRightRadius: lookRadii.sheet,
         paddingTop: 10, paddingHorizontal: lookPage.side, paddingBottom: insets.bottom + 30, gap: 12 }}>
-        <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: c.muted, opacity: 0.5, alignSelf: 'center' }} />
+        <View style={{ width: 40, height: 5, borderRadius: lookRadii.grabber, backgroundColor: c.muted, opacity: 0.5, alignSelf: 'center' }} />
         <Text accessibilityRole="header" style={[lookText(theme).display(24), { color: c.ink }]}>{title}</Text>
         {children}
         {primary ? <FilledButton label={primary.label} onPress={primary.onPress} waiting={primary.waiting} waitingLabel={primary.waitingLabel} /> : null}
