@@ -14835,3 +14835,60 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `the paid runtime refuses an agent secret shorter than 32 characters`
 - verified-by: `the paid runtime asks only the token server agent paid route, with the agent secret`
 - verified-by: `the paid runtime treats any answer but 200 as unavailable`
+
+### F1373 — The redesign flag could reach a store build or the hosted preview
+- severity: P1
+- status: [x]
+- where: apps/mobile/eas.json, scripts/checkMobilePreview.mjs
+- note: Stage 6 S1 (UI-027). The flag is pinned "0" in staging, production and the hosted preview check. The EAS "preview" environment needs `EXPO_PUBLIC_LUVANI_REDESIGN=0` set, or the preview publish refuses.
+- verified-by: `the redesign flag is pinned off in every non-development build and the hosted preview`
+- verified-by: `the web env pins the redesign flag off, and turns it on with the look only when asked`
+
+### F1374 — A route or surface could draw the new look without the flag and the ready list
+- severity: P1
+- status: [x]
+- where: apps/mobile/src/nav/redesignReady.ts
+- note: Stage 6 S1 (UI-027). `lookFor` draws new only with the flag on and the name listed; the list starts empty and holds only routes or named surfaces.
+- verified-by: `with the flag off, every route and surface draws Bright Luvani, even when all are listed`
+- verified-by: `with the flag on, only listed names draw the new look`
+- verified-by: `a listed name is a route or a named surface`
+
+### F1375 — The Citron and Corail contrast pairs could drift
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/palette.ts, apps/mobile/src/look/tokens.ts
+- note: Stage 6 S1 (UI-027). The pairs from stage5/contrast.py are pinned, Corail's 4.55 exactly.
+- verified-by: `every pair contrast.py measures holds its measured ratio exactly, and clears its floor`
+- verified-by: `Corail light's label on its coral passes by a hair, 4.55, and may not drift`
+
+### F1376 — look/ could import purchases, auth, storage or store modules
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/
+- note: Stage 6 S1 (UI-027). The look layer stays presentation only.
+- verified-by: `the ban sees each banned shape and lets the allowed ones through`
+- verified-by: `no file under look/ names one`
+
+### F1377 — Fixed Bright Luvani reads in themed files could grow
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/brightRatchet.test.ts
+- note: Stage 6 S1 (UI-027). A ratchet: 158 reads in 25 files at 19c16323, and the count can only fall.
+- verified-by: `no themed file reads more fixed Bright colours than the table, and the table is exact`
+- verified-by: `look/ reads no Bright Luvani set at all`
+
+### F1378 — The theme choice could follow the account or be read with the flag off
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/main/themeChoice.ts, apps/mobile/src/main/useLookThemeChoice.ts
+- note: Stage 6 S1 (UI-027). Device key `@luvani/look-theme/v1`, read at the app root only with the flag on.
+- verified-by: `the key is a device key, never an account key`
+- verified-by: `the store is read only with the flag on, and writes are serial`
+
+### F1379 — The new fonts could load with the flag off
+- severity: P2
+- status: [x]
+- where: apps/mobile/App.tsx
+- note: Stage 6 S1 (UI-027). The fonts are asked for behind the literal flag, so a flag-off bundle drops them.
+- verified-by: `App.tsx asks for them behind the literal flag, so a flag-off bundle drops them`
+- verified-by: `each font file and its licence is in the repo`

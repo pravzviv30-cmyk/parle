@@ -4,6 +4,76 @@
      read out of apps/mobile/src/palette.ts and theme.ts, and palette.test.ts
      fails if this document and the code disagree on a colour. -->
 
+## Citron and Corail (building behind the flag)
+
+Stage 6 of the redesign builds two themes, Citron and Corail, behind a flag
+(DECISIONS.md UI-027). This section governs rebuilt screens only. Bright
+Luvani, below, governs every other screen until S11.
+
+- **Where the values live.** Hex lives only in `apps/mobile/src/palette.ts`
+  (`citron`, `corail`). `apps/mobile/src/look/tokens.ts` names them; nothing
+  under `look/` holds a hex. This doc names tokens, not values, so the palette
+  tests above stay exact. The source is `stage5/tokens.md` in the redesign handoffs.
+- **The flag.** `EXPO_PUBLIC_LUVANI_REDESIGN === '1'` turns it on. It is pinned
+  "0" in every non-development build and the hosted preview.
+- **The ready list.** A route or a named surface (`SURFACES` in
+  `nav/redesignReady.ts`) draws the new look only with the flag on and its name
+  in `REDESIGN_READY`. The list starts empty.
+
+| Token | Used for |
+|---|---|
+| `ground` | the page |
+| `surface` | cards, sheets, quiet buttons |
+| `quiet` | notes, the chosen option, skeleton blocks, the waiting button |
+| `ink` | text, the toast's pill |
+| `muted` | second lines, caps labels, placeholders |
+| `action` | the one filled button; Corail's lead card |
+| `onAction` | the filled button's label |
+| `sun` | the colour moment: sun cards, pills, the mic |
+| `second` | Citron's "today" dot; icon accents |
+| `error` | the error line and danger links |
+| `iconLine` | icon strokes |
+| `inkOnAccent` | text on sun and second |
+| `speakMark` | the mark inside the Speak icon |
+| `halo` | the sun disc behind Cloud (Citron only; transparent in Corail) |
+| `splash` | the splash's sky |
+| `onInk` | text on ink: white in light, the ground in dark |
+| `onInkOnAccent` | the room's sun-card button label: white in every set |
+
+Each theme has a light and a dark set with these 17 names. The room is dark in
+both themes, always, with the dark set.
+
+- **Dark errors** are a soft pink in each theme, so they never read as the
+  action or the second accent. They await the founder's look on the S1 specimen.
+- **`.tl.b` is dropped.** White on the second accent failed contrast in three sets.
+- **Corail's 4.55 is held exactly.** Its light label on the coral passes by a
+  hair. No lighter label and no deeper coral.
+- **Frozen shared set (R11).** Two fonts per theme: Citron is Bricolage
+  Grotesque ExtraBold and Figtree, Corail is Baloo 2 ExtraBold and Nunito. One
+  type scale, one set of radii (cards differ: 28 and 30), heights (every target
+  44 at least) and lines, all in `look/tokens.ts`. Every pair is pinned in
+  `look/tokens.test.ts`.
+
+## UX rules (the founder's standing checklist, 2026-12-01)
+
+Cite these by number in reviews and briefs.
+
+- **R1 Value before money.** The learner hears and says some French before any account, card or paywall.
+- **R2 Progressive disclosure.** Show the few controls most people use; the rest sits behind one "More" or a sheet.
+- **R3 Convenience.** Meet the learner in the moment: resume, ask for the mic when speaking starts, never a guilt nudge.
+- **R4 Don't make people think.** Every screen answers "what next?"; icons carry labels; results are shown, not implied.
+- **R5 One action per page.** One filled button per screen. Everything else is quiet.
+- **R6 Touch targets.** Primary actions in the lower third; every target 44 points at least; nothing essential in top corners.
+- **R7 White space.** Do not fill a gap because it is there, but uncluttered must not mean bare.
+- **R8 Chunk lists.** Groups of three to seven, with headings; long sets collapse.
+- **R9 People are emotional.** Design the tense moments; Cloud encourages, never a sad face.
+- **R10 Contrast over beauty.** Text 4.5 to 1, large text and controls 3 to 1, light and dark, every theme. Fix the colour.
+- **R11 Be consistent.** Each theme freezes two fonts, one type scale, one set of radii, one line weight.
+- **R12 Speed as a feature.** Skeletons where content loads; Cloud thinks only while real work runs. No faked waits.
+- **R13 Design the unhappy path.** No mic, connection lost, nothing saved, out of minutes, sign-in failed.
+- **R14 Clear, short labels.** Plain verbs: "Start", "Next", "Save".
+- **R15 Delight.** Small moments only where they matter, and all respect Reduce Motion.
+
 ## One system: Bright Luvani
 
 Luvani has one design system, direction B, "Bright Luvani" (DECISIONS.md,

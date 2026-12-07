@@ -33,7 +33,9 @@ import { HowItsGoingPreview, YourFrenchPreview } from './YourFrenchPreview.tsx';
 import { TodayPreview } from './TodayPreview.tsx';
 import { TODAY_PREVIEW_KEYS, TODAY_PREVIEW_LABELS, todayPreviewState } from './todayPreviewFixtures.ts';
 import { preferredMode, type MainMode } from '../main/appearanceModel.ts';
-import { ModeScope, useB } from '../main/bTheme.tsx';
+import { ModeScope, ThemeScope, useB, useLook } from '../main/bTheme.tsx';
+import { previewLook } from './previewLook.ts';
+import { LookSpecimen } from './LookSpecimen.tsx';
 import { YOUR_FRENCH_STATES, type YourFrenchState } from '../journey/yourFrenchFixtures.ts';
 import { PROGRESS_STATES, type ProgressState } from '../journey/progressFixtures.ts';
 import { DRILL_PREVIEWS, DrillPreview, type DrillPreviewKey } from './DrillPreview.tsx';
@@ -69,13 +71,13 @@ const previewFirstLive: FirstLiveRecord = {
 const QUIET_OUT_OF_TIME = { title: OUT_OF_TIME.title, body: `Your next free conversation is ready on Monday at 4:10 pm. ${OUT_OF_TIME.still}`, action: OUT_OF_TIME.action };
 /** The support details' line on the live error preview (F998): synthetic, no microphone was asked for. */
 const LIVE_ERROR_PREVIEW_MESSAGE = 'Screen preview. No microphone was asked for.';
-const PREVIEWS = ['orb', 'live-speaking', 'live-typing', 'live-tap-to-send', 'live-wrap-up', 'hear-it', 'reason', 'interests', 'start-level', 'confidence', 'focus', 'time', 'plan', 'tutor', 'signup', 'signin', 'auth-flow', 'streak', 'streak-long', 'streak-empty', 'saved', 'celebration', 'partial', 'account', 'journey', 'your-french-full', 'your-french-sounds', 'your-french-scenes', 'your-french-forward', 'your-french-free', 'how-its-going-both', 'how-its-going-better', 'how-its-going-again', 'how-its-going-free', 'quiet-toast', 'quiet-phrasebook', 'quiet-speak', 'live-error', 'talk-days', ...DRILL_PREVIEWS, ...RECAP_PREVIEW_KEYS, ...TODAY_PREVIEW_KEYS, 'select'] as const;
+const PREVIEWS = ['orb', 'live-speaking', 'live-typing', 'live-tap-to-send', 'live-wrap-up', 'hear-it', 'reason', 'interests', 'start-level', 'confidence', 'focus', 'time', 'plan', 'tutor', 'signup', 'signin', 'auth-flow', 'streak', 'streak-long', 'streak-empty', 'saved', 'celebration', 'partial', 'account', 'journey', 'your-french-full', 'your-french-sounds', 'your-french-scenes', 'your-french-forward', 'your-french-free', 'how-its-going-both', 'how-its-going-better', 'how-its-going-again', 'how-its-going-free', 'quiet-toast', 'quiet-phrasebook', 'quiet-speak', 'live-error', 'talk-days', 'look-specimen', ...DRILL_PREVIEWS, ...RECAP_PREVIEW_KEYS, ...TODAY_PREVIEW_KEYS, 'select'] as const;
 type Preview = typeof PREVIEWS[number];
 const LABELS: Record<Preview, string> = {
   'live-speaking': 'Live speaking layout', 'live-typing': 'Live typing layout',
   'live-tap-to-send': 'Live tap to send, a turn held', 'live-wrap-up': 'Live wrap-up note',
   orb: 'Fluid orb states', 'hear-it': 'Welcome', reason: 'Purpose', interests: 'Interests', 'start-level': 'French today', confidence: 'Confidence', focus: 'Practice style', time: 'Daily goal',
-  'auth-flow': 'Sign in and create account flow', journey: 'Complete onboarding flow', plan: 'Personal plan', tutor: 'Choose your tutor', signup: 'Create account', signin: 'Sign in', streak: 'Streak', 'streak-long': '7-day streak', 'streak-empty': 'Before first practice', saved: 'First session achievements', celebration: 'First session celebration', partial: 'Interrupted practice', account: 'Account ready', select: 'Screen preview',
+  'auth-flow': 'Sign in and create account flow', journey: 'Complete onboarding flow', plan: 'Personal plan', tutor: 'Choose your tutor', signup: 'Create account', signin: 'Sign in', streak: 'Streak', 'streak-long': '7-day streak', 'streak-empty': 'Before first practice', saved: 'First session achievements', celebration: 'First session celebration', partial: 'Interrupted practice', account: 'Account ready', 'look-specimen': 'Citron and Corail specimen', select: 'Screen preview',
   'your-french-full': 'Your French, full', 'your-french-sounds': 'Your French, sounds only', 'your-french-scenes': 'Your French, scenes only',
   'your-french-forward': 'Your French, nothing yet', 'your-french-free': 'Your French, free plan',
   'how-its-going-both': 'How it’s going, both rows', 'how-its-going-better': 'How it’s going, getting better only',
@@ -93,11 +95,13 @@ function previewOptions() {
   const wanted = query?.get('preview');
   // Begin streak review from the selector so the launch overlay cannot consume
   // its synthetic achievement; explicit setup/account/tutor links stay useful.
-  const theme = query?.get('theme');
+  // Stage 6 S1: &look= picks Citron or Corail and &mode= the mode (&theme= is its older name).
+  const asked = previewLook(query?.toString() ?? '');
   return {
     screen: PREVIEWS.includes(wanted as Preview) && !wanted?.startsWith('streak') ? wanted as Preview : 'select' as Preview,
     controls: query?.get('controls') !== '0',
-    theme: theme === 'dark' || theme === 'light' ? theme as MainMode : null,
+    theme: asked.mode,
+    look: asked.look,
   };
 }
 
@@ -160,6 +164,8 @@ export function OnboardingPreview() {
   const insets = useSafeAreaInsets();
   // The web query names the mode for screenshots; otherwise the device's appearance (the simulator's on native).
   const yourFrenchMode = options.theme ?? preferredMode('system', useColorScheme());
+  const outer = useLook();
+  const look = options.look ?? outer.theme;
   const yourFrench = yourFrenchState(screen);
   const going = progressState(screen);
   const today = todayPreviewState(screen);
@@ -176,7 +182,7 @@ export function OnboardingPreview() {
     'hear-it': 'Welcome to Luvani', reason: 'Make French yours', 'start-level': 'How’s your French?', confidence: 'How does speaking feel?',
     focus: 'What would help you most?', time: 'Your daily French moment', plan: 'Your personal plan',
   };
-  return <AuthProvider adapter={previewAdapter}>
+  return <ThemeScope theme={look} setTheme={() => {}}><AuthProvider adapter={previewAdapter}>
     <View style={st.root}>
       {screen === 'select' ? <ScrollScreen>
         <View style={[readingColumn, { gap: space(4) }]}>
@@ -188,6 +194,7 @@ export function OnboardingPreview() {
       </ScrollScreen> : yourFrench !== null ? <YourFrenchPreview state={yourFrench} mode={yourFrenchMode} onBack={controlsVisible ? () => go('select') : undefined} /> : going !== null ? <HowItsGoingPreview state={going} mode={yourFrenchMode} onBack={controlsVisible ? () => go('select') : undefined} /> : today !== null ? <TodayPreview state={today} mode={yourFrenchMode} onBack={controlsVisible ? () => go('select') : undefined} />
       : drill !== null ? <ModeScope mode={yourFrenchMode}><DrillPreview key={drill} preview={drill} /></ModeScope>
       : recap !== null ? <RecapPreview key={recap} preview={recap} mode={yourFrenchMode} />
+      : screen === 'look-specimen' ? <LookSpecimen theme={look} mode={yourFrenchMode} onBack={controlsVisible ? () => go('select') : undefined} />
       : screen === 'live-error' ? <ModeScope mode={yourFrenchMode}><LiveErrorView failure="mic-denied" message={LIVE_ERROR_PREVIEW_MESSAGE} onBack={() => go('select')} onType={() => go('select')} /></ModeScope>
       : <OnboardingFrame initialProgress={onboardingProgress({ page: screen === 'tutor' ? 'choose-tutor' : screen.startsWith('streak') ? 'remind' : screen })}>
         <Animated.View style={[st.root, transition.style]}>
@@ -233,7 +240,7 @@ export function OnboardingPreview() {
         </>}
       </View>}
     </View>
-  </AuthProvider>;
+  </AuthProvider></ThemeScope>;
 }
 
 /** The reminder ask's step 2 (T1.4) with Camille, which web never reaches because reminders are native only. Nothing is saved. */

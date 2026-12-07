@@ -7,7 +7,10 @@
  * server answers from a file ledger in the OS temp dir, so the mock learner reads as the
  * free plan, and the web build seeds the canvas learner after any test sign-up.
  *
- *   npm run dev:canvas-free [-- --port 8094]
+ *   npm run dev:canvas-free [-- --port 8094] [--redesign] [--look citron|corail]
+ *
+ * The redesign flag is pinned "0" unless --redesign (or --look, which implies it) is given:
+ * this script strips the shell's EXPO_PUBLIC_ values, so it sets the flag and the look itself.
  *
  * The helpers up top are pure and tested. The machinery below them only spawns and reaps.
  */
@@ -79,7 +82,7 @@ export function buildTokenEnv({ envText, port, agentSecret, storePath, base }) {
  * the local token server, and no other EXPO_PUBLIC_ value from the shell (a remote server URL or a
  * RevenueCat key would end up in the bundle).
  */
-export function buildWebEnv({ base }) {
+export function buildWebEnv({ base, redesign = false, look = null }) {
   return {
     ...pick(withoutUnset(base), (name) => !name.startsWith('EXPO_PUBLIC_')),
     EXPO_PUBLIC_TOKEN_SERVER_URL: `http://localhost:${TOKEN_PORT}`,
@@ -87,7 +90,19 @@ export function buildWebEnv({ base }) {
     EXPO_PUBLIC_SUPABASE_ANON_KEY: '',
     EXPO_PUBLIC_LUVANI_LOCAL_DEVELOPMENT: '1',
     EXPO_PUBLIC_LUVANI_CANVAS_LEARNER: '1',
+    // Stage 6 S1: Citron and Corail only when asked; the look seeds the device's theme in local development.
+    EXPO_PUBLIC_LUVANI_REDESIGN: redesign ? '1' : '0',
+    ...(look ? { EXPO_PUBLIC_LUVANI_LOOK: look } : {}),
   };
+}
+
+/** `--redesign` turns Citron and Corail on; `--look citron|corail` picks the theme and implies it. */
+export function parseLook(argv) {
+  const at = argv.indexOf('--look');
+  if (at === -1) return { redesign: argv.includes('--redesign'), look: null };
+  const look = argv[at + 1];
+  if (look !== 'citron' && look !== 'corail') throw new Error('--look needs citron or corail.');
+  return { redesign: true, look };
 }
 
 /** The one block this script prints about itself. Names and addresses only, never a value from the env. */
@@ -159,7 +174,7 @@ function main() {
   const tokenEnv = buildTokenEnv({ envText, port, agentSecret, storePath, base: process.env });
   const secrets = secretValues({ envText, agentSecret });
   process.on('exit', () => removeFile(storePath));
-  const webEnv = buildWebEnv({ base: process.env });
+  const webEnv = buildWebEnv({ base: process.env, ...parseLook(process.argv.slice(2)) });
 
   const children = [];
   let stopping = false;

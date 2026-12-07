@@ -78,9 +78,10 @@ import { GOAL_CHOICES, goalChoiceOf } from '../game/profileStatsView.ts';
 import { dailyGoalOf } from '../profile/dailyGoal.ts';
 import { useMainAppearance } from '../main/MainAppearance.tsx';
 import { SettingsAppearance, SettingsCard as Card, SettingsField as Field } from './SettingsAppearance.tsx';
-import { DisplayPreferences } from './DisplayPreferences.tsx';
+import { DisplayPreferences, ThemePreferences } from './DisplayPreferences.tsx';
 import { DARK_MODE_ENABLED } from '../main/appearanceModel.ts';
-import { displayPreferenceLabel } from './displayModel.ts';
+import { displayPreferenceLabel, lookThemeLabel, themeRowShown } from './displayModel.ts';
+import { REDESIGN_ON } from '../nav/redesignReady.ts';
 import { useHardwareBack } from '../nav/useHardwareBack.ts';
 import { SettingsRow } from './SettingsRow.tsx';
 import { loadHapticPreference, setHapticPreference } from '../motion/hapticPreference.ts';
@@ -98,7 +99,7 @@ import { TrialReminderRow } from './TrialReminderRow.tsx';
 import { usePlanStatus } from './usePlanStatus.ts';
 import { HELP_FEEDBACK_ROW, freeTimeLine, planRow, showTrialReminder } from './profileView.ts';
 import { TutorIntro } from '../tutor/TutorIntro.tsx';
-import { DISPLAY_ROW, DISPLAY_SUB, DATA_USE_ROW, DATA_USE_SUB, CONNECTION_HELP_ROW, LOCAL_PRACTICE_ROW, LOCAL_PRACTICE_SUB, FREE_TIME_ROW, PHONE_FOOTER, PRACTICE_GROUP, PREFER_TYPING_SETTINGS_SUB, SPEAKING_TARGET_ROW, correctsRow, simplerRow, tutorMemorySettingsSub } from './sections.ts';
+import { DISPLAY_ROW, DISPLAY_SUB, THEME_ROW, THEME_SUB, DATA_USE_ROW, DATA_USE_SUB, CONNECTION_HELP_ROW, LOCAL_PRACTICE_ROW, LOCAL_PRACTICE_SUB, FREE_TIME_ROW, PHONE_FOOTER, PRACTICE_GROUP, PREFER_TYPING_SETTINGS_SUB, SPEAKING_TARGET_ROW, correctsRow, simplerRow, tutorMemorySettingsSub } from './sections.ts';
 import { Acknowledgements } from '../legal/Acknowledgements.tsx';
 import { PolicyScreen } from '../legal/PolicyScreen.tsx';
 import { TermsScreen } from '../legal/TermsScreen.tsx';
@@ -190,7 +191,7 @@ import type { AuthResult } from '../auth/types.ts';
  * closing a card nobody had seen. A refusal is not a sheet: it is a line in the
  * group whose control caused it, which is what every other one here already is.
  */
-type Sheet = 'none' | 'acknowledgements' | 'policy' | 'terms' | 'intro' | 'reminderTime' | 'talkDays' | 'delete' | 'export' | 'display' | 'name' | 'help';
+type Sheet = 'none' | 'acknowledgements' | 'policy' | 'terms' | 'intro' | 'reminderTime' | 'talkDays' | 'delete' | 'export' | 'display' | 'theme' | 'name' | 'help';
 
 /**
  * Said when the disk refuses the reminder's two-field write, and only then.
@@ -241,7 +242,7 @@ export function SettingsScreen({
 
   const t = useB();
   const st = useThemedStyles(makeStyles);
-  const { preference } = useMainAppearance();
+  const { preference, theme } = useMainAppearance();
   const [hapticFeedback, setHapticFeedback] = useState(true);
   const [hapticSaving, setHapticSaving] = useState(false);
   const [hapticTrouble, setHapticTrouble] = useState('');
@@ -1048,6 +1049,7 @@ export function SettingsScreen({
         {/* The Appearance row (Figma M3 display row): Follow device, Light or
             Dark, opening the Display sheet. Dark is on (UI-008). */}
         {DARK_MODE_ENABLED && <SettingsRow first label={DISPLAY_ROW} value={displayPreferenceLabel(preference)} onPress={() => setSheet('display')} />}
+        {themeRowShown(REDESIGN_ON) && <SettingsRow label={THEME_ROW} value={lookThemeLabel(theme)} onPress={() => setSheet('theme')} />}
         <SwitchRow first={!DARK_MODE_ENABLED} title="Haptic feedback" sub="A gentle tap when an action lands. Motion follows your phone’s accessibility setting." accessibilityLabel="Haptic feedback" value={hapticFeedback} disabled={hapticSaving} onChange={value => {
           if (hapticSaving) return;
           setHapticSaving(true);
@@ -1197,6 +1199,10 @@ export function SettingsScreen({
     {DARK_MODE_ENABLED && <BottomSheet visible={sheet === 'display'} title="Display" onClose={() => setSheet('none')} surface={t.card} ink={t.text} footer={<PillButton label="Done" tone="brand" onPress={() => setSheet('none')} />}>
       <Text style={[type.body, { color: t.muted }]}>{DISPLAY_SUB}</Text>
       <DisplayPreferences />
+    </BottomSheet>}
+    {themeRowShown(REDESIGN_ON) && <BottomSheet visible={sheet === 'theme'} title={THEME_ROW} onClose={() => setSheet('none')} surface={t.card} ink={t.text} footer={<PillButton label="Done" tone="brand" onPress={() => setSheet('none')} />}>
+      <Text style={[type.body, { color: t.muted }]}>{THEME_SUB}</Text>
+      <ThemePreferences />
     </BottomSheet>}
     </SettingsAppearance>
   );

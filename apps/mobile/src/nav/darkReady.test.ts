@@ -68,7 +68,8 @@ describe('the wiring holds every screen to its route mode — UI-008', () => {
     assert.match(source, /sceneStyle: \{ backgroundColor: groundFor\(route\.name\) \}/, 'the tab scene ground does not follow its route');
     assert.match(source, /contentStyle: \{ backgroundColor: groundFor\(route\.name\) \}/, 'the stack ground does not follow its route');
     const theme = strip(read('./RouteTheme.tsx'));
-    assert.match(theme, /pinnedLight\(route\) \? <PinLight>\{children\}<\/PinLight> : <>\{children\}<\/>/, 'a pinned route is not drawn under PinLight');
+    // Stage 6 S1: the light pin now sits inside the route's look scope (nav/redesignReady.ts).
+    assert.match(theme, /<LookScope look=\{lookFor\(route\)\}>\{pinnedLight\(route\) \? <PinLight>\{children\}<\/PinLight> : <>\{children\}<\/>\}<\/LookScope>/, 'a pinned route is not drawn under PinLight');
   });
 
   test('onboarding, sign up and the launch are pinned light by rule, whatever DARK_READY says', () => {
@@ -87,7 +88,8 @@ describe('the wiring holds every screen to its route mode — UI-008', () => {
     const wrapper = strip(read('../main/MainNavigationTheme.tsx'));
     assert.match(wrapper, /const drawn = routeMode\(route, mode\);/);
     assert.match(wrapper, /<StatusBar style=\{b\[drawn\]\.statusBar\} \/>/);
-    assert.match(wrapper, /children\(navThemes\[drawn\]\)/);
+    // Stage 6 S1: a route on the redesign ready list takes its Citron or Corail container theme.
+    assert.match(wrapper, /children\(lookFor\(route\) === 'new' \? lookNavThemes\[theme\]\[drawn\] : navThemes\[drawn\]\)/);
     assert.match(strip(read('../../App.tsx')), /<MainNavigationTheme navigationRef=\{navigationRef\}>/);
     assert.equal(b.light.statusBar, 'dark', 'a light screen gets a light clock');
     assert.equal(b.dark.statusBar, 'light', 'a dark screen gets a dark clock');

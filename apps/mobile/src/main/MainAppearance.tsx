@@ -38,7 +38,9 @@ export function MainAppearanceProvider({ children }: { children: ReactNode }) {
   const preference = owned ? state.preference : 'system';
   const mode = mainMode(preference, system);
   const error = owned ? state.error : null;
-  const value = useMemo(() => appearanceFor(mode, { preference, setPreference, error }), [mode, preference, setPreference, error]);
+  // The theme and look are the device's and the route's, provided above (stage 6 S1): kept, not replaced.
+  const outer = useContext(Appearance);
+  const value = useMemo(() => appearanceFor(mode, { preference, setPreference, error, theme: outer.theme, setTheme: outer.setTheme, look: outer.look }), [mode, preference, setPreference, error, outer.theme, outer.setTheme, outer.look]);
   return <Appearance.Provider value={value}>{children}</Appearance.Provider>;
 }
 export function useMainAppearance() { return useContext(Appearance); }
