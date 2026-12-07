@@ -14803,3 +14803,34 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - where: services/tutor-agent/src/convo.ts:3292
 - note: Found by fix-verifier on F1357 (2026-11-30). Behind `LUVANI_CORRECTION_GATE`. F1357 empties `profileSignals.errorPatterns` only when the turn blocked or every finding was withheld. When R1 withholds one finding and keeps another, the model's error patterns are all written, including any that came from the withheld finding. Patterns carry no link to a coach item, so a narrow fix needs a way to tie them, which is a schema question for the founder (quote regeneration).
 - verified-by: `an error pattern from a withheld finding is not written when another finding is kept`
+
+### F1370 — No test runs the allow-list on the worker's service-role route
+- severity: P2
+- status: [x]
+- where: services/token-server/src/paidService.ts:31
+- note: Found by the review of main against the coding rules (2026-12-06, H1). `/agent/paid` lets the DB-key-free tutor worker call two Supabase RPCs with the service role, and `validatePaidTutorCall` is its whole allow-list. No test loaded `paidService.ts`, so removing any clause left the gate green. The tests now run the validator and pin the route's order; removing any one clause fails a test, except two that the key check already covers: a JSON body cannot build an array, string or number that carries the named keys, so `typeof value.args!=='object'` and `Array.isArray(value.args)` never decide a refusal on their own.
+- verified-by: `the agent paid call refuses any RPC name but resume and claim`
+- verified-by: `the agent paid call refuses args that are missing, extra or not an object`
+- verified-by: `the agent paid call refuses a user id that is not a UUID`
+- verified-by: `the agent paid claim refuses a context that is not a tutor session`
+- verified-by: `the agent paid route checks the agent secret before it validates, and calls only the validated RPC`
+
+### F1371 — No test runs the one paid call that skips reservation
+- severity: P2
+- status: [x]
+- where: services/token-server/src/paidService.ts:23
+- note: Found by the same review (H2). In `apiTransport`, phrase audio read from this project's database skips reservation, and every other call reserves first. Widening the host or path check would have passed the gate and left paid calls unmetered.
+- verified-by: `phrase audio from the project database skips reservation and refuses redirects`
+- verified-by: `phrase audio to any other host or database path is reserved first`
+- verified-by: `a database call for any activity but phrase audio is reserved first`
+- verified-by: `one api transport reserves once however many calls it makes`
+
+### F1372 — The worker's paid-runtime guards were only matched as source text
+- severity: P2
+- status: [x]
+- where: services/tutor-agent/src/paidRuntime.ts:8
+- note: Found by the same review (H3). `resumePaidRuntime` decides where the agent secret may be sent, and no test called it. The tests now call it with a fake fetch. Its own RPC-name allow-list (line 10) cannot be reached through the module's surface, since it only ever asks for resume; the server's allow-list (F1370) enforces the same two names.
+- verified-by: `the paid runtime refuses a token server that is not plain https`
+- verified-by: `the paid runtime refuses an agent secret shorter than 32 characters`
+- verified-by: `the paid runtime asks only the token server agent paid route, with the agent secret`
+- verified-by: `the paid runtime treats any answer but 200 as unavailable`
