@@ -173,6 +173,11 @@ const ENGINE_FILES = [
   'nav/TabGlyph.tsx',
   // The selected tab's sliding pill (item 7, UI-018): transform only, jumps under Reduce Motion.
   'nav/TabPill.tsx',
+  // Stage 6 S2: Citron and Corail's moving parts, transform and opacity only, through motion.ts and motion/drive.ts; still under Reduce Motion (partModel.ts).
+  'look/parts/TabBar.tsx',
+  'look/parts/Toast.tsx',
+  'look/parts/Sheet.tsx',
+  'look/parts/Tap.tsx',
   'drill/AnswerSheet.tsx',
   'speech/useRecorderLevel.ts',
   // The password meter animates a stable fill transform and its strength colour.

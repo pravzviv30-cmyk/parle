@@ -14916,3 +14916,62 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - where: apps/mobile/App.tsx, apps/mobile/src/main/useLookThemeChoice.ts
 - verified-by: `the launch holds its first frame until the stored theme is read`
 - note: Stage 6 S1 push review. The app root starts on the default theme (Citron) and applies the stored one when the device read lands; the launch waits for the fonts but not for that read. Nothing draws Citron or Corail before S8, so nothing shows yet. When the launch, welcome or a takeover joins the ready list (S8), hold the first frame on the read too, or a Corail phone can flash Citron.
+
+### F1382 — A rebuilt view could draw a second filled button or a control of its own
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/Page.tsx, apps/mobile/src/look/parts/Card.tsx, apps/mobile/src/look/parts/Buttons.tsx
+- note: Stage 6 S2 (P4, P1, R5; audit M3). Per-file greps cannot count buttons, so the rule lives in the parts: `Page` and `Sheet` take one `primary`, `LeadCard` places the page's, and a view under look/ may not name the filled button, a raw Pressable or an old part.
+- verified-by: `only the page frame, the sheet, ConfirmSheet and the lead card draw the filled button`
+- verified-by: `the page and the sheet take one primary; the lead card places the page's, never its own`
+- verified-by: `a view draws no raw Pressable, Touchable or Press`
+
+### F1383 — A rebuilt view could shrink a target or show a spinner
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/
+- note: Stage 6 S2 (R6, P5, R12). Every control takes its height from look/tokens.ts and no part takes a style from outside; loading is quiet blocks and nothing under look/ imports a spinner or a Bright Luvani part.
+- verified-by: `each control takes its height from the shared tokens`
+- verified-by: `no part takes a style from outside, so a view cannot shrink a target`
+- verified-by: `no file under look/ imports a spinner or an old Bright Luvani part (P5, R12)`
+
+### F1384 — Cloud could sit on Corail's coral
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/cloud/cloudModel.ts, apps/mobile/src/look/cloud/CloudSlot.tsx
+- note: Stage 6 S2 (P7). Corail's coral hides Cloud's coral limbs. A host declares its ground, and the slot draws nothing on Corail's action ground.
+- verified-by: `Corail refuses the action ground; every other ground is allowed`
+- verified-by: `the still for a refused ground is nothing, so a host on coral draws no Cloud`
+- verified-by: `CloudSlot takes its ground as a required prop and asks the model before drawing`
+
+### F1385 — A moving part could ignore Reduce Motion
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/partModel.ts, apps/mobile/src/look/parts/Toast.tsx, apps/mobile/src/look/parts/Sheet.tsx, apps/mobile/src/look/parts/TabBar.tsx
+- note: Stage 6 S2 (R15, audit L4). The toast, the sheet and the tab press take their motion from partMotion; with Reduce Motion nothing travels, fades over time or springs, and the toast still leaves after its hold.
+- verified-by: `with Reduce Motion nothing travels, springs or takes time`
+- verified-by: `the toast, the sheet and the tab bar read Reduce Motion and take their motion from the model`
+- verified-by: `the toast still leaves by itself, above a pinned footer`
+
+### F1386 — An icon-only control could go unnamed, and a back could name the wrong parent
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/Buttons.tsx, apps/mobile/src/look/parts/Header.tsx
+- note: Stage 6 S2 (R4, P6; nav finding N3 for rebuilt screens). IconButton needs a label; the header's back is a plain chevron called "Back" with no parent's name.
+- verified-by: `IconButton requires a label and gives it to the screen reader`
+- verified-by: `the header's back is a plain chevron named "Back", with no parent's name (P6)`
+
+### F1387 — The lead card's filled button vanished in Citron dark
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/Card.tsx, apps/mobile/src/look/parts/partModel.ts
+- note: Stage 6 S2 design review. The page's one filled button in the lead was the action colour on the sun, #FFD12E on #FFD12E in Citron dark (1 to 1), and Corail dark's light pill on coral was about 2.5 to 1. leadButton follows the board: inkOnAccent with a white label everywhere but Citron light (R10).
+- verified-by: `the lead card's button stands off the lead (3 to 1) and its words off the button (4.5 to 1) in all four sets (R10)`
+
+### F1388 — A sheet could trap a screen-reader user, and a replaced toast dismissed the next one
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/Sheet.tsx, apps/mobile/src/look/parts/Toast.tsx
+- note: Stage 6 S2 reviews. The sheet's modal hid the scrim's Close with no escape, no title focus, no drag, no exit and no scroll, where the old Sheet had all five; the toast's leave called onDone when a new message cancelled it, so the new toast vanished. Both now run on the engine, whose callback says whether the animation finished.
+- verified-by: `the sheet can be left without sight and scrolls a long body (audit.native, DESIGN.md Layout)`
+- verified-by: `a toast replaced or cut short is not reported done; a sheet leaves the way it came`

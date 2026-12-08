@@ -51,6 +51,9 @@ export const lookRadii = {
   note: 18,
   tile: 14,
   skeleton: 12,
+  /** A sheet's top corners and its grabber (theme.css .sheet). */
+  sheet: 32,
+  grabber: 3,
 } as const;
 
 /** Heights. Every target is 44 at least (R6). */

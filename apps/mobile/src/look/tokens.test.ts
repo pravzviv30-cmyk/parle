@@ -127,7 +127,7 @@ describe('the shared set is one set for both themes (R11)', () => {
     assert.deepEqual(lookType.display, { wordmark: 68, title1: 44, title2: 34, title3: 24, lineHeight: 1.12 });
     assert.deepEqual(lookType.text, { large: 18, body: 16, small: 14, bodyLineHeight: 1.4, caps: 13, capsTracking: 0.08, tab: 11 });
     assert.deepEqual(lookType.lineHeights, { tile: 1.35, row: 1.4, french: 1.18 });
-    assert.deepEqual(lookRadii, { card: { citron: 28, corail: 30 }, lead: { citron: 40, corail: 30 }, pill: 999, field: 18, option: 20, note: 18, tile: 14, skeleton: 12 });
+    assert.deepEqual(lookRadii, { card: { citron: 28, corail: 30 }, lead: { citron: 40, corail: 30 }, pill: 999, field: 18, option: 20, note: 18, tile: 14, skeleton: 12, sheet: 32, grabber: 3 });
     assert.deepEqual(lookHeights, { filled: 58, quiet: 52, target: 44, field: 56, option: 60, row: 60, mic: 84, tab: 52 });
     assert.deepEqual(lookLines, { icon: 4, tabIcon: 30, frame: 7, field: 2, error: 2 });
   });

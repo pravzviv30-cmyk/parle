@@ -1144,6 +1144,11 @@ const SAFE_AREA_ALLOW = [
   'onboarding/OnboardingLayout.tsx', // The shared onboarding frame owns the inset and scrolling once for all routes.
   'dev/OnboardingPreview.tsx', // Developer-only overlay controls sit outside the shared frame and clear the notch themselves.
   'dev/LookSpecimen.tsx', // Stage 6 S1: the developer-only Citron and Corail specimen draws on its own ground, outside the Bright frame, and clears the notch itself.
+  'dev/LookCloud.tsx', // Stage 6 S2: the developer-only Cloud stills specimen, the same way.
+  'look/parts/Page.tsx', // Stage 6 S2: Citron and Corail's one page frame owns the insets and the scrolling for every rebuilt screen.
+  'look/parts/Sheet.tsx', // Stage 6 S2: Citron and Corail's sheet is a native Modal outside its caller's frame and owns its inset.
+  'look/parts/Toast.tsx', // Stage 6 S2: Citron and Corail's toast floats over the frame and clears the bottom inset itself.
+  'look/parts/TabBar.tsx', // Stage 6 S2: Citron and Corail's tab bar pays the bottom inset as the navigator's bar does.
   'live/C2LiveRoom.tsx', // The shared C2 live frame owns keyboard and safe-area insets for every live session.
   'ConvoScreen.tsx',
   'RecapScreen.tsx',
