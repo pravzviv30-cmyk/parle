@@ -14983,4 +14983,4 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: Stage 6 S5a (audit C1). The drill's state, effects and every write (grades, the practice save and completion, XP, the activity day, the settle, a kept phrase, the scorer, the judge, the quiet-mic window) sat inside DrillScreen, so a new view could only copy them. They moved, unchanged and in order, into `useDrillController`; DrillScreen draws what it returns. The pins on the moved logic read the controller (`drillSource()` reads screen, controller and kinds), and the display, reminder and recording scans now include it.
 - verified-by: `every write the sitting makes lives in the controller, none in the screen`
 - verified-by: `the screen renders the controller and holds no state, ref or effect of its own`
-- verified-by: `the controller draws nothing: no JSX, no react-native, no theme, no component`
+- verified-by: `the controller draws nothing: no react-native, no theme, no component (a .ts file holds no JSX)`
