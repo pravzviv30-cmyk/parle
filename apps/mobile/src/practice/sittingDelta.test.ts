@@ -173,7 +173,7 @@ describe('an end card is the settle pipeline\'s read-back — F760', () => {
 
     // The five pages draw only that delta. Each page waits for exactly the
     // sitting it settles, and hands the end card the delta and nothing priced.
-    const drill = flat('../DrillScreen.tsx');
+    const drill = flat('../DrillScreen.tsx') + ' ' + flat('../useDrillController.ts');
     assert.match(drill, /if \(state\.finished\) expect\(\{ source: 'drill', at: endedAt \}\); if \(state\.finished\) void settleSitting\(\{ source: 'drill', at: endedAt,/, 'the drill set waits for a sitting other than the one it settles');
     assert.match(drill, /if \(done\.settlesAt !== null\) expect\(\{ source: 'drill', at: done\.settlesAt \}\);/, 'the practice set waits for a sitting other than the one its plan settled');
     const review = flat('../ReviewScreen.tsx');

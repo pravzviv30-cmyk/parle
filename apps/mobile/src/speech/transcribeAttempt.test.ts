@@ -110,7 +110,7 @@ test('a spoken attempt is transcribed once, judged, and never stored', async () 
   const verdict = await judge('learner', exercise, transcript);
   assert.equal(decideOwnWords(verdict as Parameters<typeof decideOwnWords>[0], 0), 'good');
   assert.equal(judgments, 1);
-  const screen = read('../DrillScreen.tsx');
+  const screen = read('../useDrillController.ts');
   const recording = screen.slice(screen.indexOf('const recordOwnWords = useCallback('), screen.indexOf('const keepPhrase = useCallback('));
   assert.match(recording, /setTyped\(transcript\)/);
   assert.ok(!/judgeOwnWords\(|answerCurrent\(|savePractice\(|persistGrades\(/.test(recording), 'transcription cannot store an attempt or grade');

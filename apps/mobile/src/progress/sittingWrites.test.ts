@@ -36,7 +36,7 @@ const flat = (relative: string): string => stripComments(read(relative)).replace
 const WRITERS: readonly { readonly file: string; readonly kind: string }[] = [
   { file: '../ConvoScreen.tsx', kind: 'convo' },
   { file: '../ReviewScreen.tsx', kind: 'review' },
-  { file: '../DrillScreen.tsx', kind: 'drill' },
+  { file: '../useDrillController.ts', kind: 'drill' },
   { file: '../nav/RootNavigator.tsx', kind: 'lesson' },
 ];
 
@@ -123,7 +123,7 @@ describe('a sitting says how much of it was active learning — Phase 1B', () =>
   const CLOCKED: readonly { readonly file: string; readonly kind: string }[] = [
     { file: '../ConvoScreen.tsx', kind: 'convo' },
     { file: '../ReviewScreen.tsx', kind: 'review' },
-    { file: '../DrillScreen.tsx', kind: 'drill' },
+    { file: '../useDrillController.ts', kind: 'drill' },
   ];
 
   test('every screen that records a sitting holds an active clock and writes its total', () => {

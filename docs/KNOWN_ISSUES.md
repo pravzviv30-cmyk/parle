@@ -14975,3 +14975,12 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: Stage 6 S2 reviews. The sheet's modal hid the scrim's Close with no escape, no title focus, no drag, no exit and no scroll, where the old Sheet had all five; the toast's leave called onDone when a new message cancelled it, so the new toast vanished. Both now run on the engine, whose callback says whether the animation finished.
 - verified-by: `the sheet can be left without sight and scrolls a long body (audit.native, DESIGN.md Layout)`
 - verified-by: `a toast replaced or cut short is not reported done; a sheet leaves the way it came`
+
+### F1400 — A rebuilt Drill would have to re-implement the sitting's writes
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/useDrillController.ts, apps/mobile/src/DrillScreen.tsx
+- note: Stage 6 S5a (audit C1). The drill's state, effects and every write (grades, the practice save and completion, XP, the activity day, the settle, a kept phrase, the scorer, the judge, the quiet-mic window) sat inside DrillScreen, so a new view could only copy them. They moved, unchanged and in order, into `useDrillController`; DrillScreen draws what it returns. The pins on the moved logic read the controller (`drillSource()` reads screen, controller and kinds), and the display, reminder and recording scans now include it.
+- verified-by: `every write the sitting makes lives in the controller, none in the screen`
+- verified-by: `the screen renders the controller and holds no state, ref or effect of its own`
+- verified-by: `the controller draws nothing: no JSX, no react-native, no theme, no component`

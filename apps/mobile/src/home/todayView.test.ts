@@ -221,7 +221,7 @@ describe('Today, B-Today (2026-10-20, B5)', () => {
 
     // DrillScreen's own steps, read from its source, so an edit there fails here:
     // the sitting is built from the node's keys, then only `mix` reorders it.
-    const screen = readFileSync(new URL('../DrillScreen.tsx', import.meta.url), 'utf8');
+    const screen = readFileSync(new URL('../useDrillController.ts', import.meta.url), 'utf8');
     const from = screen.indexOf('let built = buildDrillSession(');
     assert.notEqual(from, -1, 'DrillScreen no longer builds its sitting where this test reads it');
     const steps = screen.slice(from, screen.indexOf('setSession(built);', from));

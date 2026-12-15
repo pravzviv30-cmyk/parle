@@ -20,7 +20,7 @@ import { retryEnd, retrySitting } from '../practice/stillSettling.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 const strip = (source: string): string => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-const SCREEN = strip(read('../DrillScreen.tsx'));
+const SCREEN = strip(read('../DrillScreen.tsx') + '\n' + read('../useDrillController.ts'));
 const FLAT = SCREEN.replace(/\s+/g, ' ');
 
 function region(from: string, to: string): string {

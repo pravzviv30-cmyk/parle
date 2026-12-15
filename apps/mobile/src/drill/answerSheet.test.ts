@@ -352,7 +352,7 @@ describe('a waiting answer sheet takes the screen reader with it — F775', () =
 
 describe('the lit letters reach the field only on a nearly sheet', () => {
   test('the screen lights letters only while a nearly sheet is up', () => {
-    const screen = stripComments(readSrc('DrillScreen.tsx')).replace(/\s+/g, ' ');
+    const screen = stripComments(readSrc('DrillScreen.tsx') + '\n' + readSrc('useDrillController.ts')).replace(/\s+/g, ' ');
     assert.match(
       screen,
       /const lit = sheet !== null && sheet\.tone === 'nearly' && feedback\?\.closest != null && sheetFacts !== null \? litLetters\(sheetFacts\.attempt, feedback\.closest\) : null;/,

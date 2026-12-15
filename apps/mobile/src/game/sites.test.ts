@@ -76,7 +76,7 @@ describe('a sitting settles where it finished, and nowhere else — F744', () =>
     const sites: readonly { file: string; source: string; via: RegExp }[] = [
       { file: 'ConvoScreen.tsx', source: 'convo', via: /settleSitting\(\{ source: 'convo'/ },
       { file: 'nav/RootNavigator.tsx', source: 'lesson', via: /settleSitting\(\{ source: 'lesson'/ },
-      { file: 'DrillScreen.tsx', source: 'drill', via: /settleSitting\(\{ source: 'drill'/ },
+      { file: 'useDrillController.ts', source: 'drill', via: /settleSitting\(\{ source: 'drill'/ },
       { file: 'practice/completion.ts', source: 'drill', via: /finishSettle\(token, \{ source: 'drill'/ },
       { file: 'ReviewScreen.tsx', source: 'review', via: /settleSitting\(\{ source: 'review'/ },
       { file: 'daily/DailyPracticeScreen.tsx', source: 'phrase', via: /finishSettle\(settling, \{ source: 'phrase', at, xpEarned: 0/ },
@@ -90,7 +90,7 @@ describe('a sitting settles where it finished, and nowhere else — F744', () =>
 
     // Each activity write a settle makes says the sitting finished, so a
     // zero-XP finished sitting is still a day (F731).
-    for (const file of ['ConvoScreen.tsx', 'nav/RootNavigator.tsx', 'DrillScreen.tsx', 'ReviewScreen.tsx']) {
+    for (const file of ['ConvoScreen.tsx', 'nav/RootNavigator.tsx', 'useDrillController.ts', 'ReviewScreen.tsx']) {
       const body = flat(file);
       const write = body.indexOf('recordActivity(');
       assert.ok(write >= 0, `${file} no longer writes its sitting, so this test is stale`);
@@ -135,7 +135,7 @@ describe('a sitting settles where it finished, and nowhere else — F744', () =>
     assert.match(recover, /return runAndSettle\(bound, slot\.plan\);/, 'a plan finished on recovery is never settled');
 
     // The screen hands the plan over and settles nothing of its own for it.
-    const screen = stripComments(read('DrillScreen.tsx'));
+    const screen = stripComments(read('useDrillController.ts'));
     const block = screen.slice(at(screen, 'const finishPractice = useCallback('), at(screen, 'const persistGrades = useCallback(')).replace(/\s+/g, ' ');
     assert.deepEqual(settleCalls(block), [], 'the drill screen settles a practice sitting beside the plan, so it could settle twice');
 

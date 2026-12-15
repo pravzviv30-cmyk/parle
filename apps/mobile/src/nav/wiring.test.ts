@@ -474,7 +474,7 @@ describe('a drill opened cold still has a way out', () => {
     );
     assert.doesNotMatch(route, /onDone=\{\(\) => nav\.goBack\(\)\}/, 'the drill goes back unconditionally again');
     // One exit on the screen, so no branch can skip the fallback.
-    const screen = strip(read('../DrillScreen.tsx'));
+    const screen = strip(read('../DrillScreen.tsx') + '\n' + read('../useDrillController.ts'));
     assert.match(screen, /const leave = finishAndLeave;/);
     assert.match(screen, /const doneFooter = <PillButton label="Done" onPress=\{finishAndLeave\} \/>;/);
     assert.match(screen, /void gradeWritesRef\.current\.finally\(onDone\);/, 'the drill leaves before its writes come back, or by some other door');

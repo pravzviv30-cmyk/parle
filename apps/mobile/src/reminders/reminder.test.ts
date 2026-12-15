@@ -399,7 +399,7 @@ describe('what a reminder is not allowed to know', () => {
       const reaching = imports.filter((spec) => /reminders\/(schedule|store|ReminderPlanner)/.test(spec));
       assert.deepEqual(reaching, [], `${relative} reaches the reminder from a practice surface`);
     }
-    for (const name of ['DrillScreen.tsx', 'ReviewScreen.tsx', 'ConvoScreen.tsx', 'LessonScreen.tsx']) {
+    for (const name of ['DrillScreen.tsx', 'useDrillController.ts', 'ReviewScreen.tsx', 'ConvoScreen.tsx', 'LessonScreen.tsx']) {
       const path = join(APP_SRC, name);
       let source = '';
       try {

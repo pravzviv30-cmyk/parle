@@ -75,7 +75,7 @@ const STANDING: Readonly<Record<string, RegExp>> = {
 const PRICED: Readonly<Record<string, string>> = {
   'ConvoScreen.tsx': 'conversationXp(',
   'nav/RootNavigator.tsx': 'lessonXp(',
-  'DrillScreen.tsx': 'drillXp(',
+  'useDrillController.ts': 'drillXp(',
   'ReviewScreen.tsx': 'reviewXp(',
 };
 
@@ -104,7 +104,8 @@ describe('one way to a level or an XP total on screen — README Part 6, F744', 
     assert.deepEqual(calls('const xp = useXp(); const level = useLevel();'), [], 'the hooks are the sanctioned way in');
     assert.deepEqual(calls('// levelFor(xp) in a comment is not a call'), []);
 
-    const files = [...screens(SRC), APP];
+    // The drill's controller (stage 6 S5a) is a .ts file that prices the drill's sitting.
+    const files = [...screens(SRC), APP, join(SRC, 'useDrillController.ts')];
     assert.ok(files.length > 50, 'the scan found almost no screens, so it is reading the wrong place');
     // The game layer's own screens are read too, and the two modules where the numbers are made never are.
     const short = files.map((file) => (file === APP ? 'App.tsx' : file.slice(SRC.length)));
