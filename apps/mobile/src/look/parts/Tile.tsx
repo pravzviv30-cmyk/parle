@@ -10,9 +10,9 @@ import { lookHeights, lookRadii } from '../tokens.ts';
 import { Tap } from './Tap.tsx';
 import { lookText } from './text.ts';
 
-export function Tile({ title, detail, icon, tone = 'surface', column, onPress }: {
+export function Tile({ title, detail, icon, tone = 'surface', column, lang, onPress }: {
   title: string; detail?: string; /** A mark, drawn aria-hidden by the view. */ icon?: ReactNode;
-  tone?: 'surface' | 'sun' | 'quiet'; column?: boolean; onPress: () => void;
+  tone?: 'surface' | 'sun' | 'quiet'; column?: boolean; /** "fr" when the title is French. */ lang?: 'fr'; onPress: () => void;
 }) {
   const { theme, colours: c } = useLook();
   const t = lookText(theme);
@@ -25,7 +25,7 @@ export function Tile({ title, detail, icon, tone = 'surface', column, onPress }:
     paddingVertical: column ? 12 : 10, paddingHorizontal: 12 }}>
     {icon}
     <View style={column ? undefined : { flex: 1 }}>
-      <Text style={[t.bold(14), { color: ink }]}>{title}</Text>
+      <Text accessibilityLanguage={lang === 'fr' ? 'fr-FR' : undefined} style={[t.bold(14), { color: ink }]}>{title}</Text>
       {detail ? <Text style={[t.body(13), { color: sub }]}>{detail}</Text> : null}
     </View>
   </Tap>;

@@ -14975,3 +14975,19 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: Stage 6 S2 reviews. The sheet's modal hid the scrim's Close with no escape, no title focus, no drag, no exit and no scroll, where the old Sheet had all five; the toast's leave called onDone when a new message cancelled it, so the new toast vanished. Both now run on the engine, whose callback says whether the animation finished.
 - verified-by: `the sheet can be left without sight and scrolls a long body (audit.native, DESIGN.md Layout)`
 - verified-by: `a toast replaced or cut short is not reported done; a sheet leaves the way it came`
+
+### F1389 — A tab opened from Profile, Settings or a missing scene pushed a second Tabs
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/nav/leave.ts, apps/mobile/src/tabs/ProfileTab.tsx, apps/mobile/src/settings/SettingsScreen.tsx, apps/mobile/src/scenes/ScenePreviewScreen.tsx
+- note: Stage 6 S3, nav finding N2. React Navigation 7's `navigate` no longer goes back to a route lower on the stack, so `navigate('Tabs', { screen })` from a pushed page pushed a second Tabs and back returned to the page. `toTab` uses `popTo`, which returns to the tabs already there, or replaces a page opened cold. Fixed for both looks.
+- verified-by: `the old navigate pushed a second Tabs; toTab returns to the first, opened on the tab`
+- verified-by: `the pages that open a tab do it through toTab, never a navigate that pushes`
+
+### F1390 — The tabs, Profile and Friends draw Citron and Corail only behind the flag and the ready list
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/nav/RootNavigator.tsx, apps/mobile/src/nav/redesignReady.ts, apps/mobile/src/look/tabs/LookTabBar.tsx
+- note: Stage 6 S3. The seven routes join REDESIGN_READY; the navigator picks each new view with `viewFor` (flag on and listed) and keeps the old one otherwise, and the tab bar follows the focused tab's look. Flag off, the app draws the old tabs.
+- verified-by: `each ready route picks its view by the flag and the list, and keeps the old one otherwise`
+- verified-by: `the tab bar draws new on a ready tab`

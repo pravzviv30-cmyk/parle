@@ -11,18 +11,19 @@ import { lookHeights, lookLines, lookRadii } from '../tokens.ts';
 import { Tap } from './Tap.tsx';
 import { lookText } from './text.ts';
 
-export function Chip({ label, lang, on, onSun, onPress }: {
+export function Chip({ label, lang, on, onSun, sun, onPress }: {
   label: string; /** "fr" for a French phrase, so a screen reader says it in French. */ lang?: 'fr';
   /** Chosen (.chip.on): an ink outline. */ on?: boolean; /** On a sun card the chip takes the surface. */ onSun?: boolean;
+  /** A sun chip (the board's phrases on a plain card); its words are ink on accent. */ sun?: boolean;
   onPress?: () => void;
 }) {
   const { theme, colours: c } = useLook();
   const surface = {
-    backgroundColor: c.surface, borderRadius: lookRadii.pill, paddingVertical: 8, paddingHorizontal: 14,
+    backgroundColor: sun ? c.sun : c.surface, borderRadius: lookRadii.pill, paddingVertical: 8, paddingHorizontal: 14,
     alignSelf: 'flex-start' as const, justifyContent: 'center' as const,
     borderWidth: on ? lookLines.field : 0, borderColor: c.ink, minHeight: onPress ? lookHeights.target : undefined,
   };
-  const words = <Text accessibilityLanguage={lang === 'fr' ? 'fr-FR' : undefined} style={[lookText(theme).bold(14), { color: onSun ? c.inkOnAccent : c.ink }]}>{label}</Text>;
+  const words = <Text accessibilityLanguage={lang === 'fr' ? 'fr-FR' : undefined} style={[lookText(theme).bold(14), { color: sun ? c.inkOnAccent : c.ink }]}>{label}</Text>;
   if (!onPress) return <View style={surface}>{words}</View>;
   return <Tap label={label} onPress={onPress} checked={on} state={{ selected: !!on }} surface={surface}>{words}</Tap>;
 }

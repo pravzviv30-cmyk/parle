@@ -5,11 +5,12 @@ import { useLook } from '../../main/bTheme.tsx';
 import { lookHeights, lookLines, lookRadii } from '../tokens.ts';
 import { lookText } from './text.ts';
 
-export function Field({ label, value, onChangeText, placeholder, error, hint, secureTextEntry, keyboardType, textContentType, autoComplete, autoCapitalize, onSubmitEditing }: {
+export function Field({ label, value, onChangeText, placeholder, error, hint, secureTextEntry, keyboardType, textContentType, autoComplete, autoCapitalize, onSubmitEditing, maxLength }: {
   label: string; value: string; onChangeText: (text: string) => void; placeholder?: string;
   error?: string; hint?: string; secureTextEntry?: boolean;
   keyboardType?: TextInputProps['keyboardType']; textContentType?: TextInputProps['textContentType'];
   autoComplete?: TextInputProps['autoComplete']; autoCapitalize?: TextInputProps['autoCapitalize'];
+  /** The most characters the field takes (S3). */ maxLength?: number;
   onSubmitEditing?: () => void;
 }) {
   const { theme, colours: c } = useLook();
@@ -27,7 +28,7 @@ export function Field({ label, value, onChangeText, placeholder, error, hint, se
     <Text style={[t.bold(14), { color: c.ink }]}>{label}</Text>
     <TextInput accessibilityLabel={label} accessibilityHint={error ?? hint} value={value} onChangeText={onChangeText}
       placeholder={placeholder} placeholderTextColor={c.muted} secureTextEntry={secureTextEntry} keyboardType={keyboardType}
-      textContentType={textContentType} autoComplete={autoComplete} autoCapitalize={autoCapitalize} onSubmitEditing={onSubmitEditing}
+      textContentType={textContentType} autoComplete={autoComplete} autoCapitalize={autoCapitalize} onSubmitEditing={onSubmitEditing} maxLength={maxLength}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} {...webError}
       style={[t.body(16), { minHeight: lookHeights.field, borderRadius: lookRadii.field, borderWidth: lookLines.field, borderColor: border,
         backgroundColor: c.surface, color: c.ink, paddingHorizontal: 16 }]} />

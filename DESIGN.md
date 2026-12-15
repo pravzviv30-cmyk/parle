@@ -101,6 +101,31 @@ in `look/marks/` and Cloud in `look/cloud/`, and nothing else.
 Specimens: `?preview=look-parts` and `?preview=look-cloud`, with `&look=` and
 `&mode=`.
 
+### The tabs (S3)
+
+Today, Explore, Speak, Practice and Journey, and the pushed Profile and
+Friends, draw Citron and Corail when the build flag is on; each route is on
+`REDESIGN_READY` and the navigator picks its view with `viewFor`
+(`nav/RootNavigator.tsx`). The old tabs still draw with the flag off.
+
+- **Each view is a container and a body.** `look/<area>/<Name>View.tsx` reads
+  the same hooks and models the old tab reads; a pure model
+  (`look/<area>/<area>Model.ts`) says which state the screen is in and what it
+  draws; the body draws it. Previews render the bodies with fixtures.
+- **New parts for the tabs.** `Tile` (theme.css `.tile`: 64 high, radius 20,
+  surface, sun or quiet), `Chip` (a word, or a control 44 high that says it is
+  chosen; French chips are read in French), `Pill` (a badge, never a control),
+  and `Card` gains `sun` and an `onPress` that presses the whole card.
+- **The tab bar** is the `TabBar` part with the five tab marks
+  (`look/tabs/LookTabBar.tsx`), drawn when the focused tab is ready.
+- **Profile is a page, not a sixth tab** (N12): a plain back chevron, no tab
+  bar, and a labelled "Settings" button in the header (N13). Its Learning group
+  holds the three rows Speak no longer shows.
+- **A tab opened from a pushed page** returns to the one Tabs (`toTab`,
+  `nav/leave.ts`; N2), in both looks.
+- **Undrawn states** keep the old tab's behaviour and words, drawn with the
+  parts and the standing patterns (P1 retry filled, P4, P5, P6).
+
 ## UX rules (the founder's standing checklist, 2026-12-01)
 
 Cite these by number in reviews and briefs.

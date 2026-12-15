@@ -113,6 +113,14 @@ describe('sizes live in the parts (R6)', () => {
     assert.match(fn(card, 'Card'), /<Tap\b/, 'a card that opens something does not press through Tap (S3)');
     assert.match(fn(card, 'Card'), /c\.sun\b/, 'Card has no sun card (theme.css .card.sun, S3)');
     assert.ok(part('Tile.tsx').includes('lookRadii.tileCard'), 'Tile does not take the tile radius (theme.css .tile 20)');
+    assert.match(fn(part('Chip.tsx'), 'Chip'), /c\.sun\b/, 'Chip has no sun chip (the board\'s phrases as sun chips, S3)');
+    // A chip on a sun card takes the surface, so its words are the surface's ink: ink on accent there is dark on dark in dark mode.
+    assert.match(fn(part('Chip.tsx'), 'Chip'), /color: sun \? c\.inkOnAccent : c\.ink/, 'a chip on a sun card does not write in the surface\'s ink');
+    assert.match(fn(part('Field.tsx'), 'Field'), /maxLength=\{maxLength\}/, 'a field cannot hold its limit (Friends\' 500-character reason, S3)');
+    assert.match(fn(part('Tile.tsx'), 'Tile'), /accessibilityLanguage=\{lang === 'fr' \? 'fr-FR' : undefined\}/, 'a French tile is not read in French');
+    const row = fn(part('ListRow.tsx'), 'ListRow');
+    assert.match(row, /<Pill tone="lock" label=\{lock\.label\}/, 'a locked row does not draw its plan badge');
+    assert.match(row, /lock\?\.said/, 'a locked row does not say it is locked (the old lockSaid)');
     assert.ok(card.includes('lookRadii.lead[theme]'), 'LeadCard does not take the theme\'s lead radius');
     const tabs = part('TabBar.tsx');
     assert.ok(tabs.includes('lookType.text.tab'), 'tab labels are not 11');

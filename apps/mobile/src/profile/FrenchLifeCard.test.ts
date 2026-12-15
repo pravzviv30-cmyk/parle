@@ -113,7 +113,8 @@ describe("the week on Profile — F561, F577, and F233's importer count", () => 
       // independence sentence for "Help you needed", on the same learner-opened tab.
       // 2026-10-20, B5, B-Today: Today left the list; its week card sums saved
       // conversations and the deck instead.
-      ['journey/journeyView.ts', 'progress/WeekWrappedScreen.tsx', 'tabs/MyFrenchTab.tsx'],
+      // Stage 6 S3: useJourneyLookData.ts is MyFrenchTab's container copied for the new Journey view.
+      ['journey/journeyView.ts', 'progress/WeekWrappedScreen.tsx', 'tabs/MyFrenchTab.tsx', 'tabs/useJourneyLookData.ts'],
       'the story is read only on learner-opened surfaces, never in notifications',
     );
     // Profile is not that file any more, and half a move is worse than either
