@@ -15015,5 +15015,5 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P2
 - status: [ ]
 - where: apps/mobile/src/onboarding/PreAccountOnboarding.tsx
-- note: Stage 6 S8a left `start`, `continueWithAccount`, `homeFirst`, `saveAccount` and `persist` in the view: they share its page motion, sound preview and generation refs, and about forty source contracts read them there. S8b moves them into a controller before its new onboarding view renders them (test first: the order Start records the declaration, admits, saves, then shows the practice, as `c2TermsAcceptance.test.ts` pins today).
+- note: Stage 6 S8a left `start`, `continueWithAccount`, `homeFirst`, `saveAccount` and `persist` in the view: they share its page motion, sound preview and generation refs, and about forty source contracts read them there. S8b moves them into a controller before its new onboarding view renders them (test first: the order Start records the declaration, admits, saves, then shows the practice, as `c2TermsAcceptance.test.ts` pins today). The test named below is not written yet; S8b writes it first, so it proves nothing until then.
 - verified-by: `Start records the declaration, admits, saves, then shows the practice, through the onboarding controller`

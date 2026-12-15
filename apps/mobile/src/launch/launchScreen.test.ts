@@ -133,6 +133,8 @@ describe('the launch opens wherever the app was already going', () => {
     const waits = [
       { file: '../app/ProfileContext.tsx', component: 'ProfileGate', hold: "useLaunchHold(profile === 'loading');" },
       { file: '../controllers/useGuestHandoff.ts', component: 'useGuestHandoff', hold: 'useLaunchHold(guest === undefined && !readError);' },
+      // The view must call the hook that holds before any of its own returns.
+      { file: '../onboarding/GuestAccountHandoff.tsx', component: 'GuestAccountHandoff', hold: 'useGuestHandoff(' },
       { file: '../onboarding/PreAccountOnboarding.tsx', component: 'PreAccountOnboarding', hold: 'useLaunchHold(!loaded);' },
     ];
     for (const { file, component, hold } of waits) {
