@@ -50,6 +50,8 @@ export const lookRadii = {
   option: 20,
   note: 18,
   tile: 14,
+  /** A tappable tile (theme.css .tile), S3. */
+  tileCard: 20,
   skeleton: 12,
   /** A sheet's top corners and its grabber (theme.css .sheet). */
   sheet: 32,
@@ -57,7 +59,7 @@ export const lookRadii = {
 } as const;
 
 /** Heights. Every target is 44 at least (R6). */
-export const lookHeights = { filled: 58, quiet: 52, target: 44, field: 56, option: 60, row: 60, mic: 84, tab: 52 } as const;
+export const lookHeights = { filled: 58, quiet: 52, target: 44, field: 56, option: 60, row: 60, mic: 84, tab: 52, tile: 64 } as const;
 
 /** Line weights. Tab icons are drawn at 30 points. */
 export const lookLines = { icon: 4, tabIcon: 30, frame: 7, field: 2, error: 2 } as const;

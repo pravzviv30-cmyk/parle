@@ -64,7 +64,8 @@ describe('the wiring holds every screen to its route mode — UI-008', () => {
     const source = strip(NAVIGATOR);
     assert.match(source, /screenLayout=\{\(\{ route, children \}\) => <RouteTheme route=\{route\.name\}>\{children\}<\/RouteTheme>\}/, 'the tabs are not wrapped by route');
     assert.match(source, /screenLayout=\{\(\{ route, children \}\) => route\.name === 'Tabs' \? children : <RouteTheme route=\{route\.name\}>\{children\}<\/RouteTheme>\}/, 'the pushed screens are not wrapped by route');
-    assert.match(source, /tabBar=\{\(props\) => <RouteTheme route=\{props\.state\.routes\[props\.state\.index\]\?\.name \?\? 'Home'\}><LuvaniTabBar \{\.\.\.props\} \/><\/RouteTheme>\}/, 'the tab bar does not follow the focused route');
+    // Stage 6 S3: the bar is wrapped by the focused route and picks its look by it (redesignReady.test.ts holds the pick).
+    assert.match(source, /const focused = props\.state\.routes\[props\.state\.index\]\?\.name \?\? 'Home';\s*return <RouteTheme route=\{focused\}>/, 'the tab bar does not follow the focused route');
     assert.match(source, /sceneStyle: \{ backgroundColor: groundFor\(route\.name\) \}/, 'the tab scene ground does not follow its route');
     assert.match(source, /contentStyle: \{ backgroundColor: groundFor\(route\.name\) \}/, 'the stack ground does not follow its route');
     const theme = strip(read('./RouteTheme.tsx'));

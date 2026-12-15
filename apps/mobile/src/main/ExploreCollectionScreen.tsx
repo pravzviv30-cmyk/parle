@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
+import { toTab, type TabbingNav } from '../nav/leave.ts';
 import { seedTopicOf } from '@luvani/core';
 import { useProfile } from '../app/ProfileContext.tsx';
 import { practicePreferencesOf } from '../profile/practicePreferences.ts';
@@ -19,7 +20,7 @@ import { useConversationStart } from './useConversationStart.ts';
 
 /** One root-stack destination for public collections and an existing scenario's preparation. */
 export function ExploreCollectionScreen() {
-  const nav = useNavigation<{ navigate: (screen: string, params?: object) => void; push: (screen: string, params?: object) => void; goBack: () => void; canGoBack: () => boolean }>();
+  const nav = useNavigation<{ navigate: (screen: string, params?: object) => void; push: (screen: string, params?: object) => void; goBack: () => void; canGoBack: () => boolean; popTo: TabbingNav['popTo'] }>();
   const route = useRoute();
   const id = (route.params as { id?: unknown } | undefined)?.id;
   const { colors, mode } = useMainAppearance(); const active = useIsFocused();
@@ -44,7 +45,7 @@ export function ExploreCollectionScreen() {
     } else if (ref.kind === 'daily') nav.navigate('DailyPractice', { id: ref.id });
     else nav.navigate('Missions', { focus: ref.id });
   };
-  if (!collection && !scenario) return <MainScreen title="Collection unavailable" onBack={back}><MainText>This collection is not in this version of Luvani. You can still find a conversation or practise a phrase in Explore.</MainText><MainButton label="Browse Explore" onPress={() => nav.navigate('Tabs', { screen: 'Explore' })}/></MainScreen>;
+  if (!collection && !scenario) return <MainScreen title="Collection unavailable" onBack={back}><MainText>This collection is not in this version of Luvani. You can still find a conversation or practise a phrase in Explore.</MainText><MainButton label="Browse Explore" onPress={() => toTab(nav, 'Explore')}/></MainScreen>;
   if (scenario) return <MainScreen title={scenario.titleEn} onBack={back}>
     <View style={[s.art, { backgroundColor: colors[scenarioTopic(scenario).tone] }]}>
       <MainIllustration motif={scenario.place === 'street' || scenario.place === 'hotel' ? 'travel' : scenario.place === 'cafe' || scenario.place === 'market' ? 'market' : 'talk'} theme={mode} width={260} active={active}/>
@@ -60,7 +61,7 @@ export function ExploreCollectionScreen() {
     <MainHeading>A little preparation</MainHeading><MainText muted>Try your own words first, or look at a few things you could say.</MainText>
     <MainButton label={showLines ? 'Hide useful phrases' : 'Show useful phrases'} tone="quiet" onPress={() => setShowLines(value => !value)}/>
     {showLines && scenario.lines.map(line => <View key={line.fr} style={[s.phrase, { backgroundColor: colors.surface }]}><Text {...frenchText} style={[type.body, { color: colors.text }]}>{line.fr}</Text><MainText muted>{line.en}</MainText></View>)}
-    <MainRow title="Your saved conversations" detail="After a session, revisit its saved learning notes and practise the phrases in Journey." onPress={() => nav.navigate('Tabs', { screen: 'MyFrench' })}/>
+    <MainRow title="Your saved conversations" detail="After a session, revisit its saved learning notes and practise the phrases in Journey." onPress={() => toTab(nav, 'MyFrench')}/>
   </MainScreen>;
   if (!collection) return null;
   return <MainScreen title={collection.title} onBack={back}>

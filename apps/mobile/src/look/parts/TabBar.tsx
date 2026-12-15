@@ -5,11 +5,12 @@ import Reanimated, { useAnimatedStyle, useSharedValue } from 'react-native-reani
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLook } from '../../main/bTheme.tsx';
 import { PRESS_SCALE, pressTo, useReduceMotion } from '../../motion.ts';
-import { lookHeights, lookLines, lookType } from '../tokens.ts';
+import { lookHeights, lookLines, lookRadii, lookType } from '../tokens.ts';
 import { partMotion } from './partModel.ts';
 import { lookText } from './text.ts';
 
-export type TabItem = { key: string; label: string; icon: (props: { size: number; off: boolean }) => ReactNode };
+export type TabItem = { key: string; label: string; icon: (props: { size: number; off: boolean }) => ReactNode;
+  /** What a screen reader hears, when it says more than the label. */ spoken?: string; /** The old bar's Practice dot. */ dot?: boolean };
 
 function Tab({ item, active, onSelect }: { item: TabItem; active: boolean; onSelect: (key: string) => void }) {
   const { theme, colours: c } = useLook();
@@ -18,11 +19,14 @@ function Tab({ item, active, onSelect }: { item: TabItem; active: boolean; onSel
   useEffect(() => () => { scale.value = 1; }, [scale]);
   const press = (to: number) => pressTo(scale, to, !motion.spring);
   const pressed = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  return <Pressable accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{ selected: active }}
+  return <Pressable accessibilityRole="tab" accessibilityLabel={item.spoken ?? item.label} accessibilityState={{ selected: active }}
     onPress={() => onSelect(item.key)} onPressIn={() => press(PRESS_SCALE)} onPressOut={() => press(1)}
     style={{ flex: 1, minHeight: lookHeights.tab, alignItems: 'center', justifyContent: 'center' }}>
     <Reanimated.View style={[{ alignItems: 'center', gap: 3 }, pressed]}>
-      {item.icon({ size: lookLines.tabIcon, off: !active })}
+      <View>
+        {item.icon({ size: lookLines.tabIcon, off: !active })}
+        {item.dot ? <View aria-hidden style={{ position: 'absolute', top: 0, right: -2, width: 8, height: 8, borderRadius: lookRadii.pill, backgroundColor: c.action }} /> : null}
+      </View>
       <Text numberOfLines={1} style={[lookText(theme).tab(), { fontSize: lookType.text.tab, color: active ? c.ink : c.muted }]}>{item.label}</Text>
     </Reanimated.View>
   </Pressable>;
