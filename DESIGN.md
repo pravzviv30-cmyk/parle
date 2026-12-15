@@ -125,6 +125,9 @@ Friends, draw Citron and Corail when the build flag is on; each route is on
   `nav/leave.ts`; N2), in both looks.
 - **Undrawn states** keep the old tab's behaviour and words, drawn with the
   parts and the standing patterns (P1 retry filled, P4, P5, P6).
+- **The caps label** (the boards' `.eb`, `t.caps()`) is a Citron and Corail
+  role. The eyebrow retirement (UI-023) and the unslop scan's eyebrow ratchet
+  hold Bright Luvani only.
 
 ## UX rules (the founder's standing checklist, 2026-12-01)
 

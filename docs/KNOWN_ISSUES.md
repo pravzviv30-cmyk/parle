@@ -14991,3 +14991,10 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: Stage 6 S3. The seven routes join REDESIGN_READY; the navigator picks each new view with `viewFor` (flag on and listed) and keeps the old one otherwise, and the tab bar follows the focused tab's look. Flag off, the app draws the old tabs.
 - verified-by: `each ready route picks its view by the flag and the list, and keeps the old one otherwise`
 - verified-by: `the tab bar draws new on a ready tab`
+
+### F1391 — The eyebrow ratchet counted Citron and Corail's caps labels as Bright Luvani's retired eyebrow
+- severity: P2
+- status: [x]
+- where: scripts/unslop-scan.mjs, DESIGN.md
+- note: Stage 6 S3 push check. The gate failed on `the app is clean against the unslop baseline`: 14 `eyebrow` hits in the new Practice, Profile, Speak and Journey views and Journey's data hook. The boards draw that caps label (`.eb` in the boards' theme.css) and DESIGN.md's Citron and Corail section names it, so the retirement (UI-023) holds Bright Luvani only. The rule now allows `look/` and the one hook that forwards Journey's stage line; every other file still counts against the baseline.
+- verified-by: `the caps label in a Citron and Corail view is not the retired eyebrow`
