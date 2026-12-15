@@ -6,7 +6,7 @@ import { wallSuccess } from './wallSuccess.ts';
 import { confirmsPendingPurchase } from '../purchases/pendingPurchase.ts';
 import { PLANS } from '@luvani/core';
 
-const source = readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8');
+const source = (readFileSync(new URL('./useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8'));
 const handlers = source.slice(source.indexOf('  const settle = async ('), source.indexOf('  const forward = '));
 function actions(outcome: Promise<{ kind: string; plan?: string }> = Promise.resolve({ kind: 'done', plan: 'regular' }), initialPending: { plan: string; productId: string; before: { plan: string; periodEnd: string | null } } | null = null, refuseFence = false, standingPlan = 'trial') {
   const calls: string[] = [], messages: unknown[] = [], pending: boolean[] = [], accepted: boolean[] = [];

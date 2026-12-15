@@ -15064,3 +15064,23 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - where: apps/mobile/src/look/practice/PracticeView.tsx, apps/mobile/src/practice/PracticeParts.tsx
 - verified-by: `the pattern card holds one action, so Practise this is reached on its own`
 - note: Stage 6 S3 push check (browser pass, real routes). The card opens Your fixes and "Practise this" opens the drill, so the web build logs a button inside a button, and on iOS the card's label groups its children, so VoiceOver may never reach "Practise this" on its own. The old `PatternCard` on main nests the same way, so this is inherited, not new. Fix with Practice's rebuild (S5): take "Practise this" out of the pressable card, or let the card hold only one action.
+
+### F1410 — A rebuilt wall could re-implement purchase, restore or settle
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/wall/useWallController.ts, apps/mobile/src/wall/WallScreen.tsx
+- note: Stage 6 S7a (audit C1), no behaviour change. Everything the wall reads, decides and asks the store moved out of `WallScreen.tsx` line for line (423 lines byte-identical) into `useWallController`, which the old view renders now and the S7b view will render. The five money functions keep their hashes in `moneyUntouched.test.ts`; the source-run tests in `storeRecovery.test.ts` and `funnel.test.ts` run the moved `buy`, `restore`, `settle`, `checkAcceptedPurchase` and `leave` with fakes. The wall's doors are unchanged (H4): `launchWall.test.ts` still runs each door's own rule.
+- verified-by: `the old view reaches no purchase, account, storage or store call itself`
+- verified-by: `the controller holds every store call the wall makes, and draws nothing`
+- verified-by: `the view calls every hook above its first early return, so hooks run in one order on every render`
+- verified-by: `every money function inside an edited file is byte-identical`
+- verified-by: `each door shows its own pages, with a store and without one`
+
+### F1411 — A rebuilt Delete account page could re-implement re-authentication
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/settings/useDeleteAccount.ts, apps/mobile/src/settings/SettingsScreen.tsx
+- note: Stage 6 S7a (audit C1), no behaviour change. The delete draft (password and reason, F490) and the verify step moved out of `SettingsScreen.tsx` into `useDeleteAccount`; the actions take their state as arguments, so they now run with fakes. A password account sends its password, any other sends nothing; a refusal shows its reason and frees the button; a success stays busy.
+- verified-by: `forgetting the draft clears both halves, the password and the last reason (F490)`
+- verified-by: `a refusal shows its own reason and lets the learner try again`
+- verified-by: `the delete sheet opens with no failure from a previous attempt`

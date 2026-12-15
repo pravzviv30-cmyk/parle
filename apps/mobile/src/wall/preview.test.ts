@@ -84,7 +84,7 @@ describe('the fixture offering exists only where the switch does', () => {
   });
 
   test('the fixture never wins over a real store answer', () => {
-    const frame = readFileSync(fileURLToPath(new URL('./WallScreen.tsx', import.meta.url)), 'utf8');
+    const frame = (readFileSync(fileURLToPath(new URL('./useWallController.ts', import.meta.url)), 'utf8') + readFileSync(fileURLToPath(new URL('./WallScreen.tsx', import.meta.url)), 'utf8'));
     assert.match(
       frame.replace(/\/\/[^\n]*/g, ''),
       /next\.available \? next : \(previewOffering\(\) \?\? next\)/,

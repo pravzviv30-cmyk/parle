@@ -36,7 +36,7 @@ test('memory and Settings put practical controls before processing details witho
 });
 
 test('unavailable plans return to free practice once and retain an accepted consented exit event', () => {
-  const wall = read('../wall/WallScreen.tsx');
+  const wall = (read('../wall/useWallController.ts') + read('../wall/WallScreen.tsx'));
   const leave = wall.slice(wall.indexOf('  const leave = '), wall.indexOf('  const back = '));
   const exits: string[] = [];
   const events: unknown[] = [];
