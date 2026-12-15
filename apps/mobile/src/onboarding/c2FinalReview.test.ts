@@ -68,7 +68,8 @@ test('auth focus rings retain fixed geometry and password recovery hides its act
   assert.match(reset, /visibleFormHeight\(viewportTop, viewportHeight, keyboardTop\.current\)/);
   assert.match(reset, /focusedFieldScroll\(scrollOffset\.current, viewportTop, height, groupTop, groupHeight\)/);
   assert.match(reset, /onPress=\{\(\) => void cancel\(\)\}/);
-  assert.match(reset, /await adapter\.signOut\(\)/);
+  // S8a: cancel's request moved into the reset controller.
+  assert.match(readFileSync(new URL('../controllers/setNewPasswordActions.ts', import.meta.url), 'utf8'), /await adapter\.signOut\(\)/);
 });
 
 test('iOS account fields use native line metrics without changing other platforms or their growing geometry', () => {

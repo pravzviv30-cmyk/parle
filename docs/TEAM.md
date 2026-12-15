@@ -85,6 +85,12 @@ Structure. `practice-ux-engineer` owns the drill and review screens, the made-fr
 the one-line card and the judge client. When a round runs several engineers at once, the
 cross-cutting test files belong to one integrator and nobody else edits them.
 
+Stage 6 (2026-12) adds `controllers/`: the hooks a new view under `look/` renders instead of
+reaching auth, storage or purchases itself (`look/importBan.test.ts`). Each controller is owned
+by the engineer who owns the logic it holds: `auth-engineer` the sign-in, sign-up and
+new-password ones, `onboarding-ux-engineer` the age gate, the guest hand-off and the
+onboarding order.
+
 ## The independent reviewers
 
 `release-engineer`, `scaling-engineer`, `repository-archaeologist`,

@@ -5,6 +5,8 @@ import { test } from 'node:test';
 
 for (const screen of ['SignInScreen.tsx', 'SignUpScreen.tsx']) {
   const source = readFileSync(new URL(screen, import.meta.url), 'utf8');
+  // The request handlers moved to controllers/ (S8a); the view still places the message.
+  const actionsSource = readFileSync(new URL(screen === 'SignInScreen.tsx' ? '../controllers/signInActions.ts' : '../controllers/signUpActions.ts', import.meta.url), 'utf8');
   for (const provider of ['google', 'apple'] as const) {
     test(`${screen}: ${provider} failures appear beside the provider buttons and a retry clears them`, async () => {
       let providerMessage: string | null = 'previous failure';
@@ -26,10 +28,10 @@ for (const screen of ['SignInScreen.tsx', 'SignUpScreen.tsx']) {
           return calls === 1 ? { ok: false, message: 'Sign in is unavailable.' } : { ok: true };
         } },
       };
-      const start = source.indexOf(`  const ${provider} = async`);
-      const end = source.indexOf('\n  };', start) + '\n  };'.length;
+      const start = actionsSource.indexOf(`  const ${provider} = async`);
+      const end = actionsSource.indexOf('\n  };', start) + '\n  };'.length;
       assert.ok(start > 0 && end > start);
-      const handler = new Function(...Object.keys(bindings), stripTypeScriptTypes(source.slice(start, end)) + `\nreturn ${provider};`)(...Object.values(bindings));
+      const handler = new Function(...Object.keys(bindings), stripTypeScriptTypes(actionsSource.slice(start, end)) + `\nreturn ${provider};`)(...Object.values(bindings));
       await handler();
       assert.equal(providerMessage, 'Sign in is unavailable.');
       assert.equal(formMessage, null);

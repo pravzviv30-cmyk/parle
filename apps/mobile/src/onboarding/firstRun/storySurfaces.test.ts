@@ -8,8 +8,8 @@ const screen = evidence('apps/mobile/src/onboarding/PreAccountOnboarding.tsx');
 
 /** Execute the production handoff function with deferred storage and account changes. */
 async function finishHandoff({ saved = true, newlyCreated = true, changeAt = '', storageFails = false, repeated = false, unmountAt = '' } = {}) {
-  const handoff = evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx');
-  const source = handoff.slice(handoff.indexOf('const finish = async () => {'), handoff.indexOf('if (readError) return'));
+  const handoff = (evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx') + evidence('apps/mobile/src/controllers/useGuestHandoff.ts') + evidence('apps/mobile/src/controllers/guestHandoffActions.ts'));
+  const source = handoff.slice(handoff.indexOf('const finish = async () => {'), handoff.indexOf('const continueWelcome = async'));
   assert.ok(source.startsWith('const finish'), 'this check must execute the production finish');
   let owner = 1;
   let uid = 'new-user';
@@ -135,7 +135,7 @@ describe('the personal onboarding journey', () => {
 
   test('automatic progress adoption is confined to the verified new account and finishes durable writes before celebration', () => {
     const app = evidence('apps/mobile/App.tsx');
-    const handoff = evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx');
+    const handoff = (evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx') + evidence('apps/mobile/src/controllers/useGuestHandoff.ts') + evidence('apps/mobile/src/controllers/guestHandoffActions.ts'));
     assert.match(app, /const newlyCreated = newAccountUserId === user\.id;/);
     assert.match(app, /newlyCreated=\{newlyCreated\}/);
     assert.match(handoff, /newlyCreated = false/);
@@ -144,7 +144,7 @@ describe('the personal onboarding journey', () => {
     assert.match(handoff, /if \(\(!newlyCreated && !resumeAdoption\) \|\| guest === undefined \|\| busy \|\| autoStarted\.current\) return;/);
     assert.match(handoff, /if \(\(newlyCreated \|\| resumeAdoption\) && saved && !busy && guest !== null && guest !== undefined && !autoFinished\.current\) \{ autoFinished\.current = true; void finish\(\);/);
     assert.ok(handoff.indexOf('settleGuestHandoff(guest)') < handoff.indexOf('setSaved(true);'));
-    const finish = handoff.slice(handoff.indexOf('const finish = async () => {'), handoff.indexOf('if (readError) return'));
+    const finish = handoff.slice(handoff.indexOf('const finish = async () => {'), handoff.indexOf('const continueWelcome = async'));
     assert.match(finish, /if \(!mounted\.current \|\| owner !== scopeGeneration\(\)\) return;/);
     assert.ok(finish.indexOf('await clearGuestPractice();') < finish.indexOf('onDone(saved, !newlyCreated && !resumeAdoption);'));
     assert.match(handoff, /'Keep this practice'/);

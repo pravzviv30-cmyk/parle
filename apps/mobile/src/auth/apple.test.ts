@@ -150,18 +150,21 @@ describe('the Apple door is offered only where it works — F376', () => {
 
     for (const where of ['auth/SignInScreen.tsx', 'auth/SignUpScreen.tsx']) {
       const body = readSrc(where);
+      // The question moved into the screen's controller hook (S8a); the view draws the answer.
+      const hook = readSrc(where === 'auth/SignInScreen.tsx' ? 'controllers/useSignIn.ts' : 'controllers/useSignUp.ts');
+      assert.match(body, /appleOffered/, `${where} no longer reads the controller's answer`);
 
       // Asked once, on mount, rather than assumed from the platform constant.
       // An iPhone too old for Sign in with Apple answers false, and only the
       // module knows that.
-      assert.match(body, /import \{ appleSignInOffered \} from '\.\/apple\.ts';/, `${where} does not ask whether the door exists`);
+      assert.match(hook, /import \{ appleSignInOffered \} from '\.\.\/auth\/apple\.ts';/, `${where} does not ask whether the door exists`);
       assert.match(
-        body,
+        hook,
         /useEffect\(\(\) => \{[\s\S]*?appleSignInOffered\(\)/,
         `${where} calls appleSignInOffered outside an effect, so it runs on every render`,
       );
       assert.match(
-        body,
+        hook,
         /const \[appleOffered, setAppleOffered\] = useState\(false\)/,
         `${where} starts with the Apple door visible, so it flashes a button that was never there`,
       );
@@ -192,7 +195,7 @@ describe('the Apple door is offered only where it works — F376', () => {
 
       // And the handler is a real one: its own pending flag, raised for the
       // whole request, so the button relabels instead of greying in silence.
-      const handler = handlerBody(body, 'apple');
+      const handler = handlerBody(readSrc(where === 'auth/SignInScreen.tsx' ? 'controllers/signInActions.ts' : 'controllers/signUpActions.ts'), 'apple');
       assert.match(
         handler,
         /setPending\('apple'\)[\s\S]*signInWithApple\(\)[\s\S]*setPending\(null\)/,

@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 
 const source = readFileSync(new URL('SignInScreen.tsx', import.meta.url), 'utf8');
+// The request handlers moved to the sign-in controller (S8a); the view keeps the effects.
+const actionsSource = readFileSync(new URL('../controllers/signInActions.ts', import.meta.url), 'utf8');
 const actions = ['submit', 'google', 'apple', 'forgot'] as const;
 type Action = typeof actions[number];
 type Result = { ok: boolean; message?: string };
@@ -19,14 +21,14 @@ function form() {
     looksLikeEmail: () => true, friendly: () => 'Try again.',
     setEmailError: (value: unknown) => states.push(value), setFormMessage: (value: unknown) => states.push(value),
     setProviderMessage: (value: unknown) => states.push(value), Keyboard: { dismiss: () => {} },
-    setMode: (value: unknown) => states.push(value), passwordRef: { current: { focus: () => {} } },
+    setMode: (value: unknown) => states.push(value), passwordRef: { current: { focus: () => {} } }, focusPassword: () => {},
     setFormOk: (value: unknown) => states.push(value), setPending: (value: unknown) => states.push(value),
     adapter: { signInWithPassword: () => adapterCall('submit'), signInWithGoogle: () => adapterCall('google'),
       signInWithApple: () => adapterCall('apple'), sendPasswordReset: () => adapterCall('forgot') } };
-  const start = source.indexOf('  const submit = async');
-  const end = source.indexOf('  const Frame = ', start);
+  const start = actionsSource.indexOf('  const submit = async');
+  const end = actionsSource.indexOf('  const returnToSignIn = ', start);
   assert.ok(start > 0 && end > start);
-  const handlers = new Function(...Object.keys(bindings), stripTypeScriptTypes(source.slice(start, end)) + '\nreturn { submit, google, apple, forgot };')(...Object.values(bindings)) as Record<Action, () => Promise<void>>;
+  const handlers = new Function(...Object.keys(bindings), stripTypeScriptTypes(actionsSource.slice(start, end)) + '\nreturn { submit, google, apple, forgot };')(...Object.values(bindings)) as Record<Action, () => Promise<void>>;
   return { handlers, calls, states, alive, lock,
     resolve: (result: Result) => resolve(result), reject: () => reject(new Error('network')),
     reset: () => { pending = new Promise<Result>((done, fail) => { resolve = done; reject = fail; }); } };

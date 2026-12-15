@@ -160,7 +160,9 @@ describe('the pre-account hand-off', () => {
     assert.equal((restored as unknown as Record<string, unknown>).password, undefined);
     const form = evidence('apps/mobile/src/auth/SignInScreen.tsx');
     const flow = evidence('apps/mobile/src/auth/AuthFlow.tsx');
-    assert.match(form, /useState\(planDraft\?\.accountEmail \?\? ''\)/);
+    // S8a: the email state lives in the sign-in controller; the view passes its start.
+    assert.match(form, /initialEmail: planDraft\?\.accountEmail \?\? ''/);
+    assert.match(evidence('apps/mobile/src/controllers/useSignIn.ts'), /useState\(initialEmail\)/);
     assert.match(form, /onChangeText=\{\(value\) => \{ setEmail\(value\); onEmailChange\?\.\(value\); setEmailError\(null\); \}\}/);
     assert.match(flow, /onEmailChange=\{updateAccountEmail\}/);
     assert.match(flow, /initialDraft\.accountMode === 'signin' \? 'signin' : 'signup'/);
@@ -191,7 +193,7 @@ describe('the pre-account hand-off', () => {
     }
   });
 
-  test("sign-in preserves guest work until explicit account ownership handling", () => { const flow = evidence('apps/mobile/src/auth/AuthFlow.tsx'); assert.match(flow, /switchScreen\('signin'\)/); assert.doesNotMatch(flow.slice(flow.indexOf('const signIn ='), flow.indexOf('if (!introducing)')), /clearGuestPractice|clearPreAccountDraft/); const handoff = evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx'); assert.match(handoff, /Keep this practice/); assert.match(handoff, /Start fresh/); assert.match(handoff, /adoptGuestUsage/); });
+  test("sign-in preserves guest work until explicit account ownership handling", () => { const flow = evidence('apps/mobile/src/auth/AuthFlow.tsx'); assert.match(flow, /switchScreen\('signin'\)/); assert.doesNotMatch(flow.slice(flow.indexOf('const signIn ='), flow.indexOf('if (!introducing)')), /clearGuestPractice|clearPreAccountDraft/); const handoff = evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx') + evidence('apps/mobile/src/controllers/guestHandoffActions.ts'); assert.match(handoff, /Keep this practice/); assert.match(handoff, /Start fresh/); assert.match(handoff, /adoptGuestUsage/); });
 
   test("complete accounts keep their own profile and new accounts use modern onboarding", () => { const app = evidence('apps/mobile/App.tsx'); assert.match(app, /existing === null && preAccountDraft !== null && preAccountDraft\.accountReturnPage !== 'hear-it' && mayAdoptPreAccountDraft\(freshStart\)/); assert.match(app, /existing === null \? \( <PreAccountOnboarding/); assert.match(app, /<GuestAccountHandoff/); assert.match(app, /owner !== scopeGeneration\(\)/); assert.match(app, /if \(!ready \|\| freshStart === null \|\| canvasPending\) return <Loading/); });
 

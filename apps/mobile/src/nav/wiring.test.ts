@@ -301,7 +301,7 @@ describe('the under-13 stop reaches the account and the next launch', () => {
 
     // The gate itself is the age page, reached the second way. Same pills, same
     // refusal, different two lines, and nothing else asked again.
-    const page = strip(read('../onboarding/AgeGateScreen.tsx'));
+    const page = strip(read('../onboarding/AgeGateScreen.tsx') + read('../controllers/useAgeGate.ts'));
     for (const same of ['AGE_CONFIRM', 'AGE_DENY', 'ageGate(false).refusal']) {
       assert.ok(page.includes(same), `the return gate does not use the onboarding page's ${same}`);
     }

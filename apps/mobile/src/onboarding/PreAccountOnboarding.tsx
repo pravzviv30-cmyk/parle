@@ -2,7 +2,6 @@ import { briefFromDraft } from './firstLiveModel.ts';
 import { FirstLivePractice } from './FirstLivePractice.tsx';
 import { isAccountHandoffRefusal, startRefusalCopy } from './guestScene.ts';
 import { FirstSessionCelebration, FirstSessionSummary } from './FirstSessionResult.tsx';
-import { guestPracticeDays } from './guestModel.ts';
 import { dayKeyOf } from '@luvani/core';
 import { STARTER_AI, STARTER_LOCAL } from './disclosure.ts';
 import { TermsAcceptance } from '../legal/TermsAcceptance.tsx';
@@ -34,7 +33,8 @@ import { cancelReminder } from '../reminders/schedule.ts';
 import { POLICY_SECTIONS, POLICY_TITLE } from '../legal/policy.ts';
 
 import { REASONS, START_LEVELS, CONFIDENCE_OPTIONS, FOCUS_OPTIONS, minutesOf } from './plan.ts';
-import { GUEST_PAGES, resumePage } from './guestProgress.ts';
+import { GUEST_PAGES } from './guestProgress.ts';
+import { onboardingBack, resumedPage, savedPageOf } from '../controllers/onboardingOrder.ts';
 import { freshPreAccountDraft, startLevelChange, type PreAccountOnboardingDraft, type PreAccountPage } from './preAccountDraft.ts';
 import { trackGuestMetric, clearGuestPractice, loadGuestPractice, saveGuestPractice, startGuestPractice, type GuestPractice } from './guestPractice.ts';
 import { Choice } from './ChoiceCard.tsx';
@@ -195,7 +195,7 @@ export function PreAccountOnboarding({
     void Promise.all([loadGuestPractice(), signedIn ? loadSetupDraft() : Promise.resolve(null)]).then(([value, savedDraft]) => {
       if (!current.current) return;
       setGuest(value);
-      const savedPage = savedDraft?.page === 'account' ? savedDraft.accountReturnPage ?? 'keep' : savedDraft?.page === 'frequency' ? 'time' : savedDraft?.page === 'save' || savedDraft?.page === 'first-line' ? 'hear-it' : savedDraft?.page;
+      const savedPage = savedPageOf(savedDraft);
       if (savedDraft && !refused) {
         const restored = { ...savedDraft, onboardingVariant: savedDraft.onboardingVariant ?? draftRef.current.onboardingVariant };
         setDraft(restored);
@@ -203,7 +203,7 @@ export function PreAccountOnboarding({
       }
       // A guest page needs its record, and day one and the save card a
       // finished practice on this phone (F754); otherwise an earlier page opens.
-      const resumed = (savedPage ?? page) === 'remind' ? 'keep' : value && !value.live && GUEST_PAGES.includes(savedPage ?? page) ? (value.finishedAt?.length ? 'keep' : 'plan') : value?.live && GUEST_PAGES.includes(savedPage ?? page) ? (value.live.outcome === 'active' ? 'practice' : 'keep') : resumePage(savedPage ?? page, value !== null, guestPracticeDays(value), dayKeyOf(Date.now()));
+      const resumed = resumedPage({ savedPage, page, guest: value, today: dayKeyOf(Date.now()) });
       if (resumed !== page) setPage(resumed);
       if ((savedPage ?? page) === 'remind' && resumed === 'keep') {
         const restored = { ...draftRef.current, page: resumed, onboardingSkippedSteps: [...new Set([...(draftRef.current.onboardingSkippedSteps ?? []), 'remind'])] };
@@ -231,22 +231,19 @@ export function PreAccountOnboarding({
     }
   }, [page, active]);
   const back = () => {
-    // Admission acquires this ref synchronously, before busy can rerender.
-    // Hardware Back must not dismiss consent while that request is settling.
-    if (operation.current || busy || pageMotion.locked.current) return;
-    if (surface) {
-      if (surface === 'start') {
-        stopSound();
-        pageMotion.transition(() => setSurface(null), true);
-        return;
-      }
-      setSurface(['privacy', 'policy', 'terms'].includes(surface) ? 'start' : null);
+    // The order and its one-way doors are the controller's (controllers/onboardingOrder.ts).
+    const move = onboardingBack({ blocked: operation.current || busy || pageMotion.locked.current, surface, page, questionOrder });
+    if (move.kind === 'close-start') {
+      stopSound();
+      pageMotion.transition(() => setSurface(null), true);
+      return;
+    }
+    if (move.kind === 'surface') {
+      setSurface(move.to);
       stopSound();
       return;
     }
-    if (GUEST_PAGES.includes(page)) return;
-    const previous = previousStep(page, questionOrder);
-    if (previous !== null) go(previous, true);
+    if (move.kind === 'step') go(move.to, true);
   };
   useEffect(() => {
     if (Platform.OS !== 'android') return;
