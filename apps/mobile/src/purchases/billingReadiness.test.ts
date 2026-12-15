@@ -13,7 +13,7 @@ test('a client configured for purchases refuses to run against a server that is 
   const readiness = native.slice(native.indexOf('async function ready'), native.indexOf('async function paidPackages'));
   assert.match(readiness, /serverBillingReady\(userId\)/);
   assert.match(native, /const match = \(await paidPackages\(userId\)\)/);
-  const wall = readFileSync(new URL('../wall/WallScreen.tsx', import.meta.url), 'utf8');
+  const wall = (readFileSync(new URL('../wall/useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('../wall/WallScreen.tsx', import.meta.url), 'utf8'));
   assert.match(wall, /purchases.offering\(user.id\)/);
   assert.doesNotMatch(wall, /purchases.offering\('wall'\)/);
   assert.match(wall, /\[retry, user\?\.id\]/);

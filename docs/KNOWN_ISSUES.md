@@ -14975,3 +14975,23 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: Stage 6 S2 reviews. The sheet's modal hid the scrim's Close with no escape, no title focus, no drag, no exit and no scroll, where the old Sheet had all five; the toast's leave called onDone when a new message cancelled it, so the new toast vanished. Both now run on the engine, whose callback says whether the animation finished.
 - verified-by: `the sheet can be left without sight and scrolls a long body (audit.native, DESIGN.md Layout)`
 - verified-by: `a toast replaced or cut short is not reported done; a sheet leaves the way it came`
+
+### F1410 — A rebuilt wall could re-implement purchase, restore or settle
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/wall/useWallController.ts, apps/mobile/src/wall/WallScreen.tsx
+- note: Stage 6 S7a (audit C1), no behaviour change. Everything the wall reads, decides and asks the store moved out of `WallScreen.tsx` line for line (423 lines byte-identical) into `useWallController`, which the old view renders now and the S7b view will render. The five money functions keep their hashes in `moneyUntouched.test.ts`; the source-run tests in `storeRecovery.test.ts` and `funnel.test.ts` run the moved `buy`, `restore`, `settle`, `checkAcceptedPurchase` and `leave` with fakes. The wall's doors are unchanged (H4): `launchWall.test.ts` still runs each door's own rule.
+- verified-by: `the old view reaches no purchase, account, storage or store call itself`
+- verified-by: `the controller holds every store call the wall makes, and draws nothing`
+- verified-by: `the view calls every hook above its first early return, so hooks run in one order on every render`
+- verified-by: `every money function inside an edited file is byte-identical`
+- verified-by: `each door shows its own pages, with a store and without one`
+
+### F1411 — A rebuilt Delete account page could re-implement re-authentication
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/settings/useDeleteAccount.ts, apps/mobile/src/settings/SettingsScreen.tsx
+- note: Stage 6 S7a (audit C1), no behaviour change. The delete draft (password and reason, F490) and the verify step moved out of `SettingsScreen.tsx` into `useDeleteAccount`; the actions take their state as arguments, so they now run with fakes. A password account sends its password, any other sends nothing; a refusal shows its reason and frees the button; a success stays busy.
+- verified-by: `forgetting the draft clears both halves, the password and the last reason (F490)`
+- verified-by: `a refusal shows its own reason and lets the learner try again`
+- verified-by: `the delete sheet opens with no failure from a previous attempt`

@@ -121,7 +121,7 @@ test('the waiting for approval notice survives a reopen and a check again', asyn
   assert.doesNotMatch(`${notice?.title} ${notice?.body}`, /\u2014/);
   assert.equal(pendingCheckoutNotice.length, 1, 'the notice still reads a screen message');
   assert.equal(pendingCheckoutNotice(false), null);
-  const screen = readFileSync(new URL('../wall/WallScreen.tsx', import.meta.url), 'utf8');
+  const screen = (readFileSync(new URL('../wall/useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('../wall/WallScreen.tsx', import.meta.url), 'utf8'));
   assert.match(screen, /pendingCheckoutNotice\(pendingPurchase\.deferred === true\)/);
 });
 
@@ -135,7 +135,7 @@ test('reopening the wall never clears a still pending Ask to Buy', async () => {
     }
   }
   assert.equal(pendingCheckoutNotice((await loadPendingPurchase())?.deferred === true)?.title, 'Waiting for approval');
-  const screen = readFileSync(new URL('../wall/WallScreen.tsx', import.meta.url), 'utf8');
+  const screen = (readFileSync(new URL('../wall/useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('../wall/WallScreen.tsx', import.meta.url), 'utf8'));
   assert.match(screen, /resolvePendingCheckout\(pending, store, server, 'open'\)/);
   assert.doesNotMatch(screen, /resolvePendingCheckout\(pending, store, server, 'start-again'\)/);
 });

@@ -13,7 +13,7 @@ test('restore and the return from the wall each carry one event the parser and t
  const outcome=await new AsyncFunction(...Object.keys(bindings),js+"\nreturn restorePurchases(userId,'wall');")(...Object.values(bindings));
  assert.deepEqual(outcome,{kind:'nothing-granted'});
  assert.deepEqual(events,[{event:{name:'restore_started',properties:{entry:'wall'}},expected:{userId:'owner',generation:5}},{event:{name:'restore_settled',properties:{entry:'wall',outcome:'nothing-granted'}},expected:{userId:'owner',generation:5}}]);
- const wall=read('../wall/WallScreen.tsx');
+ const wall=(read('../wall/useWallController.ts') + read('../wall/WallScreen.tsx'));
  const leave=wall.slice(wall.indexOf('  const leave = '),wall.indexOf('  const back = '));
  const exits:string[]=[];const wallEvents:unknown[]=[];
  const world={left:{current:false},user:{id:'owner'},entry:'refused',granted:true,confirmedGrant:{canStart:true},scopeGeneration:()=>5,trackProductEvent:(event:unknown)=>wallEvents.push(event),onStartSpeaking:()=>exits.push('speak'),onLeave:()=>exits.push('back')};

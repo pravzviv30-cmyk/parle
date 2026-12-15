@@ -71,7 +71,7 @@ describe('the celebration host in the app — F743', () => {
   });
 
   test('the wall publishes a purchase only behind a confirmed entitlement, never on a restore', () => {
-    const wall = src('wall/WallScreen.tsx');
+    const wall = (src('wall/useWallController.ts') + src('wall/WallScreen.tsx'));
     assert.equal((wall.match(/publishCelebrations\(/g) ?? []).length, 1);
     const effect = wall.slice(wall.lastIndexOf('useEffect(', wall.indexOf('publishCelebrations(')), wall.indexOf('publishCelebrations('));
     assert.match(effect, /!purchaseAccepted/, 'a restore, which the store never accepted as a purchase, would celebrate');
