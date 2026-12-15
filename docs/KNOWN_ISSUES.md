@@ -15057,3 +15057,10 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `a row's badge and trailing sit centred, not pinned to the top`
 - verified-by: `Profile's See plans is a white button on its quiet card, and Practice draws no lone leading mark`
 - verified-by: `Journey's Profile button shows the initial, and each friend's options button names the friend`
+
+### F1399 — Practice's "Comes up often" card nests its "Practise this" button inside the pressable card
+- severity: P3
+- status: [ ]
+- where: apps/mobile/src/look/practice/PracticeView.tsx, apps/mobile/src/practice/PracticeParts.tsx
+- verified-by: `the pattern card holds one action, so Practise this is reached on its own`
+- note: Stage 6 S3 push check (browser pass, real routes). The card opens Your fixes and "Practise this" opens the drill, so the web build logs a button inside a button, and on iOS the card's label groups its children, so VoiceOver may never reach "Practise this" on its own. The old `PatternCard` on main nests the same way, so this is inherited, not new. Fix with Practice's rebuild (S5): take "Practise this" out of the pressable card, or let the card hold only one action.

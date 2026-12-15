@@ -300,6 +300,11 @@ from 2026-12-06), and the founder chooses per row. A screen's redesign session r
 | 2026-12-07 | The toast's size | Built at 16 pt with 12/20 padding; the board's `.toast` is 14 pt with 4/20/4/6 padding and Cloud leading. | Pick one and write it into Parts (S2). (design) | `claude/redesign-s2-parts` | queued for a board |
 | 2026-12-07 | Loading blocks | The skeleton blocks are hidden from screen readers and no part says "Loading". | One label on a skeleton group for S3's loading states (R12, R13). (design) | `claude/redesign-s2-parts` | queued for a board |
 | 2026-12-07 | Capital group labels | Tracked capitals are sanctioned for group labels; craft-floor bans them as a kicker above a heading, and a Recap row already retired eyebrows. | Write that limit into Parts (S2). (design) | `claude/redesign-s2-parts` | queued for a board |
+| 2026-12-15 | Speak's lead | The lead holds three mode chips, two setting chips, Prepare first and Start, so one card asks for five choices before the one action (R2). | Keep Start and the next scene on the lead; put the chips and Prepare behind one "More". (design) | `claude/redesign-s3-tabs` | queued for a board |
+| 2026-12-15 | The hero's Start | The hero board draws a round mic "Start"; the build draws the full-width filled button. | Pick the round mic or the filled button for the hero, and write it into Parts. (design) | `claude/redesign-s3-tabs` | queued for a board |
+| 2026-12-15 | Practice's lead | The lead shows no progress through the practice at a glance. | Five progress dots on the lead. (design) | `claude/redesign-s3-tabs` | queued for a board |
+| 2026-12-15 | Journey's stage | "Where you are" writes the five stages as a row of words. | A five-segment stage bar with the words. (design) | `claude/redesign-s3-tabs` | queued for a board |
+| 2026-12-15 | Explore's topics | The topic tiles alternate tint and white, a rhythm that says nothing about the topic. | White tiles, each with its topic's coloured dot. (design) | `claude/redesign-s3-tabs` | queued for a board |
 
 ## Tools and how they are used
 
