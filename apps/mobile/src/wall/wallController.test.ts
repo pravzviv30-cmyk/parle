@@ -15,6 +15,13 @@ import { doorChange, wallPages, type WallEntry, type WallPage } from './wallPage
 const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const code = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
+/** Hook calls written after the view's first early return; a hook there would change the call order. */
+function hooksBelowFirstReturn(view: string): string[] {
+  const first = view.indexOf('if (!ownsWall) return (');
+  assert.notEqual(first, -1, 'the first early return moved; this check reads nothing');
+  return [...view.slice(first).matchAll(/\b(use[A-Z]\w*)\(/g)].map((m) => m[1]!);
+}
+
 /** Every call through which the wall reaches the store, the server or the checkout fence. */
 const STORE_CALLS = [
   'purchases.purchase(', 'purchases.offering(', 'purchases.storeHolds(', 'settleStoreAction(', 'restorePurchases(',
@@ -30,6 +37,12 @@ describe('the wall renders one controller (stage 6 S7a, audit C1)', () => {
     }
     for (const call of STORE_CALLS) assert.ok(!view.includes(call), `WallScreen calls ${call} itself`);
     assert.equal((view.match(/useWallController\(/g) ?? []).length, 1, 'the view does not render exactly one wall controller');
+  });
+
+  test('the view calls every hook above its first early return, so hooks run in one order on every render', () => {
+    assert.deepEqual(hooksBelowFirstReturn(code(read('./WallScreen.tsx'))), []);
+    // The check sees a hook moved below the return.
+    assert.deepEqual(hooksBelowFirstReturn('const a = useA();\n  if (!ownsWall) return (\n  );\n  const b = useWallController({});'), ['useWallController']);
   });
 
   test('the controller holds every store call the wall makes, and draws nothing', () => {

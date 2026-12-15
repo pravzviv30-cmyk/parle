@@ -14983,6 +14983,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: Stage 6 S7a (audit C1), no behaviour change. Everything the wall reads, decides and asks the store moved out of `WallScreen.tsx` line for line (423 lines byte-identical) into `useWallController`, which the old view renders now and the S7b view will render. The five money functions keep their hashes in `moneyUntouched.test.ts`; the source-run tests in `storeRecovery.test.ts` and `funnel.test.ts` run the moved `buy`, `restore`, `settle`, `checkAcceptedPurchase` and `leave` with fakes. The wall's doors are unchanged (H4): `launchWall.test.ts` still runs each door's own rule.
 - verified-by: `the old view reaches no purchase, account, storage or store call itself`
 - verified-by: `the controller holds every store call the wall makes, and draws nothing`
+- verified-by: `the view calls every hook above its first early return, so hooks run in one order on every render`
 - verified-by: `every money function inside an edited file is byte-identical`
 - verified-by: `each door shows its own pages, with a store and without one`
 
