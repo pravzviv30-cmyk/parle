@@ -44,6 +44,7 @@ import { tutorVoiceOf } from '../tutor/tutorVoice.ts';
 import { voiceSample } from '../tutor/voiceSamples.ts';
 import { nextConversation } from '../tutor/nextConversation.ts';
 import { prefersTyping } from '../profile/typing.ts';
+import { avatarInitial } from '../profile/avatar.ts';
 import { strictnessLabel } from '../tutor/strictness.ts';
 import { paceOf } from '../tutor/pace.ts';
 import { startModes, startNote, tutorCardFacts } from '../tutor/speakView.ts';
@@ -179,6 +180,7 @@ export function useSpeakLookData() {
 
   return {
     history,
+    initial: avatarInitial(profile.name),
     tutorName,
     subtitle: speakSubtitle(tutorName),
     checking,

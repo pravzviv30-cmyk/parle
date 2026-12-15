@@ -12,7 +12,6 @@ import { SOUND_LEAD, type SoundLead } from '../../practice/soundLead.ts';
 import type { ExploreTopic } from '../../main/exploreCatalogue.ts';
 import { CloudSlot } from '../cloud/CloudSlot.tsx';
 import type { CloudGround } from '../cloud/cloudModel.ts';
-import { SavedMark } from '../marks/Marks.tsx';
 import { IconButton, LinkButton, QuietButton } from '../parts/Buttons.tsx';
 import { Card, LeadCard } from '../parts/Card.tsx';
 import { Chip, Pill } from '../parts/Chip.tsx';
@@ -75,7 +74,6 @@ export function PracticeBody({ state, extras, actions }: { state: PracticeLook; 
   </View>;
   const row = (r: Row, first: boolean, leading?: ReactNode) => <ListRow key={r.key} first={first} title={r.title} detail={r.detail}
     leading={leading} lock={r.lock ?? undefined} onPress={() => actions.tap(r.tap)} />;
-  const saved = <View aria-hidden><SavedMark size={24} /></View>;
 
   return <Page header={header} primary={primary} primaryIn={state.primaryIn}>
     {state.notice ? <View style={{ gap: 4 }}>
@@ -102,7 +100,7 @@ export function PracticeBody({ state, extras, actions }: { state: PracticeLook; 
       </LeadCard>
       <Card list>
         {s.refused?.offline ? row(s.refused.offline, true) : null}
-        {row(s.saved, !s.refused?.offline, saved)}
+        {row(s.saved, !s.refused?.offline)}
       </Card>
     </> : null}
 
@@ -115,7 +113,7 @@ export function PracticeBody({ state, extras, actions }: { state: PracticeLook; 
       </View> : null}
 
       {s.lead ? <LeadCard>
-        <Text style={[t.caps(), { color: c.inkOnAccent }]}>{s.lead.eyebrow}</Text>
+        <Text style={[t.caps(), { color: c.inkOnAccent, alignSelf: 'flex-start' }]}>{s.lead.eyebrow}</Text>
         <CloudSlot mood={s.lead.cloud.mood} pose={s.lead.cloud.pose} size={150} ground={leadGround} />
         <Text style={[t.display(24), { color: c.inkOnAccent, textAlign: 'center' }]}>{s.lead.line}</Text>
       </LeadCard> : null}
@@ -171,7 +169,7 @@ export function PracticeBody({ state, extras, actions }: { state: PracticeLook; 
         </Card>
       </View> : null}
 
-      {s.list.length > 0 ? <Card list>{s.list.map((r, n) => row(r, n === 0, r.key === 'phrases' ? saved : undefined))}</Card> : null}
+      {s.list.length > 0 ? <Card list>{s.list.map((r, n) => row(r, n === 0))}</Card> : null}
 
       {s.tune ? <TuneSound lead={s.tune.lead} sun={s.tune.sun} playing={extras.playing} onHear={actions.hear} onCheck={actions.soundCheck} /> : null}
     </> : null}
@@ -201,7 +199,7 @@ function TuneSound({ lead, sun, playing, onHear, onCheck }: { lead: SoundLead; s
       <Text style={[t.body(13), { color: sub }]}>{native.label}</Text>
       <QuietButton onQuiet={!sun} label={playing === native.asset ? SOUND_LEAD.stop : SOUND_LEAD.hear} onPress={() => onHear(native.asset)} />
     </> : <Text style={[t.body(13), { color: sub }]}>{SOUND_LEAD.noAudio}</Text>}
-    <LinkButton label={details ? 'Hide sound guide' : 'See sound guide and symbol'} onPress={() => setDetails((v) => !v)} />
+    <LinkButton onLead={sun} label={details ? 'Hide sound guide' : 'See sound guide and symbol'} onPress={() => setDetails((v) => !v)} />
     {details ? <>
       <Text style={[t.body(13), { color: sub }]}>Sound symbol: /{lead.ipa}/</Text>
       <MouthGuide ipa={lead.ipa} />

@@ -189,7 +189,7 @@ export function todayScreen(i: TodayInput): TodayScreen {
   else if (i.scene !== null) {
     const label = i.scene.label ?? (state === 'gap' ? C.welcomeBack : C.nextUp);
     lead = { ...empty('lead'), label, title: i.scene.title, titleLang: i.scene.titleLang, lines: [i.scene.line, ...(i.start.held !== null ? [i.start.held] : [])],
-      quiet: { label: i.start.alt, action: 'startAlt' } };
+      link: { label: i.start.alt, action: 'startAlt' } };
     primary = { label: i.start.label, action: 'start' };
     primaryIn = 'lead';
   }

@@ -11,7 +11,7 @@ const noop = () => {};
 const lock = (key: string, teaser: string) => ({ key, locked: true, teaser, feature: 'fullJourney', plan: 'Core' });
 
 const base = {
-  read: 'ready', empty: false, badges: false, hasWeek: true, checking: false, heldBack: false,
+  read: 'ready', empty: false, badges: false, hasWeek: true, checking: false, heldBack: false, initial: 'M',
   band: { eyebrow: 'Starter stage', level: { title: 'XP level 2', xp: '130 XP, 95 to the next', fraction: 0.58, barLabel: 'XP level 2, 130 XP, 95 to the next' },
     stats: [{ key: 'days', value: '3', label: 'days in a row' }, { key: 'minutes', value: '42', label: 'min practised' }, { key: 'phrases', value: '8', label: 'phrases saved' }] },
   stages: stagesFrom([]),

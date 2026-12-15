@@ -25,11 +25,13 @@ import { TUTOR_DAILY_AUDIO } from '../../daily/tutorAudioManifest.ts';
 import { tutorNameOf } from '../../tutor/tutorName.ts';
 import { useHear } from '../../scenes/useHear.ts';
 import { useLook } from '../../main/bTheme.tsx';
+import { avatarInitial } from '../../profile/avatar.ts';
+import { lookRadii } from '../tokens.ts';
 import { CloudSlot } from '../cloud/CloudSlot.tsx';
 import { MicMark, PracticeMark, SavedMark, SpeakMark } from '../marks/Marks.tsx';
 import { IconButton, LinkButton, QuietButton } from '../parts/Buttons.tsx';
 import { Card } from '../parts/Card.tsx';
-import { Chip, Pill } from '../parts/Chip.tsx';
+import { Chip } from '../parts/Chip.tsx';
 import { Field } from '../parts/Field.tsx';
 import { ScreenHeader } from '../parts/Header.tsx';
 import { ListRow } from '../parts/ListRow.tsx';
@@ -38,7 +40,7 @@ import { Page } from '../parts/Page.tsx';
 import { Tile } from '../parts/Tile.tsx';
 import { lookText } from '../parts/text.ts';
 import {
-  clearLabel, COLLECTIONS_TITLE, EXPLORE_TITLE, exploreCloud, exploreState, filtersShown, FURTHER_SHOWN, FURTHER_TITLE, furtherPill, MORE_PHRASES, MORE_SITUATIONS,
+  clearLabel, COLLECTIONS_TITLE, EXPLORE_TITLE, exploreCloud, exploreState, filtersShown, FURTHER_SHOWN, FURTHER_TITLE, furtherPill, lockSpokenFor, MORE_PHRASES, MORE_SITUATIONS,
   NEXT_TITLE, nextLine, NO_PHRASE, NO_SITUATION, PRACTICE_TITLE, practiceIcon, prepareRow, RESULTS_TITLE, SEARCH_LABEL, SEARCH_PLACEHOLDER, SEED_LINE,
   SITUATIONS_TITLE, TOPIC_TONES, TOPICS_TITLE, TUTOR_FAILED, WORDS_TITLE, type ExploreState, type PracticeIcon,
 } from './exploreModel.ts';
@@ -66,12 +68,13 @@ export type ExploreBodyState = {
   further: readonly Row[];
   seed: { title: string; disabled: boolean } | null;
   failed: boolean;
+  /** The avatar's initial for the header's Profile button, or null for the plain mark. */ initial: string | null;
 };
 
 export type ExploreActions = {
   search: (text: string) => void; toggle: (key: ExploreFilter) => void; clear: () => void;
   idea: (key: string) => void; topic: (key: string) => void; allTopics: () => void; seeAll: () => void;
-  browseWords: () => void; more: () => void; seed: () => void;
+  browseWords: () => void; more: () => void; seed: () => void; profile: () => void;
 };
 
 export function ExploreView() {
@@ -103,7 +106,7 @@ export function ExploreView() {
   const prepare = prepareRow(tutorName, locks.access('realMoment') === 'locked');
 
   const state: ExploreBodyState = {
-    view, query,
+    view, query, initial: avatarInitial(profile.name),
     filters: EXPLORE_FILTERS.map(f => ({ ...f, on: filters.has(f.key) })),
     showFilters: filtersShown({ searching, narrowing }),
     clear: narrowing ? clearLabel(searching) : null,
@@ -149,6 +152,7 @@ export function ExploreView() {
     browseWords: () => nav.navigate('DailyLibrary'),
     more: () => setLimit(n => n + 12),
     seed: () => { if (conversation.checking) return; if (topicSeed) conversation.start({ seedTopic: topicSeed }); else nav.navigate('Tutor'); },
+    profile: () => nav.navigate('Profile'),
   };
   return <ExploreBody state={state} actions={actions} />;
 }
@@ -164,10 +168,11 @@ export function ExploreBody({ state: s, actions: a }: { state: ExploreBodyState;
     {link ? <View><LinkButton label={link.label} onPress={link.onPress} /></View> : null}
   </View>;
   const rows = (list: readonly Row[]) => <Card list>{list.map((r, i) => <ListRow key={r.key} first={i === 0} title={r.title} detail={r.detail}
-    trailing={r.pill ? <Pill tone="lock" label={r.pill} /> : undefined} onPress={r.onPress} />)}</Card>;
+    lock={r.pill ? { label: r.pill, said: lockSpokenFor(r.pill) } : undefined} onPress={r.onPress} />)}</Card>;
   const browse = s.view === 'browse';
 
-  return <Page header={<ScreenHeader title={EXPLORE_TITLE} />}>
+  return <Page header={<ScreenHeader title={EXPLORE_TITLE} trailing={<IconButton label="Profile" onPress={a.profile}
+    icon={s.initial ? <Text aria-hidden style={[t.bold(16), { color: c.ink }]}>{s.initial}</Text> : <View aria-hidden style={{ width: 6, height: 6, borderRadius: lookRadii.pill, backgroundColor: c.ink }} />} />} />}>
     <Field label={SEARCH_LABEL} value={s.query} onChangeText={a.search} placeholder={SEARCH_PLACEHOLDER} />
     {s.showFilters ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {s.filters.map(f => <Chip key={f.key} label={f.label} on={f.on} onPress={() => a.toggle(f.key)} />)}

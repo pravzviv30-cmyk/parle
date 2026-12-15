@@ -46,7 +46,8 @@ export function JourneyBody({ data, sheet = true }: { data: JourneyBodyData; /**
     <Text accessibilityRole="header" style={[t.bold(17), { color: c.ink }]}>{title}</Text>
     {link ? <LinkButton label={link.label} onPress={link.onPress} /> : null}
   </View>;
-  const header = <ScreenHeader title={JOURNEY_TITLE} trailing={<IconButton label="Profile" onPress={a.openProfile} icon=<View aria-hidden style={{ width: 6, height: 6, borderRadius: lookRadii.pill, backgroundColor: c.ink }} /> />} />;
+  const header = <ScreenHeader title={JOURNEY_TITLE} trailing={<IconButton label="Profile" onPress={a.openProfile} icon={data.initial ? <Text aria-hidden style={[t.bold(16), { color: c.ink }]}>{data.initial}</Text>
+    : <View aria-hidden style={{ width: 6, height: 6, borderRadius: lookRadii.pill, backgroundColor: c.ink }} />} />} />;
 
   if (screen.state === 'loading') {
     return <Page header={header}><View accessible accessibilityLabel="Loading" style={{ gap: 12 }}><Skeleton height={180} /><Skeleton height={120} /><Skeleton height={120} /></View></Page>;

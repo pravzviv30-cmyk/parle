@@ -41,6 +41,7 @@ import type { SoundCheckEvidence } from '../soundcheck/model.ts';
 import { soundJourney } from '../soundcheck/journey.ts';
 import { useProfile } from '../app/ProfileContext.tsx';
 import { practicePreferencesOf, startAtOf } from '../profile/practicePreferences.ts';
+import { avatarInitial } from '../profile/avatar.ts';
 import { goalOf } from '../onboarding/goalLine.ts';
 import { goalRouteKey, goalRows } from '../goals/rows.ts';
 import { ownedReadStatus } from './ownedRead.ts';
@@ -178,7 +179,7 @@ export function useJourneyLookData() {
   };
 
   return {
-    read: renderStatus, empty, sections,
+    read: renderStatus, empty, sections, initial: avatarInitial(profile.name),
     band: { eyebrow: renderStatus === 'ready' && !empty ? stages.eyebrow : null, level, stats: renderStatus === 'ready' ? stats : [] },
     stages, canDo, thenNow, yourFrench, sounds, progress, week, tiles, rows, hasWeek, start, checking, heldBack, badges,
     actions: {

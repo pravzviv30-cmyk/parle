@@ -6,9 +6,10 @@
  * "After this" and Today's three.
  */
 import { lookRadii } from '../tokens.ts';
-import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Platform, Text, View } from 'react-native';
 import { useLook } from '../../main/bTheme.tsx';
+import { HomeArrival } from '../../onboarding/HomeArrival.tsx';
 import { StarterContinuation } from '../../onboarding/StarterContinuation.tsx';
 import { useTodayLookData } from '../../tabs/useTodayLookData.ts';
 import { CloudSlot } from '../cloud/CloudSlot.tsx';
@@ -23,10 +24,16 @@ import { lookText } from '../parts/text.ts';
 import { todayScreen, type TodayAction, type TodayButton, type TodayScreen } from './todayModel.ts';
 
 export function TodayView() {
-  const { input, greeting, initial, starter, run } = useTodayLookData();
-  return <TodayBody screen={todayScreen(input)} greeting={greeting} initial={initial} onAction={run}
-    onProfile={() => run('profile')}
-    starter={starter !== null ? <StarterContinuation initial={starter} bare /> : null} />;
+  const { input, greeting, initial, starter, run, arrival, starterDoors: doors } = useTodayLookData();
+  // HomeTab's rule: the arrival waits while the learner is already touching the page.
+  const [interacted, setInteracted] = useState(false);
+  return <View style={{ flex: 1 }} onTouchStart={() => setInteracted(true)}
+    {...(Platform.OS === 'web' ? { onPointerDownCapture: () => setInteracted(true), onKeyDownCapture: () => setInteracted(true) } : {})}>
+    <HomeArrival tutorName={arrival.tutorName} ready={!interacted && arrival.ready} />
+    <TodayBody screen={todayScreen(input)} greeting={greeting} initial={initial} onAction={run}
+      onProfile={() => run('profile')}
+      starter={starter !== null ? <StarterContinuation initial={starter} bare onTutor={doors.tutor} onPlans={doors.plans} /> : null} />
+  </View>;
 }
 
 export function TodayBody({ screen, greeting, initial, starter = null, onAction, onProfile }: {
@@ -36,8 +43,8 @@ export function TodayBody({ screen, greeting, initial, starter = null, onAction,
   const { theme, colours: c } = useLook();
   const t = lookText(theme);
   const { lead, cloud } = screen;
-  const button = (b: TodayButton | null, kind: 'quiet' | 'link', onQuiet = false) => b === null ? null
-    : kind === 'quiet' ? <QuietButton label={b.label} onQuiet={onQuiet} onPress={() => onAction(b.action)} /> : <LinkButton label={b.label} onPress={() => onAction(b.action)} />;
+  const button = (b: TodayButton | null, kind: 'quiet' | 'link', onLead = false) => b === null ? null
+    : kind === 'quiet' ? <QuietButton label={b.label} onQuiet={onLead} onPress={() => onAction(b.action)} /> : <LinkButton label={b.label} onLead={onLead} onPress={() => onAction(b.action)} />;
   const words = (onLead: boolean) => {
     const ink = onLead ? c.inkOnAccent : c.ink;
     return <>
@@ -59,7 +66,7 @@ export function TodayBody({ screen, greeting, initial, starter = null, onAction,
     </View>;
   } else if (lead.kind === 'starter') leadNode = starter;
   else if (lead.kind === 'lead') {
-    leadNode = <LeadCard>{words(true)}{button(lead.quiet, 'quiet', true)}</LeadCard>;
+    leadNode = <LeadCard after={button(lead.link, 'link', true)}>{words(true)}{button(lead.quiet, 'quiet', true)}</LeadCard>;
   } else {
     leadNode = <Card><View style={{ alignItems: 'center', gap: 8 }}>{words(false)}</View></Card>;
   }
@@ -77,8 +84,8 @@ export function TodayBody({ screen, greeting, initial, starter = null, onAction,
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View aria-hidden style={{ flexDirection: 'row', gap: 4, flex: 1 }}>
           {week.days.map((d, n) => <View key={n} style={{ width: 22, height: 22, borderRadius: lookRadii.pill, alignItems: 'center', justifyContent: 'center',
-            backgroundColor: d.on ? c.ink : d.today ? c.second : c.quiet }}>
-            <Text style={[t.bold(10), { color: d.on ? c.surface : c.ink }]}>{d.letter}</Text>
+            backgroundColor: d.on ? c.ink : d.today ? (theme === 'corail' ? c.sun : c.second) : c.quiet }}>
+            <Text style={[t.bold(10), { color: d.on ? c.surface : d.today ? c.inkOnAccent : c.ink }]}>{d.letter}</Text>
           </View>)}
         </View>
         <View style={{ alignItems: 'flex-end' }}>

@@ -13,7 +13,7 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { RootStackParamList, TabParamList } from '../../nav/types.ts';
 import { toTab } from '../../nav/leave.ts';
 import { useBackToHome } from '../../nav/useBackToHome.ts';
-import { requiredPlan, tapThrough, unlockPlanName, type FeatureAccess, type LockedFeature } from '../../access/featureAccess.ts';
+import { lockSpoken, requiredPlan, tapThrough, unlockPlanName, type FeatureAccess, type LockedFeature } from '../../access/featureAccess.ts';
 import { TUTOR_VOICE_OPTIONS, TUTOR_VOICE_SUB, TUTOR_VOICE_TITLE, type TutorVoiceKey } from '../../tutor/tutorVoice.ts';
 import { useProfileLookData, useVoiceSample } from '../../tabs/useProfileLookData.ts';
 import { useLook } from '../../main/bTheme.tsx';
@@ -23,7 +23,7 @@ import { ScreenHeader } from '../parts/Header.tsx';
 import { Card } from '../parts/Card.tsx';
 import { ListRow } from '../parts/ListRow.tsx';
 import { Tile } from '../parts/Tile.tsx';
-import { Chip, Pill } from '../parts/Chip.tsx';
+import { Chip } from '../parts/Chip.tsx';
 import { QuietButton } from '../parts/Buttons.tsx';
 import { Sheet } from '../parts/Sheet.tsx';
 import { Field } from '../parts/Field.tsx';
@@ -106,7 +106,7 @@ export function ProfileBody({ state, actions }: { state: ProfileState; actions: 
   return <Page header={<ScreenHeader onBack={actions.back} trailing={<Chip label={state.header.settings} onPress={actions.settings} />} />}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <View aria-hidden accessible={false} style={{ width: 56, height: 56, borderRadius: lookRadii.pill, backgroundColor: c.quiet, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={[t.display(24), { color: c.inkOnAccent }]}>{state.identity.initial}</Text>
+        <Text style={[t.display(24), { color: c.ink }]}>{state.identity.initial}</Text>
       </View>
       <View style={{ flex: 1 }}>
         <Text accessibilityRole="header" style={[t.display(28), { color: c.ink }]}>{state.identity.name}</Text>
@@ -125,7 +125,7 @@ export function ProfileBody({ state, actions }: { state: ProfileState; actions: 
       <Text style={[t.bold(13), { color: c.muted }]}>{state.plan.eyebrow}</Text>
       {state.plan.title ? <Text style={[t.display(22), { color: c.ink }]}>{state.plan.title}</Text> : null}
       <Text style={[t.body(14), { color: c.ink }]}>{state.plan.line}</Text>
-      <QuietButton onQuiet label={state.plan.action} onPress={() => actions.open('plan')} />
+      <QuietButton label={state.plan.action} onPress={() => actions.open('plan')} />
     </Card>
 
     {state.groups.map((group) => <Group key={group.title} title={group.title}>
@@ -133,7 +133,8 @@ export function ProfileBody({ state, actions }: { state: ProfileState; actions: 
         {group.rows.map((row, i) => <ListRow key={row.key} first={i === 0} title={row.title} detail={row.detail}
           leading={row.avatar ? <View aria-hidden accessible={false} style={{ width: 40, height: 40, borderRadius: lookRadii.pill, backgroundColor: c.quiet, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={[t.bold(16), { color: c.ink }]}>{row.avatar}</Text></View> : undefined}
-          trailing={row.locked && row.lock ? <Pill tone="lock" label={unlockPlanName(requiredPlan(row.lock!))} /> : <View aria-hidden accessible={false}><GoMark size={20} /></View>}
+          lock={row.locked && row.lock ? { label: unlockPlanName(requiredPlan(row.lock)), said: lockSpoken(requiredPlan(row.lock)) } : undefined}
+          trailing={row.locked && row.lock ? undefined : <View aria-hidden accessible={false}><GoMark size={20} /></View>}
           onPress={() => actions.open(row.open)} />)}
       </Card>
     </Group>)}

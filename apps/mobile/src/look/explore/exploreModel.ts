@@ -93,6 +93,11 @@ export function furtherPill(note: string | null): string | null {
 }
 
 /** Prepare is one row at the end of the further list, locked to Max on a plan without it (bn:64,110). */
+/** What a screen reader hears for a locked row, from the plan name its badge shows: lockSpoken's words. */
+export function lockSpokenFor(planName: string): string {
+  return `Locked. Part of ${planName}.`;
+}
+
 export function prepareRow(tutorName: string, locked: boolean): { title: string; detail: string; pill: string | null } {
   return { title: PREPARE_TITLE, detail: prepareLine(tutorName), pill: locked ? 'Max' : null };
 }

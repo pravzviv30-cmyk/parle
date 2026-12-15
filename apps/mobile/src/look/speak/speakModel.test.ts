@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lessHelpShown, sceneMark, speakCloud, speakPrimary, speakSections, speakState, SPEAK_MOVED_TILES } from './speakModel.ts';
+import { leadLine, lessHelpShown, sceneMark, speakCloud, speakPrimary, speakSections, speakState, SPEAK_MOVED_TILES } from './speakModel.ts';
 
 describe('Speak in the new look (board Tabs, Speak cells; Hero Speak)', () => {
   test('the state follows the old tab: history first, then the away card, then free time used', () => {
@@ -46,5 +46,14 @@ describe('Speak in the new look (board Tabs, Speak cells; Hero Speak)', () => {
     assert.deepEqual(speakSections('loading'), ['loading']);
     assert.deepEqual(speakSections('unread'), ['unread', 'cafe']);
     for (const s of ['ready', 'offline', 'outOfTime'] as const) assert.ok(!speakSections(s).some((x) => (SPEAK_MOVED_TILES as readonly string[]).includes(x)));
+  });
+});
+
+describe('Speak\'s lead line', () => {
+  test('the length and the minutes note are sentences of their own, before the mode\'s line', () => {
+    const helper = 'You talk, Émilie answers out loud.';
+    assert.equal(leadLine({ minutes: 'About 3 minutes', uses: 'Uses live minutes', helper }), 'About 3 minutes. Uses live minutes. You talk, Émilie answers out loud.');
+    assert.equal(leadLine({ minutes: null, uses: 'Uses live minutes', helper }), 'Uses live minutes. You talk, Émilie answers out loud.');
+    assert.equal(leadLine({ minutes: null, uses: 'Uses live minutes', helper: '' }), 'Uses live minutes.');
   });
 });

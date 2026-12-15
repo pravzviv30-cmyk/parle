@@ -26,7 +26,9 @@ describe('Today in the new look (Today.dc.html)', () => {
     assert.equal(s.week?.left, C.day1);
     assert.deepEqual(s.primary, { label: 'Start speaking', action: 'start' });
     assert.equal(s.primaryIn, 'lead');
-    assert.equal(s.lead.quiet?.label, 'Type instead');
+    // The boards draw the other way in as a link under the filled button (HeroCitron, Today).
+    assert.deepEqual(s.lead.link, { label: 'Type instead', action: 'startAlt' });
+    assert.equal(s.lead.quiet, null);
   });
   test('back after a gap: wow walk; Welcome back, or the scene\'s own resume label', () => {
     const gap = { streak: { lifetimeDays: 5, current: 0, practisedToday: false } };

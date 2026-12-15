@@ -16,7 +16,7 @@ import { useLive } from '../app/LiveContext.tsx';
 import { useAuth } from '../auth/useAuth.tsx';
 import { fetchBillingStatus } from '../purchases/client.ts';
 import type { HomeBilling } from '../home/nextAction.ts';
-import { heldWords, sceneOrExplore, todayLead } from '../practice/nextTask.ts';
+import { heldWords, offersPlans, sceneOrExplore, starterTutorOpen, todayLead } from '../practice/nextTask.ts';
 import { localPracticeFor, offlineNotice, deviceOnLine, offlineOffer } from '../practice/localPractice.ts';
 import { recoverPracticeCompletion } from '../practice/completion.ts';
 import { DAILY_ITEMS, todayItems } from '../daily/catalogue.ts';
@@ -55,7 +55,11 @@ type Read = { scope: number; now: number; deck: readonly ReviewCard[]; bank: rea
 /** Monday-first index of a local day. */
 const mondayIndex = (at: number) => (new Date(at).getDay() + 6) % 7;
 
-export function useTodayLookData(): { input: TodayInput; greeting: string; initial: string; starter: GuestPractice | null; run: (action: TodayAction) => void } {
+export function useTodayLookData(): {
+  input: TodayInput; greeting: string; initial: string; starter: GuestPractice | null; run: (action: TodayAction) => void;
+  /** HomeTab's first-run arrival (F1392): ready once the read has landed. */ arrival: { tutorName: string; ready: boolean };
+  /** NextTaskCard's starter doors, by its rules (F1392). */ starterDoors: { tutor: (() => void) | undefined; plans: (() => void) | undefined };
+} {
   const focused = useIsFocused();
   const nav = useNavigation<{ navigate: (screen: string, params?: object) => void }>();
   const { profile } = useProfile();
@@ -163,5 +167,10 @@ export function useTodayLookData(): { input: TodayInput; greeting: string; initi
     else if (action === 'streak') nav.navigate('Streak');
     else if (action === 'recheck' && !checking) { setChecking(true); void recheck().catch(() => false).finally(() => setChecking(false)); }
   };
-  return { input, greeting: greeting.title, initial: (greeting.name ?? '').charAt(0).toUpperCase(), starter, run: act };
+  const starterDoors = {
+    tutor: starterTutorOpen({ live, billing, answered: billingRead?.answered ?? false }) ? () => nav.navigate('Tutor') : undefined,
+    plans: offersPlans(billing) ? () => nav.navigate('Wall', { entry: 'recap' }) : undefined,
+  };
+  return { input, greeting: greeting.title, initial: (greeting.name ?? '').charAt(0).toUpperCase(), starter, run: act,
+    arrival: { tutorName, ready: owned !== null && !failed }, starterDoors };
 }

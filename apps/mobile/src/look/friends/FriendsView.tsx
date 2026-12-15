@@ -126,7 +126,7 @@ export function FriendsBody({ state, sheet, busy, actions }: { state: FriendsSta
         {state.friends.map((f, i) => <ListRow key={f.id} first={i === 0} title={f.name} detail={f.username}
           leading={<View aria-hidden accessible={false} style={{ width: 40, height: 40, borderRadius: lookRadii.pill, backgroundColor: c.quiet, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={[t.bold(16), { color: c.ink }]}>{f.initial}</Text></View>}
-          trailing={<IconButton label="Friend options" onPress={() => actions.openOptions(f.id)} icon={<MoreMark size={22} />} />} />)}
+          trailing={<IconButton label={`Options for ${f.name}`} onPress={() => actions.openOptions(f.id)} icon={<MoreMark size={22} />} />} />)}
       </Card>}
     </Group>
 
@@ -146,11 +146,12 @@ export function FriendsBody({ state, sheet, busy, actions }: { state: FriendsSta
           <Text style={[t.body(16), { color: c.muted }]}>{ch.line}</Text>
           <QuietButton onQuiet label={ch.share} onPress={() => actions.share(ch.partner)} />
         </Card>;
+        const ink = ch.lead ? c.inkOnAccent : c.ink;
         const body = <>
-          <Text style={[t.bold(16), { color: c.ink, textAlign: 'center' }]}>{ch.title}</Text>
-          <Text style={[t.display(24), { color: c.ink, textAlign: 'center' }]}>{ch.total}</Text>
+          <Text style={[t.bold(16), { color: ink, textAlign: 'center' }]}>{ch.title}</Text>
+          <Text style={[t.display(24), { color: ink, textAlign: 'center' }]}>{ch.total}</Text>
           <View style={{ alignSelf: 'stretch', marginVertical: 6 }}><Bar done={ch.done} total={ch.target} label={`${ch.total}, together`} /></View>
-          <Text style={[t.body(14), { color: c.ink, textAlign: 'center' }]}>{ch.explain}</Text>
+          <Text style={[t.body(14), { color: ink, textAlign: 'center' }]}>{ch.explain}</Text>
         </>;
         if (ch.lead) return <View key={ch.id} style={{ gap: 4 }}>
           <LeadCard>{body}</LeadCard>

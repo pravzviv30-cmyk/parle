@@ -24,8 +24,9 @@ export function Card({ children, quiet, sun, list, label, onPress }: {
 /**
  * The lead card: sun in Citron, the action colour in Corail. It places the
  * page's primary (Page primaryIn="lead") and never takes an action of its own.
+ * `after` sits under the primary: the boards' link for the other way in (F1394).
  */
-export function LeadCard({ children }: { children: ReactNode }) {
+export function LeadCard({ children, after }: { children: ReactNode; after?: ReactNode }) {
   const { theme, mode, colours: c } = useLook();
   const primary = usePagePrimary();
   const { lead, fill, ink } = leadButton(theme, mode, c);
@@ -36,5 +37,6 @@ export function LeadCard({ children }: { children: ReactNode }) {
       <FilledButton label={primary.label} onPress={primary.onPress} waiting={primary.waiting} waitingLabel={primary.waitingLabel}
         fill={fill} ink={ink} />
     </View> : null}
+    {after}
   </View>;
 }

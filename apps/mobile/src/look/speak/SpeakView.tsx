@@ -23,10 +23,11 @@ import { Page } from '../parts/Page.tsx';
 import { Skeleton } from '../parts/Skeleton.tsx';
 import { lookText } from '../parts/text.ts';
 import type { PrimaryAction } from '../parts/partModel.ts';
-import { lessHelpShown, sceneMark, speakCloud, speakPrimary, speakSections, speakState, type SpeakState } from './speakModel.ts';
+import { leadLine, lessHelpShown, sceneMark, speakCloud, speakPrimary, speakSections, speakState, type SpeakState } from './speakModel.ts';
 
 export type SpeakBodyState = {
   view: SpeakState;
+  /** The avatar's initial for the header's Profile button, or null for the plain mark. */ initial: string | null;
   tutorName: string;
   subtitle: string;
   checking: boolean;
@@ -92,7 +93,7 @@ export function SpeakBody({ state: s, actions: a }: { state: SpeakBodyState; act
   // One lead card per page (P4): the recommended scene with Start, or, when the tutor cannot connect, the away words with "Check again" (P1).
   const cloudGround = theme === 'citron' ? 'sun' : 'action';
   const lead = <LeadCard>
-    {away ? null : <Text style={[t.caps(), { color: onLead }]}>{s.rec.eyebrow}</Text>}
+    {away ? null : <Text style={[t.caps(), { color: onLead, alignSelf: 'flex-start' }]}>{s.rec.eyebrow}</Text>}
     {cloud && s.view !== 'outOfTime' ? <CloudSlot mood={cloud.mood} pose={cloud.pose} size={away ? 120 : 110} ground={cloudGround} /> : null}
     {away ? <>
       <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[t.display(24), { color: onLead, textAlign: 'center' }]}>{TUTOR_OFFLINE.headline}</Text>
@@ -103,17 +104,18 @@ export function SpeakBody({ state: s, actions: a }: { state: SpeakBodyState; act
       <View accessibilityRole="radiogroup" accessibilityLabel="How you answer" style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginTop: 6 }}>
         {MODE_CHOICES.map((m) => <Chip key={m.key} label={m.label} on={s.answer === m.key} onSun onPress={() => a.chooseMode(m.key)} />)}
       </View>
-      <Text style={[t.body(13), { color: onLead, textAlign: 'center' }]}>{[s.rec.minutes, USES_SPEAKING_TIME].filter(Boolean).join(', ')}. {helper}</Text>
+      <Text style={[t.body(13), { color: onLead, textAlign: 'center' }]}>{leadLine({ minutes: s.rec.minutes, uses: USES_SPEAKING_TIME, helper })}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
         <Chip onSun label={s.correctionsChip} onPress={() => a.navigate(PREFERENCES_ROUTE.screen)} />
         <Chip onSun label={s.paceChip} onPress={() => a.navigate(PREFERENCES_ROUTE.screen)} />
       </View>
-      {s.rec.prepare !== null ? <LinkButton label={PREPARE_FIRST} onPress={() => a.navigate(s.rec.prepare!.screen, s.rec.prepare!.params)} /> : null}
+      {s.rec.prepare !== null ? <LinkButton onLead label={PREPARE_FIRST} onPress={() => a.navigate(s.rec.prepare!.screen, s.rec.prepare!.params)} /> : null}
       {s.note !== null ? <Text style={[t.body(13), { color: onLead, textAlign: 'center' }]}>{s.note}</Text> : null}
     </>}
   </LeadCard>;
 
-  return <Page header={<ScreenHeader title={SPEAK_TITLE} />} primary={primary} primaryIn={which?.in ?? 'footer'}>
+  return <Page header={<ScreenHeader title={SPEAK_TITLE} trailing={<IconButton label="Profile" onPress={() => a.navigate('Profile')}
+    icon={s.initial ? <Text aria-hidden style={[t.bold(16), { color: c.ink }]}>{s.initial}</Text> : <View aria-hidden style={{ width: 6, height: 6, borderRadius: lookRadii.pill, backgroundColor: c.ink }} />} />} />} primary={primary} primaryIn={which?.in ?? 'footer'}>
     <Text style={[t.body(15), { color: c.muted }]}>{s.subtitle}</Text>
     {sections.map((section) => {
       switch (section) {

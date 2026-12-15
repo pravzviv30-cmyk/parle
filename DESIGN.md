@@ -117,7 +117,13 @@ Friends, draw Citron and Corail when the build flag is on; each route is on
   chosen; French chips are read in French), `Pill` (a badge, never a control),
   and `Card` gains `sun` and an `onPress` that presses the whole card.
 - **The tab bar** is the `TabBar` part with the five tab marks
-  (`look/tabs/LookTabBar.tsx`), drawn when the focused tab is ready.
+  (`look/tabs/LookTabBar.tsx`), drawn when the focused tab is ready. It keeps
+  the old bar's Practice dot (action), spoken label and tab announcement.
+- **The lead's other way in** ("Type instead") is a link under its filled
+  button (`LeadCard` `after`); links and text on a sun or coral lead take
+  `inkOnAccent`. The lead's caps label sits top left.
+- **A locked row** carries the `ListRow` `lock` badge, so a screen reader hears
+  it is locked; the badge and any trailing mark sit centred on the row.
 - **Profile is a page, not a sixth tab** (N12): a plain back chevron, no tab
   bar, and a labelled "Settings" button in the header (N13). Its Learning group
   holds the three rows Speak no longer shows.

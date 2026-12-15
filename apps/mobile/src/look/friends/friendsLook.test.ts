@@ -35,7 +35,8 @@ describe('Friends in the new look keeps today\'s actions and shows no ranks', ()
   });
 
   test('block and report sit behind a labelled Friend options button; the doors and tabs go the old way', () => {
-    assert.match(VIEW, /<IconButton label="Friend options"/);
+    // F1398: each friend's options button names the friend.
+    assert.match(VIEW, /<IconButton label=\{`Options for \$\{f\.name\}`\}/);
     assert.match(VIEW, /nav\.navigate\('AddFriends'\)/);
     assert.match(VIEW, /nav\.navigate\('SocialSettings'\)/);
     assert.match(VIEW, /nav\.navigate\('Missions'\)/);

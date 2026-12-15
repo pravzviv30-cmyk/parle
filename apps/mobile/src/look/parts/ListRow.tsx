@@ -21,8 +21,7 @@ export function ListRow({ title, detail, value, leading, trailing, lock, first, 
       {detail ? <Text style={[t.body(14), { color: c.muted }]}>{detail}</Text> : null}
     </View>
     {value ? <Text style={[t.body(14), { color: c.muted }]}>{value}</Text> : null}
-    {lock ? <Pill tone="lock" label={lock.label} /> : null}
-    {trailing}
+    {lock || trailing ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{lock ? <Pill tone="lock" label={lock.label} /> : null}{trailing}</View> : null}
   </>;
   const frame = { minHeight: lookHeights.row, paddingVertical: 8, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12,
     borderTopWidth: first ? 0 : lookLines.field, borderTopColor: c.ground };

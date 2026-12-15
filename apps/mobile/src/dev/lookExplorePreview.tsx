@@ -4,11 +4,11 @@ import { ExploreBody, type ExploreActions, type ExploreBodyState } from '../look
 import { EXPLORE_FILTERS } from '../main/exploreView.ts';
 
 const none = () => {};
-const actions: ExploreActions = { search: none, toggle: none, clear: none, idea: none, topic: none, allTopics: none, seeAll: none, browseWords: none, more: none, seed: none };
+const actions: ExploreActions = { search: none, toggle: none, clear: none, idea: none, topic: none, allTopics: none, seeAll: none, browseWords: none, more: none, seed: none, profile: none };
 const all = { prepare: true, topics: true, situations: true, next: true, practice: true, further: true, words: true };
 
 const browse: ExploreBodyState = {
-  view: 'browse', query: '', filters: EXPLORE_FILTERS.map(f => ({ ...f, on: false })), showFilters: false, clear: null, shown: all,
+  view: 'browse', initial: 'M', query: '', filters: EXPLORE_FILTERS.map(f => ({ ...f, on: false })), showFilters: false, clear: null, shown: all,
   next: { line: 'Live with Émilie, picked for you', ideas: [{ key: 'a', title: 'Order something you like', fr: 'Au café' }, { key: 'b', title: 'Tell me about yourself', fr: 'Ce que tu aimes' }], disabled: false },
   topics: { link: 'All 10 topics', tiles: [
     { key: 'food', title: 'Food & cafés', detail: 'Order, ask, pay' }, { key: 'friends', title: 'Friends & plans', detail: 'Meet, invite, catch up' },

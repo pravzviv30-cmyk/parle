@@ -199,7 +199,7 @@ describe('a tab opened from a pushed page goes back to the one tabs (N2, stage 6
   });
 
   test('the pages that open a tab do it through toTab, never a navigate that pushes', () => {
-    for (const file of ['../tabs/ProfileTab.tsx', '../settings/SettingsScreen.tsx', '../scenes/ScenePreviewScreen.tsx']) {
+    for (const file of ['../tabs/ProfileTab.tsx', '../settings/SettingsScreen.tsx', '../scenes/ScenePreviewScreen.tsx', '../main/ExploreCollectionScreen.tsx']) {
       const source = flat(file);
       assert.doesNotMatch(source, /navigate\('Tabs', \{ screen/, `${file} pushes a second Tabs to open a tab`);
       assert.match(source, /toTab\(/, `${file} does not open its tab through toTab`);

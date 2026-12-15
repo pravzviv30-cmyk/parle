@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { exploreCloud, explorePrimary, exploreState, filtersShown, FURTHER_SHOWN, furtherPill, practiceIcon, prepareRow, TOPIC_TONES } from './exploreModel.ts';
+import { exploreCloud, explorePrimary, exploreState, filtersShown, FURTHER_SHOWN, furtherPill, lockSpokenFor, practiceIcon, prepareRow, TOPIC_TONES } from './exploreModel.ts';
+import { lockSpoken, unlockPlanName } from '../../access/featureAccess.ts';
 
 describe('Explore in the new look (board Tabs, Explore cells)', () => {
   test('browse, results or nothing found', () => {
@@ -39,5 +40,11 @@ describe('Explore in the new look (board Tabs, Explore cells)', () => {
     assert.deepEqual([...FURTHER_SHOWN], ['plans-change', 'tell-it-your-way']);
     assert.deepEqual(prepareRow('Émilie', true), { title: 'Prepare for something real', detail: 'Tell Émilie what’s coming up', pill: 'Max' });
     assert.equal(prepareRow('Émilie', false).pill, null);
+  });
+});
+
+describe('Explore\'s locks', () => {
+  test('a locked row says it is locked in lockSpoken\'s words, from the plan name its badge shows', () => {
+    for (const plan of ['starter', 'regular'] as const) assert.equal(lockSpokenFor(unlockPlanName(plan)), lockSpoken(plan));
   });
 });

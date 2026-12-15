@@ -7,6 +7,7 @@ const actions: SpeakActions = { chooseMode: none, start: none, checkAgain: none,
 const row = (missionId: string, french: string, line: string, state: 'earned' | 'here' | 'ahead') => ({ missionId, french, line, state, next: state === 'here', route: { screen: 'ScenePreview', params: { missionId } } });
 
 const ready: SpeakBodyState = {
+  initial: 'M',
   view: 'ready', tutorName: 'Émilie', subtitle: 'Choose what to talk about with Émilie', checking: false, note: null,
   rec: { eyebrow: 'Recommended', title: 'Your first coffee', sentence: 'Order a coffee, say you will have it here, and pay.', minutes: 'About 3 minutes', prepare: { screen: 'ScenePreview', params: { missionId: 'm1' } } },
   answer: 'speak', correctionsChip: 'Corrections: Balanced', paceChip: 'Émilie’s pace: Normal',

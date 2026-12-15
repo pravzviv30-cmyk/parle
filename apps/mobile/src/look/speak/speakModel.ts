@@ -8,6 +8,11 @@
 
 export type SpeakState = 'loading' | 'unread' | 'offline' | 'outOfTime' | 'ready';
 
+/** The lead's line: the length and the minutes note as sentences of their own, then the mode's line. */
+export function leadLine({ minutes, uses, helper }: { minutes: string | null; uses: string; helper: string }): string {
+  return [minutes === null ? null : `${minutes}.`, `${uses}.`, helper].filter(Boolean).join(' ');
+}
+
 /** The old tab's order: an unread or loading history replaces the page; the away card outranks free time used. */
 export function speakState(facts: { history: 'loading' | 'ready' | 'unread'; offlineShown: boolean; outOfTime: boolean }): SpeakState {
   if (facts.history !== 'ready') return facts.history;
