@@ -38,7 +38,8 @@ import { useVoiceHold } from '../sound/useVoiceHold.ts';
 import { startVoiceLine } from '../sound/voiceLine.ts';
 import { useIsFocused, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { RootStackParamList } from '../nav/types.ts';
+import type { RootStackParamList, TabParamList } from '../nav/types.ts';
+import { toTab } from '../nav/leave.ts';
 import { space, type } from '../theme.ts';
 import { LockBadge, OptionRow, PillButton, Sheet as BottomSheet } from '../components.tsx';
 import { ScrollScreen } from '../layout.tsx';
@@ -282,7 +283,7 @@ export function ProfileTab() {
    */
 
   // The tab lives inside the Tabs navigator, so it is named as a child of it.
-  const openTab = (screen: string) => (nav as unknown as { navigate: (screen: string, params?: object) => void }).navigate('Tabs', { screen });
+  const openTab = (screen: string) => toTab(nav, screen as keyof TabParamList);
   const openMyFrench = () => openTab('MyFrench');
   const since = learningSince(profile.onboardedAt);
   const level = useLevel();

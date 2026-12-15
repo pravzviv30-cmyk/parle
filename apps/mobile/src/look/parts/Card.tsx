@@ -6,11 +6,19 @@ import { lookRadii } from '../tokens.ts';
 import { FilledButton } from './Buttons.tsx';
 import { usePagePrimary } from './Page.tsx';
 import { leadButton } from './partModel.ts';
+import { Tap } from './Tap.tsx';
 
-export function Card({ children, quiet, list }: { children: ReactNode; /** theme.css .card in the quiet colour */ quiet?: boolean; /** .ls: rows inside */ list?: boolean }) {
+export function Card({ children, quiet, sun, list, label, onPress }: {
+  children: ReactNode; /** theme.css .card in the quiet colour */ quiet?: boolean;
+  /** .card.sun: the sun, words in ink on accent (S3). Chips on it take onSun. */ sun?: boolean;
+  /** .ls: rows inside */ list?: boolean;
+  /** A card that opens something presses as one control and says what it opens (S3). */ label?: string; onPress?: () => void;
+}) {
   const { theme, colours: c } = useLook();
-  return <View style={{ backgroundColor: quiet ? c.quiet : c.surface, borderRadius: lookRadii.card[theme],
-    paddingVertical: list ? 2 : 16, paddingHorizontal: list ? 16 : 18 }}>{children}</View>;
+  const surface = { backgroundColor: sun ? c.sun : quiet ? c.quiet : c.surface, borderRadius: lookRadii.card[theme],
+    paddingVertical: list ? 2 : 16, paddingHorizontal: list ? 16 : 18, gap: list ? 0 : 6 };
+  if (onPress && label) return <Tap label={label} onPress={onPress} surface={surface}>{children}</Tap>;
+  return <View style={surface}>{children}</View>;
 }
 
 /**

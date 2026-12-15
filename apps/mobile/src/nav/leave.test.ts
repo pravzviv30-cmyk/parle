@@ -19,18 +19,18 @@ import { afterEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { CommonActions, StackRouter, type ParamListBase, type StackActionType, type StackNavigationState } from '@react-navigation/routers';
+import { CommonActions, StackActions, StackRouter, type ParamListBase, type StackActionType, type StackNavigationState } from '@react-navigation/routers';
 
 import { celebrationsHeld, holdCelebrations, onCelebrationHoldChange } from '../celebrate/queue.ts';
 import { createSettleHold } from '../practice/settleHold.ts';
-import { backOrTabs, tabsAlone, type LeavingNav } from './leave.ts';
+import { backOrTabs, tabsAlone, toTab, type LeavingNav, type TabbingNav } from './leave.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 const flat = (relative: string): string =>
   read(relative).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/\s+/g, ' ');
 
 /** Some of the root stack's routes: the tabs, three sittings and a pushed page. */
-const ROUTES = ['Tabs', 'Drill', 'Lesson', 'Review', 'DailyPractice'];
+const ROUTES = ['Tabs', 'Drill', 'Lesson', 'Review', 'DailyPractice', 'Profile', 'Settings', 'ScenePreview'];
 
 /** A page mounted on the stack: what it does when it leaves. */
 type Page = () => () => void;
@@ -83,12 +83,13 @@ function rootStack(opened: readonly string[], pages: Readonly<Record<string, Pag
     state = next.stale === false ? (next as StackNavigationState<ParamListBase>) : router.getRehydratedState(next as never, options);
     sync();
   };
-  const nav: LeavingNav & { navigate: (name: string, params?: object) => void } = {
+  const nav: LeavingNav & TabbingNav & { navigate: (name: string, params?: object) => void } = {
     // What React Navigation's own canGoBack asks, for a navigator with no parent.
     canGoBack: () => router.getStateForAction(state, CommonActions.goBack(), options) !== null,
     goBack: () => dispatch(CommonActions.goBack()),
     reset: (tabs) => dispatch(CommonActions.reset(tabs)),
     navigate: (name, params) => dispatch(CommonActions.navigate(name, params)),
+    popTo: (name, params) => dispatch(StackActions.popTo(name, params)),
   };
   return {
     nav,
@@ -175,5 +176,33 @@ describe('leaving a pushed screen closes it — F775', () => {
     const hook = flat('./useBackToHome.ts');
     assert.match(hook, /return useCallback\(\(\) => backOrTabs\(nav\), \[nav\]\);/, 'useBackToHome leaves some other way');
     assert.doesNotMatch(hook, /navigate\(/, 'useBackToHome pushes the tabs over a page opened cold');
+  });
+});
+
+describe('a tab opened from a pushed page goes back to the one tabs (N2, stage 6 S3)', () => {
+  test('the old navigate pushed a second Tabs; toTab returns to the first, opened on the tab', () => {
+    const before = rootStack(['Tabs', 'Profile']);
+    before.nav.navigate('Tabs', { screen: 'Explore' });
+    assert.equal(before.routes().filter((route) => route.name === 'Tabs').length, 2, 'navigate no longer pushes a second Tabs; the reason for toTab is gone');
+
+    for (const opened of [['Tabs', 'Profile'], ['Tabs', 'Profile', 'Settings'], ['Tabs', 'ScenePreview']]) {
+      const stack = rootStack(opened);
+      toTab(stack.nav, 'Practice');
+      assert.deepEqual(stack.routes(), [{ name: 'Tabs', params: { screen: 'Practice' } }], `a tab tap from ${opened.join(' > ')} leaves more than one Tabs`);
+    }
+  });
+
+  test('opened cold, with no tabs behind it, the page gives way to the tabs', () => {
+    const cold = rootStack(['Profile']);
+    toTab(cold.nav, 'Explore');
+    assert.deepEqual(cold.routes(), [{ name: 'Tabs', params: { screen: 'Explore' } }]);
+  });
+
+  test('the pages that open a tab do it through toTab, never a navigate that pushes', () => {
+    for (const file of ['../tabs/ProfileTab.tsx', '../settings/SettingsScreen.tsx', '../scenes/ScenePreviewScreen.tsx']) {
+      const source = flat(file);
+      assert.doesNotMatch(source, /navigate\('Tabs', \{ screen/, `${file} pushes a second Tabs to open a tab`);
+      assert.match(source, /toTab\(/, `${file} does not open its tab through toTab`);
+    }
   });
 });

@@ -69,7 +69,7 @@ describe('Profile, to B-Profile', () => {
 
   test('the detached tab bar opens its tab inside Tabs', () => {
     const tab = read('../tabs/ProfileTab.tsx');
-    assert.match(tab, /const openTab = \(screen: string\) => \(nav as unknown as \{ navigate: \(screen: string, params\?: object\) => void \}\)\.navigate\('Tabs', \{ screen \}\);/);
+    assert.match(tab, /const openTab = \(screen: string\) => toTab\(nav, screen as keyof TabParamList\);/); // N2: back to the one Tabs (nav/leave.ts)
     assert.match(tab, /<DetachedTabBar onTab=\{openTab\} \/>/);
   });
 });

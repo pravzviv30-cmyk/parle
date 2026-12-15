@@ -69,6 +69,8 @@ const PART_FILES: Readonly<Record<string, readonly string[]>> = {
   'TabBar.tsx': ['TabBar'],
   'Page.tsx': ['Page'],
   'RoomScope.tsx': ['RoomScope'],
+  'Tile.tsx': ['Tile'],
+  'Chip.tsx': ['Chip', 'Pill'],
 };
 
 describe('the parts exist where the views will look for them', () => {
@@ -88,6 +90,7 @@ describe('sizes live in the parts (R6)', () => {
       ['Buttons.tsx', 'LinkButton', 'lookHeights.target'], ['Buttons.tsx', 'IconButton', 'lookHeights.target'],
       ['Field.tsx', 'Field', 'lookHeights.field'], ['Option.tsx', 'Option', 'lookHeights.option'], ['ListRow.tsx', 'ListRow', 'lookHeights.row'],
       ['TabBar.tsx', 'Tab', 'lookHeights.tab'], ['Header.tsx', 'ScreenHeader', 'lookHeights.target'],
+      ['Tile.tsx', 'Tile', 'lookHeights.tile'], ['Chip.tsx', 'Chip', 'lookHeights.target'],
     ];
     for (const [file, name, token] of pins) assert.ok(fn(part(file), name).includes(token), `${name} does not use ${token}`);
   });
@@ -107,6 +110,9 @@ describe('sizes live in the parts (R6)', () => {
   test('cards take their radius per theme; the tab bar its label size and icon size', () => {
     const card = part('Card.tsx');
     assert.ok(card.includes('lookRadii.card[theme]'), 'Card does not take the theme\'s card radius');
+    assert.match(fn(card, 'Card'), /<Tap\b/, 'a card that opens something does not press through Tap (S3)');
+    assert.match(fn(card, 'Card'), /c\.sun\b/, 'Card has no sun card (theme.css .card.sun, S3)');
+    assert.ok(part('Tile.tsx').includes('lookRadii.tileCard'), 'Tile does not take the tile radius (theme.css .tile 20)');
     assert.ok(card.includes('lookRadii.lead[theme]'), 'LeadCard does not take the theme\'s lead radius');
     const tabs = part('TabBar.tsx');
     assert.ok(tabs.includes('lookType.text.tab'), 'tab labels are not 11');

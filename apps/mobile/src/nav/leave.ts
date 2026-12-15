@@ -39,3 +39,19 @@ export function backOrTabs(nav: LeavingNav, tab?: keyof TabParamList): void {
   if (nav.canGoBack()) nav.goBack();
   else nav.reset(tabsAlone(tab));
 }
+
+/** What opening a tab from a pushed page needs from the navigator. */
+export interface TabbingNav {
+  popTo(name: 'Tabs', params: { screen: keyof TabParamList }): void;
+}
+
+/**
+ * Open a tab from a pushed page (N2, stage 6 S3). React Navigation 7's
+ * `navigate` no longer goes back to a screen lower on the stack, so
+ * `navigate('Tabs', { screen })` from Profile pushed a second Tabs and back
+ * returned to Profile. `popTo` returns to the tabs already there, or, with
+ * none behind a page opened cold, puts the tabs in its place.
+ */
+export function toTab(nav: TabbingNav, tab: keyof TabParamList): void {
+  nav.popTo('Tabs', { screen: tab });
+}

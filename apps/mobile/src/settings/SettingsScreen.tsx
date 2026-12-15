@@ -82,6 +82,7 @@ import { DisplayPreferences, ThemePreferences } from './DisplayPreferences.tsx';
 import { DARK_MODE_ENABLED } from '../main/appearanceModel.ts';
 import { displayPreferenceLabel, lookThemeLabel, themeRowShown } from './displayModel.ts';
 import { REDESIGN_ON } from '../nav/redesignReady.ts';
+import { toTab, type TabbingNav } from '../nav/leave.ts';
 import { useHardwareBack } from '../nav/useHardwareBack.ts';
 import { SettingsRow } from './SettingsRow.tsx';
 import { loadHapticPreference, setHapticPreference } from '../motion/hapticPreference.ts';
@@ -256,6 +257,7 @@ export function SettingsScreen({
     goBack: () => void;
     canGoBack: () => boolean;
     navigate: (screen: string, params?: object) => void;
+    popTo: TabbingNav['popTo'];
   }>();
   const { user, adapter } = useAuth();
   const { profile, update } = useProfile();
@@ -1122,7 +1124,7 @@ export function SettingsScreen({
           <SettingsRow first label={HELP_FEEDBACK_ROW} value={contact.address} onPress={() => { setContactTrouble(null); setSheet('help'); }} />
         )}
         <SettingsRow first={contact === null} label={CONNECTION_HELP_ROW} onPress={() => setSheet('intro')} />
-        <SettingsRow label={LOCAL_PRACTICE_ROW} sub={LOCAL_PRACTICE_SUB} onPress={() => nav.navigate('Tabs', { screen: 'Practice' })} />
+        <SettingsRow label={LOCAL_PRACTICE_ROW} sub={LOCAL_PRACTICE_SUB} onPress={() => toTab(nav, 'Practice')} />
         <SettingsRow label={PRIVACY_POLICY_ROW} onPress={() => setSheet('policy')} />
         <SettingsRow label={TERMS_TITLE} onPress={() => setSheet('terms')} />
         <SettingsRow label={ACKNOWLEDGEMENTS_ROW} onPress={() => setSheet('acknowledgements')} />
