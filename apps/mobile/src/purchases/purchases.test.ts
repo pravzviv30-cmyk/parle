@@ -168,9 +168,9 @@ describe('manage subscription and restore, on Settings as well as the paywall â€
     // The adapter and the billing refresh are spoken to in exactly one place,
     // so a second surface cannot half-restore by forgetting the server.
     assert.deepEqual(filesContaining(/purchases\.restore\(/), ['purchases/restore.ts']);
-    assert.deepEqual(filesContaining(/refreshBilling\(/), ['purchases/client.ts', 'purchases/restore.ts', 'wall/WallScreen.tsx']);
+    assert.deepEqual(filesContaining(/refreshBilling\(/), ['purchases/client.ts', 'purchases/restore.ts', 'wall/useWallController.ts']);
     // 3 Oct F704: accepted checkout recovery refreshes only the server, without reopening a store sheet.
-    const wall = readFileSync(new URL('../wall/WallScreen.tsx', import.meta.url), 'utf8');
+    const wall = (readFileSync(new URL('../wall/useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('../wall/WallScreen.tsx', import.meta.url), 'utf8'));
     const recovery = wall.slice(wall.indexOf('  const checkAcceptedPurchase ='), wall.indexOf('  const forward ='));
     assert.match(recovery, /refreshBilling\(user.id, owner\)/);
     assert.match(recovery, /confirmsPendingPurchase\(pendingPurchase, standing\)/);

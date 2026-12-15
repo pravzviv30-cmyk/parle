@@ -176,6 +176,7 @@ import {
   VERSION_ROW,
 } from './sections.ts';
 import type { AuthResult } from '../auth/types.ts';
+import { useDeleteAccount } from './useDeleteAccount.ts';
 
 /**
  * The sub-views that open in place rather than as stack routes.
@@ -279,9 +280,7 @@ export function SettingsScreen({
     setTimeout(() => setSignOutSheet(state => signOutStep(state, 'done')), SIGN_OUT_FLUSH_MS);
   };
   const [draftName, setDraftName] = useState('');
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [deletePassword, setDeletePassword] = useState('');
+  const { deleting, deleteError, deletePassword, setDeletePassword, forgetDeleteDraft, verifyAndDelete } = useDeleteAccount(onDeleteAccount);
   const [exporting, setExporting] = useState(false);
   const [exportPassword, setExportPassword] = useState('');
 
@@ -436,21 +435,6 @@ export function SettingsScreen({
       };
     }, [user, reminderAttempt]),
   );
-
-  /**
-   * Everything the last visit to the delete sheet left behind, forgotten.
-   *
-   * One door rather than a line repeated at each exit, because the draft has
-   * two halves and only one of them was being cleared: the password went on
-   * every exit and the reason stayed, so the sheet reopened with a red sentence
-   * accusing the learner of a failure that had not happened yet, on the most
-   * consequential question this app asks (F490). A single function is the shape
-   * that cannot go half done again.
-   */
-  const forgetDeleteDraft = () => {
-    setDeletePassword('');
-    setDeleteError(null);
-  };
 
   /**
    * Close whichever sheet is open, by its own correct closer.
@@ -857,17 +841,7 @@ export function SettingsScreen({
           <GhostButton color={t.text}
             label={deleting ? 'Verifying…' : 'Verify and delete permanently'}
             disabled={deleting || (hasPassword && deletePassword.length === 0)}
-            onPress={() => {
-              if (deleting) return;
-              setDeleting(true);
-              setDeleteError(null);
-              void onDeleteAccount(hasPassword ? deletePassword : undefined).then((result) => {
-                if (!result.ok) {
-                  setDeleteError(result.message);
-                  setDeleting(false);
-                }
-              });
-            }}
+            onPress={() => verifyAndDelete(hasPassword)}
           />
           <PillButton
             label="Keep my account"

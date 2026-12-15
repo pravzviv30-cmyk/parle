@@ -119,7 +119,7 @@ describe('the states say their own words', () => {
   });
 
   test('loading and unavailable are drawn in the shell with their own copy and no price', () => {
-    const screen = readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8');
+    const screen = (readFileSync(new URL('./useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8'));
     assert.match(screen, /<WallCta label=\{PAYWALL_LOADING\} dim=\{0.45\} disabled/);
     assert.match(screen, /\{PAYWALL_UNAVAILABLE_TITLE\}/);
     assert.match(screen, /\{PAYWALL_UNAVAILABLE_BODY\}/);
@@ -164,7 +164,7 @@ describe('the reminder is the same real state on the timeline and the success pa
   });
 
   test('the screen schedules after confirmation, never asks permission, and the timeline reads the hook', () => {
-    const screen = readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8');
+    const screen = (readFileSync(new URL('./useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8'));
     assert.match(screen, /remind: trialReminder\.promised,/);
     assert.match(screen, /scheduleTrialReminder\(\{ trialEndsAt: endsAt, now: Date\.now\(\) \}\)/);
     assert.doesNotMatch(screen, /askReminderPermission|requestPermissions/, 'the purchase flow asks for notification permission');
@@ -212,7 +212,7 @@ describe('an available offering always shows a priced offer', () => {
   });
 
   test('the empty plans page cannot draw: the screen always chooses, and a plans page with nothing to price is unavailable', () => {
-    const screen = readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8');
+    const screen = (readFileSync(new URL('./useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8'));
     const page = readFileSync(new URL('./WallPlansPage.tsx', import.meta.url), 'utf8');
     assert.match(screen, /const showing = effectiveSelection\(planRows, selected, suggestion, entry === 'locked' && feature !== null \? requiredPlan\(feature\) : 'starter'\);\s*const chosen = chosenOffer\(planRows, showing\);/);
     assert.match(screen, /const unavailable = offeringLoaded && \(page === undefined \|\| \(page === 'plans' && chosen === null\)\);/);
@@ -253,7 +253,7 @@ describe('Ask to Buy (F845)', () => {
   });
 
   test('start again never grants, never starts a trial and never schedules the reminder', async () => {
-    const screen = readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8');
+    const screen = (readFileSync(new URL('./useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8'));
     const from = screen.indexOf('  const startAgain = async () => {');
     assert.notEqual(from, -1, 'start again is gone');
     const body = screen.slice(from, screen.indexOf('\n  };\n', from));
