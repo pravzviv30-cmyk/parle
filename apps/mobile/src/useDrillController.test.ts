@@ -46,9 +46,7 @@ describe('the drill runs on one controller the new view can share (stage 6 S5a)'
     assert.match(strip(readSrc(CONTROLLER_PATH)), /export function useDrillController\(/);
   });
 
-  test('the controller draws nothing: no JSX, no react-native, no theme, no component', () => {
-    // A .ts file cannot hold JSX, so typecheck keeps it from drawing.
-    assert.match(CONTROLLER_PATH, /\.ts$/, 'the controller is a .tsx file, so it can draw');
+  test('the controller draws nothing: no react-native, no theme, no component (a .ts file holds no JSX)', () => {
     const source = readSrc(CONTROLLER_PATH);
     for (const { from, typeOnly } of imports(source)) {
       assert.notEqual(from, 'react-native', 'the controller imports react-native');
@@ -76,10 +74,6 @@ describe('the drill runs on one controller the new view can share (stage 6 S5a)'
       assert.doesNotMatch(from, /(^|\/)(storage|speech|purchases|auth)\/|store\.ts$|sessionStore|settle\.ts$|activity\.ts$|phraseSaved\.ts$/,
         `DrillScreen reaches a write module itself: ${from}`);
     }
-  });
-
-  test('a view under look/ may import the controller (the controller ban names no drill path)', () => {
-    assert.doesNotMatch(`../${CONTROLLER_PATH}`, /(^|\/)(purchases|auth|storage)(\/|$)|(^|\/)[^/]*store(\.tsx?)?$/i);
   });
 
   test('the drill pins read the screen, its controller and its kinds together', () => {

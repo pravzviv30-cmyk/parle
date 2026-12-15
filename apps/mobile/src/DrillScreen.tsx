@@ -353,8 +353,6 @@ export function DrillScreen({
       <AnswerSheet key={beatRef.current} sheet={sheet} note={focusLine} onContinue={advance} kind={sheetFacts.kind} line={sheetFacts.line} />
     ) : null,
   );
-  // A nearly lights the letters the learner missed in the field above the sheet.
-  // A choose kind's pick, while its sheet is up, so its tile shows right or picked (drill/tileLook.ts).
 
   return (
     <DrillClock.Provider value={clock}>

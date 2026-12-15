@@ -68,8 +68,10 @@ describe('empty strings stay out of the view tree — F728', () => {
     const offenders: string[] = [];
     let declared = 0;
     for (const path of screens(SRC)) {
-      const body = stripComments(readFileSync(path, 'utf8'));
       const short = relative(SRC, path).split(sep).join('/');
+      // The drill's states live in its controller (stage 6 S5a), so its view is read with it.
+      const own = readFileSync(path, 'utf8');
+      const body = stripComments(short === 'DrillScreen.tsx' ? `${own}\n${readFileSync(join(SRC, 'useDrillController.ts'), 'utf8')}` : own);
       for (const name of emptyStrings(body)) {
         declared += 1;
         for (const line of leaks(body, name)) offenders.push(`${short}:${line}  {${name} && …}`);

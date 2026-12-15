@@ -75,15 +75,6 @@ import type { OwnWordsOutcome } from './drill/kinds/OwnWordsView.tsx';
 
 /** "Can't speak now" holds for an hour, then spoken drills quietly return. */
 const MIC_SUPPRESS_MS = 60 * 60 * 1000;
-// ─────────────────────────────────────────────── the pronunciation side-channel
-
-/**
- * Ask the scorer about one recorded attempt. The grade is already banked
- * before this fires, so every outcome here — vendor down, budget spent (429),
- * permissionless blob, network gone — resolves to null and the sitting looks
- * exactly like the self-report flow. At most one learner-safe sentence comes
- * back: the reason behind core's single focus point, never a number.
- */
 
 /** What a drill sitting is opened with: the drill screen's props, and the controller's. */
 export type DrillProps = {
