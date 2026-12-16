@@ -39,4 +39,10 @@ describe('the badges sheet in the new look (Keepsakes, S6)', () => {
     const sheet = readFileSync(new URL('./BadgesSheet.tsx', import.meta.url), 'utf8').replace(/\s+/g, ' ');
     assert.match(sheet, /\{b\.when !== null \? <Text style=\{\[t\.body\(12\), \{ color: c\.muted, textAlign: 'center' \}\]\}>\{b\.when\}<\/Text> : null\}/, 'the sheet drops "Earned 3 October 2026"');
   });
+
+  test('every tile is the same width, so the medals line up however many share a row (S6 design review)', () => {
+    const sheet = readFileSync(new URL('./BadgesSheet.tsx', import.meta.url), 'utf8');
+    assert.match(sheet, /style=\{\{ flexBasis: '30%', alignItems: 'center', gap: 4 \}\}/);
+    assert.doesNotMatch(sheet, /flexGrow/);
+  });
 });

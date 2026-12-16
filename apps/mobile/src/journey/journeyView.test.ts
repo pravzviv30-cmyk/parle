@@ -140,6 +140,10 @@ describe('the header: the stage word, the level and the counts', () => {
     for (const stat of headerStats({ daysInARow: 2, minutes: 3, phrases: 2 })) assert.doesNotMatch(stat.label, /\bkept\b/);
     for (const stat of headerStats({ daysInARow: 3, minutes: 4, phrases: 2 })) assert.doesNotMatch(stat.label, /spoken/);
   });
+
+  test('a run of nought is left out, never drawn as "0 day streak" (PRODUCT.md: a reset never shows a nought on its own; S6 design review)', () => {
+    assert.deepEqual(headerStats({ daysInARow: 0, minutes: 5, phrases: 2 }).map((s) => s.key), ['minutes', 'phrases']);
+  });
 });
 
 describe('what you can do', () => {

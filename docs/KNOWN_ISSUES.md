@@ -15107,6 +15107,13 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: Decided copy (2026-12-06, one name per thing): the badges "Level 10" and "Level 25" say "XP level 10" and "XP level 25" as the app does elsewhere, and Journey's count says "3 / day streak", never "days in a row" (F741's rule).
 - verified-by: `every badge title, line and hint reads as a plain, kind fact`
 
+### F1490 — Journey's stats could draw "0 / day streak" after a reset
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/journey/journeyView.ts (headerStats), shared by the old Journey tab and the new look
+- note: S6 design review, 2026-12-16. PRODUCT.md: a reset never shows a nought on its own. The count is now left out at nought, as an unread one already was, in both looks; the badges sheet already hid it (F1482).
+- verified-by: `a run of nought is left out, never drawn as "0 day streak" (PRODUCT.md: a reset never shows a nought on its own; S6 design review)`
+
 ### F1486 — The new goal step's write of "I used this outside the app" had to stay the goal screen's alone
 - severity: P2
 - status: [x]

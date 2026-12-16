@@ -50,7 +50,7 @@ export function PostcardsBody({ data }: { data: PostcardsLookData }) {
   return <Page header={header}>
     <Card>
       {cloud('surface')}
-      <View aria-hidden><Illustration name={newest.art} /></View>
+      <View aria-hidden style={{ alignSelf: 'center' }}><Illustration name={newest.art} /></View>
       <Text accessibilityRole="header" style={[t.bold(18), { color: c.ink }]}>{newest.title}</Text>
       <Text style={[t.body(15), { color: c.ink }]}>{newest.line}</Text>
       <Text style={[t.body(13), { color: c.muted }]}>{W.earnedBy}</Text>

@@ -1,5 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { POSTCARDS_COPY, postcardsScreen } from './postcardsModel.ts';
 
 const card = (id: string, at: number | null) => ({ id, at });
@@ -28,5 +29,10 @@ describe('Postcards in the new look (batch 6b)', () => {
   });
   test('the header is the decided "Postcards"', () => {
     assert.equal(POSTCARDS_COPY.title, 'Postcards');
+  });
+
+  test('the newest postcard\u2019s drawing sits centred under Cloud, not left with a gap (S6 design review)', () => {
+    const view = readFileSync(new URL('./PostcardsView.tsx', import.meta.url), 'utf8');
+    assert.match(view, /<View aria-hidden style=\{\{ alignSelf: 'center' \}\}><Illustration name=\{newest\.art\} \/><\/View>/);
   });
 });
