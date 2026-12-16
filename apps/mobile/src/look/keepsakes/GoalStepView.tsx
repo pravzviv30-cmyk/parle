@@ -24,7 +24,7 @@ import { GOAL_LOOK_COPY, goalStepScreen } from './goalStepModel.ts';
 
 export function GoalStepView() {
   const data = useGoalStepLookData();
-  return <GoalStepBody data={data} example={data.suggestion ? <ListeningPreview selection={{ kind: 'mission', mission: data.suggestion.mission }} /> : null} />;
+  return <GoalStepBody data={data} example={data.suggestion ? <ListeningPreview selection={{ kind: 'mission', mission: data.suggestion.mission }} showContext ground="sun" /> : null} />;
 }
 
 /** `example` is the authored listening preview (the tutor's lines, never the learner's voice); previews pass a stand-in. */

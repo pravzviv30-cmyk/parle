@@ -1,5 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { badgesSheet } from './badgesSheetModel.ts';
 
 const badge = (id: string, when: string | null) => ({ id, title: id, line: `How ${id}`, when, medal: 'next' as const, label: id });
@@ -32,5 +33,10 @@ describe('the badges sheet in the new look (Keepsakes, S6)', () => {
     const s = badgesSheet({ shelf: null, streak: null });
     assert.equal(s.state, 'unread');
     assert.equal(s.streak, null);
+  });
+
+  test('an earned badge keeps its date, as the old shelf drew it (S6 push review)', () => {
+    const sheet = readFileSync(new URL('./BadgesSheet.tsx', import.meta.url), 'utf8').replace(/\s+/g, ' ');
+    assert.match(sheet, /\{b\.when !== null \? <Text style=\{\[t\.body\(12\), \{ color: c\.muted, textAlign: 'center' \}\]\}>\{b\.when\}<\/Text> : null\}/, 'the sheet drops "Earned 3 October 2026"');
   });
 });

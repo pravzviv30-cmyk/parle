@@ -84,6 +84,8 @@ export const GAME_COPY = {
     title: 'Your streak',
     unread: 'Your streak could not be read just now.',
     retry: 'Read it again',
+    /** The new look's Streak page, when the scene to start could not be read (S6). */
+    scenesUnread: 'Your scenes could not be read just now.',
     startStreak: 'Start a streak',
     count: (current: number): string => `${current}-day streak`,
     longest: (days: number): string => `Longest streak: ${days} ${days === 1 ? 'day' : 'days'}`,

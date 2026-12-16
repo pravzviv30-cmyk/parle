@@ -18,8 +18,8 @@ import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 
-import { IconAction, GhostButton } from '../components.tsx';
-import { HIT, onColour, frenchText, paper, space, type } from '../theme.ts';
+import { IconAction, GhostButton, type ControlGround } from '../components.tsx';
+import { HIT, onColour, frenchText, space, textOn, type } from '../theme.ts';
 import { useProfile } from '../app/ProfileContext.tsx';
 import { TUTOR_DAILY_AUDIO } from '../daily/tutorAudioManifest.ts';
 import { dailyTutorVoice } from '../daily/tutorAudio.ts';
@@ -35,10 +35,13 @@ import { useB } from '../main/bTheme.tsx';
  * default, because a host card usually says it already: on the chooser's hero
  * it is the goal line drawn just above this control.
  */
-export function ListeningPreview({ selection, showContext = false, ground = 'white' }: { selection: PreviewSelection; showContext?: boolean; ground?: 'white' | 'blue' }) {
+export function ListeningPreview({ selection, showContext = false, ground = 'white' }: { selection: PreviewSelection; showContext?: boolean; ground?: 'white' | 'blue' | 'sun' }) {
   const t = useB();
-  const ink = ground === 'blue' ? paper.onInk : t.text;
-  const quiet = ground === 'blue' ? onColour.blue : t.muted;
+  // A coloured ground names its own ink: the page's ink is cream in dark, and
+  // the new look's Goal step draws this on a sun card (S6 review, 2026-12-16).
+  const ink = ground === 'white' ? t.text : textOn[ground];
+  const quiet = ground === 'white' ? t.muted : onColour[ground];
+  const control: ControlGround = ground === 'white' ? 'paper' : ground;
   const { profile } = useProfile();
   const voice = dailyTutorVoice(profile.tutorVoice);
   const player = useAudioPlayer();
@@ -151,8 +154,8 @@ export function ListeningPreview({ selection, showContext = false, ground = 'whi
           <Text style={[type.small, { color: quiet }]}>{preview.note}</Text>
           {sourceKnown && preview.plays !== 'none' && (
             <View style={st.controls}>
-              <IconAction layout="inline" icon="speaker" label={preview.plays === 'first' ? PREVIEW_COPY.playFirst : PREVIEW_COPY.play}  onPress={() => void play()} />
-              <IconAction layout="inline" icon="speaker" label={PREVIEW_COPY.stop} ground={ground === 'blue' ? 'blue' : 'paper'} onPress={silence} />
+              <IconAction layout="inline" icon="speaker" label={preview.plays === 'first' ? PREVIEW_COPY.playFirst : PREVIEW_COPY.play} ground={control} onPress={() => void play()} />
+              <IconAction layout="inline" icon="speaker" label={PREVIEW_COPY.stop} ground={control} onPress={silence} />
             </View>
           )}
           {note !== '' && <Text accessibilityLiveRegion="polite" style={[type.small, { color: quiet }]}>{note}</Text>}

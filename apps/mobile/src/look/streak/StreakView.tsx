@@ -56,7 +56,10 @@ export function StreakBody({ data }: { data: StreakLookData }) {
         borderWidth: d.state === 'ahead' ? 0 : 2, borderColor: ink }} />
     </> : null}
   </View>;
-  const start = look.primary === 'start' ? { label: data.start, onPress: a.startFirst, waiting: data.checking, waitingLabel: TUTOR_OFFLINE.checking } : undefined;
+  // No scene is named before its read answers; a failed read offers to read again (P1).
+  const start = look.primary !== 'start' ? undefined
+    : data.missionsFailed ? { label: copy.retry, onPress: a.retryScenes }
+    : data.start !== null ? { label: data.start, onPress: a.startFirst, waiting: data.checking, waitingLabel: TUTOR_OFFLINE.checking } : undefined;
 
   return <Page header={header} primary={start}>
     {/* The band: the sun in both themes (P7). */}
@@ -76,6 +79,7 @@ export function StreakBody({ data }: { data: StreakLookData }) {
       {data.week ? <Text style={[t.body(15), { color: c.inkOnAccent, textAlign: 'center' }]}>{data.week}</Text> : null}
     </Card>
 
+    {look.primary === 'start' && data.missionsFailed ? <Note bad>{copy.scenesUnread}</Note> : null}
     {data.heldBack ? <Note>{TUTOR_OFFLINE.body}</Note> : null}
 
     {s.repair !== null ? <Card>

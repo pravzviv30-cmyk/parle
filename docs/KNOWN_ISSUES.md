@@ -15118,8 +15118,22 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P2
 - status: [x]
 - where: apps/mobile/src/look/celebrate/LookTakeover.tsx, apps/mobile/src/look/celebrate/celebrateModel.ts
-- note: Stage 6 S6 (bn:223). Each of the four takeovers carries one idea and one filled "Continue" on the sun (P7); only Continue, or back once the card is ready, ends it; under Reduce Motion the card is drawn still at once.
+- note: Stage 6 S6 (bn:223). Each of the four takeovers carries one idea and one filled "Continue" on the sun (P7); only Continue, or back once the card is ready, ends it; under Reduce Motion the card is drawn still at once. Known gap (push review, 2026-12-16): for the first 600 ms (`INPUT_READY_MS`) Continue ignores a tap without being drawn dimmed, so it does not flash grey then sun; the old card's first-tap skip and its focus move to the title are not carried (the new card still announces its title). The guard's pattern could never fail before this review; it now proves it catches a timer.
 - verified-by: `the new takeover never dismisses itself: only Continue (or back once ready) calls onContinue`
+
+### F1488 — The Goal step's listening preview drew cream words on the sun card in dark
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/missions/ListeningPreview.tsx, apps/mobile/src/look/keepsakes/GoalStepView.tsx
+- note: S6 push review, 2026-12-16. The new Goal step mounted the old preview with its white-ground defaults inside a sun card, so in dark its words and controls took the page's cream ink, and it dropped the context line the old screen shows. The preview now takes a `sun` ground that names its own ink, and both its controls take the card's ground (on the old blue card the Play control now takes the blue card's ink too, as Stop already did).
+- verified-by: `on the new look’s sun card its words and both controls take ink, never the page’s cream (S6 review, 2026-12-16)`
+
+### F1489 — The new Streak page could name a guessed scene or land a read on the next account
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/game/useStreakLookData.ts, apps/mobile/src/look/streak/StreakView.tsx
+- note: S6 push review, 2026-12-16. With no run, "Start <scene>" was drawn from an empty scene list before the read answered, and a failed read kept that guess; the reads and the start had no account fence. The page now offers no start until the scene read answers, says when it failed and offers to read again, and fences every read and the start the way Journey does.
+- verified-by: `the start button waits for the scene read and never names a guessed scene`
 
 ### F1410 — A rebuilt wall could re-implement purchase, restore or settle
 - severity: P2

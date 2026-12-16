@@ -16,6 +16,10 @@ describe('CelebrationHost draws the new look only behind the ready list (S6)', (
   test('the new takeover never dismisses itself: only Continue (or back once ready) calls onContinue', () => {
     const view = readFileSync(new URL('./LookTakeover.tsx', import.meta.url), 'utf8');
     assert.equal((view.match(/onContinue\(card\.id\)/g) ?? []).length, 2);
-    assert.doesNotMatch(view, /setTimeout\([^)]*onContinue/);
+    // `[^;]*`, not `[^)]*`: the arrow's own `()` ended the old pattern before it
+    // could reach a timer's body, so it could never fail (S6 push review).
+    const timer = /setTimeout\([^;]*onContinue/;
+    assert.match('setTimeout(() => onContinue(card.id), 3000);', timer, 'the guard cannot see a timer that dismisses the card');
+    assert.doesNotMatch(view, timer);
   });
 });

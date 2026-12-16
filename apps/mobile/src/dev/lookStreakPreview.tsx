@@ -26,8 +26,8 @@ const screenOf = (view: typeof runView) => streakScreenView(view, monthOf(view.t
 
 const data = (over: Partial<StreakLookData>): StreakLookData => ({
   read: 'ready', screen: screenOf(runView), week: 'You spoke French on three days this week.', nudge: null,
-  start: 'Start Le premier café', checking: false, heldBack: false,
-  actions: { back: noop, retry: noop, startFirst: noop, openPlans: noop, month: noop },
+  start: 'Start Le premier café', missionsFailed: false, checking: false, heldBack: false,
+  actions: { back: noop, retry: noop, startFirst: noop, retryScenes: noop, openPlans: noop, month: noop },
   ...over,
 } as StreakLookData);
 

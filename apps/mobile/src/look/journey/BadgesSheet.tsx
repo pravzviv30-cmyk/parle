@@ -31,6 +31,7 @@ export function BadgesSheetView({ sheet, weekLine, openStreak }: { sheet: Badges
     <View aria-hidden><Medal size={48} state={b.medal} /></View>
     <Text style={[t.bold(13), { color: c.ink, textAlign: 'center' }]}>{b.title}</Text>
     <Text style={[t.body(12), { color: c.muted, textAlign: 'center' }]}>{b.line}</Text>
+    {b.when !== null ? <Text style={[t.body(12), { color: c.muted, textAlign: 'center' }]}>{b.when}</Text> : null}
   </View>;
   return <View style={{ gap: 12 }}>
     {sheet.streak ? <Card label={sheet.streak.label} onPress={openStreak}>
