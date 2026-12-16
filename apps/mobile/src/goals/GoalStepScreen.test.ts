@@ -129,7 +129,7 @@ describe('the goal screen is a route with an address — Stage 4', () => {
     // Stage 4 review (2026-09-25): an opaque key, never the goal's words.
     assert.match(types, /GoalStep: \{ key: string \};/);
     const nav = stripComments(read('../nav/RootNavigator.tsx'));
-    assert.match(nav, /<Stack\.Screen name="GoalStep" component=\{GoalStepScreen\} \/>/);
+    assert.match(nav, /<Stack\.Screen name="GoalStep" component=\{viewFor\('GoalStep', GoalStepScreen, GoalStepView\)\} \/>/);
     assert.match(stripComments(read('../nav/linking.ts')), /GoalStep: 'goal-step',/);
   });
 });

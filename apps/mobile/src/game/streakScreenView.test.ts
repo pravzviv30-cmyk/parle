@@ -175,7 +175,7 @@ describe('the Streak screen — F770', () => {
     assert.match(screenFile, /<BArt name="flame-dance" width=\{170\} height=\{156\}/);
     assert.match(read('../nav/types.ts'), /Streak: undefined;/);
     assert.match(read('../nav/linking.ts'), /Streak: 'streak',/);
-    assert.match(read('../nav/RootNavigator.tsx'), /<Stack\.Screen name="Streak" component=\{StreakScreen\} \/>/);
+    assert.match(read('../nav/RootNavigator.tsx'), /<Stack\.Screen name="Streak" component=\{viewFor\('Streak', StreakScreen, StreakView\)\} \/>/);
   });
 
   test('a free learner sees one calm repair line and a subscriber sees their freezes and repair', () => {

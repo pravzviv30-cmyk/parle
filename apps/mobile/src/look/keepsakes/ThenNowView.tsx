@@ -63,7 +63,7 @@ export function ThenNowBody({ data }: { data: ThenNowLookData }) {
     {intro}
     <View accessible accessibilityLabel={`${LEGEND_LABEL}: ${LEGEND.join(', ')}`} style={{ gap: 4 }}>
       <Text style={[t.caps(), { color: c.muted }]}>{LEGEND_LABEL}</Text>
-      <Text style={[t.body(13), { color: c.ink }]}>{LEGEND.join(' · ')}</Text>
+      <Text style={[t.body(13), { color: c.ink }]}>{LEGEND.join(', ')}</Text>
     </View>
     {data.rows.map((row) => <Card key={row.missionId}>
       <View accessible accessibilityLabel={row.accessibilityLabel} style={{ gap: 2 }}>

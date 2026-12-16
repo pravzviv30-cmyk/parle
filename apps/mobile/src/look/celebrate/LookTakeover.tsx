@@ -59,17 +59,15 @@ export function TakeoverBody({ card, onContinue }: { card: TakeoverCard; onConti
   const view = useMemo(() => cardView(card), [card]);
   const look = takeoverLook(card.type, true);
   if (look === null) return null;
-  const cloud = <CloudSlot mood={look.cloud.mood} pose={look.cloud.pose} item={look.cloud.item} host={look.cloud.pose === 'perch' ? 'perch' : 'free'} size={look.medal ? 96 : 180} ground={look.medal ? 'surface' : look.ground} />;
+  const cloud = <CloudSlot mood={look.cloud.mood} pose={look.cloud.pose} item={look.cloud.item} host={look.cloud.pose === 'perch' ? 'perch' : 'free'} size={look.medal ? 96 : 180} ground={look.ground} />;
   return <Page primary={{ label: GAME_COPY.continue, onPress: onContinue }}>
     <View accessibilityViewIsModal>
       <Card sun>
         <View style={{ alignItems: 'center', gap: 8, paddingVertical: 12 }}>
-          {look.medal ? <Card>
-            <View style={{ alignItems: 'center' }}>
-              {cloud}
-              <View aria-hidden style={{ flexDirection: 'row', gap: 8 }}>{view.badges.map((b) => <Medal key={b.id} size={view.badges.length > 1 ? 72 : 110} />)}</View>
-            </View>
-          </Card> : cloud}
+          {look.medal ? <View style={{ alignItems: 'center' }}>
+            {cloud}
+            <View aria-hidden style={{ flexDirection: 'row', gap: 8 }}>{view.badges.map((b) => <Medal key={b.id} size={view.badges.length > 1 ? 72 : 110} />)}</View>
+          </View> : cloud}
           {view.hero ? <View aria-hidden style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
             <Text style={[t.display(64), { color: c.inkOnAccent }]}>{view.hero.value}</Text>
             <Text style={[t.bold(18), { color: c.inkOnAccent, paddingBottom: 10 }]}>{view.hero.unit}</Text>
