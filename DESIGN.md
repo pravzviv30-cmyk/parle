@@ -154,9 +154,12 @@ The UX structure proposals' changes 1, 5 and 7, in the new look only.
   activity log holds it today (a conversation or lesson; a drill after it);
   the warm-up keeps no record, so it never ticks. The filled button follows
   the loop: Start, then "Lock it in, 2 min" once you have spoken. "After this"
-  and Today's three (the XP quests) are gone from Today.
+  and Today's three (the XP quests) are gone from Today. A past correction no
+  longer takes the lead from a scene: a fix leads only when there is no scene
+  (`leadWithFix`); fixes live in Practice.
 - **The week line is weekly:** "3 practice days this week", "This week starts
-  now" on an empty week, Monday first; no words about what was missed.
+  now" on an empty week, Monday first; no words about what was missed. It sits
+  under the day dots, never beside them.
 - **Still elsewhere:** Explore's "Words and phrases" and "A little practice"
   stay in the library until S5b gives them a home in the Phrasebook and
   Practice (those screens are S5b's).

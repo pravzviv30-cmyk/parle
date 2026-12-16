@@ -87,16 +87,16 @@ export function TodayBody({ screen, greeting, initial, starter = null, onAction,
       trailing={step.mark === 'now' ? <Pill label={TODAY_LOOK_COPY.nowPill} /> : undefined}
       onPress={step.action !== null ? () => onAction(step.action!) : undefined} />)}</Card> : null}
     {week ? <Card label={[week.left, week.right].filter(Boolean).join(', ')} onPress={() => onAction('streak')}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <View aria-hidden style={{ flexDirection: 'row', gap: 4, flex: 1 }}>
+      <View style={{ gap: 8 }}>
+        <View aria-hidden style={{ flexDirection: 'row', gap: 4 }}>
           {week.days.map((d, n) => <View key={n} style={{ width: 22, height: 22, borderRadius: lookRadii.pill, alignItems: 'center', justifyContent: 'center',
             backgroundColor: d.on ? c.ink : d.today ? (theme === 'corail' ? c.sun : c.second) : c.quiet }}>
             <Text style={[t.bold(10), { color: d.on ? c.surface : d.today ? c.inkOnAccent : c.ink }]}>{d.letter}</Text>
           </View>)}
         </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={[t.bold(12), { color: c.ink }]}>{week.left}</Text>
-          {week.right ? <Text style={[t.body(12), { color: c.muted }]}>{week.right}</Text> : null}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 8 }}>
+          <Text style={[t.bold(13), { color: c.ink }]}>{week.left}</Text>
+          {week.right ? <Text style={[t.body(13), { color: c.muted }]}>{week.right}</Text> : null}
         </View>
       </View>
     </Card> : null}

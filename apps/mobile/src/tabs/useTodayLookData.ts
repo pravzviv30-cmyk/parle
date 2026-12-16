@@ -48,7 +48,7 @@ import { startAtOf } from '../profile/practicePreferences.ts';
 import { madeFromConversations, type Replay } from '../practice/madeFrom.ts';
 import { scopeGeneration } from '../storage/scope.ts';
 import { useGame, useGoal, useStreak } from '../game/GameProvider.tsx';
-import { dayLoopFacts, type TodayAction, type TodayInput } from '../look/today/todayModel.ts';
+import { dayLoopFacts, leadWithFix, type TodayAction, type TodayInput } from '../look/today/todayModel.ts';
 import type { ActivityEntry } from '../progress/activity.ts';
 
 type Read = { scope: number; now: number; activity: readonly ActivityEntry[]; deck: readonly ReviewCard[]; bank: readonly DrillExercise[]; packs: readonly ConversationPack[]; replay: Replay | null; hero: HomeMission | null; levelIndex: number; starter: GuestPractice | null };
@@ -116,7 +116,7 @@ export function useTodayLookData(): {
   const starter = owned !== null && owned.starter !== null && profile.brain.stats.sessions === 0 ? owned.starter : null;
   const fix = owned === null ? null : oneFix({ replay: owned.replay, deck: owned.deck, bank: owned.bank, packs: owned.packs, now: owned.now, tutorName });
   const baseLead = owned === null ? 'loading' as const : sceneOrExplore(todayLead({ live, billing, starter: starter !== null, answered: billingRead?.answered ?? false }), owned.hero !== null);
-  const lead = fix !== null && baseLead !== 'loading' ? 'fix' as const : baseLead;
+  const lead = leadWithFix(baseLead, fix !== null);
   const now = owned?.now ?? Date.now();
   const daily = todayItems(owned?.levelIndex ?? 0, now).phrase;
   const local = localPracticeFor(profile.tutorVoice, DAILY_ITEMS, TUTOR_DAILY_AUDIO);

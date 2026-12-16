@@ -44,9 +44,14 @@ describe('the day loop on Today', () => {
     assert.doesNotMatch(view, /screen\.after|screen\.three|threeCloud/, 'Today still draws After this or the quests');
   });
 
+  test('the weekly line sits under the day dots, so its longer words never crowd them (browser pass)', () => {
+    assert.match(read('../today/TodayView.tsx'), /<View style=\{\{ gap: 8 \}\}> <View aria-hidden style=\{\{ flexDirection: 'row', gap: 4 \}\}>/, 'the week words share a row with the dots');
+  });
+
   test('the loop\'s facts and doors: today\'s activity, the scene preview for the warm-up, the recommended sitting for Lock it in', () => {
     const hook = read('../../tabs/useTodayLookData.ts');
     assert.match(hook, /dayLoopFacts\(owned\.activity, dayStart\.getTime\(\)\)/, 'the loop is not read from today\'s activity');
+    assert.match(hook, /const lead = leadWithFix\(baseLead, fix !== null\);/, 'a fix still outranks the day\'s loop');
     assert.match(hook, /action === 'warmup' && warmup !== null\) nav\.navigate\('ScenePreview', \{ missionId: warmup \}\)/, 'Warm up does not open the scene preview');
     assert.match(hook, /action === 'lockIn'\) nav\.navigate\('Drill', practiceRouteParams\(\{ origin: 'recommended', packId: null, exposed: false \}\)\)/, 'Lock it in does not open the recommended sitting');
     assert.doesNotMatch(hook, /useQuests|questsCardView/, 'Today still reads the XP quests');

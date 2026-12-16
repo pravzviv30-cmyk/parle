@@ -15101,8 +15101,10 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P3
 - status: [x]
 - where: apps/mobile/src/look/today/todayModel.ts, apps/mobile/src/look/today/TodayView.tsx, apps/mobile/src/tabs/useTodayLookData.ts
-- note: Stage 6 S3b, founder 2026-12-15 ("Adopt both"). The scene lead now carries the loop Warm up, Speak, Lock it in; ticks come only from the activity log (a conversation or lesson today, a drill after it), the warm-up never ticks because it keeps no record, and the filled button moves to "Lock it in, 2 min" once the learner has spoken. Today's three and "After this" are gone; the week line is weekly with a fresh start each Monday and no loss words.
+- note: Stage 6 S3b, founder 2026-12-15 ("Adopt both"). The scene lead now carries the loop Warm up, Speak, Lock it in; ticks come only from the activity log (a conversation or lesson today, a drill after it), the warm-up never ticks because it keeps no record, and the filled button moves to "Lock it in, 2 min" once the learner has spoken. Today's three and "After this" are gone; the week line is weekly with a fresh start each Monday and no loss words. The browser pass on real routes found a learner with any past correction got the fix lead and never saw the loop; a fix now leads only when there is no scene. The week words sat beside the dots and crowded them at 320; they now sit under the dots.
 - verified-by: `the day is one loop (S3b, change 1): Warm up, Speak, Lock it in; no After this, no Today's three`
+- verified-by: `a fix leads only when there is no scene: the day's loop is the lead, fixes live in Practice (S3b, changes 1 and 3)`
+- verified-by: `the weekly line sits under the day dots, so its longer words never crowd them (browser pass)`
 - verified-by: `after speaking, Lock it in is the filled button and the other way in goes`
 - verified-by: `loop facts come from today's activity: a conversation or lesson today, then a drill after it`
 - verified-by: `the week line is weekly, fresh each Monday, with no loss words (change 7)`

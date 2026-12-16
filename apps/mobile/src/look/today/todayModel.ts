@@ -118,6 +118,15 @@ export interface TodayScreen {
 }
 
 /**
+ * Whether one fix takes the lead (S3b): only where there is no scene to
+ * lead with. The day's loop is Today's lead, and fixes live in Practice
+ * (ux-structure changes 1 and 3), so a past correction never hides the loop.
+ */
+export function leadWithFix(lead: TodayLeadKind, hasFix: boolean): TodayLeadKind {
+  return hasFix && lead === 'explore' ? 'fix' : lead;
+}
+
+/**
  * The loop's facts from the activity log: spoke is a conversation or lesson
  * since the day began; locked in is a practice sitting (a drill entry) after
  * the latest of them. A review is not the sitting.

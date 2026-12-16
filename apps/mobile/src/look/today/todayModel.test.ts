@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TODAY_LOOK_COPY as C, dayLoopFacts, todayScreen, type TodayInput } from './todayModel.ts';
+import { TODAY_LOOK_COPY as C, dayLoopFacts, leadWithFix, todayScreen, type TodayInput } from './todayModel.ts';
 
 const base: TodayInput = {
   read: 'ready', lead: 'scene',
@@ -106,6 +106,12 @@ describe('Today in the new look (Today.dc.html)', () => {
     assert.deepEqual(dayLoopFacts([{ at: day + hour, kind: 'lesson' }, { at: day + 2 * hour, kind: 'drill' }], day), { spoke: true, lockedIn: true });
     assert.deepEqual(dayLoopFacts([{ at: day + hour, kind: 'drill' }, { at: day + 2 * hour, kind: 'convo' }], day), { spoke: true, lockedIn: false }, 'a drill before the latest talk is not its lock-in');
     assert.deepEqual(dayLoopFacts([{ at: day + hour, kind: 'convo' }, { at: day + 2 * hour, kind: 'review' }], day), { spoke: true, lockedIn: false }, 'a review is not the sitting');
+  });
+  test('a fix leads only when there is no scene: the day\'s loop is the lead, fixes live in Practice (S3b, changes 1 and 3)', () => {
+    assert.equal(leadWithFix('scene', true), 'scene');
+    assert.equal(leadWithFix('explore', true), 'fix');
+    assert.equal(leadWithFix('explore', false), 'explore');
+    for (const kept of ['loading', 'plans', 'lapsed', 'outOfTime', 'starter', 'local'] as const) assert.equal(leadWithFix(kept, true), kept);
   });
   test('the week line is weekly, fresh each Monday, with no loss words (change 7)', () => {
     assert.equal(at({ week: [true, false, false, false, false, false, false] }).week?.left, '1 practice day this week');
