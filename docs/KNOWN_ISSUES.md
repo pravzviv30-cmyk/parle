@@ -15018,8 +15018,8 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P3
 - status: [x]
 - where: apps/mobile/src/look/explore/ExploreView.tsx, apps/mobile/src/look/speak/SpeakView.tsx, apps/mobile/src/look/speak/speakModel.ts, apps/mobile/src/look/today/TodayView.tsx, apps/mobile/src/look/today/todayModel.ts, apps/mobile/src/look/parts/Card.tsx, apps/mobile/src/look/parts/Buttons.tsx
-- note: Stage 6 S3 push check (push review and browser pass). The Tabs board draws the round Profile button on Explore and Speak; the hero and Today boards draw "Type instead" as a link under the filled "Start speaking", where the build drew a quiet button above it; Speak's lead joined "About 3 minutes, Uses live minutes." with a comma. The headers carry the button, LeadCard takes `after` under its primary and LinkButton takes the lead's ink, and the lead line is sentences.
-- verified-by: `Explore and Speak carry the board's Profile button in the header`
+- note: Stage 6 S3 push check (push review and browser pass). The Tabs board draws the round Profile button on Explore and Speak; the hero and Today boards draw "Type instead" as a link under the filled "Start speaking", where the build drew a quiet button above it; Speak's lead joined "About 3 minutes, Uses live minutes." with a comma. The headers carry the button, LeadCard takes `after` under its primary and LinkButton takes the lead's ink, and the lead line is sentences. Since S3b Explore is Speak's library, a page with a back, so only Speak keeps the button.
+- verified-by: `Speak carries the board's Profile button in the header; the library (S3b) is a page with a back, not a tab`
 - verified-by: `the lead's other way in is a link under its filled button`
 - verified-by: `first day: Cloud waves standing, Next up, Day 1 starts here, start in the lead`
 - verified-by: `the length and the minutes note are sentences of their own, before the mode's line`
