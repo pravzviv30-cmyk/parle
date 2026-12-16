@@ -15084,3 +15084,13 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `forgetting the draft clears both halves, the password and the last reason (F490)`
 - verified-by: `a refusal shows its own reason and lets the learner try again`
 - verified-by: `the delete sheet opens with no failure from a previous attempt`
+
+### F1430 — A rebuilt conversation room would have to re-implement the room's writes
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/useConvoController.ts, apps/mobile/src/ConvoScreen.tsx
+- note: Stage 6 S4a (audit C1), no behaviour change. The conversation's state, effects and every write (the live session and its start, leave and mic, the settle and activity, the practice and drill banks, the mission completion and scene progress, the pack mark, the revisit and goal-step records, the coach marks, analytics, the age stop, the leave gate, the switch to voice and the Walk gate) sat inside ConvoScreen, so a new view could only copy them. They moved, unchanged and in order, into `useConvoController`; ConvoScreen calls it once above its first early return and draws what it returns. The pins on the moved logic read the controller (`testing/convoSource.ts` reads controller and screen in the one file's old order). F1431 to F1439 are kept for S4a follow-ups.
+- verified-by: `every write the conversation makes lives in the controller, none in the screen`
+- verified-by: `the conversation screen renders the controller once and holds no state, ref or effect of its own`
+- verified-by: `the conversation controller draws nothing: no react-native view, no theme, no component`
+- verified-by: `the conversation view calls every hook above its first early return`

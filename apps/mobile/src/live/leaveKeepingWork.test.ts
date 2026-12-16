@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { conversationXp } from '@luvani/core';
 import { LEAVE_RECAP_WAIT_MS, LOCAL_SETTLE_XP, learnerLine, leaveKeepsWork, leaveOnConfirm, leaveOnTimeout } from './leaveKeepingWork.ts';
 import { banksPracticeFor, recapUse, sessionCredit } from '../recap/sessionCredit.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 const open = { stopped: false, reportHeld: false, recapArrived: false };
@@ -35,7 +36,7 @@ describe('leaving keeps the work once the learner has replied — F905', () => {
 
   test('the leave sheet hands its commit to the keep-the-work sequence', () => {
     // Source-reading pins: there is no renderer, so the wiring is read as text.
-    const screen = read('../ConvoScreen.tsx');
+    const screen = convoSource();
     assert.match(screen, /const leaveKeepingWork = \(\): boolean =>/);
     assert.match(screen, /leaveOnConfirm\(\{/);
     assert.match(screen, /setLeaveWaiting\(true\); setFinishing\(true\); live\.requestRecap\(\);/);
@@ -65,7 +66,7 @@ describe('leaving keeps the work once the learner has replied — F905', () => {
     assert.deepEqual(leaveOnTimeout({ confirmedReplies: 0, stopped: false, recapSettled: false }), [{ kind: 'teardown' }]);
     assert.deepEqual(leaveOnTimeout({ confirmedReplies: 2, stopped: true, recapSettled: false }), [{ kind: 'teardown' }]);
     assert.deepEqual(leaveOnTimeout({ confirmedReplies: 2, stopped: false, recapSettled: true }), [{ kind: 'teardown' }]);
-    const screen = read('../ConvoScreen.tsx');
+    const screen = convoSource();
     assert.match(screen, /leaveWaiting \? LEAVE_RECAP_WAIT_MS : RECAP_WAIT_MS/);
     assert.match(screen, /recapBailLeave\.current = leaveWaiting \? leaveTimedOut : leaveNow/);
     assert.match(screen, /for \(const action of leaveOnTimeout\(\{/);
@@ -92,7 +93,7 @@ describe('leaving keeps the work once the learner has replied — F905', () => {
     const credit = sessionCredit({ turns: 4, rescues: 0, unassistedRate: 1, learnerReplies: 2 });
     assert.equal(recapUse(credit, 'end', false).settle, true);
     assert.equal(recapUse(credit, 'end', true).settle, false, 'a recap after the local settle settled the sitting again');
-    const screen = read('../ConvoScreen.tsx');
+    const screen = convoSource();
     assert.match(screen, /settledLocallyRef\.current = true;/);
     assert.match(screen, /recapUse\(credit, switchingRef\.current \? 'switch' : 'end', settledLocallyRef\.current\)/);
   });

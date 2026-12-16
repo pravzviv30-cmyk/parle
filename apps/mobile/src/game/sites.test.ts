@@ -41,7 +41,7 @@ describe('a sitting settles where it finished, and nowhere else — F744', () =>
   test('a safety stop settles nothing', () => {
     // The conversation: one settle, inside the recap effect, after the stop
     // guard and before that effect closes, so a stopped session never reaches it.
-    const convo = flat('ConvoScreen.tsx');
+    const convo = flat('useConvoController.ts');
     const calls = settleCalls(convo);
     assert.equal(calls.length, 1, 'the conversation settles in more than one place, and a second one may not be guarded');
     const guard = at(convo, 'if (!live.recap || stopped) return;');
@@ -74,7 +74,7 @@ describe('a sitting settles where it finished, and nowhere else — F744', () =>
 
   test('every place a practice finishes settles through game/settle.ts, and says it finished', () => {
     const sites: readonly { file: string; source: string; via: RegExp }[] = [
-      { file: 'ConvoScreen.tsx', source: 'convo', via: /settleSitting\(\{ source: 'convo'/ },
+      { file: 'useConvoController.ts', source: 'convo', via: /settleSitting\(\{ source: 'convo'/ },
       { file: 'nav/RootNavigator.tsx', source: 'lesson', via: /settleSitting\(\{ source: 'lesson'/ },
       { file: 'DrillScreen.tsx', source: 'drill', via: /settleSitting\(\{ source: 'drill'/ },
       { file: 'practice/completion.ts', source: 'drill', via: /finishSettle\(token, \{ source: 'drill'/ },
@@ -90,7 +90,7 @@ describe('a sitting settles where it finished, and nowhere else — F744', () =>
 
     // Each activity write a settle makes says the sitting finished, so a
     // zero-XP finished sitting is still a day (F731).
-    for (const file of ['ConvoScreen.tsx', 'nav/RootNavigator.tsx', 'DrillScreen.tsx', 'ReviewScreen.tsx']) {
+    for (const file of ['useConvoController.ts', 'nav/RootNavigator.tsx', 'DrillScreen.tsx', 'ReviewScreen.tsx']) {
       const body = flat(file);
       const write = body.indexOf('recordActivity(');
       assert.ok(write >= 0, `${file} no longer writes its sitting, so this test is stale`);
