@@ -26,6 +26,11 @@ describe('Speak in the new look (board Tabs, Speak cells; Hero Speak)', () => {
     assert.deepEqual(speakPrimary('unread'), { kind: 'reloadHistory', in: 'footer' });
     assert.equal(speakPrimary('loading'), null);
   });
+  test('with the scene brief in the lead, Start is pinned in the lower third so the brief never pushes it off the first screen (design review, R6)', () => {
+    assert.deepEqual(speakPrimary('ready', true), { kind: 'start', in: 'footer' });
+    assert.deepEqual(speakPrimary('outOfTime', true), { kind: 'start', in: 'footer' });
+    assert.deepEqual(speakPrimary('offline', true), { kind: 'checkAgain', in: 'lead' });
+  });
 
   test('"Same scene, a bit less help" is off when locked (Free), on when the plan has it', () => {
     assert.equal(lessHelpShown(null), false);

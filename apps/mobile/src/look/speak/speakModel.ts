@@ -35,9 +35,11 @@ export function speakCloud(state: SpeakState): SpeakCloud {
  * The page's one filled button (P4). Start sits in the lead. When the tutor
  * cannot connect, "Check again" is the filled one and the offline line is
  * quiet (P1, settled at the build). An unread history's retry is filled (P1).
+ * With the scene brief (S3b) the lead is tall, so Start is pinned in the
+ * footer, in the lower third, rather than pushed off the first screen (R6).
  */
-export function speakPrimary(state: SpeakState): { kind: 'start' | 'checkAgain'; in: 'lead' } | { kind: 'reloadHistory'; in: 'footer' } | null {
-  if (state === 'ready' || state === 'outOfTime') return { kind: 'start', in: 'lead' };
+export function speakPrimary(state: SpeakState, briefed = false): { kind: 'start' | 'checkAgain'; in: 'lead' | 'footer' } | { kind: 'reloadHistory'; in: 'footer' } | null {
+  if (state === 'ready' || state === 'outOfTime') return { kind: 'start', in: briefed ? 'footer' : 'lead' };
   if (state === 'offline') return { kind: 'checkAgain', in: 'lead' };
   if (state === 'unread') return { kind: 'reloadHistory', in: 'footer' };
   return null;

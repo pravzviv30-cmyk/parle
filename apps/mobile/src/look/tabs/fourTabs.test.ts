@@ -29,6 +29,9 @@ describe('four tabs in the new look', () => {
   });
 
   test('Speak draws the library rows and the scene brief', () => {
+    const speakView = read('../speak/SpeakView.tsx');
+    assert.match(speakView, /const which = speakPrimary\(s\.view, s\.brief !== null\);/, 'Speak does not pin Start when the brief shows');
+    assert.match(speakView, /<View style=\{\{ alignSelf: 'stretch', gap: 10, marginTop: 8 \}\}>/, 'the brief sits too close to the title');
     const view = read('../speak/SpeakView.tsx');
     assert.match(view, /case 'library':/, 'Speak has no library section');
     assert.match(view, /s\.library\.map\(/, 'Speak does not draw the library rows');

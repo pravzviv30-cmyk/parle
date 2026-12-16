@@ -74,7 +74,7 @@ export function SpeakBody({ state: s, actions: a }: { state: SpeakBodyState; act
   const { theme, colours: c } = useLook();
   const t = lookText(theme);
   const cloud = speakCloud(s.view);
-  const which = speakPrimary(s.view);
+  const which = speakPrimary(s.view, s.brief !== null);
   const sections = speakSections(s.view);
   const primary: PrimaryAction | undefined = which === null ? undefined
     : which.kind === 'start' ? { label: START, onPress: a.start, waiting: s.checking, waitingLabel: TUTOR_OFFLINE.checking }
@@ -104,7 +104,7 @@ export function SpeakBody({ state: s, actions: a }: { state: SpeakBodyState; act
     </> : <>
       <Text accessibilityRole="header" style={[t.display(28), { color: onLead, textAlign: 'center' }]}>{s.rec.title}</Text>
       {s.brief === null ? <Text style={[t.body(15), { color: onLead, textAlign: 'center' }]}>{s.rec.sentence}</Text>
-        : <View style={{ alignSelf: 'stretch', gap: 10 }}>
+        : <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 8 }}>
           <View style={{ gap: 2 }}>
             <Text style={[t.caps(), { color: onLead }]}>{BRIEF_COPY.scenario}</Text>
             <Text style={[t.body(15), { color: onLead }]}>{s.brief.scenario}</Text>

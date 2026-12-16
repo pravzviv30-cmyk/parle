@@ -148,6 +148,8 @@ The UX structure proposals' changes 1, 5 and 7, in the new look only.
   library, then "Something coming up?" with its Max lock. The recommended lead
   shows the scene's brief, Scenario, Goal and "Lines you'll need" (the
   scene's reference lines with their English), in place of the goal sentence.
+  The brief makes the lead tall, so with it Start is pinned in the footer, in
+  the lower third (R6). Minutes keep a no-break space ("2 min").
 - **Today's scene lead is the day's loop**, a list card under the lead:
   Warm up (opens the scene preview, which plays the lines; only for a scene
   with lines), Speak, Lock it in (the recommended sitting). A tick means the

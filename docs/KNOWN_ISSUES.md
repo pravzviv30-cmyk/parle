@@ -15106,6 +15106,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `a fix leads only when there is no scene: the day's loop is the lead, fixes live in Practice (S3b, changes 1 and 3)`
 - verified-by: `the weekly line sits under the day dots, so its longer words never crowd them (browser pass)`
 - verified-by: `after speaking with nothing ready to practise yet, Start stays the filled button and Lock it in waits (push review)`
+- verified-by: `"2 min" never splits across lines: a no-break space between number and unit (design review, 320)`
 - verified-by: `after speaking, Lock it in is the filled button and the other way in goes`
 - verified-by: `loop facts come from today's activity: a conversation or lesson today, then a drill after it`
 - verified-by: `the week line is weekly, fresh each Monday, with no loss words (change 7)`
@@ -15116,6 +15117,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P3
 - status: [x]
 - where: apps/mobile/src/look/speak/speakModel.ts, apps/mobile/src/look/speak/SpeakView.tsx
-- note: Stage 6 S3b (ux-structure, "Speak"). The lead shows Scenario (your role, with the tutor's part), Goal and up to three lines you will need with their English, from the mission's own fields; a conversation with no scene keeps its sentence.
+- note: Stage 6 S3b (ux-structure, "Speak"). The lead shows Scenario (your role, with the tutor's part), Goal and up to three lines you will need with their English, from the mission's own fields; a conversation with no scene keeps its sentence. Design review: the brief pushed Start off the first screen at 375 and 320, so with the brief Start is pinned in the footer (lower third, R6), and the brief sits 8pt under the title.
 - verified-by: `a scene gives its roles, its goal and up to three lines with their English`
+- verified-by: `with the scene brief in the lead, Start is pinned in the lower third so the brief never pushes it off the first screen (design review, R6)`
 - verified-by: `Speak draws the library rows and the scene brief`

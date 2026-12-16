@@ -86,6 +86,9 @@ describe('Today in the new look (Today.dc.html)', () => {
     assert.equal(s.primaryIn, 'lead');
     assert.equal(s.lead.link, null);
   });
+  test('"2 min" never splits across lines: a no-break space between number and unit (design review, 320)', () => {
+    for (const words of [C.warmupLine, C.lockInLine, C.lockInAction]) assert.match(words, /\d\u00a0min/, words);
+  });
   test('after speaking with nothing ready to practise yet, Start stays the filled button and Lock it in waits (push review)', () => {
     const s = at({ loop: { warmup: true, spoke: true, lockedIn: false, ready: false } });
     assert.deepEqual(s.loop?.map((step) => step.mark), ['open', 'done', 'later']);
