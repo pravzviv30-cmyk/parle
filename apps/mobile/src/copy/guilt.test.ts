@@ -226,7 +226,7 @@ describe('the words no Luvani surface may say', () => {
       // so a word added to the list cannot quietly ban the planned copy.
       'A freeze covered yesterday',
       'Streak freezes come with a plan. A freeze covers a day automatically when life gets busy.',
-      'Bring back your 12-day streak',
+      'Pick up your 12-day streak',
       'One practice today reaches your 30-day milestone.',
     ]) {
       assert.equal(streakGuiltIn(line), undefined, `"${line}" trips "${streakGuiltIn(line) ?? ''}"`);

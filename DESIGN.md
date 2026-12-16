@@ -135,6 +135,32 @@ Friends, draw Citron and Corail when the build flag is on; each route is on
   role. The eyebrow retirement (UI-023) and the unslop scan's eyebrow ratchet
   hold Bright Luvani only.
 
+
+### Journey and keepsakes (S6)
+
+Streak, Postcards, Your week, Goal step and Then and now, and the four
+takeovers and the phrase toast (`CelebrationHost`'s two surfaces), draw
+Citron and Corail on the same terms as the tabs.
+
+- **Journey leads with what you can now say** (UX change 7, founder
+  2026-12-15): the can-dos first, grouped by situation, earned on your own
+  first; then Then and now; then level, XP and the streak in a smaller card
+  under the week's line ("You spoke French on three days this week.",
+  Monday-first, a fresh start each week). Nothing locked leads; on Free Your
+  French leads. The learner's own recordings are not kept, so the proof is in
+  words until the founder decides otherwise.
+- **No loss wording.** The repair says "Pick up your {n}-day streak" and its
+  takeover "carries on"; the repair card is white, no red, no countdown.
+- **The sun takes the band** on the streak and the takeovers in both themes
+  (P7). Each takeover has one idea and one filled "Continue" and never
+  dismisses itself; Reduce Motion draws it still.
+- **The badges sheet has no zero tiles** and no "0-day streak": nothing earned
+  says "Badges you earn show here." over the next three; the badge keeps its
+  medal.
+- **Failure pages fill the retry (P1)**, Postcards included ("Read it again").
+- Previews: `look-streak-*`, `look-takeover-*`, `look-toast-saved`,
+  `look-postcards-*`, `look-week-*`, `look-goal-*`, `look-thennow-*` and
+  `look-journey-badges-*`.
 ## UX rules (the founder's standing checklist, 2026-12-01)
 
 Cite these by number in reviews and briefs.

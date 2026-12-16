@@ -175,7 +175,7 @@ describe('the Streak screen — F770', () => {
     assert.match(screenFile, /<BArt name="flame-dance" width=\{170\} height=\{156\}/);
     assert.match(read('../nav/types.ts'), /Streak: undefined;/);
     assert.match(read('../nav/linking.ts'), /Streak: 'streak',/);
-    assert.match(read('../nav/RootNavigator.tsx'), /<Stack\.Screen name="Streak" component=\{StreakScreen\} \/>/);
+    assert.match(read('../nav/RootNavigator.tsx'), /<Stack\.Screen name="Streak" component=\{viewFor\('Streak', StreakScreen, StreakView\)\} \/>/);
   });
 
   test('a free learner sees one calm repair line and a subscriber sees their freezes and repair', () => {
@@ -202,7 +202,7 @@ describe('the Streak screen — F770', () => {
     assert.equal(paid.repairForSubscribers, null, 'a subscriber is sold a plan');
     assert.deepEqual(paid.freezes && [paid.freezes.title, paid.freezes.ready, paid.freezes.returns], ['Streak freezes', '2 ready', null]);
     assert.ok(paid.repair, 'a subscriber earning a repair is not shown it');
-    assert.equal(paid.repair.title, 'Bring back your 3-day streak');
+    assert.equal(paid.repair.title, 'Pick up your 3-day streak');
     assert.equal(paid.repair.progress, '1 of 2 practices done');
     assert.equal(paid.repair.line, 'Finish two practices within two days and it comes back.');
 
@@ -325,7 +325,7 @@ describe('free earn-back and the banked freeze on the Streak screen', () => {
   test('a free learner earning a repair sees the repair card and no plan line', () => {
     const free = screenOf(facts({ practiceDays: [...broken, TODAY], activity: todaySitting, billing: FREE }));
     assert.ok(free.repair, 'a free learner earning a repair is not shown it');
-    assert.equal(free.repair.title, 'Bring back your 3-day streak');
+    assert.equal(free.repair.title, 'Pick up your 3-day streak');
     assert.equal(free.repair.progress, '1 of 2 practices done');
     assert.equal(free.repairForSubscribers, null, 'a plan line sits beside the repair');
   });

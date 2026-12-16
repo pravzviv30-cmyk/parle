@@ -305,6 +305,10 @@ from 2026-12-06), and the founder chooses per row. A screen's redesign session r
 | 2026-12-15 | Practice's lead | The lead shows no progress through the practice at a glance. | Five progress dots on the lead. (design) | `claude/redesign-s3-tabs` | queued for a board |
 | 2026-12-15 | Journey's stage | "Where you are" writes the five stages as a row of words. | A five-segment stage bar with the words. (design) | `claude/redesign-s3-tabs` | queued for a board |
 | 2026-12-15 | Explore's topics | The topic tiles alternate tint and white, a rhythm that says nothing about the topic. | White tiles, each with its topic's coloured dot. (design) | `claude/redesign-s3-tabs` | queued for a board |
+| 2026-12-16 | Postcards' newest card | The card holds two drawings: a floating Cloud over the scene's illustration. | Perch Cloud on the postcard's edge, or let the postcard carry the card alone. (design) | `claude/redesign-s6-journey` | queued for a board |
+| 2026-12-16 | Streak with no run | The sun band says the forward line twice: the hero's line and the week sentence. | Keep one line (take things off first). (design) | `claude/redesign-s6-journey` | queued for a board |
+| 2026-12-16 | Your week's second page | "Done" is filled while the page suggests a scene, and "Choose a scene" and "Previous" stack under it as two quiet buttons. | Make the scene the filled next step with Done quiet, and keep at most one quiet button (R4). (design) | `claude/redesign-s6-journey` | queued for a board |
+| 2026-12-16 | Journey's can-dos | Now that can-dos lead, one done with help shows a tick close to one earned on your own. | A clearly different mark for "with help", so the progress stays honest. (design) | `claude/redesign-s6-journey` | queued for a board |
 
 ## Tools and how they are used
 

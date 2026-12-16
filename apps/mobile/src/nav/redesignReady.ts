@@ -40,6 +40,8 @@ export const SURFACES = {
 export const REDESIGN_READY: ReadonlySet<string> = new Set<string>([
   // S3, the tabs: Today, Explore, Speak, Practice, Journey, and Profile and Friends.
   'Home', 'Explore', 'Tutor', 'Practice', 'MyFrench', 'Profile', 'Friends',
+  // S6, Journey and keepsakes: the streak, Postcards, Your week, Goal step, Then and now, the takeovers and the phrase toast.
+  'Streak', 'Postcards', 'WeekWrapped', 'GoalStep', 'ThenNow', 'CelebrationTakeover', 'CelebrationToast',
 ]);
 
 /** The look a route or surface draws, given the flag and the ready list (both injectable for tests). */

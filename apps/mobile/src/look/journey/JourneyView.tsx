@@ -4,11 +4,10 @@
  * unchanged); `journeyModel.ts` decides the state, Cloud and how the locked
  * sections fold; every word is `journey/journeyView.ts`'s.
  */
+import { Fragment, type ReactNode } from 'react';
 import { lookRadii } from '../tokens.ts';
 import { Text, View } from 'react-native';
 import { useLook } from '../../main/bTheme.tsx';
-import { BadgeShelf } from '../../game/BadgeShelf.tsx';
-import { StreakSummaryCard } from '../../game/StreakSummaryCard.tsx';
 import { DayCount } from '../../progress/DayCount.tsx';
 import { MY_FRENCH_RETRY, MY_FRENCH_UNREAD } from '../../myfrench/copy.ts';
 import { TUTOR_OFFLINE } from '../../tutor/gate.ts';
@@ -28,7 +27,8 @@ import { Sheet } from '../parts/Sheet.tsx';
 import { Skeleton } from '../parts/Skeleton.tsx';
 import { Tile } from '../parts/Tile.tsx';
 import { lookText } from '../parts/text.ts';
-import { journeyScreen } from './journeyModel.ts';
+import { BadgesSheetBody } from './BadgesSheet.tsx';
+import { canDoGroups, journeyScreen, type JourneySlot } from './journeyModel.ts';
 
 /** What the body draws: the container's data, without the hook. */
 export type JourneyBodyData = Omit<JourneyLookData, 'badges'> & { badges: boolean };
@@ -72,25 +72,28 @@ export function JourneyBody({ data, sheet = true }: { data: JourneyBodyData; /**
 
   const { band, stages, canDo, thenNow, yourFrench, sounds, progress, week } = data;
   const open = new Set(screen.open);
-  return <Page header={header}>
-    <Card sun>
+  // S6, change 7: what you can now say leads, then Then and now; level, XP and the streak follow, smaller, with the weekly line.
+  const slot: Record<JourneySlot, () => ReactNode> = {
+    band: () => <>
+    <Card>
+      {data.weekLine ? <Text style={[t.bold(15), { color: c.ink }]}>{data.weekLine}</Text> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ flex: 1 }}>
-          {band.eyebrow ? <Text style={[t.caps(), { color: c.inkOnAccent }]}>{band.eyebrow}</Text> : null}
-          {band.level ? <Text style={[t.bold(15), { color: c.inkOnAccent }]}>{band.level.title}</Text> : null}
-          {band.level ? <Text style={[t.body(13), { color: c.inkOnAccent }]}>{band.level.xp}</Text> : null}
+          {band.eyebrow ? <Text style={[t.caps(), { color: c.muted }]}>{band.eyebrow}</Text> : null}
+          {band.level ? <Text style={[t.body(13), { color: c.ink }]}>{band.level.title}, {band.level.xp}</Text> : null}
         </View>
-        {screen.cloud ? <View aria-hidden><CloudSlot mood={screen.cloud.mood} pose={screen.cloud.pose} size={72} ground="sun" /></View> : null}
+        {screen.cloud ? <View aria-hidden><CloudSlot mood={screen.cloud.mood} pose={screen.cloud.pose} size={56} ground="ground" /></View> : null}
       </View>
       {band.level ? <Bar done={Math.round(band.level.fraction * 100)} total={100} label={band.level.barLabel} /> : null}
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {band.stats.map((s) => <View key={s.key} accessible accessibilityLabel={`${s.value} ${s.label}`} style={{ flex: 1, backgroundColor: c.surface, borderRadius: lookRadii.tile, padding: 10 }}>
-          <Text style={[t.display(20), { color: c.ink }]}>{s.value}</Text>
+        {band.stats.map((s) => <View key={s.key} accessible accessibilityLabel={`${s.value} ${s.label}`} style={{ flex: 1 }}>
+          <Text style={[t.bold(15), { color: c.ink }]}>{s.value}</Text>
           <Text style={[t.body(12), { color: c.muted }]}>{s.label}</Text>
         </View>)}
       </View>
     </Card>
-
+    </>,
+    yourFrench: () => <>
     {open.has('yourFrench') ? <>
       {heading(yourFrench.heading)}
       <Card>
@@ -107,6 +110,8 @@ export function JourneyBody({ data, sheet = true }: { data: JourneyBodyData; /**
       </Card>
     </> : null}
 
+    </>,
+    progress: () => <>
     {open.has('progress') && progress ? <>
       {heading(progress.heading)}
       <Card list>{progress.rows.map((row, n) => <View key={row.key}>
@@ -115,6 +120,9 @@ export function JourneyBody({ data, sheet = true }: { data: JourneyBodyData; /**
       </View>)}</Card>
     </> : null}
 
+    </>,
+    stages: () => <>
+    <>
     {heading(STAGE_HEADING)}
     <Card>
       <Text style={[t.body(13), { color: c.muted }]}>{STAGE_INTRO}</Text>
@@ -125,6 +133,9 @@ export function JourneyBody({ data, sheet = true }: { data: JourneyBodyData; /**
       {stages.skippedLine ? <Text style={[t.body(13), { color: c.muted }]}>{stages.skippedLine}</Text> : null}
     </Card>
 
+    </>
+    </>,
+    locked: () => <>
     {screen.locked.map((g) => <Card key={g.plan} label={`${g.title}. ${g.lines.join('. ')}`} onPress={() => a.openLock(g.feature)}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={[t.caps(), { color: c.muted }]}>{g.title}</Text>
@@ -136,12 +147,18 @@ export function JourneyBody({ data, sheet = true }: { data: JourneyBodyData; /**
       </View>)}
     </Card>)}
 
+    </>,
+    canDo: () => <>
     {open.has('canDo') ? <>
       {heading(CAN_DO_HEADING)}
-      <Card list>{canDo.rows.map((row, n) => <ListRow key={row.missionId} first={n === 0} title={row.title} detail={segmentsText(row.line)}
-        leading={<View aria-hidden><OkMark size={20} off={row.mark !== 'earned'} /></View>} />)}</Card>
+      {canDoGroups(canDo.rows, data.placeOf).map((g) => <View key={g.heading} style={{ gap: 6 }}>
+        <Text accessibilityRole="header" style={[t.caps(), { color: c.muted }]}>{g.heading}</Text>
+        <Card list>{g.rows.map((row, n) => <ListRow key={row.missionId} first={n === 0} title={row.title} detail={segmentsText(row.line)}
+          leading={<View aria-hidden><OkMark size={20} off={row.mark !== 'earned'} /></View>} />)}</Card>
+      </View>)}
     </> : null}
-
+    </>,
+    thenNow: () => <>
     {open.has('thenNow') && thenNow ? <>
       {heading(THEN_NOW_HEADING, { label: SEE_ALL, onPress: () => a.go(thenNow.route) })}
       <Card label={`${THEN_NOW_HEADING}, ${thenNow.scene}. ${thenNow.first.label}, ${thenNow.first.help}.${thenNow.best ? ` ${thenNow.best.label}, ${thenNow.best.help}.` : ''}`} onPress={() => a.go(thenNow.route)}>
@@ -157,16 +174,26 @@ export function JourneyBody({ data, sheet = true }: { data: JourneyBodyData; /**
       </Card>
     </> : null}
 
+    </>,
+    sounds: () => <>
     {open.has('sounds') && sounds ? <>
       {heading(SOUNDS_HEADING)}
       <Card list>{sounds.rows.map((row, n) => <ListRow key={row.key} first={n === 0} title={row.example ? `As in “${row.example}”` : row.line} detail={row.example ? row.line : undefined}
         value={row.ipa ?? undefined} trailing={n === sounds.rows.length - 1 ? <LinkButton label={PRACTISE} onPress={() => a.go(sounds.practise)} /> : undefined} />)}</Card>
     </> : null}
 
+    </>,
+    week: () => <>
     {open.has('week') && week ? <>
       {heading(WEEK_HEADING)}
       <Card list>{week.rows.map((row, n) => <ListRow key={row.key} first={n === 0} title={row.label} detail={row.line} onPress={row.route ? () => a.go(row.route!) : a.openWeek} />)}</Card>
     </> : null}
+
+    </>,
+    help: () => null,
+  };
+  return <Page header={header}>
+    {screen.order.map((k) => <Fragment key={k}>{slot[k]()}</Fragment>)}
 
     <View style={{ flexDirection: 'row', gap: 10 }}>
       {data.tiles.map((tile) => <View key={tile.key} style={{ flex: 1 }}>
@@ -186,8 +213,7 @@ export function JourneyBody({ data, sheet = true }: { data: JourneyBodyData; /**
     </View> : null}
 
     {sheet ? <Sheet open={data.badges} onClose={a.closeBadges} title="Badges">
-      <BadgeShelf />
-      <StreakSummaryCard><DayCount weekly /></StreakSummaryCard>
+      <BadgesSheetBody weekLine={data.weekLine} />
     </Sheet> : null}
   </Page>;
 }

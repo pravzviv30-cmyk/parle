@@ -78,8 +78,8 @@ export const BADGES: readonly BadgeDef[] = [
   { id: 'phrases-100', title: '100 phrases kept', line: 'You have kept 100 phrases in your deck.', hint: 'Keep 100 phrases in your deck', art: 'ribbon', earned: (f) => atLeast(f.phraseCards, 100) },
   { id: 'recall-100', title: '100 recalls', line: 'You remembered phrases in review 100 times.', hint: 'Remember phrases in review 100 times', art: 'arrows', earned: (f) => atLeast(f.recalls, 100) },
   { id: 'goal-7', title: 'Goal met 7 times', line: 'You met your daily goal on 7 days.', hint: 'Meet your daily goal on 7 days', art: 'ring', earned: (f) => atLeast(f.goalDays, 7) },
-  { id: 'level-10', title: 'Level 10', line: 'You reached Level 10.', hint: 'Reach Level 10', art: 'star', earned: (f) => atLeast(f.level, 10) },
-  { id: 'level-25', title: 'Level 25', line: 'You reached Level 25.', hint: 'Reach Level 25', art: 'star', earned: (f) => atLeast(f.level, 25) },
+  { id: 'level-10', title: 'XP level 10', line: 'You reached XP level 10.', hint: 'Reach XP level 10', art: 'star', earned: (f) => atLeast(f.level, 10) },
+  { id: 'level-25', title: 'XP level 25', line: 'You reached XP level 25.', hint: 'Reach XP level 25', art: 'star', earned: (f) => atLeast(f.level, 25) },
   { id: 'sound-first', title: 'First sound check', line: 'You tried your first sound check.', hint: 'Try a sound check', art: 'wave', earned: (f) => atLeast(f.soundChecks, 1) },
 ];
 

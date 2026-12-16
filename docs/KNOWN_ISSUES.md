@@ -15065,6 +15065,83 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `the pattern card holds one action, so Practise this is reached on its own`
 - note: Stage 6 S3 push check (browser pass, real routes). The card opens Your fixes and "Practise this" opens the drill, so the web build logs a button inside a button, and on iOS the card's label groups its children, so VoiceOver may never reach "Practise this" on its own. The old `PatternCard` on main nests the same way, so this is inherited, not new. Fix with Practice's rebuild (S5): take "Practise this" out of the pressable card, or let the card hold only one action.
 
+### F1480 — Journey's pages, the takeovers and the toast draw Citron and Corail only behind the flag and the ready list
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/nav/redesignReady.ts, apps/mobile/src/nav/RootNavigator.tsx, apps/mobile/src/celebrate/CelebrationHost.tsx
+- note: Stage 6 S6. Streak, Postcards, WeekWrapped (Your week), GoalStep and ThenNow pick their new views through `viewFor`, and CelebrationHost draws the new takeover and toast on `CelebrationTakeover` and `CelebrationToast`; with the flag off (pinned "0" in every non-development build) the old screens draw. The purchase-confirmed takeover is not one of the four and keeps its old drawing until S7.
+- verified-by: `each ready route picks its view by the flag and the list, and keeps the old one otherwise`
+
+### F1481 — Journey led with level and XP, not with what the learner can now say
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/journey/journeyModel.ts, apps/mobile/src/look/journey/JourneyView.tsx, apps/mobile/src/tabs/useJourneyLookData.ts
+- note: Stage 6 S6, the adopted UX change 7 (founder 2026-12-15). In the new look the can-dos lead, grouped by situation with the ones earned on your own first, then Then and now; level, XP and the streak follow in a smaller card under the week's own line (Monday-first, `rhythmSentence`, a fresh start each week, never a loss line). Nothing locked leads: on Free, Your French leads and the "With Core" card waits after what is open. The learner's own recordings cannot be the proof yet: no attempt audio is kept (the privacy promise in `legal/policy.ts`, `storage/attemptAudio.ts`), so Then and now says the help in words; keeping recordings is the founder's call.
+- verified-by: `on Core the can-dos lead, then Then and now, then level, XP and streak as the smaller band`
+
+### F1482 — The badges sheet could read "0-day streak"
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/journey/badgesSheetModel.ts, apps/mobile/src/game/progressView.ts:84
+- note: Stage 6 S6 confirmed the board's question (bn:228): `streakSummaryView` words a run of nought as "0-day streak". The new sheet draws no run card at zero and shows the week's line instead; nothing earned says "Badges you earn show here." over the next three, with no zero tiles.
+- verified-by: `the streak card never reads "0-day streak": at zero the weekly line stands in (bn:228, confirmed in progressView.ts:84)`
+
+### F1483 — The streak repair and its takeover used loss wording
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/game/copy.ts:114,175
+- note: Decided copy (founder, 2026-12-06, `stage5/copy-list.md` part 2), unflagged so it is live in both looks: "Bring back your {n}-day streak" is now "Pick up your {n}-day streak" and "Your {n}-day streak is back." is now "Your {n}-day streak carries on.".
+- verified-by: `Board A lines say exactly what the founder approved, and pass both guilt lists`
+
+### F1484 — Postcards that could not be read had no way to try again
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/keepsakes/postcardsModel.ts, apps/mobile/src/progress/usePostcardsLookData.ts, apps/mobile/src/progress/PostcardsScreen.tsx
+- note: Stage 6 S6 (bn:228, decided under P1). The new Postcards page draws "Read it again" as its one filled button on a failed read, and re-runs the read. The header is the one name "Postcards" in both looks (was "Place postcards").
+- verified-by: `could not be read: oops sit, "Read it again" is the one filled button (P1)`
+
+### F1485 — "XP level" and the streak had two names each
+- severity: P3
+- status: [x]
+- where: packages/core/src/badges/catalogue.ts:81-82, apps/mobile/src/journey/journeyView.ts:284
+- note: Decided copy (2026-12-06, one name per thing): the badges "Level 10" and "Level 25" say "XP level 10" and "XP level 25" as the app does elsewhere, and Journey's count says "3 / day streak", never "days in a row" (F741's rule).
+- verified-by: `every badge title, line and hint reads as a plain, kind fact`
+
+### F1490 — Journey's stats could draw "0 / day streak" after a reset
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/journey/journeyView.ts (headerStats), shared by the old Journey tab and the new look
+- note: S6 design review, 2026-12-16. PRODUCT.md: a reset never shows a nought on its own. The count is now left out at nought, as an unread one already was, in both looks; the badges sheet already hid it (F1482).
+- verified-by: `a run of nought is left out, never drawn as "0 day streak" (PRODUCT.md: a reset never shows a nought on its own; S6 design review)`
+
+### F1486 — The new goal step's write of "I used this outside the app" had to stay the goal screen's alone
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/goals/useGoalStepLookData.ts, apps/mobile/src/goals/isolation.test.ts
+- note: Stage 6 S6. The new look's goal step reads and writes through its own hook, the old screen's calls copied unchanged. The isolation contract now names that hook as the one other caller of `recordUsedOutside`, so a self-report still cannot reach a learning ledger.
+- verified-by: `only goals/store.ts writes the self-report, and only the goal screen (either look) calls it`
+
+### F1487 — The new takeovers must never dismiss themselves
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/celebrate/LookTakeover.tsx, apps/mobile/src/look/celebrate/celebrateModel.ts
+- note: Stage 6 S6 (bn:223). Each of the four takeovers carries one idea and one filled "Continue" on the sun (P7); only Continue, or back once the card is ready, ends it; under Reduce Motion the card is drawn still at once. Known gap (push review, 2026-12-16): for the first 600 ms (`INPUT_READY_MS`) Continue ignores a tap without being drawn dimmed, so it does not flash grey then sun; the old card's first-tap skip and its focus move to the title are not carried (the new card still announces its title). The guard's pattern could never fail before this review; it now proves it catches a timer.
+- verified-by: `the new takeover never dismisses itself: only Continue (or back once ready) calls onContinue`
+
+### F1488 — The Goal step's listening preview drew cream words on the sun card in dark
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/missions/ListeningPreview.tsx, apps/mobile/src/look/keepsakes/GoalStepView.tsx
+- note: S6 push review, 2026-12-16. The new Goal step mounted the old preview with its white-ground defaults inside a sun card, so in dark its words and controls took the page's cream ink, and it dropped the context line the old screen shows. The preview now takes a `sun` ground that names its own ink, and both its controls take the card's ground (on the old blue card the Play control now takes the blue card's ink too, as Stop already did).
+- verified-by: `on the new look’s sun card its words and both controls take ink, never the page’s cream (S6 review, 2026-12-16)`
+
+### F1489 — The new Streak page could name a guessed scene or land a read on the next account
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/game/useStreakLookData.ts, apps/mobile/src/look/streak/StreakView.tsx
+- note: S6 push review, 2026-12-16. With no run, "Start <scene>" was drawn from an empty scene list before the read answered, and a failed read kept that guess; the reads and the start had no account fence. The page now offers no start until the scene read answers, says when it failed and offers to read again, and fences every read and the start the way Journey does.
+- verified-by: `the start button waits for the scene read and never names a guessed scene`
+
 ### F1410 — A rebuilt wall could re-implement purchase, restore or settle
 - severity: P2
 - status: [x]

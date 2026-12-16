@@ -158,8 +158,8 @@ describe('milestone badges', () => {
       ['phrases-100', '100 phrases kept'],
       ['recall-100', '100 recalls'],
       ['goal-7', 'Goal met 7 times'],
-      ['level-10', 'Level 10'],
-      ['level-25', 'Level 25'],
+      ['level-10', 'XP level 10'],
+      ['level-25', 'XP level 25'],
       ['sound-first', 'First sound check'],
     ];
     assert.deepEqual(BADGES.map((b) => [b.id, b.title]), titles);
