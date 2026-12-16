@@ -104,7 +104,17 @@ import { GoalStepScreen } from '../goals/GoalStepScreen.tsx';
 import { LuvaniTabBar } from './LuvaniTabBar.tsx';
 import { RouteTheme, useRouteGround } from './RouteTheme.tsx';
 import { useB } from '../main/bTheme.tsx';
-import { backOrTabs, tabsAlone, type LeavingNav } from './leave.ts';
+import { backOrTabs, tabsAlone, toTab, type LeavingNav } from './leave.ts';
+import { WallView, type WallViewProps } from '../look/wall/WallView.tsx';
+import { TutorMemoryView } from '../look/settings/TutorMemoryView.tsx';
+import { DeleteAccountView } from '../look/settings/DeleteAccountView.tsx';
+import { SettingsView } from '../look/settings/SettingsView.tsx';
+import { LearningPreferencesView } from '../look/settings/LearningPreferencesView.tsx';
+import { CorrectionsView } from '../look/settings/CorrectionsView.tsx';
+import { DataPrivacyView } from '../look/settings/DataPrivacyView.tsx';
+import { HelpAboutView } from '../look/settings/HelpAboutView.tsx';
+import { SubscriptionView } from '../look/settings/SubscriptionView.tsx';
+import { untimedOutOfTimeWords } from '../purchases/outOfTime.ts';
 import { FocusDrillPlayer } from '../drill/FocusDrillPlayer.tsx';
 import { loadSoundChecks } from '../soundcheck/store.ts';
 import { soundDrillFor } from '../soundcheck/soundDrill.ts';
@@ -618,6 +628,7 @@ function WallRoute() {
     canGoBack: () => boolean;
     replace: (screen: string, params?: object) => void;
     navigate: (screen: string, params?: object) => void;
+    popTo: (name: 'Tabs', params: { screen: keyof TabParamList }) => void;
   }>();
   const route = useRoute<RouteProp<RootStackParamList, 'Wall'>>();
   const { entry, resumeRouteKey } = route.params;
@@ -633,8 +644,12 @@ function WallRoute() {
   // later out-of-minutes wall returns to, popping the live scene above it.
   const leave = () => (nav.canGoBack() ? nav.goBack() : nav.replace('Tabs'));
 
+  // Stage 6 S7b: the same props and callbacks draw either look; only the new
+  // one shows the refusal's words, which carry no plan or time on this route.
+  const Wall: ComponentType<WallViewProps> = lookFor('Wall') === 'new' ? WallView : WallScreen;
   return (
-    <WallScreen
+    <Wall
+      outOfTime={entry === 'refused' ? untimedOutOfTimeWords('exhausted') : null}
       entry={entry}
       feature={feature}
       unlock={unlock}
@@ -646,7 +661,8 @@ function WallRoute() {
           ownsAccount: owner === scopeGeneration(), resumeRouteKey, wallKey: route.key, state: nav.getState() });
         if (resumed !== null) nav.reset(resumed); else leave();
       }}
-      onOpenPractice={() => nav.replace('Tabs', { screen: 'Practice' })}
+      // N1 (stage 6 S7b): back to the one tabs, so no opener is left underneath.
+      onOpenPractice={() => toTab(nav, 'Practice')}
       onOpenBank={() => nav.replace('Review')}
       onOpenPolicy={() => nav.navigate('Policy')}
       onOpenTerms={() => nav.navigate('Terms')}
@@ -659,7 +675,7 @@ function TutorMemoryRoute() {
   // Reached from Profile, so there is normally a screen behind it; on the web
   // an address can land here cold, and then the tabs are the way out.
   const leave = () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Tabs'));
-  return <TutorMemoryScreen onBack={leave} />;
+  return lookFor('TutorMemory') === 'new' ? <TutorMemoryView onBack={leave} /> : <TutorMemoryScreen onBack={leave} />;
 }
 
 function RealMomentRoute() {
@@ -864,11 +880,14 @@ export function RootNavigator({
           route param has to stay serialisable. It sits above the tabs like
           every other pushed screen, so the bar goes with the push and the
           delete sheet gets the whole screen while it asks. */}
-      <Stack.Screen name="Settings">
-        {() => <SettingsScreen onSignOut={onSignOut} onDeleteAccount={onDeleteAccount} />}
-      </Stack.Screen>
-      <Stack.Screen name="LearningPreferences" component={LearningPreferencesScreen} />
-      <Stack.Screen name="Subscription" component={SubscriptionScreen} />
+      <Stack.Screen name="Settings">{() => lookFor('Settings') === 'new' ? <SettingsView onSignOut={onSignOut} /> : <SettingsScreen onSignOut={onSignOut} onDeleteAccount={onDeleteAccount} />}</Stack.Screen>
+      {/* Stage 6 S7b: pages only the new Settings opens (the old one draws them in place). */}
+      <Stack.Screen name="DeleteAccount">{() => <DeleteAccountView onDeleteAccount={onDeleteAccount} />}</Stack.Screen>
+      <Stack.Screen name="Corrections" component={CorrectionsView} />
+      <Stack.Screen name="DataPrivacy" component={DataPrivacyView} />
+      <Stack.Screen name="HelpAbout" component={HelpAboutView} />
+      <Stack.Screen name="LearningPreferences" component={viewFor('LearningPreferences', LearningPreferencesScreen, LearningPreferencesView)} />
+      <Stack.Screen name="Subscription" component={viewFor('Subscription', SubscriptionScreen, SubscriptionView)} />
       {/* No native header on any pushed screen: the back is the in-screen
           ScreenHeader now (a chevron on a reversible push, the Leave word on a
           metered room), so a native title bar would be a second, duplicate way

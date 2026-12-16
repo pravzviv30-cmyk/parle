@@ -15084,3 +15084,56 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `forgetting the draft clears both halves, the password and the last reason (F490)`
 - verified-by: `a refusal shows its own reason and lets the learner try again`
 - verified-by: `the delete sheet opens with no failure from a previous attempt`
+
+### F1500 — The wall's "Back to practice" kept the old stack under the new tabs (N1)
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/nav/RootNavigator.tsx (WallRoute)
+- note: Stage 6 S7b, a live nav bug fixed for both looks. `replace('Tabs', { screen: 'Practice' })` swapped the wall for a second Tabs and left the opener underneath, so opened from Settings the stack became `[Tabs, Settings, Tabs]` and back from Practice landed on Settings. Reproduced on React Navigation's own stack router in `leave.test.ts`. The wall now opens Practice through `toTab` (popTo the one tabs, N2's helper). `uxControls.test.ts`, which ran the old callback with a `replace` fake, runs the new one with `popTo`.
+- verified-by: `replace kept Settings under the new tabs; toTab leaves the one tabs on Practice`
+- verified-by: `the wall's route opens Practice through toTab`
+
+### F1501 — Subscription and Learning preferences named one parent in their back (N3)
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/settings/SubscriptionScreen.tsx, apps/mobile/src/settings/LearningPreferencesScreen.tsx
+- note: Stage 6 S7b, fixed for both looks. Both pages are opened from Settings, Profile and Speak, so "Back to Settings" and "Back to Profile" were wrong from the other openers (a screen reader hears the label). They take the header's default "Back", like every other shared child page (P6). The new views use the plain chevron.
+- verified-by: `the shared settings pages name no parent in their back (N3)`
+
+### F1502 — The rebuilt wall could show "you're all set" or a close it must not
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/wall/wallLookModel.ts, apps/mobile/src/look/wall/WallView.tsx
+- note: Stage 6 S7b. The Citron and Corail wall renders `useWallController` only (the import ban holds) and a pure model decides its state: success only beside a server-confirmed grant and with no close; loading is blocks with no Cloud; each failure fills its retry (P1); "Choose {plan}" (L1) and no ". Save 33%". The trial timeline is not drawn yet in the new wall (headline and disclosure only); noted for the S9 round.
+- verified-by: `success has no close; proud hold card on the sun summary card`
+- verified-by: `loading draws blocks and no Cloud`
+- verified-by: `P1 states fill the retry`
+- verified-by: `one primary at most per state, and the view never calls the store itself`
+
+### F1503 — Subscription in the new look could read "Free" when the plan was not read
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/settings/subscriptionLookModel.ts, apps/mobile/src/look/settings/SubscriptionView.tsx, apps/mobile/src/settings/useSubscriptionLookData.ts
+- note: Stage 6 S7b. The unknown state says it could not check and fills "Try again" (P1); restore stays quiet.
+- verified-by: `the unknown state never reads "Free"`
+- verified-by: `could not check: P1 "Try again" filled, oops sit`
+
+### F1504 — The Delete account page could make deleting the easy choice
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/settings/deleteAccountLookModel.ts, apps/mobile/src/look/settings/DeleteAccountView.tsx
+- note: Stage 6 S7b. A full page that renders `useDeleteAccount` (S7a): "Keep my account" is the filled primary, the delete is a quiet danger link that calls only `verifyAndDelete`, every way out forgets the draft, Google and Apple accounts get no field, and a wrong password shows under the field with no red page. A new-only route opened from the new Settings.
+- verified-by: `Keep my account is the page primary; delete is a quiet danger link`
+- verified-by: `the delete link calls verifyAndDelete only`
+- verified-by: `leaving clears the password: Keep my account and the plain back both forget the draft`
+- verified-by: `Google and Apple show a line and no field; their error has no field`
+
+### F1505 — Settings in the new look: one editor per setting, a calm list, routes only (N6)
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/settings/, apps/mobile/src/settings/useSettingsLookData.ts, apps/mobile/src/settings/useSettingsPagesLookData.ts, apps/mobile/src/nav/RootNavigator.tsx
+- note: Stage 6 S7b, after the plan-stage design review (contract `handoffs/redesign-2026-12/stage6/s7b-contract.md`). Settings has no filled button; sign out asks first; the correction style has one editor per look (its own page; Learning preferences and Tutor memory link to it; `responsibilities.test.ts` lists the new look's container beside the old screen); the reminder sheet keeps the smart mode first; Policy, Terms and the tutor guide open as routes only (N6 in the new look; the old Settings keeps its in-place copies until S11). The four new-only routes join DARK_READY and linking.
+- verified-by: `Settings has no filled button; the corrections row opens Corrections; Policy, Terms and the guide are routes only`
+- verified-by: `reminder sheet: smart first, then the four presets, the stored mode chosen`
+- verified-by: `the new-only pages draw the new view, and no old screen opens them, so the flag off changes nothing`
+- verified-by: `each rebuilt route picks its new view by the flag and the list, and keeps the old one otherwise`

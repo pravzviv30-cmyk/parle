@@ -1,0 +1,95 @@
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { wallLook, type WallLookInput } from './wallLookModel.ts';
+
+const base: WallLookInput = {
+  entry: 'settings', locked: false, ownsWall: true, pendingRead: 'ready',
+  success: null, confirmedGrant: false, holding: false, granted: false, grantReadPending: false,
+  pending: null, unavailable: false, loading: false, page: 'plans', trial: false,
+  label: 'Subscribe', chosenName: 'Core', ownPlan: false, busy: false, morph: 'idle',
+  offer: { headline: 'Keep speaking with Luvani', lead: null, billed: '£99.99 a year', detail: 'About £8.33 a month. Save 33%', disclosure: 'Renews yearly.', benefits: [] },
+  periods: [], tiers: [], account: null, brief: null, notice: null, outOfTime: null,
+};
+const success = { body: 'Core is yours.', rows: [{ key: 'Plan', value: 'Core' }] };
+
+describe('The plans wall in the new look', () => {
+  test('"you\'re all set" never shows without a confirmed entitlement', () => {
+    assert.notEqual(wallLook({ ...base, granted: true, success, confirmedGrant: false }).kind, 'success');
+    assert.equal(wallLook({ ...base, granted: true, success, confirmedGrant: true }).kind, 'success');
+    assert.notEqual(wallLook({ ...base, granted: true, success, confirmedGrant: true, holding: true }).kind, 'success');
+  });
+
+  test('success has no close; proud hold card on the sun summary card', () => {
+    const s = wallLook({ ...base, granted: true, success, confirmedGrant: true });
+    assert.equal(s.close, false);
+    assert.equal(s.title, 'You’re all set');
+    assert.deepEqual(s.cloud, { mood: 'proud', pose: 'hold', item: 'card' });
+    assert.equal(s.summaryTone, 'sun');
+    assert.equal(s.primary?.act, 'speak');
+  });
+
+  test('loading draws blocks and no Cloud', () => {
+    const s = wallLook({ ...base, loading: true });
+    assert.equal(s.kind, 'loading');
+    assert.equal(s.blocks, true);
+    assert.equal(s.cloud, null);
+    assert.equal(s.line, 'Checking your offer…');
+    assert.equal(s.primary, null);
+  });
+
+  test('P1 states fill the retry', () => {
+    const unread = wallLook({ ...base, pendingRead: 'unread' });
+    assert.deepEqual([unread.kind, unread.primary?.label, unread.primary?.act], ['status-unread', 'Check purchase status again', 'recheckPending']);
+    const failed = wallLook({ ...base, unavailable: true });
+    assert.deepEqual([failed.kind, failed.primary?.act], ['unavailable', 'retry']);
+    assert.equal(failed.quiet[0]?.label, 'Keep practising free');
+    assert.deepEqual(failed.cloud, { mood: 'oops', pose: 'sit' });
+  });
+
+  test('checking is the one wait: think float, nothing filled', () => {
+    const s = wallLook({ ...base, pendingRead: 'loading' });
+    assert.deepEqual([s.kind, s.primary, s.cloud?.mood, s.cloud?.pose], ['checking', null, 'think', 'float']);
+  });
+
+  test('waiting for confirmation says do not buy again, calm stand', () => {
+    const s = wallLook({ ...base, pending: { deferred: false } });
+    assert.equal(s.kind, 'pending');
+    assert.match(s.line ?? '', /Please do not buy again/);
+    assert.deepEqual(s.cloud, { mood: 'calm', pose: 'stand' });
+  });
+
+  test('the doors: yours, lock, first week free, compare, out of time', () => {
+    assert.deepEqual(wallLook({ ...base, page: 'yours', label: 'See the plans' }).cloud, { mood: 'show', pose: 'sit' });
+    const yours = wallLook({ ...base, page: 'yours', label: 'See the plans' });
+    assert.deepEqual(yours.quiet.map((q) => q.label), ['Keep practising free']);
+    assert.deepEqual(wallLook({ ...base, entry: 'locked', locked: true }).cloud, { mood: 'curious', pose: 'stand' });
+    assert.deepEqual(wallLook({ ...base, trial: true }).cloud, { mood: 'wave', pose: 'walk' });
+    assert.deepEqual(wallLook(base).cloud, { mood: 'curious', pose: 'sit' });
+    const out = wallLook({ ...base, entry: 'refused', page: 'yours', label: 'See the plans', outOfTime: { title: 'Speaking time used for now', message: 'm' } });
+    assert.equal(out.kind, 'out-of-time');
+    assert.equal(out.outOfTime?.heading, 'Speaking is paused for now');
+  });
+
+  test('L1: "Choose {plan}", never "Unlock with"; compare plans says no ". Save 33%"', () => {
+    const s = wallLook({ ...base, entry: 'locked', locked: true, label: 'Unlock with Max', chosenName: 'Max' });
+    assert.equal(s.primary?.label, 'Choose Max');
+    assert.equal(wallLook(base).offer?.detail, 'About £8.33 a month');
+    const view = readFileSync(new URL('./WallView.tsx', import.meta.url), 'utf8');
+    assert.doesNotMatch(view, /Unlock with|Save \d/);
+  });
+
+  test('one primary at most per state, and the view never calls the store itself', () => {
+    const inputs: WallLookInput[] = [base, { ...base, loading: true }, { ...base, unavailable: true }, { ...base, pendingRead: 'unread' },
+      { ...base, pendingRead: 'loading' }, { ...base, pending: { deferred: true } }, { ...base, granted: true }, { ...base, ownsWall: false },
+      { ...base, granted: true, success, confirmedGrant: true }, { ...base, page: 'yours' }];
+    for (const input of inputs) {
+      const s = wallLook(input);
+      assert.ok(s.primary === null || typeof s.primary.label === 'string');
+      assert.ok(!s.quiet.some((q) => q.label === s.primary?.label), `${s.kind} repeats its primary`);
+    }
+    const view = readFileSync(new URL('./WallView.tsx', import.meta.url), 'utf8');
+    assert.equal(view.match(/useWallController\(/g)?.length, 1);
+    assert.doesNotMatch(view, /FilledButton|Pressable|purchases\.|restorePurchases/);
+  });
+});

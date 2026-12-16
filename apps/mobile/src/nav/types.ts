@@ -183,6 +183,16 @@ export type RootStackParamList = {
    */
   Settings: undefined;
   /**
+   * Stage 6 S7b: pages only the new Settings opens (the old Settings draws
+   * them in place). Delete account is a full page, not a sheet; Corrections is
+   * "How Luvani corrects you"; Data and privacy and Help and about are the
+   * groups the old Settings lists inline. No params.
+   */
+  DeleteAccount: undefined;
+  Corrections: undefined;
+  DataPrivacy: undefined;
+  HelpAbout: undefined;
+  /**
    * The standing choices about how a conversation goes, pushed from Profile's
    * Learning group (P2, 2026-10-19). No params: it reads and writes the live
    * profile through the store's own doors.

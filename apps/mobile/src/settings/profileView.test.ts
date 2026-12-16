@@ -202,7 +202,8 @@ describe('the two new routes are registered and addressable', () => {
     const linking = stripComments(read('../nav/linking.ts'));
     for (const [name, path] of [['LearningPreferences', 'learning-preferences'], ['Subscription', 'subscription']] as const) {
       assert.match(types, new RegExp(`\\n  ${name}: undefined;`), `${name} is not declared`);
-      assert.match(navigator, new RegExp(`<Stack\\.Screen name="${name}" component=\\{${name}Screen\\} />`), `${name} is not registered`);
+      // Stage 6 S7b: the old screen stays registered, picked when the flag is off.
+      assert.match(navigator, new RegExp(`<Stack\\.Screen name="${name}" component=\\{(?:${name}Screen|viewFor\\('${name}', ${name}Screen, ${name}View\\))\\} />`), `${name} is not registered`);
       assert.match(linking, new RegExp(`${name}: '${path}'`), `${name} has no address`);
     }
   });

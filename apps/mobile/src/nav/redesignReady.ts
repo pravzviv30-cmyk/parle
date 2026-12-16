@@ -40,6 +40,8 @@ export const SURFACES = {
 export const REDESIGN_READY: ReadonlySet<string> = new Set<string>([
   // S3, the tabs: Today, Explore, Speak, Practice, Journey, and Profile and Friends.
   'Home', 'Explore', 'Tutor', 'Practice', 'MyFrench', 'Profile', 'Friends',
+  // S7b, Settings, account and plans, with the pages only the new Settings opens.
+  'Settings', 'LearningPreferences', 'Subscription', 'TutorMemory', 'Wall', 'DeleteAccount', 'Corrections', 'DataPrivacy', 'HelpAbout',
 ]);
 
 /** The look a route or surface draws, given the flag and the ready list (both injectable for tests). */

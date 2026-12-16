@@ -135,6 +135,40 @@ Friends, draw Citron and Corail when the build flag is on; each route is on
   role. The eyebrow retirement (UI-023) and the unslop scan's eyebrow ratchet
   hold Bright Luvani only.
 
+### Settings, account and plans (S7b)
+
+Settings, Learning preferences, Subscription, Tutor memory and the plans wall
+draw Citron and Corail when the flag is on and their routes are ready. Four
+pages exist only in the new look and only the new Settings opens them:
+Delete account, "How your tutor corrects you" (`Corrections`), Data and
+privacy, and Help and about. The stage contract with the folded plan review is
+`handoffs/redesign-2026-12/stage6/s7b-contract.md`.
+
+- **Views render controllers.** The wall draws `useWallController` and Delete
+  account draws `useDeleteAccount` (S7a); every other read and write goes
+  through a container outside `look/` (`settings/use*LookData.ts`), so the
+  import ban holds and no view buys, restores, deletes or signs out itself.
+- **Settings is a calm list:** no filled button. Sign out is the last plain row
+  of the account group and asks first (cancel filled, sign out quiet); Delete
+  account sits alone at the bottom, quiet, and opens a full page whose filled
+  button is "Keep my account". Every back on these pages leaves the delete
+  draft cleared.
+- **One editor per setting.** The correction style is edited only on its own
+  page; Learning preferences and Tutor memory show a row that opens it.
+- **The reminder time** is one sheet: "When I usually practise" (smart) first, then the
+  four times. Save shows only once the choice changes.
+- **The wall** keeps its close everywhere but "you're all set", which never
+  shows without a server-confirmed entitlement. Loading is blocks with no
+  Cloud; a failure fills its retry (P1). A button names the plan ("Choose
+  {plan}", L1). The wall opened from a refusal draws the out-of-time card:
+  "Speaking is paused for now" over the refusal's own words, free practice
+  filled. `look/plans/OutOfTimeCard.tsx` is there for Today, Speak and the room.
+- **Subscription** never reads "Free" when the plan could not be checked; its
+  retry is filled there and restore stays quiet.
+- **Shared children name no parent** (N3): Subscription's and Learning
+  preferences' backs say "Back" in both looks. The wall's way to Practice
+  returns to the one Tabs (`toTab`, N1) in both looks.
+
 ## UX rules (the founder's standing checklist, 2026-12-01)
 
 Cite these by number in reviews and briefs.

@@ -305,6 +305,12 @@ from 2026-12-06), and the founder chooses per row. A screen's redesign session r
 | 2026-12-15 | Practice's lead | The lead shows no progress through the practice at a glance. | Five progress dots on the lead. (design) | `claude/redesign-s3-tabs` | queued for a board |
 | 2026-12-15 | Journey's stage | "Where you are" writes the five stages as a row of words. | A five-segment stage bar with the words. (design) | `claude/redesign-s3-tabs` | queued for a board |
 | 2026-12-15 | Explore's topics | The topic tiles alternate tint and white, a rhythm that says nothing about the topic. | White tiles, each with its topic's coloured dot. (design) | `claude/redesign-s3-tabs` | queued for a board |
+| 2026-12-16 | How your tutor corrects you | Three levels with a gloss each say what happens, not what it sounds like. | One sample tutor line per level, with no promise of a retry until the tutor-retry track lands. (design) | `claude/redesign-s7b-settings` | queued for a board |
+| 2026-12-16 | Four undrawn surfaces | Corrections, the Reminder time sheet, Data and privacy, and Help and about were built from the parts, not from a board. | One board for the four before the S9 copy round. (design) | `claude/redesign-s7b-settings` | queued for a board |
+| 2026-12-16 | Delete account | What deleting removes is a paragraph. | A short list of what goes (R8). (design) | `claude/redesign-s7b-settings` | queued for a board |
+| 2026-12-16 | Reminder time and Talk days | Two sheets set one reminder. | One sheet for both. (design) | `claude/redesign-s7b-settings` | queued for a board |
+| 2026-12-16 | Switch rows in the new look | `look/parts` has no switch, so a switch row is a list row with an On/Off value and a screen reader does not hear a switch. | A switch part with the switch role. (design) | `claude/redesign-s7b-settings` | queued for a board |
+| 2026-12-16 | A sheet's Save before a change | `Sheet` has no disabled primary, so Save is hidden until the choice changes. | A disabled primary state on `Sheet`. (design) | `claude/redesign-s7b-settings` | queued for a board |
 
 ## Tools and how they are used
 

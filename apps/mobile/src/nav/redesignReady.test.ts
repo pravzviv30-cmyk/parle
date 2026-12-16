@@ -18,7 +18,8 @@ const EVERYTHING: ReadonlySet<string> = new Set(NAMES);
 
 describe('the redesign ready list (stage 6 S1)', () => {
   test('S3 lists the five tabs, Profile and Friends, and it imports nothing', () => {
-    assert.deepEqual([...REDESIGN_READY].sort(), ['Explore', 'Friends', 'Home', 'MyFrench', 'Practice', 'Profile', 'Tutor']);
+    // Wave B stages add their own names (S7b below), so S3's seven are checked as members.
+    for (const name of ['Explore', 'Friends', 'Home', 'MyFrench', 'Practice', 'Profile', 'Tutor']) assert.ok(REDESIGN_READY.has(name), `${name} left the list`);
     assert.doesNotMatch(strip(read('./redesignReady.ts')), /^\s*import\s/m, 'redesignReady.ts imports something');
   });
 
@@ -96,5 +97,41 @@ describe('the navigator draws a listed route\'s new view (stage 6 S3)', () => {
   });
   test('the tab bar draws new on a ready tab', () => {
     assert.match(navigator, /lookFor\(focused\) === 'new' \? <LookTabBar \{\.\.\.props\} \/> : <LuvaniTabBar \{\.\.\.props\} \/>/, 'the tab bar does not follow the focused tab\'s look');
+  });
+});
+
+/** Stage 6 S7b: Settings, account and plans, and the pages Settings now opens. */
+const S7B_PICKS: ReadonlyArray<readonly [string, RegExp]> = [
+  ['Settings', /name="Settings">\{\(\) => lookFor\('Settings'\) === 'new' \? <SettingsView onSignOut=\{onSignOut\} \/> : <SettingsScreen onSignOut=\{onSignOut\} onDeleteAccount=\{onDeleteAccount\} \/>\}/],
+  ['LearningPreferences', /name="LearningPreferences" component=\{viewFor\('LearningPreferences', LearningPreferencesScreen, LearningPreferencesView\)\}/],
+  ['Subscription', /name="Subscription" component=\{viewFor\('Subscription', SubscriptionScreen, SubscriptionView\)\}/],
+  ['TutorMemory', /lookFor\('TutorMemory'\) === 'new' \? <TutorMemoryView onBack=\{leave\} \/> : <TutorMemoryScreen onBack=\{leave\} \/>/],
+  ['Wall', /const Wall: ComponentType<WallViewProps> = lookFor\('Wall'\) === 'new' \? WallView : WallScreen;/],
+];
+/** New routes only the new Settings opens; they have no old view. */
+const S7B_NEW_ONLY: ReadonlyArray<readonly [string, RegExp]> = [
+  ['DeleteAccount', /name="DeleteAccount">\{\(\) => <DeleteAccountView onDeleteAccount=\{onDeleteAccount\} \/>\}/],
+  ['Corrections', /name="Corrections" component=\{CorrectionsView\}/],
+  ['DataPrivacy', /name="DataPrivacy" component=\{DataPrivacyView\}/],
+  ['HelpAbout', /name="HelpAbout" component=\{HelpAboutView\}/],
+];
+
+describe('S7b: Settings, account and plans draw new when ready (stage 6 S7b)', () => {
+  const navigator = strip(read('./RootNavigator.tsx'));
+  test('the list names every S7b route, and each is a route', () => {
+    for (const [route] of [...S7B_PICKS, ...S7B_NEW_ONLY]) {
+      assert.ok(REDESIGN_READY.has(route), `${route} is not on the list`);
+      assert.ok(ROUTES.includes(route), `${route} is not a route`);
+    }
+  });
+  test('each rebuilt route picks its new view by the flag and the list, and keeps the old one otherwise', () => {
+    for (const [route, pick] of S7B_PICKS) assert.match(navigator, pick, `${route} does not pick its view by lookFor`);
+  });
+  test('the new-only pages draw the new view, and no old screen opens them, so the flag off changes nothing', () => {
+    for (const [route, pick] of S7B_NEW_ONLY) assert.match(navigator, pick, `${route} is not registered with its view`);
+    for (const file of ['../settings/SettingsScreen.tsx', '../settings/LearningPreferencesScreen.tsx', '../settings/SubscriptionScreen.tsx', '../tabs/ProfileTab.tsx', '../tabs/TutorTab.tsx']) {
+      const source = strip(read(file));
+      for (const [route] of S7B_NEW_ONLY) assert.doesNotMatch(source, new RegExp(`navigate\\('${route}'`), `${file} opens ${route}, which only the new look has`);
+    }
   });
 });

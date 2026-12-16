@@ -83,7 +83,9 @@ test('unavailable plans return to free practice once and retain an accepted cons
   // This base has no Explore collections: the unavailable-offer exit always
   // leads to free practice.
   const calls: unknown[] = [];
-  const callback = new Function('nav', `return (${practice});`)({ replace: (...args: unknown[]) => calls.push(args) }) as () => void;
+  // N1 (stage 6 S7b): through toTab, which pops back to the one tabs.
+  const toTab = (nav: { popTo: (name: string, params: object) => void }, tab: string) => nav.popTo('Tabs', { screen: tab });
+  const callback = new Function('nav', 'toTab', `return (${practice});`)({ popTo: (...args: unknown[]) => calls.push(args) }, toTab) as () => void;
   callback();
   assert.deepEqual(calls, [['Tabs', { screen: 'Practice' }]], 'an unavailable offer leads to free practice');
 });

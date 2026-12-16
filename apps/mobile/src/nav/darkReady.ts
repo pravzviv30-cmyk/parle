@@ -53,6 +53,11 @@ export const DARK_READY: ReadonlySet<string> = new Set<string>([
   'Lesson',
   'LearningPreferences',
   'Subscription',
+  // Stage 6 S7b: the pages only the new Settings opens.
+  'DeleteAccount',
+  'Corrections',
+  'DataPrivacy',
+  'HelpAbout',
   'TutorMemory',
   'Friends',
   'AddFriends',

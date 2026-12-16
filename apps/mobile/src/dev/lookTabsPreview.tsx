@@ -13,9 +13,14 @@ import { PROFILE_LOOK_PREVIEWS } from './lookProfilePreview.tsx';
 import { SPEAK_LOOK_PREVIEWS } from './lookSpeakPreview.tsx';
 import { TODAY_LOOK_PREVIEWS } from './lookTodayPreview.tsx';
 import { JOURNEY_LOOK_PREVIEWS } from './lookJourneyPreview.tsx';
+import { SETTINGS_LOOK_PREVIEWS } from './lookSettingsPreview.tsx';
+import { ACCOUNT_LOOK_PREVIEWS } from './lookAccountPreview.tsx';
+import { WALL_LOOK_PREVIEWS } from './lookWallPreview.tsx';
 
 export const LOOK_TAB_PREVIEWS: Readonly<Record<string, { label: string; render: () => ReactElement }>> = {
   ...TODAY_LOOK_PREVIEWS, ...JOURNEY_LOOK_PREVIEWS, ...EXPLORE_LOOK_PREVIEWS, ...SPEAK_LOOK_PREVIEWS, ...PRACTICE_LOOK_PREVIEWS, ...PROFILE_LOOK_PREVIEWS, ...FRIENDS_LOOK_PREVIEWS,
+  // Stage 6 S7b.
+  ...SETTINGS_LOOK_PREVIEWS, ...ACCOUNT_LOOK_PREVIEWS, ...WALL_LOOK_PREVIEWS,
 };
 
 /** The tab preview a `?preview=` key names, or null. */
