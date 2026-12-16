@@ -72,14 +72,14 @@ describe('the look is picked per route by the navigator (stage 6 S1)', () => {
   test('RouteTheme scopes each route to its look, keeping the light pin', () => {
     const theme = strip(read('./RouteTheme.tsx'));
     assert.match(theme, /<LookScope look=\{lookFor\(route\)\}>\{pinnedLight\(route\) \? <PinLight>\{children\}<\/PinLight> : <>\{children\}<\/>\}<\/LookScope>/);
-    assert.match(theme, /lookFor\(route\) === 'new' \? lookColours\[theme\]\[routeMode\(route, mode\)\]\.ground : b\[routeMode\(route, mode\)\]\.ground/);
+    assert.match(theme, /lookFor\(route\) === 'new' \? lookColours\[routeMode\(route, mode\)\]\.ground : b\[routeMode\(route, mode\)\]\.ground/);
   });
 
   test('the container theme follows the focused route\'s look and mode', () => {
     const wrapper = strip(read('../main/MainNavigationTheme.tsx'));
     assert.match(wrapper, /const drawn = routeMode\(route, mode\);/);
     assert.match(wrapper, /<StatusBar style=\{b\[drawn\]\.statusBar\} \/>/);
-    assert.match(wrapper, /children\(lookFor\(route\) === 'new' \? lookNavThemes\[theme\]\[drawn\] : navThemes\[drawn\]\)/);
+    assert.match(wrapper, /children\(lookFor\(route\) === 'new' \? lookNavThemes\[drawn\] : navThemes\[drawn\]\)/);
   });
 });
 

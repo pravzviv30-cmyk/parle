@@ -29,8 +29,8 @@ export function GoalStepView() {
 
 /** `example` is the authored listening preview (the tutor's lines, never the learner's voice); previews pass a stand-in. */
 export function GoalStepBody({ data, example }: { data: GoalStepLookData; example: ReactNode }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const a = data.actions;
   const s = goalStepScreen({ goal: data.goal !== null, suggestion: data.suggestion !== null, read: data.read, trail: data.trail.length });
   const header = <ScreenHeader title={data.goal ?? GOAL_LABEL} onBack={a.back} />;

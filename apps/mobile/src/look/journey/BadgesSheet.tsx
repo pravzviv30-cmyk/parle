@@ -25,8 +25,8 @@ export function BadgesSheetBody({ weekLine }: { weekLine: string | null }) {
 }
 
 export function BadgesSheetView({ sheet, weekLine, openStreak }: { sheet: BadgesSheet; weekLine: string | null; openStreak: () => void }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const tile = (b: BadgeView) => <View key={b.id} accessible accessibilityLabel={b.label} style={{ flexBasis: '30%', alignItems: 'center', gap: 4 }}>
     <View aria-hidden><Medal size={48} state={b.medal} /></View>
     <Text style={[t.bold(13), { color: c.ink, textAlign: 'center' }]}>{b.title}</Text>

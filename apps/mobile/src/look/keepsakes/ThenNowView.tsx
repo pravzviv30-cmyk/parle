@@ -27,8 +27,8 @@ export function ThenNowView() {
 }
 
 export function ThenNowBody({ data }: { data: ThenNowLookData }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const a = data.actions;
   const s = thenNowScreen({ read: data.read, locked: data.locked });
   const header = <ScreenHeader title={THEN_NOW_TITLE} onBack={a.back} />;
@@ -73,7 +73,7 @@ export function ThenNowBody({ data }: { data: ThenNowLookData }) {
       {row.note !== null ? <Text aria-hidden style={[t.body(13), { color: c.ink }]}>{segmentsText(row.note)}</Text> : null}
       {row.first !== null ? <View aria-hidden style={{ flexDirection: 'row', gap: 8 }}>
         {cell(row.first.label, row.first.help)}
-        {row.best !== null ? cell(row.best.label, row.best.help) : row.hint !== null ? <View style={{ flex: 1, borderRadius: lookRadii.tile, padding: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: c.quiet }}>
+        {row.best !== null ? cell(row.best.label, row.best.help) : row.hint !== null ? <View style={{ flex: 1, borderRadius: lookRadii.tile, padding: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: c.line }}>
           <Text style={[t.body(12), { color: c.muted }]}>{row.hint}</Text>
         </View> : null}
       </View> : null}

@@ -160,8 +160,8 @@ export function ExploreView() {
 const ICONS: Record<PracticeIcon, typeof SpeakMark> = { sound: SpeakMark, hear: SavedMark, keep: PracticeMark, start: MicMark };
 
 export function ExploreBody({ state: s, actions: a }: { state: ExploreBodyState; actions: ExploreActions }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const cloud = exploreCloud(s.view);
   const heading = (words: string, link?: { label: string; onPress: () => void }) => <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
     <Text accessibilityRole="header" style={[t.bold(18), { color: c.ink }]}>{words}</Text>

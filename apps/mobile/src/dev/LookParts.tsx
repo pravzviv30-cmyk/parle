@@ -1,15 +1,16 @@
 /**
- * The Citron and Corail parts specimen (stage 6, S2). Developer-only: it draws
- * every shared part and mark in the asked look and mode, with a working sheet,
- * toast and both ConfirmSheet weights. The lead registers its preview key.
+ * The Mélange parts specimen (stage 6, S2; MF). Developer-only: it draws every
+ * shared part and mark in the asked mode, with a working sheet, toast and both
+ * ConfirmSheet weights. The lead registers its preview key.
  */
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { LookScope, ModeScope, ThemeScope, useLook } from '../main/bTheme.tsx';
+import { LookScope, ModeScope, useLook } from '../main/bTheme.tsx';
 import * as M from '../look/marks/Marks.tsx';
 import { Bar } from '../look/parts/Bar.tsx';
 import { IconButton, LinkButton, QuietButton } from '../look/parts/Buttons.tsx';
 import { Card, LeadCard } from '../look/parts/Card.tsx';
+import { Chip } from '../look/parts/Chip.tsx';
 import { ConfirmSheet } from '../look/parts/ConfirmSheet.tsx';
 import { Field } from '../look/parts/Field.tsx';
 import { ScreenHeader } from '../look/parts/Header.tsx';
@@ -22,9 +23,7 @@ import { Skeleton } from '../look/parts/Skeleton.tsx';
 import { TabBar } from '../look/parts/TabBar.tsx';
 import { Toast } from '../look/parts/Toast.tsx';
 import { lookText } from '../look/parts/text.ts';
-import type { LookTheme } from '../look/tokens.ts';
 
-const keepTheme = () => {};
 const MARKS = Object.entries(M).filter(([, v]) => typeof v === 'function') as [string, (p: M.MarkProps) => React.ReactNode][];
 const TABS = [
   { key: 'today', label: 'Today', icon: (p: { size: number; off: boolean }) => <M.TodayMark {...p} /> },
@@ -35,19 +34,27 @@ const TABS = [
 ];
 
 function Parts({ onBack }: { onBack?: () => void }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const [sheet, setSheet] = useState(false);
   const [confirm, setConfirm] = useState<'soft' | 'hard' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [chosen, setChosen] = useState('a');
   const [tab, setTab] = useState('today');
+  const [chip, setChip] = useState('Au café');
   const label = (s: string) => <Text style={[t.caps(), { color: c.muted }]}>{s}</Text>;
   return <Page primaryIn="lead" primary={{ label: 'Show a toast', onPress: () => setToast('Saved to your words') }}
     header={<ScreenHeader title="Parts" onBack={onBack} trailing={<IconButton label="More" onPress={() => setSheet(true)} icon={<M.MoreMark size={24} />} />} />}
     overlay={<Toast message={toast} onDone={() => setToast(null)} />}>
-    <LeadCard><Text style={[t.display(34), { color: c.inkOnAccent }]}>Ready to speak?</Text></LeadCard>
+    <LeadCard after={<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}><Chip label="Bonjour" lang="fr" onSun /><Chip label="Merci" lang="fr" onSun /></View>}>
+      <Text style={[t.display(34), { color: c.inkOnAccent }]}>Ready to speak?</Text>
+    </LeadCard>
+    {label('Chips')}
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {['Au café', 'À la gare', 'Chez le médecin'].map((p) => <Chip key={p} label={p} lang="fr" on={chip === p} onPress={() => setChip(p)} />)}
+      <Chip label="Œuf" lang="fr" sun />
+    </View>
     {label('Buttons')}
     <QuietButton label="Open the sheet" onPress={() => setSheet(true)} />
     <QuietButton label="Ask before a step" onPress={() => setConfirm('soft')} />
@@ -84,10 +91,8 @@ function Parts({ onBack }: { onBack?: () => void }) {
   </Page>;
 }
 
-export function LookParts({ theme, mode, onBack }: { theme: LookTheme; mode: 'light' | 'dark'; onBack?: () => void }) {
-  return <ThemeScope theme={theme} setTheme={keepTheme}>
-    <ModeScope mode={mode}>
-      <LookScope look="new"><Parts onBack={onBack} /></LookScope>
-    </ModeScope>
-  </ThemeScope>;
+export function LookParts({ mode, onBack }: { mode: 'light' | 'dark'; onBack?: () => void }) {
+  return <ModeScope mode={mode}>
+    <LookScope look="new"><Parts onBack={onBack} /></LookScope>
+  </ModeScope>;
 }

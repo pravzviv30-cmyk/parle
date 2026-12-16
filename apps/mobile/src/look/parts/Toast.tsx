@@ -19,7 +19,7 @@ export function Toast({ message, onDone, overFooter, leading }: {
   /** null hides it; a new message shows it again. */ message: string | null; onDone: () => void;
   overFooter?: boolean; /** Room for Cloud in the pill later. */ leading?: ReactNode;
 }) {
-  const { theme, colours: c } = useLook();
+  const { colours: c } = useLook();
   const insets = useSafeAreaInsets();
   const reduced = useReduceMotion();
   const motion = partMotion('toast', reduced);
@@ -48,7 +48,7 @@ export function Toast({ message, onDone, overFooter, leading }: {
     <Reanimated.View accessibilityLiveRegion="polite" accessibilityRole="alert" style={[{
       backgroundColor: c.ink, borderRadius: lookRadii.pill, paddingVertical: 12, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 10 }, look]}>
       {leading}
-      <Text style={[lookText(theme).bold(16), { color: c.surface }]}>{message}</Text>
+      <Text style={[lookText().bold(16), { color: c.surface }]}>{message}</Text>
     </Reanimated.View>
   </View>;
 }

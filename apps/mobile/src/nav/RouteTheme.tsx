@@ -5,11 +5,11 @@
  * through `screenLayout`, and the tab bar is wrapped by the focused route, so
  * the bar, the scene ground and the screen always agree.
  *
- * Stage 6 (S1): the route also picks its look, Bright Luvani or the device's
- * Citron or Corail, from the redesign ready list and the build flag.
+ * Stage 6 (S1): the route also picks its look, Bright Luvani or Mélange (MF),
+ * from the redesign ready list and the build flag.
  */
 import type { ReactElement, ReactNode } from 'react';
-import { LookScope, PinLight, useB, useLook } from '../main/bTheme.tsx';
+import { LookScope, PinLight, useB } from '../main/bTheme.tsx';
 import { b } from '../palette.ts';
 import { lookColours } from '../look/tokens.ts';
 import { pinnedLight, routeMode } from './darkReady.ts';
@@ -22,6 +22,5 @@ export function RouteTheme({ route, children }: { route: string; children: React
 /** The ground a route's scene paints before its screen draws. */
 export function useRouteGround(): (route: string) => string {
   const { mode } = useB();
-  const { theme } = useLook();
-  return (route: string) => (lookFor(route) === 'new' ? lookColours[theme][routeMode(route, mode)].ground : b[routeMode(route, mode)].ground);
+  return (route: string) => (lookFor(route) === 'new' ? lookColours[routeMode(route, mode)].ground : b[routeMode(route, mode)].ground);
 }

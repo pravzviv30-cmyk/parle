@@ -1,11 +1,10 @@
 /**
- * The S3 tabs in Citron and Corail, for the browser pass (stage 6): each
- * screen's body with fixture state, in the asked theme and mode.
- * `?preview=look-<area>-<state>&look=citron|corail&mode=light|dark`.
+ * The redesigned tabs in Mélange, for the browser pass (stage 6): each screen's
+ * body with fixture state, in the asked mode.
+ * `?preview=look-<area>-<state>&mode=light|dark`.
  */
 import type { ReactElement } from 'react';
-import { LookScope, ModeScope, ThemeScope } from '../main/bTheme.tsx';
-import type { LookTheme } from '../look/tokens.ts';
+import { LookScope, ModeScope } from '../main/bTheme.tsx';
 import { EXPLORE_LOOK_PREVIEWS } from './lookExplorePreview.tsx';
 import { FRIENDS_LOOK_PREVIEWS } from './lookFriendsPreview.tsx';
 import { PRACTICE_LOOK_PREVIEWS } from './lookPracticePreview.tsx';
@@ -27,10 +26,6 @@ export function lookTabKey(wanted: string | null | undefined): string | null {
   return wanted && Object.hasOwn(LOOK_TAB_PREVIEWS, wanted) ? wanted : null;
 }
 
-const keepTheme = () => {};
-
-export function LookTabPreview({ preview, theme, mode }: { preview: string; theme: LookTheme; mode: 'light' | 'dark' }) {
-  return <ThemeScope theme={theme} setTheme={keepTheme}>
-    <ModeScope mode={mode}><LookScope look="new">{LOOK_TAB_PREVIEWS[preview]!.render()}</LookScope></ModeScope>
-  </ThemeScope>;
+export function LookTabPreview({ preview, mode }: { preview: string; mode: 'light' | 'dark' }) {
+  return <ModeScope mode={mode}><LookScope look="new">{LOOK_TAB_PREVIEWS[preview]!.render()}</LookScope></ModeScope>;
 }

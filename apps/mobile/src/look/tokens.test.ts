@@ -1,13 +1,13 @@
 /**
- * Citron and Corail, the redesign's two themes (stage 6, S1). The raw values
- * live in palette.ts; look/tokens.ts names them. These tests port
- * handoffs/redesign-2026-12/stage5/contrast.py and pin every pair it measures,
- * to two decimals, so a value that drifts fails here before it reaches a screen.
+ * Mélange, the redesign's one theme (stage 6 MF, founder 2026-12-16; it
+ * replaces Citron and Corail). The raw values live in palette.ts; look/tokens.ts
+ * names them. These tests port handoffs/redesign-2026-12/six-directions/palettes.py
+ * and pin every pair the parts draw, to two decimals, in light, dark and the
+ * room, so a value that drifts fails here before it reaches a screen.
  *
- * Dark had no error colour on the boards; the founder's S1 check adds Citron
- * #FF9EB0 and Corail #FF8FA3. "On ink" is white in light and the ground in
- * dark, because white on the dark ink measures 1.06 and 1.12. `.tl.b` (white on
- * the second accent) failed in three sets and is dropped.
+ * Light errors keep Citron's #B3261E; dark is the founder's #FF8A8A (2026-12-16).
+ * `quiet` is the boards' pale fill behind words; `line` is their rule colour, for
+ * shapes that only decorate. A shape that alone shows a state is outlined in ink.
  */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,125 +16,148 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { contrast } from '../testing/contrast.ts';
-import { LOOK_THEMES, lookColours, roomColours, lookType, lookFonts, lookRadii, lookHeights, lookLines, type LookColours } from './tokens.ts';
+import * as tokens from './tokens.ts';
+import { lookColours, lookSet, lookShadow, roomColours, lookType, lookFonts, lookRadii, lookHeights, lookLines, type LookColours } from './tokens.ts';
 
 const LOOK = fileURLToPath(new URL('.', import.meta.url));
-const SETS = ['Citron light', 'Corail light', 'Citron dark', 'Corail dark'] as const;
-const set = (name: typeof SETS[number]): LookColours => {
-  const [theme, mode] = name.toLowerCase().split(' ') as ['citron' | 'corail', 'light' | 'dark'];
-  return lookColours[theme][mode];
-};
+const SETS = ['light', 'dark', 'room'] as const;
+type SetName = typeof SETS[number];
+const set = (name: SetName): LookColours => (name === 'room' ? roomColours() : lookColours[name]);
 
 type Key = keyof LookColours;
-/** contrast.py's pairs: label, foreground, background, the floor, and the measured ratio per set. */
-const PAIRS: ReadonlyArray<readonly [string, Key, Key, number, Readonly<Record<typeof SETS[number], number>>]> = [
-  ['ink on ground', 'ink', 'ground', 4.5, { 'Citron light': 15.38, 'Corail light': 14.53, 'Citron dark': 17.06, 'Corail dark': 16.28 }],
-  ['ink on surface', 'ink', 'surface', 4.5, { 'Citron light': 16.73, 'Corail light': 16.72, 'Citron dark': 14.71, 'Corail dark': 14.16 }],
-  ['ink on quiet tint', 'ink', 'quiet', 4.5, { 'Citron light': 13.76, 'Corail light': 12.23, 'Citron dark': 12.40, 'Corail dark': 11.67 }],
-  ['muted on ground', 'muted', 'ground', 4.5, { 'Citron light': 6.53, 'Corail light': 6.43, 'Citron dark': 8.90, 'Corail dark': 9.29 }],
-  ['muted on surface', 'muted', 'surface', 4.5, { 'Citron light': 7.11, 'Corail light': 7.40, 'Citron dark': 7.67, 'Corail dark': 8.08 }],
-  ['muted on quiet tint', 'muted', 'quiet', 4.5, { 'Citron light': 5.85, 'Corail light': 5.41, 'Citron dark': 6.47, 'Corail dark': 6.66 }],
-  ['text on the action', 'onAction', 'action', 4.5, { 'Citron light': 6.74, 'Corail light': 4.55, 'Citron dark': 11.48, 'Corail dark': 6.63 }],
-  ['action on ground', 'action', 'ground', 3.0, { 'Citron light': 6.20, 'Corail light': 3.19, 'Citron dark': 12.45, 'Corail dark': 6.63 }],
-  ['action on surface', 'action', 'surface', 3.0, { 'Citron light': 6.74, 'Corail light': 3.67, 'Citron dark': 10.73, 'Corail dark': 5.77 }],
-  ['ink on sun', 'inkOnAccent', 'sun', 4.5, { 'Citron light': 11.48, 'Corail light': 10.88, 'Citron dark': 11.48, 'Corail dark': 10.88 }],
-  ['ink on second accent', 'inkOnAccent', 'second', 4.5, { 'Citron light': 5.90, 'Corail light': 3.46, 'Citron dark': 6.52, 'Corail dark': 6.23 }],
-  ['error on ground', 'error', 'ground', 4.5, { 'Citron light': 6.01, 'Corail light': 6.31, 'Citron dark': 9.30, 'Corail dark': 8.42 }],
-  ['error on surface', 'error', 'surface', 4.5, { 'Citron light': 6.54, 'Corail light': 7.26, 'Citron dark': 8.02, 'Corail dark': 7.33 }],
-  ['error on quiet tint', 'error', 'quiet', 4.5, { 'Citron light': 5.38, 'Corail light': 5.31, 'Citron dark': 6.76, 'Corail dark': 6.04 }],
-  ['light text on the ink toast', 'surface', 'ink', 4.5, { 'Citron light': 16.73, 'Corail light': 16.72, 'Citron dark': 14.71, 'Corail dark': 14.16 }],
-  ['on ink on ink', 'onInk', 'ink', 4.5, { 'Citron light': 16.73, 'Corail light': 16.72, 'Citron dark': 17.06, 'Corail dark': 16.28 }],
-  ['on ink-on-accent on ink-on-accent', 'onInkOnAccent', 'inkOnAccent', 4.5, { 'Citron light': 16.73, 'Corail light': 16.72, 'Citron dark': 16.73, 'Corail dark': 16.72 }],
+/** Every pair a part draws: label, foreground, background, and the ratio measured in each set. */
+const PAIRS: ReadonlyArray<readonly [string, Key, Key, Readonly<Record<SetName, number>>]> = [
+  ['ink on ground', 'ink', 'ground', { light: 17.35, dark: 16.74, room: 17.82 }],
+  ['ink on surface', 'ink', 'surface', { light: 18.73, dark: 14.99, room: 15.7 }],
+  ['ink on quiet', 'ink', 'quiet', { light: 17.05, dark: 13.01, room: 10.48 }],
+  ['muted on ground', 'muted', 'ground', { light: 7.35, dark: 7.88, room: 9.36 }],
+  ['muted on surface', 'muted', 'surface', { light: 7.93, dark: 7.05, room: 8.25 }],
+  ['muted on quiet', 'muted', 'quiet', { light: 7.22, dark: 6.12, room: 5.5 }],
+  ['words on the action', 'onAction', 'action', { light: 18.73, dark: 16.91, room: 17.82 }],
+  ['action on ground', 'action', 'ground', { light: 17.35, dark: 16.74, room: 17.82 }],
+  ['action on surface', 'action', 'surface', { light: 18.73, dark: 14.99, room: 15.7 }],
+  ['ink on sun', 'inkOnAccent', 'sun', { light: 7.85, dark: 7.85, room: 7.85 }],
+  ['ink on second', 'inkOnAccent', 'second', { light: 9.08, dark: 9.08, room: 9.08 }],
+  ['ink on third', 'inkOnAccent', 'third', { light: 8.54, dark: 8.54, room: 8.54 }],
+  ['ink on soft', 'inkOnAccent', 'soft', { light: 12.71, dark: 7.85, room: 7.85 }],
+  ['error on ground', 'error', 'ground', { light: 6.05, dark: 8.17, room: 8.51 }],
+  ['error on surface', 'error', 'surface', { light: 6.54, dark: 7.32, room: 7.5 }],
+  ['error on quiet', 'error', 'quiet', { light: 5.95, dark: 6.35, room: 5 }],
+  ['words on the ink toast', 'onInk', 'ink', { light: 18.73, dark: 16.74, room: 17.82 }],
+  ['white on the pill in a colour card', 'onInkOnAccent', 'inkOnAccent', { light: 18.73, dark: 18.73, room: 18.73 }],
+  ['the mark on the action', 'speakMark', 'action', { light: 18.73, dark: 16.91, room: 17.82 }],
+  ['icon line on ground', 'iconLine', 'ground', { light: 17.35, dark: 16.74, room: 17.82 }],
+  ['icon line on surface', 'iconLine', 'surface', { light: 18.73, dark: 14.99, room: 15.7 }],
 ];
+
+/** The pairs that draw a shape, not words, held to 3 (R10). Every other pair is text and needs 4.5. */
+const SHAPES = new Set(['action on ground', 'action on surface', 'the mark on the action', 'icon line on ground', 'icon line on surface']);
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** The pairs that draw a shape, not words, held to 3 (R10). Every other pair is text and needs 4.5. */
-const SHAPES = new Set(['action on ground', 'action on surface']);
-/** Corail's second accent carries no text: its "today" is the sun (stage5/tokens.md:33), so its pair is an icon's, held to 3. */
-const ICON_ONLY: Readonly<Record<string, ReadonlyArray<typeof SETS[number]>>> = { 'ink on second accent': ['Corail light', 'Corail dark'] };
-
-describe('Citron and Corail contrast, pinned (stage 6 S1, R10)', () => {
-  test('every pair contrast.py measures holds its measured ratio exactly, and clears its floor', () => {
+describe('Mélange contrast, pinned (stage 6 MF, R10)', () => {
+  test('every pair holds its measured ratio exactly in light, dark and the room, and clears its floor', () => {
     for (const name of SETS) {
       const c = set(name);
-      for (const [label, fg, bg, floor, measured] of PAIRS) {
+      for (const [label, fg, bg, measured] of PAIRS) {
         const ratio = round(contrast(c[fg], c[bg]));
         assert.equal(ratio, measured[name], `${name}: ${label} measures ${ratio}, pinned ${measured[name]}`);
-        const need = ICON_ONLY[label]?.includes(name) ? 3 : floor;
-        assert.ok(ratio >= need, `${name}: ${label} is ${ratio}, under ${need}`);
+        const floor = SHAPES.has(label) ? 3 : 4.5;
+        assert.ok(ratio >= floor, `${name}: ${label} is ${ratio}, under ${floor}`);
       }
     }
   });
 
-  test('text pairs are held to 4.5 and shapes to 3 (R10)', () => {
-    for (const [label, , , floor] of PAIRS) {
-      assert.equal(floor, SHAPES.has(label) ? 3 : 4.5, `${label} is text held to ${floor}, or a shape held to more than 3`);
+  test('line only decorates, and may not fade further than the boards draw it (audit H2)', () => {
+    const floors: Record<SetName, { ground: number; surface: number }> = {
+      light: { ground: 1.15, surface: 1.25 }, dark: { ground: 1.25, surface: 1.25 }, room: { ground: 1.25, surface: 1.25 },
+    };
+    for (const name of SETS) {
+      const c = set(name);
+      assert.ok(contrast(c.line, c.ground) >= floors[name].ground, `${name}: line on ground is ${contrast(c.line, c.ground).toFixed(2)}`);
+      assert.ok(contrast(c.line, c.surface) >= floors[name].surface, `${name}: line on surface is ${contrast(c.line, c.surface).toFixed(2)}`);
     }
   });
 
-  test("Corail light's label on its coral passes by a hair, 4.55, and may not drift", () => {
-    const c = lookColours.corail.light;
-    assert.equal(c.action, '#F04A2A');
-    assert.equal(c.onAction, '#2B1436');
-    assert.equal(round(contrast(c.onAction, c.action)), 4.55);
+  test('the values are the boards\' (six-directions/palettes.json, melange)', () => {
+    assert.deepEqual(
+      [lookColours.light.ground, lookColours.light.surface, lookColours.light.quiet, lookColours.light.line, lookColours.light.ink, lookColours.light.muted],
+      ['#F5F6FA', '#FFFFFF', '#F2F4FB', '#E1E4EE', '#121212', '#4B5068'],
+    );
+    assert.deepEqual(
+      [lookColours.dark.ground, lookColours.dark.surface, lookColours.dark.quiet, lookColours.dark.line, lookColours.dark.ink, lookColours.dark.muted],
+      ['#121318', '#1C1E27', '#262938', '#2E3140', '#F2F3F8', '#A3A8C0'],
+    );
+    for (const mode of ['light', 'dark'] as const) {
+      const c = lookColours[mode];
+      assert.deepEqual([c.sun, c.second, c.third, c.inkOnAccent, c.onInkOnAccent], ['#8EA4F7', '#E49BEA', '#F59A3C', '#121212', '#FFFFFF'], `${mode}: the colour cards keep their ink`);
+    }
+    assert.equal(lookColours.light.soft, '#C9D3FF', 'light selected is the sky');
+    assert.equal(lookColours.dark.soft, '#8EA4F7', 'dark selected is periwinkle');
   });
 
-  test('the dark errors are the founder-checked pinks, and the light reds stay', () => {
-    assert.equal(lookColours.citron.dark.error, '#FF9EB0');
-    assert.equal(lookColours.corail.dark.error, '#FF8FA3');
-    assert.equal(lookColours.citron.light.error, '#B3261E');
-    assert.equal(lookColours.corail.light.error, '#A81C3A');
+  test('the one filled pill is ink in light and inverts in dark', () => {
+    assert.deepEqual([lookColours.light.action, lookColours.light.onAction], ['#121212', '#FFFFFF']);
+    assert.deepEqual([lookColours.dark.action, lookColours.dark.onAction], ['#F2F3F8', '#121212']);
+  });
+
+  test('the errors are the founder\'s: Citron\'s red in light, coral red in dark', () => {
+    assert.equal(lookColours.light.error, '#B3261E');
+    assert.equal(lookColours.dark.error, '#FF8A8A');
   });
 
   test('on ink is white in light and the ground in dark', () => {
-    for (const theme of LOOK_THEMES) {
-      assert.equal(lookColours[theme].light.onInk, '#FFFFFF');
-      assert.equal(lookColours[theme].dark.onInk, lookColours[theme].dark.ground);
-    }
+    assert.equal(lookColours.light.onInk, '#FFFFFF');
+    assert.equal(lookColours.dark.onInk, lookColours.dark.ground);
   });
 
-  test('the room is dark in both themes, with the dark set', () => {
-    for (const theme of LOOK_THEMES) assert.deepEqual(roomColours(theme), lookColours[theme].dark);
+  test('the room is the near-black stage in both modes (melange-plan.md, decision 5)', () => {
+    const room = roomColours();
+    assert.deepEqual([room.ground, room.surface, room.ink, room.muted], ['#0E0E0E', '#1C1C1E', '#F6F6F2', '#B5B5AE']);
+    assert.deepEqual(lookSet('light', true), room);
+    assert.deepEqual(lookSet('dark', true), room);
+    assert.deepEqual(lookSet('light', false), lookColours.light);
+    assert.deepEqual(lookSet('dark', false), lookColours.dark);
   });
 
-  test('each set has the same names, and every value is a six-digit hex or transparent', () => {
-    const names = Object.keys(lookColours.citron.light).sort();
-    assert.equal(names.length, 17, `expected the 15 board colours plus on ink and on ink-on-accent, got ${names.join(', ')}`);
+  test('the card and the tab bar cast the boards\' soft shadow in light, none in dark or the room (founder answer 4)', () => {
+    assert.deepEqual(lookShadow('light', false), { card: '0 10px 24px -18px rgba(38,52,120,.35)', tab: '0 -8px 24px -14px rgba(38,52,120,.22)' });
+    assert.equal(lookShadow('dark', false), null);
+    assert.equal(lookShadow('light', true), null);
+    assert.equal(lookShadow('dark', true), null);
+  });
+
+  test('each set has the same names, and every value is a six-digit hex', () => {
+    const names = Object.keys(lookColours.light).sort();
+    assert.equal(names.length, 20, `expected the 17 old names plus line, third and soft, got ${names.join(', ')}`);
     for (const name of SETS) {
       assert.deepEqual(Object.keys(set(name)).sort(), names, `${name} names differ`);
-      for (const [key, value] of Object.entries(set(name))) {
-        assert.match(value, /^(#[0-9A-F]{6}|transparent)$/, `${name}.${key} is ${value}`);
-      }
-    }
-  });
-
-  test('.tl.b, white on the second accent, has no token', () => {
-    for (const name of SETS) {
-      for (const [key, value] of Object.entries(set(name))) {
-        if (key === 'second') continue;
-        if (value !== '#FFFFFF') continue;
-        assert.notEqual(key, 'onSecond', `${name} carries ${key}`);
-      }
-      assert.equal('onSecond' in set(name), false);
+      for (const [key, value] of Object.entries(set(name))) assert.match(value, /^#[0-9A-F]{6}$/, `${name}.${key} is ${value}`);
     }
   });
 });
 
-describe('the shared set is one set for both themes (R11)', () => {
-  test('type, radii, heights and lines match tokens.md', () => {
-    // No weight: the face's name carries it (BricolageGrotesque-ExtraBold, Baloo2-ExtraBold), as Outfit's does.
+describe('one theme (founder answer 2)', () => {
+  test('tokens.ts names no theme, and palette.ts keeps no Citron or Corail', () => {
+    assert.equal('LOOK_THEMES' in tokens, false, 'tokens.ts still lists themes');
+    const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    assert.doesNotMatch(strip(readFileSync(new URL('./tokens.ts', import.meta.url), 'utf8')), /LookTheme|citron|corail/i);
+    assert.doesNotMatch(strip(readFileSync(new URL('../palette.ts', import.meta.url), 'utf8')), /\b(citron|corail)\w*/i);
+  });
+});
+
+describe('the shared set (R11)', () => {
+  test('type, radii, heights and lines are Mélange\'s', () => {
     assert.deepEqual(lookType.display, { wordmark: 68, title1: 44, title2: 34, title3: 24, lineHeight: 1.12 });
     assert.deepEqual(lookType.text, { large: 18, body: 16, small: 14, bodyLineHeight: 1.4, caps: 13, capsTracking: 0.08, tab: 11 });
     assert.deepEqual(lookType.lineHeights, { tile: 1.35, row: 1.4, french: 1.18 });
-    assert.deepEqual(lookRadii, { card: { citron: 28, corail: 30 }, lead: { citron: 40, corail: 30 }, pill: 999, field: 18, option: 20, note: 18, tile: 14, tileCard: 20, skeleton: 12, sheet: 32, grabber: 3 });
-    assert.deepEqual(lookHeights, { filled: 58, quiet: 52, target: 44, field: 56, option: 60, row: 60, mic: 84, tab: 52, tile: 64 });
-    assert.deepEqual(lookLines, { icon: 4, tabIcon: 30, frame: 7, field: 2, error: 2 });
+    assert.deepEqual(lookRadii, { card: 28, lead: 32, pill: 999, field: 18, note: 18, tile: 14, tileCard: 20, skeleton: 12, sheet: 32, grabber: 3 });
+    assert.deepEqual(lookHeights, { filled: 60, quiet: 60, target: 44, field: 58, option: 62, row: 60, mic: 84, tab: 52, tile: 64 });
+    assert.deepEqual(lookLines, { icon: 4, tabIcon: 24, frame: 7, field: 2, error: 2, outline: 2 });
   });
 
-  test('each theme has its two fonts, its bold weight and its tracking', () => {
-    assert.deepEqual(lookFonts.citron, { display: 'BricolageGrotesque-ExtraBold', text: 'Figtree-Regular', textBold: 'Figtree-SemiBold', textStrong: 'Figtree-Bold', bold: '600', tracking: -0.02 });
-    assert.deepEqual(lookFonts.corail, { display: 'Baloo2-ExtraBold', text: 'Nunito-Regular', textBold: 'Nunito-Bold', textStrong: 'Nunito-Bold', bold: '700', tracking: 0 });
+  test('Gabarito 500, 700 and 800 are the one family; headlines track -0.03em', () => {
+    assert.deepEqual(lookFonts, { display: 'Gabarito-ExtraBold', text: 'Gabarito-Medium', textBold: 'Gabarito-Bold', textStrong: 'Gabarito-ExtraBold', bold: '700', tracking: 0, displayTracking: -0.03 });
   });
 });
 

@@ -2845,3 +2845,32 @@ no second cleanup queue, motion state store or navigation owner was introduced.
 - Consequence: Bright Luvani governs every other screen until S11. DESIGN.md "Citron and
   Corail (building behind the flag)" records the tokens; F1374 to F1380 pin the invariants.
 - Sources: `handoffs/redesign-2026-12/stage6/plan.md`, `stage5/tokens.md` there.
+
+## UI-028 — Mélange replaces Citron and Corail: one theme, behind the same flag
+
+- Date: 2026-12-16
+- Status: accepted (founder, Mélange pick and MF plan approval, 2026-12-16)
+- Decision:
+  - The redesign is one theme, Mélange: Holo's outlined pills, Pervenche's cards, periwinkle
+    with pink and orange, ink on a pale grey ground, and M6's dark mode. It still builds
+    behind `EXPO_PUBLIC_LUVANI_REDESIGN`, pinned "0", and the ready list (UI-027).
+  - The theme choice is retired: `@luvani/look-theme/v1`, the Settings Theme row and the
+    preview's `&look=` are gone, with no migration, because the row only ever showed with
+    the flag on and no learner build turns it on.
+  - The room is the near-black stage in both modes (`lookSet(mode, room)`).
+  - Cloud wears one set and never sits on a dark ground: in dark and in the room only
+    periwinkle takes it (`cloudGroundAllowed`).
+  - A shape that alone shows a state is outlined in ink or muted; a shape that only
+    decorates takes the `line` colour.
+  - **The shadow exception.** The card and the tab bar cast the boards' soft lift in light
+    only. They are the only shadows in the new look, each allowed by exact line in
+    `surfaceContract.test.ts`; Bright Luvani's no-shadow rule is otherwise unchanged.
+  - Gabarito 500, 700 and 800 (OFL) replace Bricolage Grotesque, Figtree, Baloo 2 and Nunito.
+    The Acknowledgements screen credits Gabarito when a flag-off build first ships it (S11).
+  - The dark error is `#FF8A8A` (founder, 2026-12-16); light keeps `#B3261E`.
+- Consequence: DESIGN.md "Mélange (building behind the flag)" records the tokens and parts;
+  F1610 to F1616 pin the invariants. Every stage in flight moves to one theme when it merges
+  (`handoffs/redesign-2026-12/stage6/waves.md`). UI-027's two-theme and device-choice
+  clauses are replaced; the flag and the ready list stand.
+- Sources: `handoffs/redesign-2026-12/stage6/melange-plan.md`, `six-directions/MIX.md` and
+  `six-directions/palettes.json` (key `melange`) there.

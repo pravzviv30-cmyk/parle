@@ -1,31 +1,33 @@
 /**
- * Luvani's marks for Citron and Corail (stage 6, S2), ported from the symbols
+ * Luvani's marks for the redesign (stage 6, S2), ported from the symbols
  * in handoffs/redesign-2026-12/stage4/project/Main.dc.html. These are Claude's
  * drawings, awaiting the illustrator's OK before release.
  *
  * Classes map to colours as theme.css does: .ic-ln and .ic-dot take iconLine,
  * .ic-p the surface, .ic-a the second accent, .ic-s the sun, .ic-c the action
  * colour, .ic-mk speakMark. `off` is an inactive tab (.off): muted lines, fills
- * cleared. Marks are decorative; the control that holds one carries the label.
+ * cleared. `colour` draws the lines in one colour, for a mark on a fill the
+ * theme's lines would sink into (the chosen option's tick, MF). Marks are
+ * decorative; the control that holds one carries the label.
  */
 import type { ReactNode } from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useLook } from '../../main/bTheme.tsx';
 import { lookLines } from '../tokens.ts';
 
-export type MarkProps = { size: number; off?: boolean };
+export type MarkProps = { size: number; off?: boolean; colour?: string };
 type Paint = { ln: string; mk: string; p: string; a: string; s: string; c: string };
 const line = { strokeWidth: lookLines.icon, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
-function usePaint(off?: boolean): Paint {
+function usePaint(off?: boolean, colour?: string): Paint {
   const { colours: c } = useLook();
   if (off) return { ln: c.muted, mk: c.muted, p: 'transparent', a: 'transparent', s: 'transparent', c: 'transparent' };
-  return { ln: c.iconLine, mk: c.speakMark, p: c.surface, a: c.second, s: c.sun, c: c.action };
+  return { ln: colour ?? c.iconLine, mk: c.speakMark, p: c.surface, a: c.second, s: c.sun, c: c.action };
 }
 
 function mark(draw: (k: Paint) => ReactNode) {
-  return function Mark({ size, off }: MarkProps) {
-    const k = usePaint(off);
+  return function Mark({ size, off, colour }: MarkProps) {
+    const k = usePaint(off, colour);
     return <Svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>{draw(k)}</Svg>;
   };
 }

@@ -13,6 +13,7 @@ import { useStreakLookData, type StreakLookData } from '../../game/useStreakLook
 import { NUDGE_COPY } from '../../settings/streakNudge.ts';
 import { TUTOR_OFFLINE } from '../../tutor/gate.ts';
 import { CloudSlot } from '../cloud/CloudSlot.tsx';
+import { cloudGroundAllowed } from '../cloud/cloudModel.ts';
 import { BackMark, GoMark } from '../marks/Marks.tsx';
 import { Bar } from '../parts/Bar.tsx';
 import { IconButton, LinkButton } from '../parts/Buttons.tsx';
@@ -31,8 +32,8 @@ export function StreakView() {
 }
 
 export function StreakBody({ data }: { data: StreakLookData }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { mode, room, colours: c } = useLook();
+  const t = lookText();
   const copy = GAME_COPY.streakScreen;
   const a = data.actions;
   const s = data.screen;
@@ -110,7 +111,7 @@ export function StreakBody({ data }: { data: StreakLookData }) {
       <Text style={[t.body(13), { color: c.muted }]}>{s.milestone.progress}</Text>
     </Card>
 
-    {look.foldCloud ? <View style={{ marginBottom: -16 }}><CloudSlot mood={look.foldCloud.mood} pose={look.foldCloud.pose} host="peek" size={80} ground={look.foldCloud.ground} /></View> : null}
+    {look.foldCloud && cloudGroundAllowed(mode, room, look.foldCloud.ground) ? <View style={{ marginBottom: -16 }}><CloudSlot mood={look.foldCloud.mood} pose={look.foldCloud.pose} host="peek" size={80} ground={look.foldCloud.ground} /></View> : null}
     <Card>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text accessibilityRole="header" style={[t.bold(17), { color: c.ink }]}>{month.title}</Text>

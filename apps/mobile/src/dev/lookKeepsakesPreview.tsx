@@ -62,7 +62,7 @@ const thenNow = {
   actions: { back: noop, retry: noop, openScene: noop, openLock: noop },
 } as unknown as ThenNowLookData;
 
-const example = <QuietButton onQuiet label={PREVIEW_COPY.open} onPress={noop} />;
+const example = <QuietButton label={PREVIEW_COPY.open} onPress={noop} />;
 type Preview = { label: string; render: () => ReactElement };
 const p = (label: string, render: () => ReactElement): Preview => ({ label, render });
 

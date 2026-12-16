@@ -24,8 +24,8 @@ export function PostcardsView() {
 }
 
 export function PostcardsBody({ data }: { data: PostcardsLookData }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const s = postcardsScreen({ read: data.read, cards: data.cards });
   const a = data.actions;
   const header = <ScreenHeader title={W.title} onBack={a.back} />;
@@ -41,7 +41,7 @@ export function PostcardsBody({ data }: { data: PostcardsLookData }) {
   if (s.state === 'none') {
     return <Page header={header} primary={primary}>
       {cloud('ground')}
-      <View style={{ borderRadius: lookRadii.card[theme], borderWidth: 2, borderStyle: 'dashed', borderColor: c.quiet, padding: 18, minHeight: 160, justifyContent: 'center' }}>
+      <View style={{ borderRadius: lookRadii.card, borderWidth: 2, borderStyle: 'dashed', borderColor: c.line, padding: 18, minHeight: 160, justifyContent: 'center' }}>
         <Text style={[t.body(15), { color: c.ink, textAlign: 'center' }]}>{W.empty}</Text>
       </View>
     </Page>;

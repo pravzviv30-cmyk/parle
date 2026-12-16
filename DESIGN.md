@@ -4,56 +4,67 @@
      read out of apps/mobile/src/palette.ts and theme.ts, and palette.test.ts
      fails if this document and the code disagree on a colour. -->
 
-## Citron and Corail (building behind the flag)
+## Mélange (building behind the flag)
 
-Stage 6 of the redesign builds two themes, Citron and Corail, behind a flag
-(DECISIONS.md UI-027). This section governs rebuilt screens only. Bright
-Luvani, below, governs every other screen until S11.
+Stage 6 of the redesign builds one theme, Mélange, behind a flag (DECISIONS.md
+UI-027, UI-028). Mélange replaced Citron and Corail on 2026-12-16: Holo's
+outlined pills, Pervenche's cards, periwinkle with pink and orange, ink on a
+pale grey ground, and M6's dark mode. This section governs rebuilt screens only.
+Bright Luvani, below, governs every other screen until S11.
 
 - **Where the values live.** Hex lives only in `apps/mobile/src/palette.ts`
-  (`citron`, `corail`). `apps/mobile/src/look/tokens.ts` names them; nothing
-  under `look/` holds a hex. This doc names tokens, not values, so the palette
-  tests above stay exact. The source is `stage5/tokens.md` in the redesign handoffs.
+  (`melange`, `melangeShadows`, `cloudColours`). `apps/mobile/src/look/tokens.ts`
+  names them; nothing under `look/` holds a hex. This doc names tokens, not
+  values, so the palette tests above stay exact. The source is
+  `six-directions/palettes.json` (key `melange`) and `MIX.md` in the redesign handoffs.
 - **The flag.** `EXPO_PUBLIC_LUVANI_REDESIGN === '1'` turns it on. It is pinned
   "0" in every non-development build and the hosted preview.
 - **The ready list.** A route or a named surface (`SURFACES` in
   `nav/redesignReady.ts`) draws the new look only with the flag on and its name
-  in `REDESIGN_READY`. The list starts empty.
+  in `REDESIGN_READY`.
+- **One theme.** There is no theme choice: the device key, the Settings row and
+  the preview's `&look=` are gone (MF, F1611).
 
 | Token | Used for |
 |---|---|
 | `ground` | the page |
-| `surface` | cards, sheets, quiet buttons |
-| `quiet` | notes, the chosen option, skeleton blocks, the waiting button |
-| `ink` | text, the toast's pill |
-| `muted` | second lines, caps labels, placeholders |
-| `action` | the one filled button; Corail's lead card |
-| `onAction` | the filled button's label |
-| `sun` | the colour moment: sun cards, pills, the mic |
-| `second` | Citron's "today" dot; icon accents |
+| `surface` | cards, sheets, fields, the tab bar, an unchosen option |
+| `quiet` | pale fills behind words: notes, the lock badge, a quiet card, the waiting pill |
+| `line` | shapes that only decorate: skeleton blocks, the bar's track, rules between rows, idle week dots, dashed frames |
+| `ink` | text, outlines, the current tab's ring |
+| `muted` | second lines, caps labels, placeholders, the waiting pill's outline |
+| `action` | the one filled pill: ink in light, near white in dark |
+| `onAction` | the filled pill's label |
+| `sun` | periwinkle: the lead card, sun cards and chips, today |
+| `second` | pink: Cloud's limbs, icon accents, a pink tile |
+| `third` | orange: an orange tile |
+| `soft` | the selected chip and option |
 | `error` | the error line and danger links |
 | `iconLine` | icon strokes |
-| `inkOnAccent` | text on sun and on Citron's second; Corail's second carries no text (its "today" is the sun) |
-| `speakMark` | the mark inside the Speak icon |
-| `halo` | the sun disc behind Cloud (Citron only; transparent in Corail) |
-| `splash` | the splash's sky |
+| `inkOnAccent` | words, outlines and the pill on periwinkle, pink, orange and `soft` |
+| `speakMark` | a mark on the action fill |
+| `halo` | the ring round the mic pill |
+| `splash` | the splash's finished ground (S8b) |
 | `onInk` | text on ink: white in light, the ground in dark |
-| `onInkOnAccent` | the room's sun-card button label: white in every set |
+| `onInkOnAccent` | the words on the pill inside a colour card: white everywhere |
 
-Each theme has a light and a dark set with these 17 names. The room is dark in
-both themes, always, with the dark set.
+Each mode has a set with these 20 names, and the room has a third: the
+near-black stage of the splash, in both modes (`RoomScope`, `lookSet`).
 
-- **Dark errors** are a soft pink in each theme, so they never read as the
-  action or the second accent. The founder saw them on the S1 specimen and said
-  "OK, merge them" (2026-12-07).
-- **`.tl.b` is dropped.** White on the second accent failed contrast in three sets.
-- **Corail's 4.55 is held exactly.** Its light label on the coral passes by a
-  hair. No lighter label and no deeper coral.
-- **Frozen shared set (R11).** Two fonts per theme: Citron is Bricolage
-  Grotesque ExtraBold and Figtree, Corail is Baloo 2 ExtraBold and Nunito. One
-  type scale, one set of radii (cards differ: 28 and 30), heights (every target
-  44 at least) and lines, all in `look/tokens.ts`. Every pair is pinned in
-  `look/tokens.test.ts`.
+- **A shape that alone shows a state is outlined**, in ink or muted, never a
+  pale fill on a pale page (R10): a chosen chip adds a tick, a chosen option
+  fills its ring and ticks it. Shapes that only decorate take `line`.
+- **Errors** keep the deep red in light; dark and the room use the founder's
+  coral red (2026-12-16). The values are in `palette.ts`.
+- **Shadows.** The card and the tab bar cast the boards' soft lift in light
+  only (`lookShadow`); dark and the room have none. They are the only shadows
+  in the new look, each held to one line by `surfaceContract.test.ts`.
+- **Frozen shared set (R11).** Gabarito 500, 700 and 800, one family;
+  headlines track -0.03 em, text is untracked. One type scale, one set of radii
+  (cards 28, the lead 32, every control a pill, fields 18), heights (pills 60,
+  fields 58, options 62, every target 44 at least) and lines (outlines 2), all
+  in `look/tokens.ts`. Every pair is pinned in `look/tokens.test.ts` in light,
+  dark and the room.
 
 ### Parts (S2)
 
@@ -66,16 +77,21 @@ in `look/marks/` and Cloud in `look/cloud/`, and nothing else.
   the lead draws exactly one `LeadCard`, and a sheet's contents never see it.
   A view never imports the filled button, a raw `Pressable`, `Tap` or an old
   part (P4, P1, R5).
-- **The lead's button stays visible.** On Citron's light sun it is the action
-  pill. Everywhere else it is `inkOnAccent` with a white label, as the board
-  does for Corail and the room's sun card; Citron dark would otherwise be sun
-  on sun (`leadButton`, R10).
+- **Holo's shapes, coloured by `partModel`.** The one filled pill is the
+  action; the quiet button is outlined in 2 points of ink; on a colour card both
+  take the card's ink (`pillShape`, `onLead`). Chips and options take
+  `chipShape` and `optionShape`; `partModel.test.ts` measures every one on
+  every ground it sits on, in light, dark and the room. The lead card is
+  periwinkle with the ink pill and white words (`leadButton`, R10).
 - **The press** is `Tap`, the parts' own copy of The press: the surface scales
   to 0.97, options and round buttons to 0.95, still under Reduce Motion.
-- **Sizes live in the parts.** The filled button is 58, the quiet button 52,
-  links and round buttons 44, fields 56, options and rows 60, tabs 52. No part
-  takes a style from outside (R6).
-- **Loading is blocks.** `Skeleton` draws quiet blocks. There is no spinner
+- **Sizes live in the parts.** The pills are 60, links and round buttons 44,
+  fields 58 (outlined in ink, 3 when focused), options 62 (a pill with a 24
+  point radio ring at the right), rows 60, tabs 52. The link is ExtraBold with a
+  2 point underline 4 below it. No part takes a style from outside (R6).
+- **The tab bar** draws the current tab as an outlined pill with its icon and
+  label in a row, sized to its words; the others share the rest, icon over label.
+- **Loading is blocks.** `Skeleton` draws `line` blocks. There is no spinner
   under `look/` (P5, R12).
 - **Every control has a name.** `IconButton` needs a label. The header's back
   is a plain chevron called "Back" and never names the parent (R4, P6).
@@ -90,21 +106,25 @@ in `look/marks/` and Cloud in `look/cloud/`, and nothing else.
 - **ConfirmSheet keeps the weights.** Cancel is filled and confirm is quiet. An
   irreversible confirm is the danger link (`.lnk.dng`). While it works, the
   confirm is off and says so.
-- **The room** wraps itself in `RoomScope`: dark, with a light status bar.
+- **The room** wraps itself in `RoomScope`: the near-black stage in both
+  modes (`RoomOn`), with a light status bar.
 - **Cloud** comes from `CloudSlot` only; a view never draws `CloudStill`. A
-  host declares its ground. In Corail,
-  Cloud never sits on the coral action ground; the slot draws nothing there
-  (P7). S2 draws stills of the moods and poses S3 uses, and the rest fall back
+  host declares its ground. Cloud wears one set (`cloudColours`: a white body,
+  pink limbs, a near-black pen line) and never sits on a dark ground: in dark and in the room
+  only periwinkle takes it, and the slot draws nothing elsewhere
+  (`cloudGroundAllowed`, the successor of P7). A host that pulls Cloud onto
+  the next block draws that wrapper only when Cloud is allowed. S2 draws stills
+  of the moods and poses S3 uses, and the rest fall back
   to `idle` and `sit`. S10 swaps in Rive behind the same props. The marks and
   Cloud's new faces and positions wait on the illustrator's written OK.
 
-Specimens: `?preview=look-parts` and `?preview=look-cloud`, with `&look=` and
-`&mode=`.
+Specimens: `?preview=look-specimen`, `?preview=look-parts` and
+`?preview=look-cloud`, with `&mode=`.
 
 ### The tabs (S3)
 
 Today, Explore, Speak, Practice and Journey, and the pushed Profile and
-Friends, draw Citron and Corail when the build flag is on; each route is on
+Friends, draw Mélange when the build flag is on; each route is on
 `REDESIGN_READY` and the navigator picks its view with `viewFor`
 (`nav/RootNavigator.tsx`). The old tabs still draw with the flag off.
 
@@ -113,14 +133,14 @@ Friends, draw Citron and Corail when the build flag is on; each route is on
   (`look/<area>/<area>Model.ts`) says which state the screen is in and what it
   draws; the body draws it. Previews render the bodies with fixtures.
 - **New parts for the tabs.** `Tile` (theme.css `.tile`: 64 high, radius 20,
-  surface, sun or quiet), `Chip` (a word, or a control 44 high that says it is
-  chosen; French chips are read in French), `Pill` (a badge, never a control),
+  surface, one of the three accents or quiet), `Chip` (a word, or a control 44
+  high that says it is chosen; French chips are read in French), `Pill` (a badge, never a control),
   and `Card` gains `sun` and an `onPress` that presses the whole card.
 - **The tab bar** is the `TabBar` part with the five tab marks
   (`look/tabs/LookTabBar.tsx`), drawn when the focused tab is ready. It keeps
   the old bar's Practice dot (action), spoken label and tab announcement.
 - **The lead's other way in** ("Type instead") is a link under its filled
-  button (`LeadCard` `after`); links and text on a sun or coral lead take
+  button (`LeadCard` `after`); links and text on the periwinkle lead take
   `inkOnAccent`. The lead's caps label sits top left.
 - **A locked row** carries the `ListRow` `lock` badge, so a screen reader hears
   it is locked; the badge and any trailing mark sit centred on the row.
@@ -131,8 +151,7 @@ Friends, draw Citron and Corail when the build flag is on; each route is on
   `nav/leave.ts`; N2), in both looks.
 - **Undrawn states** keep the old tab's behaviour and words, drawn with the
   parts and the standing patterns (P1 retry filled, P4, P5, P6).
-- **The caps label** (the boards' `.eb`, `t.caps()`) is a Citron and Corail
-  role. The eyebrow retirement (UI-023) and the unslop scan's eyebrow ratchet
+- **The caps label** (the boards' `.eb`, `t.caps()`) is a Mélange role. The eyebrow retirement (UI-023) and the unslop scan's eyebrow ratchet
   hold Bright Luvani only.
 
 
@@ -140,7 +159,7 @@ Friends, draw Citron and Corail when the build flag is on; each route is on
 
 Streak, Postcards, Your week, Goal step and Then and now, and the four
 takeovers and the phrase toast (`CelebrationHost`'s two surfaces), draw
-Citron and Corail on the same terms as the tabs.
+Mélange on the same terms as the tabs.
 
 - **Journey leads with what you can now say** (UX change 7, founder
   2026-12-15): the can-dos first, grouped by situation, earned on your own

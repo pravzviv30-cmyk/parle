@@ -21,8 +21,8 @@ export function WeekView() {
 }
 
 export function WeekBody({ data }: { data: WeekLookData }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const s = weekScreen({ read: data.read, story: data.story, page: data.page });
   const a = data.actions;
   const press: Record<WeekAction, () => void> = { retry: a.retry, choose: a.choose, next: () => a.setPage(1), done: a.back, previous: () => a.setPage(0) };

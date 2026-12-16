@@ -138,7 +138,7 @@ Working principles drawn from these (to confirm on the first screens):
 | 9 | Journey (My French) | Queued |
 | 10 | Profile and Settings: A's Settings with B's Profile ([board](https://claude.ai/artifact/XsB1g1G2V8t4j244S5P8zS)). The 2026-11-01 "Profile, Pause personal memory" proposal stays in its side lane; the build takes its line only if that lane has not landed it | Board picked (founder, 2026-11-06); build queued after Journey |
 
-Stage 6 of the redesign (UI-027) builds Citron and Corail behind a flag that is pinned off; S1 (tokens, flag, ready list, theme row) is on `claude/redesign-s1-seam-tokens`.
+Stage 6 of the redesign (UI-027) builds behind a flag that is pinned off. Citron and Corail were replaced by one theme, Mélange, on 2026-12-16 (UI-028); its foundation, MF (tokens, Gabarito, Holo's shapes, Cloud's host rule), is on `claude/redesign-mf-foundation`.
 
 Founder's order, 2026-10-31: one screen per session, each starting only after the one before lands.
 Reordered by journey on 2026-11-02 (founder, Journey map board): recap, onboarding (added after

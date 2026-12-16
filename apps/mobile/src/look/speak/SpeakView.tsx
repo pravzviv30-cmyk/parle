@@ -68,8 +68,8 @@ const UNREAD_RETRY = 'Try loading conversations again';
 const WALK = 'Try Walk mode';
 
 export function SpeakBody({ state: s, actions: a }: { state: SpeakBodyState; actions: SpeakActions }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const cloud = speakCloud(s.view);
   const which = speakPrimary(s.view);
   const sections = speakSections(s.view);
@@ -87,14 +87,13 @@ export function SpeakBody({ state: s, actions: a }: { state: SpeakBodyState; act
     <Text accessibilityLanguage="fr-FR" style={[t.bold(16), { color: c.ink }]}>{s.cafe.fr}</Text>
     <Text style={[t.body(14), { color: c.muted }]}>{s.cafe.en}</Text>
     <Text style={[t.body(13), { color: c.muted }]}>{CAFE_LINE}</Text>
-    <QuietButton onQuiet label={CAFE_TRY} onPress={a.tryCafe} />
+    <QuietButton label={CAFE_TRY} onPress={a.tryCafe} />
   </Card>;
 
   // One lead card per page (P4): the recommended scene with Start, or, when the tutor cannot connect, the away words with "Check again" (P1).
-  const cloudGround = theme === 'citron' ? 'sun' : 'action';
   const lead = <LeadCard>
     {away ? null : <Text style={[t.caps(), { color: onLead, alignSelf: 'flex-start' }]}>{s.rec.eyebrow}</Text>}
-    {cloud && s.view !== 'outOfTime' ? <CloudSlot mood={cloud.mood} pose={cloud.pose} size={away ? 120 : 110} ground={cloudGround} /> : null}
+    {cloud && s.view !== 'outOfTime' ? <CloudSlot mood={cloud.mood} pose={cloud.pose} size={away ? 120 : 110} ground="sun" /> : null}
     {away ? <>
       <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[t.display(24), { color: onLead, textAlign: 'center' }]}>{TUTOR_OFFLINE.headline}</Text>
       <Text style={[t.body(15), { color: onLead, textAlign: 'center' }]}>{TUTOR_OFFLINE.body}</Text>
@@ -129,7 +128,7 @@ export function SpeakBody({ state: s, actions: a }: { state: SpeakBodyState; act
           {cloud ? <View style={{ alignItems: 'center' }}><CloudSlot mood={cloud.mood} pose={cloud.pose} size={120} ground="surface" /></View> : null}
           <Text accessibilityRole="header" style={[t.bold(18), { color: c.ink }]}>{s.outOfTime.title}</Text>
           <Text style={[t.body(15), { color: c.ink }]}>{s.outOfTime.body}</Text>
-          <QuietButton onQuiet label={s.outOfTime.action} onPress={() => a.navigate('Wall', { entry: 'refused' })} />
+          <QuietButton label={s.outOfTime.action} onPress={() => a.navigate('Wall', { entry: 'refused' })} />
         </Card>;
         case 'away': return <View key={section} style={{ gap: 12 }}>{lead}{cafe}</View>;
         case 'lead': return <View key={section} style={{ gap: 8 }}>{lead}{s.walk ? <QuietButton label={WALK} onPress={a.walk} disabled={s.checking} /> : null}</View>;
@@ -180,9 +179,9 @@ export function SpeakBody({ state: s, actions: a }: { state: SpeakBodyState; act
 
 /** The joined path's mark: a tick, the next number in sun, or a plain number. */
 function PathMark({ mark, n }: { mark: 'done' | 'next' | 'ahead'; n: number; last: boolean }) {
-  const { theme, colours: c } = useLook();
+  const { colours: c } = useLook();
   return <View aria-hidden style={{ width: 32, height: 32, borderRadius: lookRadii.pill, alignItems: 'center', justifyContent: 'center',
     backgroundColor: mark === 'next' ? c.sun : c.quiet }}>
-    {mark === 'done' ? <OkMark size={18} /> : <Text style={[lookText(theme).bold(14), { color: mark === 'next' ? c.inkOnAccent : c.ink }]}>{n}</Text>}
+    {mark === 'done' ? <OkMark size={18} /> : <Text style={[lookText().bold(14), { color: mark === 'next' ? c.inkOnAccent : c.ink }]}>{n}</Text>}
   </View>;
 }

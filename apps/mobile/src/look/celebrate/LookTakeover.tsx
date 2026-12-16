@@ -54,8 +54,8 @@ export function LookTakeover({ card, paused, onFinal, onContinue }: {
 
 /** The card itself, still, so a preview can show it. */
 export function TakeoverBody({ card, onContinue }: { card: TakeoverCard; onContinue: () => void }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const view = useMemo(() => cardView(card), [card]);
   const look = takeoverLook(card.type, true);
   if (look === null) return null;
