@@ -15,6 +15,7 @@ import { gameViewFrom } from '../game/view.ts';
 import { TakeoverBody } from '../look/celebrate/LookTakeover.tsx';
 import { ToastPill } from '../look/celebrate/LookToast.tsx';
 import { StreakBody } from '../look/streak/StreakView.tsx';
+import { Page } from '../look/parts/Page.tsx';
 import { todayPreviewFacts } from './todayPreviewFixtures.ts';
 
 const noop = () => {};
@@ -53,5 +54,5 @@ export const STREAK_LOOK_PREVIEWS: Readonly<Record<string, Preview>> = {
   'look-takeover-week': { label: 'Takeover (new look), a whole week', render: takeover(event.milestone) },
   'look-takeover-level': { label: 'Takeover (new look), a new XP level', render: takeover(event.level) },
   'look-takeover-badge': { label: 'Takeover (new look), a badge', render: takeover(event.badge) },
-  'look-toast-saved': { label: 'Toast (new look), a phrase saved, above a pinned footer', render: () => <View style={{ flex: 1, minHeight: 640 }}><ToastPill onDone={noop} /></View> },
+  'look-toast-saved': { label: 'Toast (new look), a phrase saved, above a pinned footer', render: () => <Page primary={{ label: 'Practise this phrase', onPress: noop }} overlay={<ToastPill onDone={noop} />}><View /></Page> },
 };
