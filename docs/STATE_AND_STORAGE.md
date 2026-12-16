@@ -465,7 +465,7 @@ nothing answered arrives with 0 XP exactly as a finished set with nothing right 
 
 **The settle pipeline (Come alive Phase 1, F744, F745).** Every place a practice
 finishes settles it once through `game/settle.ts`, and nothing else writes the game facts
-for a sitting: the conversation inside its stop guard (`ConvoScreen.tsx`; a safety stop
+for a sitting: the conversation inside its stop guard (`useConvoController.ts`, the conversation's controller; a safety stop
 settles nothing, F137), the lesson's summary callback (`nav/RootNavigator.tsx`), the bank
 drill worked to its end (`DrillScreen.tsx`), the practice sitting wherever its durable
 plan answers `completed` (`practice/completion.ts`: the screen's finish, its retry, or

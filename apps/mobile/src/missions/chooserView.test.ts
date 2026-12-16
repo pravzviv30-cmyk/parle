@@ -43,6 +43,7 @@ import {
   replayNote,
   resumableMission,
 } from './chooserView.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (relative: string) => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
@@ -486,7 +487,7 @@ describe('walking back into a scene you have already finished', () => {
       'the replay is computed in the navigator and dies there',
     );
 
-    const screen = stripComments(read('../ConvoScreen.tsx'));
+    const screen = stripComments(convoSource());
     const call = screen.slice(screen.indexOf('useLiveSession('), screen.indexOf('useLiveSession(') + 400);
     assert.match(
       call,

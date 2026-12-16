@@ -12,6 +12,7 @@ import type { ServerMessage } from '@luvani/core';
 import { TAP_TO_SEND_KEY, loadTapToSendPreference, setTapToSendPreference, tapToSendOn } from './tapToSendPreference.ts';
 import { TAP_TO_SEND_COPY, sendButton, tapToSendControl, tapToSendNote } from './liveRoomView.ts';
 import { heldTurnAfter, tapToSendFrames, wrappingUpAfter } from './heldTurn.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const stripComments = (code: string) => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -146,7 +147,7 @@ describe('the wiring', () => {
 
   test('every owner with a microphone and a tap-to-send agent wires the preference, the session and the room', () => {
     for (const [path, rooms] of [['../ConvoScreen.tsx', 2], ['../LiveSessionScreen.tsx', 1]] as const) {
-      const code = stripComments(read(path));
+      const code = stripComments(path === '../ConvoScreen.tsx' ? convoSource() : read(path));
       assert.match(code, /const \{ tapToSend, onTapToSend \} = useTapToSend\(\);/, `${path} never reads Tap to send`);
       assert.ok(code.indexOf('useTapToSend()') < code.indexOf('useLiveSession('), `${path} reads the preference after the session that tells the agent`);
       assert.match(code, /useLiveSession\([\s\S]*?\n\s+tapToSend,\n\s+\}\);/, `${path} never hands the preference to the session`);

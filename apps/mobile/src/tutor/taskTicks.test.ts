@@ -14,6 +14,7 @@ import type { MissionTasks } from '@luvani/core';
 
 import { streakGuiltIn } from '../copy/guilt.ts';
 import { FINAL_TICK_HOLD_MS, NO_TICKS, isFinalTick, newlyAchieved, tickAnnouncement, ticksAfter } from './taskTicks.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
@@ -75,7 +76,7 @@ describe('a scene goal ticks in the room — F765', () => {
     assert.match(hook, /if \(step\.final && !reduced\) setHoldingCard\(true\);/, 'the card is held with movement reduced, or not for the ripple');
     assert.match(hook, /setTimeout\(\(\) => setHoldingCard\(false\), FINAL_TICK_HOLD_MS\)/, 'the card is held for longer than the ripple, or forever');
     assert.match(hook, /if \(holdingCard && \(reduced \|\| stopped\)\) setHoldingCard\(false\);/, 'a stop or Reduce Motion leaves the card waiting');
-    const convo = stripComments(read('../ConvoScreen.tsx'));
+    const convo = stripComments(convoSource());
     assert.match(convo, /const card = win\.showing && !ticks\.holdingCard \? winCard\(missionId\) : null;/, 'the card does not wait for the ripple');
     assert.match(convo, /<OrbCue value=\{ticks\.cue\}>/, 'the orb in the scene never hears the last goal');
     assert.match(convo, /useTaskTicks\(missionItems, live\.sessionId, \{ stopped, reduced: reducedMotion \}\)/);

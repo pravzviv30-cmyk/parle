@@ -15,6 +15,7 @@ import {
   type LiveMode,
 } from './choosingView.ts';
 import { pushTurn, type TurnLine } from '../live/turns.ts';
+import { convoSource } from '../testing/convoSource.ts';
 // A name to interpolate, and deliberately not the default one. F293 made the
 // tutor per learner, so a suite that fed the default name back in would pass
 // just as happily over a module that had gone back to reading the constant.
@@ -155,7 +156,7 @@ describe('the choosing moment — what the screen decides before a scene exists'
 
     // The screen's half. There is no renderer here, so the seed and the input
     // are read out of the file: a rule nothing wires is the shape this had.
-    const convo = stripComments(read('../ConvoScreen.tsx'));
+    const convo = stripComments(convoSource());
     assert.match(
       convo,
       /useState\(typingOpenAtStart \?\? \(listenOnly \|\| prefersTyping\(profile\)\)\)/,
