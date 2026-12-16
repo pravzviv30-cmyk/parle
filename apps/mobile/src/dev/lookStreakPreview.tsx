@@ -47,6 +47,7 @@ type Preview = { label: string; render: () => ReactElement };
 export const STREAK_LOOK_PREVIEWS: Readonly<Record<string, Preview>> = {
   'look-streak-run': { label: 'Streak (new look), a run', render: () => <StreakBody data={data({})} /> },
   'look-streak-none': { label: 'Streak (new look), no run yet', render: () => <StreakBody data={data({ screen: screenOf(noneView), week: 'No French yet this week. Your first day lands here.' })} /> },
+  'look-streak-scenes-failed': { label: 'Streak (new look), no run yet, scenes could not be read', render: () => <StreakBody data={data({ screen: screenOf(noneView), week: 'No French yet this week. Your first day lands here.', start: null, missionsFailed: true })} /> },
   'look-streak-repair': { label: 'Streak (new look), a repair under way', render: () => <StreakBody data={data({ screen: repair })} /> },
   'look-streak-unread': { label: 'Streak (new look), could not be read', render: () => <StreakBody data={data({ read: 'unread', screen: null })} /> },
   'look-streak-loading': { label: 'Streak (new look), loading', render: () => <StreakBody data={data({ read: 'loading', screen: null })} /> },
