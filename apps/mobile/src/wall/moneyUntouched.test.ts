@@ -273,13 +273,13 @@ const FUNCTIONS: ReadonlyArray<{ file: string; from: string; to: string; hash: s
   { file: 'apps/mobile/src/purchases/Paywall.tsx', from: '  const finish = async (', to: '\n  };\n', hash: '84b76d1009e37cb18928dba63a23fbe243160a42d96fcc48581f6bebd76e508d' },
     // 2026-10-19, review P1 #1 / P2 #2: let a checkout fence clear only when the store holds no purchase or the server confirms; keep the approval state durable; founder approved in chat 2026-10-19.
 // 2026-10-29, founder approved per diff (Stream B batch 2): F908 clears the checkout fence only on a store call that never started (web storeless, no package, RevenueCat codes 3 and 5); F909 adds a read-only heldPlan for the renewal line.
-{ file: 'apps/mobile/src/wall/WallScreen.tsx', from: '  const settle = async (', to: '\n  };\n', hash: '23a13e33c26179e24f0003ee4604a9875d5bed11a6d9894f67666a257aa05cce' },
-  { file: 'apps/mobile/src/wall/WallScreen.tsx', from: '  const buy = async () => {', to: '\n  };\n', hash: '722a6d7ab28faaa9751d1e3ae938b92983f44f2f125228cd1c654cb7d98a3c40' },
-  { file: 'apps/mobile/src/wall/WallScreen.tsx', from: '  const restore = async () => {', to: '\n  };\n', hash: 'eb161316f3375fefd7f77bd06e7c9196839976c64e51c9a1f1a0e42cf96f3b14' },
+{ file: 'apps/mobile/src/wall/useWallController.ts', from: '  const settle = async (', to: '\n  };\n', hash: '23a13e33c26179e24f0003ee4604a9875d5bed11a6d9894f67666a257aa05cce' },
+  { file: 'apps/mobile/src/wall/useWallController.ts', from: '  const buy = async () => {', to: '\n  };\n', hash: '722a6d7ab28faaa9751d1e3ae938b92983f44f2f125228cd1c654cb7d98a3c40' },
+  { file: 'apps/mobile/src/wall/useWallController.ts', from: '  const restore = async () => {', to: '\n  };\n', hash: 'eb161316f3375fefd7f77bd06e7c9196839976c64e51c9a1f1a0e42cf96f3b14' },
   // 2026-10-19, review P1 #1 / P2 #2: let a checkout fence clear only when the store holds no purchase or the server confirms; keep the approval state durable; founder approved in chat 2026-10-19.
   // 2026-10-29, founder approved per diff (Stream B batch 2): F908 clears the checkout fence only on a store call that never started (web storeless, no package, RevenueCat codes 3 and 5); F909 adds a read-only heldPlan for the renewal line.
-  { file: 'apps/mobile/src/wall/WallScreen.tsx', from: '  const startAgain = async () => {', to: '\n  };\n', hash: '047dbe52d33570b58401e77f0c4fee81936ae782b47e655b1202d45ed179f43a' },
-  { file: 'apps/mobile/src/wall/WallScreen.tsx', from: '  const checkAcceptedPurchase = async () => {', to: '\n  };\n', hash: 'a1c162349a5a3655958a1b6bf0d64614aa46812ca6265a81f672072829030c19' },
+  { file: 'apps/mobile/src/wall/useWallController.ts', from: '  const startAgain = async () => {', to: '\n  };\n', hash: '047dbe52d33570b58401e77f0c4fee81936ae782b47e655b1202d45ed179f43a' },
+  { file: 'apps/mobile/src/wall/useWallController.ts', from: '  const checkAcceptedPurchase = async () => {', to: '\n  };\n', hash: 'a1c162349a5a3655958a1b6bf0d64614aa46812ca6265a81f672072829030c19' },
   // 2026-09-27, Fable paywall review: the token server's billing routes, cut out of server.ts rather than
   // pinning the whole server, so an unrelated server change does not trip a money pin.
   { file: 'services/token-server/src/server.ts', from: "if (req.method === 'POST' && url.pathname === '/billing/webhook') {", to: '\n    }\n', hash: 'bea88b27886862ceed72a873b9f4f5980818c82c6b9c85254a65145eba36a9dd' },

@@ -30,7 +30,7 @@ test('an absent, trial, lapsed or unstartable grant cannot draw paid-plan succes
 
 const NOW = Date.parse('2026-10-07T09:00:00.000Z');
 const DAY = 24 * 60 * 60 * 1000;
-const screen = readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8');
+const screen = (readFileSync(new URL('./useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8'));
 
 test('a store trial is described as a week of minutes, never a month', () => {
   // What the server answers on a store trial's first day: the plan itself,

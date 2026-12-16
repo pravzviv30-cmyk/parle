@@ -12,7 +12,7 @@ test('Explore is a tab and advertises real conversation ideas instead of opening
   const bar = read('../nav/tabBarModel.ts');
   assert.doesNotMatch(home + explore, /Explore the collection/,
     'a named collection must not resolve to a generic friends keyword filter');
-  assert.match(navigator, /<Tab\.Screen name="Home" component=\{HomeTab\} \/>\s*<Tab\.Screen name="Explore" component=\{ExploreTab\} \/>/,
+  assert.match(navigator, /<Tab\.Screen name="Home" component=\{viewFor\('Home', HomeTab, TodayView\)\} \/>\s*<Tab\.Screen name="Explore" component=\{viewFor\('Explore', ExploreTab, ExploreView\)\} \/>/,
     'Explore is the second tab, straight after Today');
   assert.match(navigator, /<Stack\.Screen name="ExploreCollection" component=\{ExploreCollectionScreen\} \/>/);
   assert.match(bar, /Explore: 'Explore'/, 'the Explore tab has no word under its glyph');

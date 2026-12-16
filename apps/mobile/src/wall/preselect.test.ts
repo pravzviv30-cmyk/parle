@@ -37,7 +37,7 @@ const yearly = [product('starter', 'year', '£119.99', '£10.00'), product('regu
 const offering: StoreOffering = { available: true, products: monthly, yearly };
 const FREE = { plan: 'trial', lapsed: false } as const;
 
-const screen = readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8');
+const screen = (readFileSync(new URL('./useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8'));
 
 describe('the plans page chooses once, for a learner with a goal', () => {
   test('the plans page suggests the same plan however its data arrives', () => {
@@ -118,7 +118,7 @@ describe('the plans page chooses once, for a learner with a goal', () => {
     assert.match(effect, /if \(touched\.current \|\| selected !== null \|\| suggestion === null\) return;\s*setSelected\(suggestion\);/);
     assert.doesNotMatch(effect, /trackProductEvent|plan_selected/, 'the suggestion records a selection');
     assert.equal((screen.match(/name: 'plan_selected'/g) ?? []).length, 1, 'a selection is recorded somewhere other than the tap');
-    const tap = screen.slice(screen.indexOf('onSelect={(offer) => {'), screen.indexOf("name: 'plan_selected'"));
+    const tap = screen.slice(screen.indexOf('const onSelect = (offer: WallPlanOffer) => {'), screen.indexOf("name: 'plan_selected'"));
     assert.match(tap, /touched\.current = true;\s*setSelected\(offer\.productId\);/, 'a tap does not stop the page choosing again');
     assert.match(screen, /const goal: GoalRead = \{ loaded: game\.view !== null \|\| game\.failed, target: game\.view\?\.goal\?\.target \?\? null \};/, 'the goal is not the learner\'s own, or is read before the game layer answers');
     // Above every early return, so the hooks run in one order on every render.

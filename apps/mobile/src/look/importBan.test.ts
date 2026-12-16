@@ -48,6 +48,9 @@ describe('look/ may not import purchases, auth or store modules (audit C1)', () 
       assert.notEqual(bannedImport(bad), null, `${bad} got through`);
     }
     for (const ok of ['../palette.ts', './tokens.ts', 'react-native', '../journey/journeyView.ts', '../wall/wallCopy.ts', '../main/bTheme.tsx', '../nav/redesignReady.ts',
+      // Stage 6 S7a: the controllers a rebuilt view renders instead.
+      '../wall/useWallController.ts', '../settings/useDeleteAccount.ts',
+      // Stage 6 S8a: the auth and onboarding controllers.
       '../../controllers/useSignIn.ts', '../../controllers/useGuestHandoff.ts', '../../controllers/onboardingOrder.ts']) {
       assert.equal(bannedImport(ok), null, `${ok} was banned`);
     }

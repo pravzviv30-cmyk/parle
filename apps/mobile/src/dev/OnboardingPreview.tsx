@@ -31,6 +31,7 @@ import { HIT, paper, radius, space, type } from '../theme.ts';
 import { b } from '../palette.ts';
 import { HowItsGoingPreview, YourFrenchPreview } from './YourFrenchPreview.tsx';
 import { TodayPreview } from './TodayPreview.tsx';
+import { LookTabPreview, lookTabKey } from './lookTabsPreview.tsx';
 import { TODAY_PREVIEW_KEYS, TODAY_PREVIEW_LABELS, todayPreviewState } from './todayPreviewFixtures.ts';
 import { preferredMode, type MainMode } from '../main/appearanceModel.ts';
 import { ModeScope, ThemeScope, useB, useLook } from '../main/bTheme.tsx';
@@ -166,6 +167,8 @@ export function OnboardingPreview() {
   const insets = useSafeAreaInsets();
   // The web query names the mode for screenshots; otherwise the device's appearance (the simulator's on native).
   const yourFrenchMode = options.theme ?? preferredMode('system', useColorScheme());
+  // Stage 6 S3: the tabs' bodies, keyed look-<area>-<state> (dev/lookTabsPreview.tsx).
+  const [tabKey] = useState(() => lookTabKey(Platform.OS === 'web' && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('preview') : null));
   const outer = useLook();
   const look = options.look ?? outer.theme;
   const yourFrench = yourFrenchState(screen);
@@ -186,7 +189,8 @@ export function OnboardingPreview() {
   };
   return <ThemeScope theme={look} setTheme={() => {}}><AuthProvider adapter={previewAdapter}>
     <View style={st.root}>
-      {screen === 'select' ? <ScrollScreen>
+      {tabKey !== null ? <LookTabPreview key={tabKey} preview={tabKey} theme={look} mode={yourFrenchMode} />
+      : screen === 'select' ? <ScrollScreen>
         <View style={[readingColumn, { gap: space(4) }]}>
           <Text accessibilityRole="header" style={[type.title, st.heading]}>Screen preview</Text>
           <Text style={[type.body, st.ink]}>Synthetic examples. Account buttons cannot contact a service or save an account. Authentication stays loading until you choose Fail or Complete in the preview controls. Listen plays the existing bundled voice samples.</Text>

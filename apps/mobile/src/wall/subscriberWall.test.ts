@@ -38,7 +38,7 @@ const rows = wallPlanRows(offering, catalogue)!;
 const status = (plan: BillingStatus['plan'], lapsed = false): BillingStatus => ({ plan, lapsed } as BillingStatus);
 const GOAL = { loaded: true, target: null };
 const page = readFileSync(new URL('./WallPlansPage.tsx', import.meta.url), 'utf8');
-const screen = readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8');
+const screen = (readFileSync(new URL('./useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8'));
 
 /** What the wall shows for one standing: the offer view and the compare cards, as WallScreen builds them. */
 function wallFor(standing: BillingStatus | null, productId: string) {

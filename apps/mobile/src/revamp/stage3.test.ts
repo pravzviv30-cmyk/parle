@@ -100,9 +100,10 @@ test('revamp B plans preserve catalogue and store prices, accessible selection a
   has('wall/WallPeriodSwitch.tsx', /accessibilityRole="radio"/, /const checked = offer.productId === selected;/, /accessibilityState=\{\{ checked \}\} aria-checked=\{checked\}/, /accessibilityLabel=\{\[name, period, billedPrice\(offer.price, offer.period\)\].join\(', '\)\}/, /minHeight: HIT/);
   has('components.tsx', /accessibilityState=\{navigation \? undefined : radio \? \{ checked: selected \} : \{ selected \}\}/, /aria-checked=\{radio \? selected : undefined\}/);
   lacks('wall/WallPlansPage.tsx', /recommended/);
-  has('wall/WallScreen.tsx',/wallSuccess/,/state-offline/,/Start speaking/,/restore/);
+  has('wall/useWallController.ts',/wallSuccess/,/restore/);
+  has('wall/WallScreen.tsx',/state-offline/,/Start speaking/,/restore/);
   // Exactly one restore entry: one handler on the wall, one link in the shell.
-  const wallCode=read('wall/WallScreen.tsx');
+  const wallCode=(read('wall/useWallController.ts') + read('wall/WallScreen.tsx'));
   assert.equal((wallCode.match(/void restore\(\)/g)??[]).length,1,'the wall offers more than one restore');
   assert.equal((read('wall/WallParts.tsx').match(/link\(PAYWALL_RESTORE,/g)??[]).length,1);
   has('wall/WallYoursPage.tsx',/YOURS_ROWS.map/,/ADDS_ROWS.map/,/YOURS_FREE_TITLE/,/colors.text/,/<Illustration name="place-cafe-counter"/);

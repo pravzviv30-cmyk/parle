@@ -114,6 +114,14 @@ test('a planted eyebrow is flagged', () => {
   assert.deepEqual(scanSource(EYEBROW_ALLOW[0], 'export const bType = { eyebrow: { fontSize: 13 } };\n'), []);
 });
 
+test('the caps label in a Citron and Corail view is not the retired eyebrow', () => {
+  // F1391: the boards draw the caps label (`.eb`), so the eyebrow ratchet (UI-023) holds Bright Luvani only.
+  const src = 'const lead = { eyebrow: PICK_UP_TITLE };\n<Text style={t.caps()}>{s.rec.eyebrow}</Text>\n';
+  assert.deepEqual(scanSource('apps/mobile/src/look/practice/practiceModel.ts', src), []);
+  assert.deepEqual(scanSource('apps/mobile/src/tabs/useJourneyLookData.ts', 'const band = { eyebrow: stages.eyebrow };\n'), []);
+  assert.deepEqual(rules(scanSource('apps/mobile/src/tabs/MyFrenchTab.tsx', src)), ['eyebrow', 'eyebrow']);
+});
+
 test('the app is clean against the unslop baseline', () => {
   // F994: the full scan over the tree, so no rule count rises above the baseline.
   const script = fileURLToPath(new URL('./unslop-scan.mjs', import.meta.url));

@@ -37,11 +37,12 @@ import { useConversationStart } from '../main/useConversationStart.ts';
 import { useExploreAccess } from '../purchases/useExploreAccess.ts';
 import { PREVIEW_COPY, scenePreview, soundLabel, startLabel, type PreviewLine } from './scenePreview.ts';
 import { useHear } from './useHear.ts';
+import { toTab, type TabbingNav } from '../nav/leave.ts';
 
 export function ScenePreviewScreen() {
   const t = useB();
   const st = useThemedStyles(makeStyles);
-  const nav = useNavigation<{ navigate: (screen: string, params?: object) => void; goBack: () => void; canGoBack: () => boolean }>();
+  const nav = useNavigation<{ navigate: (screen: string, params?: object) => void; goBack: () => void; canGoBack: () => boolean; popTo: TabbingNav['popTo'] }>();
   const route = useRoute();
   const id = (route.params as { missionId?: unknown } | undefined)?.missionId;
   const { profile } = useProfile();
@@ -60,7 +61,7 @@ export function ScenePreviewScreen() {
         <Card style={st.stack}>
           <Text accessibilityRole="header" style={[type.heading, { color: t.text }]}>{PREVIEW_COPY.missingTitle}</Text>
           <Text style={[type.body, { color: t.text }]}>{PREVIEW_COPY.missingBody}</Text>
-          <PillButton label={PREVIEW_COPY.missingAction} onPress={() => nav.navigate('Tabs', { screen: 'Explore' })} />
+          <PillButton label={PREVIEW_COPY.missingAction} onPress={() => toTab(nav, 'Explore')} />
         </Card>
       </ScrollScreen>
     );

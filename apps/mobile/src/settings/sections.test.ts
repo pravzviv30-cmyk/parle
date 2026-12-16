@@ -60,6 +60,8 @@ function stripComments(source: string): string {
 const PROFILE = stripComments(read('../tabs/ProfileTab.tsx'));
 const LEARNING = stripComments(read('./LearningPreferencesScreen.tsx'));
 const SETTINGS = stripComments(read('./SettingsScreen.tsx'));
+// Stage 6 S7a: the delete-account draft and its verify step moved here from Settings.
+const DELETE_ACCOUNT = stripComments(read('./useDeleteAccount.ts'));
 const NAVIGATOR = stripComments(read('../nav/RootNavigator.tsx'));
 const ROUTES = stripComments(read('../nav/types.ts'));
 const RUNBOOK = read('../../../../docs/DEVICE_VERIFICATION.md');
@@ -195,7 +197,8 @@ describe('the Settings screen is one push away — F473', () => {
     // Tabs takes nothing now, and Profile is a plain component again.
     assert.match(NAVIGATOR, /function Tabs\(\) \{/, 'Tabs still takes props it has nothing to do with');
     assert.match(NAVIGATOR, /<Stack\.Screen name="Tabs" component=\{Tabs\}[^>]*\/>/, 'the tab navigator is still a children function');
-    assert.match(NAVIGATOR, /<Stack\.Screen name="Profile" component=\{ProfileTab\} \/>/, 'Profile must be pushed from the avatar');
+    // Stage 6 S3: still a plain component, picked by look (nav/redesignReady.test.ts holds the pick).
+    assert.match(NAVIGATOR, /<Stack\.Screen name="Profile" component=\{viewFor\('Profile', ProfileTab, ProfileView\)\} \/>/, 'Profile must be pushed from the avatar');
     assert.match(NAVIGATOR, /<Stack\.Screen name="Friends">[\s\S]*?<FriendsTab pushed/, 'Friends replaces the former Profile tab');
 
     // Its own back, drawn in the screen. A native header would be a second,
@@ -306,7 +309,7 @@ describe('nothing on Settings fails in silence — F473', () => {
    * doors onto one line fails here rather than on somebody's phone.
    */
   test('every sentence Settings can say has its own line, and every line is drawn', () => {
-    const states = [...SETTINGS.matchAll(/const \[(\w+), set\w+\] = useState<string \| null>\(null\)/g)].map(
+    const states = [...(SETTINGS + DELETE_ACCOUNT).matchAll(/const \[(\w+), set\w+\] = useState<string \| null>\(null\)/g)].map(
       (m) => m[1]!,
     );
     assert.deepEqual(
@@ -551,9 +554,9 @@ describe('a refusal is drawn where it happened and said out loud — F489, F490,
     // One door, so the draft cannot be half forgotten. The password was cleared
     // on the way out and the reason was not, which is exactly the shape two
     // separate lines produce.
-    const door = SETTINGS.slice(
-      SETTINGS.indexOf('const forgetDeleteDraft'),
-      SETTINGS.indexOf('const closeCurrentSheet'),
+    const door = DELETE_ACCOUNT.slice(
+      DELETE_ACCOUNT.indexOf('const forgetDeleteDraft'),
+      DELETE_ACCOUNT.indexOf('const verifyAndDelete'),
     );
     assert.ok(door.length > 0, 'there is no single door that forgets the delete draft');
     assert.match(door, /setDeletePassword\(''\)/, 'the door leaves the typed password behind');
@@ -561,12 +564,12 @@ describe('a refusal is drawn where it happened and said out loud — F489, F490,
 
     // Nowhere else clears half of it.
     assert.equal(
-      (SETTINGS.match(/setDeletePassword\(''\)/g) ?? []).length,
+      ((SETTINGS + DELETE_ACCOUNT).match(/setDeletePassword\(''\)/g) ?? []).length,
       1,
       'the password is cleared somewhere other than the one door, so the two halves can drift apart again',
     );
     assert.deepEqual(
-      [...SETTINGS.matchAll(/setDeleteError\(([^)]*)\)/g)].map((m) => m[1]!).sort(),
+      [...(SETTINGS + DELETE_ACCOUNT).matchAll(/setDeleteError\(([^)]*)\)/g)].map((m) => m[1]!).sort(),
       ['null', 'null', 'result.message'],
       'the delete failure is written or cleared somewhere unaccounted for',
     );

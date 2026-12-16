@@ -36,8 +36,11 @@ export const SURFACES = {
   ConvoGate: 'RootNavigator.tsx:469-500, the conversation\'s offline, reload and walk views',
 } as const;
 
-/** Routes and surfaces rebuilt in Citron and Corail. Starts empty; each stage adds its own. */
-export const REDESIGN_READY: ReadonlySet<string> = new Set<string>([]);
+/** Routes and surfaces rebuilt in Citron and Corail. Each stage adds its own. */
+export const REDESIGN_READY: ReadonlySet<string> = new Set<string>([
+  // S3, the tabs: Today, Explore, Speak, Practice, Journey, and Profile and Friends.
+  'Home', 'Explore', 'Tutor', 'Practice', 'MyFrench', 'Profile', 'Friends',
+]);
 
 /** The look a route or surface draws, given the flag and the ready list (both injectable for tests). */
 export function lookFor(name: string | undefined, flag: boolean = REDESIGN_ON, ready: ReadonlySet<string> = REDESIGN_READY): Look {

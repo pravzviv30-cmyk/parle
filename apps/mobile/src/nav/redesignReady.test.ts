@@ -17,8 +17,8 @@ const NAMES = [...ROUTES, ...Object.keys(SURFACES)];
 const EVERYTHING: ReadonlySet<string> = new Set(NAMES);
 
 describe('the redesign ready list (stage 6 S1)', () => {
-  test('it starts empty, and imports nothing', () => {
-    assert.deepEqual([...REDESIGN_READY], []);
+  test('S3 lists the five tabs, Profile and Friends, and it imports nothing', () => {
+    assert.deepEqual([...REDESIGN_READY].sort(), ['Explore', 'Friends', 'Home', 'MyFrench', 'Practice', 'Profile', 'Tutor']);
     assert.doesNotMatch(strip(read('./redesignReady.ts')), /^\s*import\s/m, 'redesignReady.ts imports something');
   });
 
@@ -49,7 +49,7 @@ describe('the redesign ready list (stage 6 S1)', () => {
     const ready = new Set(['Home', 'Onboarding']);
     for (const name of NAMES) {
       assert.equal(lookFor(name, true, ready), ready.has(name) ? 'new' : 'bright', name);
-      assert.equal(lookFor(name, true), 'bright', `${name} drew new from the empty shipped list`);
+      assert.equal(lookFor(name, true), REDESIGN_READY.has(name) ? 'new' : 'bright', `${name} drew the wrong look from the shipped list`);
     }
   });
 
@@ -78,5 +78,23 @@ describe('the look is picked per route by the navigator (stage 6 S1)', () => {
     assert.match(wrapper, /const drawn = routeMode\(route, mode\);/);
     assert.match(wrapper, /<StatusBar style=\{b\[drawn\]\.statusBar\} \/>/);
     assert.match(wrapper, /children\(lookFor\(route\) === 'new' \? lookNavThemes\[theme\]\[drawn\] : navThemes\[drawn\]\)/);
+  });
+});
+
+describe('the navigator draws a listed route\'s new view (stage 6 S3)', () => {
+  const navigator = strip(read('./RootNavigator.tsx'));
+  const VIEWS: ReadonlyArray<readonly [string, string, string]> = [
+    ['Home', 'HomeTab', 'TodayView'], ['Explore', 'ExploreTab', 'ExploreView'], ['Tutor', 'TutorTab', 'SpeakView'],
+    ['Practice', 'PracticeTab', 'PracticeView'], ['MyFrench', 'MyFrenchTab', 'JourneyView'], ['Profile', 'ProfileTab', 'ProfileView'],
+  ];
+  test('each ready route picks its view by the flag and the list, and keeps the old one otherwise', () => {
+    for (const [route, old, next] of VIEWS) {
+      assert.match(navigator, new RegExp(`name="${route}" component=\\{viewFor\\('${route}', ${old}, ${next}\\)\\}`), `${route} does not pick ${next}`);
+      assert.ok(REDESIGN_READY.has(route), `${route} has a new view but is not on the list`);
+    }
+    assert.match(navigator, /name="Friends">\{\(\) => lookFor\('Friends'\) === 'new' \? <FriendsView \/> : <FriendsTab pushed \/>\}/, 'Friends does not pick FriendsView');
+  });
+  test('the tab bar draws new on a ready tab', () => {
+    assert.match(navigator, /lookFor\(focused\) === 'new' \? <LookTabBar \{\.\.\.props\} \/> : <LuvaniTabBar \{\.\.\.props\} \/>/, 'the tab bar does not follow the focused tab\'s look');
   });
 });

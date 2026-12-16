@@ -85,7 +85,9 @@ describe('what a plan opens, said in one place (F564, F565)', () => {
       // D24 (2026-10-20): featureLocks.ts is the one owner of the locks and reads `unlocks` alone.
       // F910/F913 (2026-10-29): trialPaywall.ts reads it so the compare sheet and the
       // "Unlock with" button claim only what a plan opens. It gates nothing.
-      ['game/view.ts', 'purchases/capabilities.ts', 'purchases/exploreAccess.ts', 'purchases/featureLocks.ts', 'purchases/useContinueArc.ts', 'tabs/TutorTab.tsx', 'tutor/RealMomentScreen.tsx', 'wall/trialPaywall.ts'],
+      ['game/view.ts', 'purchases/capabilities.ts', 'purchases/exploreAccess.ts', 'purchases/featureLocks.ts', 'purchases/useContinueArc.ts', 'tabs/TutorTab.tsx',
+      // Stage 6 S3: useSpeakLookData.ts is TutorTab's controller copied for the new Speak view.
+      'tabs/useSpeakLookData.ts', 'tutor/RealMomentScreen.tsx', 'wall/trialPaywall.ts'],
       `something else gates on the plan: ${askers.join(', ')}`,
     );
     assert.ok(askers.includes('tutor/RealMomentScreen.tsx'), 'the real moment no longer asks the plan');
@@ -125,7 +127,8 @@ describe('what a plan opens, said in one place (F564, F565)', () => {
       .map((file) => file.slice(SRC.length))
       .filter((file) => file !== 'purchases/useContinueArc.ts')
       .sort();
-    assert.deepEqual(users, ['conversationPacks/ConversationsScreen.tsx', 'tabs/PracticeTab.tsx'], `the revisit gate is read by an unexpected screen: ${users.join(', ')}`);
+    // Stage 6 S3: usePracticeLookData.ts is PracticeTab's door copied for the new Practice view.
+    assert.deepEqual(users, ['conversationPacks/ConversationsScreen.tsx', 'tabs/PracticeTab.tsx', 'tabs/usePracticeLookData.ts'], `the revisit gate is read by an unexpected screen: ${users.join(', ')}`);
     for (const line of CAPABILITY_COPY) assert.equal(guiltIn(line), undefined);
   });
 
