@@ -11,6 +11,7 @@ import { useCallback, useState } from 'react';
 import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
 import { levelFor, localDayKey, missionStates, refillWhen, totalXp, type ConversationPack, type DrillExercise, type ReviewCard } from '@luvani/core';
 import { practiceRouteParams } from '../practice/practiceRoute.ts';
+import { recommendation } from '../practice/recommendation.ts';
 
 import { useProfile } from '../app/ProfileContext.tsx';
 import { useLive } from '../app/LiveContext.tsx';
@@ -134,6 +135,8 @@ export function useTodayLookData(): {
   // The day's loop (S3b): the warm-up opens the scene preview, so only a spine scene, which has lines, offers it.
   const warmup = hero !== null && hero.kind === 'scene' && hero.lines.length > 0 ? hero.mission.id : null;
   const facts = owned === null ? { spoke: false, lockedIn: false } : dayLoopFacts(owned.activity, dayStart.getTime());
+  // Lock it in opens the recommended sitting, which picks as this does (practiceOpening), so offer it only when it has targets.
+  const ready = owned !== null && recommendation({ resumable: null, deck: owned.deck, bank: owned.bank, packs: owned.packs, now: owned.now }).kind === 'start';
 
   const input: TodayInput = {
     read: failed ? 'failed' : owned === null ? 'loading' : 'ready',
@@ -151,7 +154,7 @@ export function useTodayLookData(): {
     review: review === null ? null : { title: review.title, phrases: due.map((c) => c.front) },
     phrase: { fr: daily.fr },
     cafe,
-    loop: { warmup: warmup !== null, ...facts },
+    loop: { warmup: warmup !== null, ...facts, ready },
   };
 
   const act = (action: TodayAction) => {

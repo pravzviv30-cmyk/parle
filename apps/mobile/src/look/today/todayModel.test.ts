@@ -13,7 +13,7 @@ const base: TodayInput = {
   week: [true, true, true, false, false, false, false], todayIndex: 3, savedToday: 3,
   review: { title: 'Review 3 phrases', phrases: ['un crème', 'une carafe d’eau', 'sur place ou à emporter', 'extra'] },
   phrase: { fr: 'Je voudrais un café.' }, cafe: true,
-  loop: { warmup: true, spoke: false, lockedIn: false },
+  loop: { warmup: true, spoke: false, lockedIn: false, ready: true },
 };
 const at = (patch: Partial<TodayInput>) => todayScreen({ ...base, ...patch });
 
@@ -77,17 +77,23 @@ describe('Today in the new look (Today.dc.html)', () => {
     assert.ok(!('comingUp' in s));
   });
   test('the loop has no warm-up when the scene has no lines to hear', () => {
-    assert.deepEqual(at({ loop: { warmup: false, spoke: false, lockedIn: false } }).loop?.map((step) => step.key), ['speak', 'lockIn']);
+    assert.deepEqual(at({ loop: { warmup: false, spoke: false, lockedIn: false, ready: true } }).loop?.map((step) => step.key), ['speak', 'lockIn']);
   });
   test('after speaking, Lock it in is the filled button and the other way in goes', () => {
-    const s = at({ loop: { warmup: true, spoke: true, lockedIn: false } });
+    const s = at({ loop: { warmup: true, spoke: true, lockedIn: false, ready: true } });
     assert.deepEqual(s.loop?.map((step) => step.mark), ['open', 'done', 'now']);
     assert.deepEqual(s.primary, { label: C.lockInAction, action: 'lockIn' });
     assert.equal(s.primaryIn, 'lead');
     assert.equal(s.lead.link, null);
   });
+  test('after speaking with nothing ready to practise yet, Start stays the filled button and Lock it in waits (push review)', () => {
+    const s = at({ loop: { warmup: true, spoke: true, lockedIn: false, ready: false } });
+    assert.deepEqual(s.loop?.map((step) => step.mark), ['open', 'done', 'later']);
+    assert.deepEqual(s.primary, { label: 'Start speaking', action: 'start' });
+    assert.notEqual(s.lead.link, null);
+  });
   test('the whole loop done, goal not met: both ticks, Start again is the filled button', () => {
-    const s = at({ loop: { warmup: true, spoke: true, lockedIn: true } });
+    const s = at({ loop: { warmup: true, spoke: true, lockedIn: true, ready: true } });
     assert.deepEqual(s.loop?.map((step) => step.mark), ['open', 'done', 'done']);
     assert.deepEqual(s.primary, { label: 'Start speaking', action: 'start' });
   });

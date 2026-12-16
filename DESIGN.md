@@ -153,7 +153,8 @@ The UX structure proposals' changes 1, 5 and 7, in the new look only.
   with lines), Speak, Lock it in (the recommended sitting). A tick means the
   activity log holds it today (a conversation or lesson; a drill after it);
   the warm-up keeps no record, so it never ticks. The filled button follows
-  the loop: Start, then "Lock it in, 2 min" once you have spoken. "After this"
+  the loop: Start, then "Lock it in, 2 min" once you have spoken and the
+  recommended sitting has something to practise. "After this"
   and Today's three (the XP quests) are gone from Today. A past correction no
   longer takes the lead from a scene: a fix leads only when there is no scene
   (`leadWithFix`); fixes live in Practice.

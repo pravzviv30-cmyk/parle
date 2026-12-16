@@ -83,9 +83,11 @@ export interface TodayInput {
   cafe: boolean;
   /**
    * The day's loop: whether the scene has lines to warm up on, whether the
-   * learner spoke today, and whether a sitting followed it (`dayLoopFacts`).
+   * learner spoke today, whether a sitting followed it (`dayLoopFacts`), and
+   * whether the recommended sitting has anything to practise yet (a pack can
+   * still be preparing right after a talk).
    */
-  loop: { warmup: boolean; spoke: boolean; lockedIn: boolean };
+  loop: { warmup: boolean; spoke: boolean; lockedIn: boolean; ready: boolean };
 }
 
 export interface TodayLead {
@@ -228,7 +230,7 @@ export function todayScreen(i: TodayInput): TodayScreen {
   } else if (state === 'starter') lead = empty('starter');
   else if (i.scene !== null) {
     const label = i.scene.label ?? (state === 'gap' ? C.welcomeBack : C.nextUp);
-    const lockNext = i.loop.spoke && !i.loop.lockedIn;
+    const lockNext = i.loop.spoke && !i.loop.lockedIn && i.loop.ready;
     lead = { ...empty('lead'), label, title: i.scene.title, titleLang: i.scene.titleLang, lines: [i.scene.line, ...(i.start.held !== null ? [i.start.held] : [])],
       link: lockNext ? null : { label: i.start.alt, action: 'startAlt' } };
     primary = lockNext ? { label: C.lockInAction, action: 'lockIn' } : { label: i.start.label, action: 'start' };

@@ -25,7 +25,7 @@ describe('four tabs in the new look', () => {
     const view = read('../explore/ExploreView.tsx');
     assert.match(view, /<ScreenHeader title=\{LIBRARY_COPY\.title\} onBack=\{a\.back\}/, 'the library has no back');
     assert.match(view, /back: \(\) => nav\.navigate\(LIBRARY_COPY\.back\)/, 'back does not return to Speak');
-    assert.match(view, /useHardwareBack\(focused, \(\) => nav\.navigate\(LIBRARY_COPY\.back\)\)/, 'Android back leaves the library for Today');
+    assert.match(view, /useHardwareBack\(focused, \(\) => nav\.navigate\(LIBRARY_COPY\.back\)\)/, 'Android back does not take the library back to Speak');
   });
 
   test('Speak draws the library rows and the scene brief', () => {
@@ -51,7 +51,9 @@ describe('the day loop on Today', () => {
   test('the loop\'s facts and doors: today\'s activity, the scene preview for the warm-up, the recommended sitting for Lock it in', () => {
     const hook = read('../../tabs/useTodayLookData.ts');
     assert.match(hook, /dayLoopFacts\(owned\.activity, dayStart\.getTime\(\)\)/, 'the loop is not read from today\'s activity');
-    assert.match(hook, /const lead = leadWithFix\(baseLead, fix !== null\);/, 'a fix still outranks the day\'s loop');
+    assert.match(hook, /const lead = leadWithFix\(baseLead, fix !== null\);/, 'a past fix can take the lead from the day\'s loop again');
+    assert.match(hook, /const ready = owned !== null && recommendation\(\{ resumable: null, deck: owned\.deck, bank: owned\.bank, packs: owned\.packs, now: owned\.now \}\)\.kind === 'start';/, 'Lock it in is offered without checking the recommended sitting has targets');
+    assert.match(hook, /loop: \{ warmup: warmup !== null, \.\.\.facts, ready \}/, 'the loop is not told whether the sitting is ready');
     assert.match(hook, /action === 'warmup' && warmup !== null\) nav\.navigate\('ScenePreview', \{ missionId: warmup \}\)/, 'Warm up does not open the scene preview');
     assert.match(hook, /action === 'lockIn'\) nav\.navigate\('Drill', practiceRouteParams\(\{ origin: 'recommended', packId: null, exposed: false \}\)\)/, 'Lock it in does not open the recommended sitting');
     assert.doesNotMatch(hook, /useQuests|questsCardView/, 'Today still reads the XP quests');
