@@ -49,7 +49,7 @@ describe('Board A: the carried and repaired cards (founder, 2026-11-19)', () => 
 
   test('a repaired run names the number the Streak screen promised, with the repair mark', () => {
     const view = cardView(cardOf([repairedOn(12)]));
-    assert.equal(view.title, 'Your 12-day streak is back.');
+    assert.equal(view.title, 'Your 12-day streak carries on.');
     assert.deepEqual(view.lines, ['40 days you have practised']);
     assert.equal(view.mark, 'repair');
     assert.equal(view.hero, null);

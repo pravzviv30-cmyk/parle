@@ -111,7 +111,7 @@ export const GAME_COPY = {
         held === 1 ? `Your freeze is in use. It comes back on ${date}.` : `Both freezes are in use. One comes back on ${date}.`,
     },
     repair: {
-      title: (runBefore: number): string => `Bring back your ${runBefore}-day streak`,
+      title: (runBefore: number): string => `Pick up your ${runBefore}-day streak`,
       line: 'Finish two practices within two days and it comes back.',
       progress: (done: number, needed: number): string => `${done} of ${needed} practices done`,
     },
@@ -172,7 +172,7 @@ export const GAME_COPY = {
     /** The takeover for a run a freeze carried (Board A moment 2). */
     carried: (current: number): string => `${current} days of French.`,
     /** The takeover for a kept repair, with the number the Streak screen promised (Board A moment 4). */
-    back: (runBefore: number): string => `Your ${runBefore}-day streak is back.`,
+    back: (runBefore: number): string => `Your ${runBefore}-day streak carries on.`,
     /** The same phrasing as progress/dayCount.ts, so the two never disagree. */
     lifetime: (total: number): string => `${total} ${total === 1 ? 'day' : 'days'} you have practised`,
     milestone: (n: number): string => {

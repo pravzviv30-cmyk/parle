@@ -133,10 +133,10 @@ describe('the header: the stage word, the level and the counts', () => {
     assert.equal(levelHeader(null, 0), null);
   });
 
-  test('the counts are days in a row, minutes practised (never "spoken") and phrases saved, and an unread one is left out', () => {
+  test('the counts are the streak ("3-day streak", decided 2026-12-06; never "in a row", F741), minutes practised (never "spoken") and phrases saved, and an unread one is left out', () => {
     // 2026-10-20, sim nits: "saved", not "kept", which overstates retention.
-    assert.deepEqual(headerStats({ daysInARow: 3, minutes: 11.7, phrases: 8 }).map((s) => [s.value, s.label]), [['3', 'days in a row'], ['11', 'min practised'], ['8', 'phrases saved']]);
-    assert.deepEqual(headerStats({ daysInARow: 1, minutes: null, phrases: 1 }).map((s) => [s.value, s.label]), [['1', 'day in a row'], ['1', 'phrase saved']]);
+    assert.deepEqual(headerStats({ daysInARow: 3, minutes: 11.7, phrases: 8 }).map((s) => [s.value, s.label]), [['3', 'day streak'], ['11', 'min practised'], ['8', 'phrases saved']]);
+    assert.deepEqual(headerStats({ daysInARow: 1, minutes: null, phrases: 1 }).map((s) => [s.value, s.label]), [['1', 'day streak'], ['1', 'phrase saved']]);
     for (const stat of headerStats({ daysInARow: 2, minutes: 3, phrases: 2 })) assert.doesNotMatch(stat.label, /\bkept\b/);
     for (const stat of headerStats({ daysInARow: 3, minutes: 4, phrases: 2 })) assert.doesNotMatch(stat.label, /spoken/);
   });

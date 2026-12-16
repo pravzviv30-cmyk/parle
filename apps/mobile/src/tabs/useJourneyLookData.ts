@@ -16,6 +16,7 @@ import { earnedPostcards } from '../recap/evidence.ts';
 import { loadDeck } from '../review/store.ts';
 import { loadTopics } from '../topics/store.ts';
 import { loadActivity } from '../progress/activity.ts';
+import { calendarWeekFrom, rhythmSentence, type WeekDay } from '../progress/momentum.ts';
 import { evidenceFrom } from '../progress/evidence.ts';
 import { savedSituations } from '../bookmarks/view.ts';
 import { loadBookmarks } from '../bookmarks/store.ts';
@@ -75,6 +76,8 @@ export function useJourneyLookData() {
   const [checks, setChecks] = useState<readonly SoundCheckEvidence[]>([]);
   const [history, setHistory] = useState<readonly HistoryItem[]>([]);
   const [story, setStory] = useState<WeekStory>({ sentences: [] });
+  // S6, change 7: the habit line is the week's (Monday-first, a fresh start each week), never a loss line.
+  const [weekDays, setWeekDays] = useState<readonly WeekDay[] | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'unread'>('loading');
   const [readOwner, setReadOwner] = useState(() => scopeGeneration());
   const [readyOwner, setReadyOwner] = useState<number | null>(null);
@@ -90,7 +93,7 @@ export function useJourneyLookData() {
     const scope = scopeGeneration();
     const sameAccount = (): boolean => !cancelled && scopeGeneration() === scope;
     setReadOwner(scope); setReadyOwner(null); setStatus('loading');
-    setMissions([]); setCompletions([]); setDeck([]); setPacks([]); setSaved([]); setChecks([]); setHistory([]); setStory({ sentences: [] }); setHeldBack(false);
+    setMissions([]); setCompletions([]); setDeck([]); setPacks([]); setSaved([]); setChecks([]); setHistory([]); setStory({ sentences: [] }); setWeekDays(null); setHeldBack(false);
     void Promise.all([loadMissionCompletions(), loadDeck(), loadTopics(), loadActivity({ strict: true }), loadBookmarks(), loadSoundChecks({ strict: true }), loadHistory(), loadConversationPacks(), loadPracticeHistory(), loadPackMarks()]).then(
       ([completions, cards, topics, activity, bookmarks, soundChecks, sessions, packs, events, marks]) => {
         if (!sameAccount()) return;
@@ -99,7 +102,7 @@ export function useJourneyLookData() {
         const week = storyFrom({ sessions, activity, packs, completions, now: at });
         setDeck(cards); setPacks(packs); setStory(week); setHasWeek(hasStory(week)); setMissions(nextMissions); setCompletions(completions);
         setSuggested(suggestedMission(nextMissions)); setSaved(savedSituations(bookmarks, DAILY_SCENARIOS)); setChecks(soundChecks);
-        setHistory([...events, ...legacyMarkItems(marks)]); setReadyOwner(scope); setStatus('ready');
+        setHistory([...events, ...legacyMarkItems(marks)]); setWeekDays(calendarWeekFrom(activity, at)); setReadyOwner(scope); setStatus('ready');
         const nextEvidence = evidenceFrom({ missions: nextMissions, book: buildPhrasebook(cards, topics, at), activity });
         void trackProductEvent({ name: 'my_french_opened', properties: { situationsDone: nextEvidence.situations, linesKept: nextEvidence.lines } });
       },
@@ -181,6 +184,8 @@ export function useJourneyLookData() {
   return {
     read: renderStatus, empty, sections, initial: avatarInitial(profile.name),
     band: { eyebrow: renderStatus === 'ready' && !empty ? stages.eyebrow : null, level, stats: renderStatus === 'ready' ? stats : [] },
+    weekLine: renderStatus === 'ready' && weekDays !== null ? rhythmSentence(weekDays) : null,
+    placeOf: (missionId: string) => MISSIONS.find((m) => m.id === missionId)?.place,
     stages, canDo, thenNow, yourFrench, sounds, progress, week, tiles, rows, hasWeek, start, checking, heldBack, badges,
     actions: {
       go, startFirst, openLedger,

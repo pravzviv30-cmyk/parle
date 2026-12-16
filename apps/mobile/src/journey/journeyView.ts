@@ -274,14 +274,14 @@ export interface HeaderStat {
 }
 
 /**
- * Days in a row, minutes practised and phrases saved (2026-10-20, sim nits: not "kept"). The minutes are every
+ * The streak ("3-day streak", decided 2026-12-06), minutes practised and phrases saved (2026-10-20, sim nits: not "kept"). The minutes are every
  * finished sitting's measured minutes (`useMinutesPractised`), not spoken
  * minutes, so they are labelled "min practised". An unread figure is left out
  * rather than drawn as a nought.
  */
 export function headerStats(input: { daysInARow: number | null; minutes: number | null; measuredMs?: number | null; phrases: number }): HeaderStat[] {
   const stats: HeaderStat[] = [];
-  if (input.daysInARow !== null) stats.push({ key: 'days', value: String(input.daysInARow), label: input.daysInARow === 1 ? 'day in a row' : 'days in a row' });
+  if (input.daysInARow !== null) stats.push({ key: 'days', value: String(input.daysInARow), label: 'day streak' });
   if (input.minutes !== null) {
     const whole = Math.max(0, Math.floor(input.minutes));
     // F918: time was measured but under a minute, so it reads "Under 1", as Today's tile does.
