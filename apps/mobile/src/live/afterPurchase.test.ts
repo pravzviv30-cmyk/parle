@@ -24,7 +24,7 @@ test('a purchase that granted minutes returns to the conversation that was refus
   }
   const refused = readFileSync(new URL('./OutOfMinutesView.tsx', import.meta.url), 'utf8');
   assert.match(refused, /resumeRouteKey: route.key/);
-  const wall = readFileSync(new URL('../wall/WallScreen.tsx', import.meta.url), 'utf8');
+  const wall = (readFileSync(new URL('../wall/useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('../wall/WallScreen.tsx', import.meta.url), 'utf8'));
   assert.match(wall, /onStartSpeaking\(granted && confirmedGrant\?\.canStart === true\)/);
   const nav = readFileSync(new URL('../nav/RootNavigator.tsx', import.meta.url), 'utf8');
   assert.match(nav, /owner !== scopeGeneration\(\)/);

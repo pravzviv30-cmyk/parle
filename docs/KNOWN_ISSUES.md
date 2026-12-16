@@ -14976,6 +14976,115 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `the sheet can be left without sight and scrolls a long body (audit.native, DESIGN.md Layout)`
 - verified-by: `a toast replaced or cut short is not reported done; a sheet leaves the way it came`
 
+### F1389 — A tab opened from Profile, Settings or a missing scene pushed a second Tabs
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/nav/leave.ts, apps/mobile/src/tabs/ProfileTab.tsx, apps/mobile/src/settings/SettingsScreen.tsx, apps/mobile/src/scenes/ScenePreviewScreen.tsx
+- note: Stage 6 S3, nav finding N2. React Navigation 7's `navigate` no longer goes back to a route lower on the stack, so `navigate('Tabs', { screen })` from a pushed page pushed a second Tabs and back returned to the page. `toTab` uses `popTo`, which returns to the tabs already there, or replaces a page opened cold. Fixed for both looks.
+- verified-by: `the old navigate pushed a second Tabs; toTab returns to the first, opened on the tab`
+- verified-by: `the pages that open a tab do it through toTab, never a navigate that pushes`
+
+### F1390 — The tabs, Profile and Friends draw Citron and Corail only behind the flag and the ready list
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/nav/RootNavigator.tsx, apps/mobile/src/nav/redesignReady.ts, apps/mobile/src/look/tabs/LookTabBar.tsx
+- note: Stage 6 S3. The seven routes join REDESIGN_READY; the navigator picks each new view with `viewFor` (flag on and listed) and keeps the old one otherwise, and the tab bar follows the focused tab's look. Flag off, the app draws the old tabs.
+- verified-by: `each ready route picks its view by the flag and the list, and keeps the old one otherwise`
+- verified-by: `the tab bar draws new on a ready tab`
+
+### F1391 — The eyebrow ratchet counted Citron and Corail's caps labels as Bright Luvani's retired eyebrow
+- severity: P2
+- status: [x]
+- where: scripts/unslop-scan.mjs, DESIGN.md
+- note: Stage 6 S3 push check. The gate failed on `the app is clean against the unslop baseline`: 14 `eyebrow` hits in the new Practice, Profile, Speak and Journey views and Journey's data hook. The boards draw that caps label (`.eb` in the boards' theme.css) and DESIGN.md's Citron and Corail section names it, so the retirement (UI-023) holds Bright Luvani only. The rule now allows `look/` and the one hook that forwards Journey's stage line; every other file still counts against the baseline.
+- verified-by: `the caps label in a Citron and Corail view is not the retired eyebrow`
+
+### F1392 — The new Today dropped the first-run arrival and the starter lead's tutor and plans doors
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/today/TodayView.tsx, apps/mobile/src/tabs/useTodayLookData.ts
+- note: Stage 6 S3 push review. HomeTab mounts `HomeArrival` (the first-run streak celebration and the reminder ask) and NextTaskCard gives the starter lead "Speak with my tutor" and "See plans" by `starterTutorOpen` and `offersPlans`; the new Today did neither, so with the flag on a guest's first arrival never celebrated and a free learner at the starter lost two doors. Both are back by the old rules; the arrival waits while the page is being touched, as before.
+- verified-by: `Today mounts the first-run arrival, ready once its read has landed, as HomeTab does`
+- verified-by: `Today's starter lead keeps its tutor and plans doors, by the old rules`
+
+### F1393 — The new tab bar dropped the Practice dot, its spoken label and the tab announcement
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/tabs/LookTabBar.tsx, apps/mobile/src/look/parts/TabBar.tsx, apps/mobile/src/nav/LuvaniTabBar.tsx
+- note: Stage 6 S3 push review. LuvaniTabBar re-reads the review deck on each tab change, shows the Practice dot, says "Practice, practice ready" and announces the new tab to VoiceOver. LookTabBar now uses the same `useDueCount`, `tabDot`, `tabAccessibilityLabel` and `announceTab`; the TabBar part speaks `spoken` and draws the dot.
+- verified-by: `the tab bar keeps the Practice dot, its spoken label and the tab announcement`
+
+### F1394 — Three S3 screens drifted from the boards: the header Profile button, Today's other way in, Speak's lead line
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/explore/ExploreView.tsx, apps/mobile/src/look/speak/SpeakView.tsx, apps/mobile/src/look/speak/speakModel.ts, apps/mobile/src/look/today/TodayView.tsx, apps/mobile/src/look/today/todayModel.ts, apps/mobile/src/look/parts/Card.tsx, apps/mobile/src/look/parts/Buttons.tsx
+- note: Stage 6 S3 push check (push review and browser pass). The Tabs board draws the round Profile button on Explore and Speak; the hero and Today boards draw "Type instead" as a link under the filled "Start speaking", where the build drew a quiet button above it; Speak's lead joined "About 3 minutes, Uses live minutes." with a comma. The headers carry the button, LeadCard takes `after` under its primary and LinkButton takes the lead's ink, and the lead line is sentences.
+- verified-by: `Explore and Speak carry the board's Profile button in the header`
+- verified-by: `the lead's other way in is a link under its filled button`
+- verified-by: `first day: Cloud waves standing, Next up, Day 1 starts here, start in the lead`
+- verified-by: `the length and the minutes note are sentences of their own, before the mode's line`
+
+### F1395 — An Explore collection opened a tab by pushing a second Tabs
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/main/ExploreCollectionScreen.tsx
+- note: Stage 6 S3 push review, the N2 class of F1389. "Browse Explore" and "Your saved conversations" called `navigate('Tabs', { screen })`, so back returned to the collection. Both use `toTab` now, in both looks.
+- verified-by: `the pages that open a tab do it through toTab, never a navigate that pushes`
+
+### F1396 — The new tabs' data hooks had no test on their lock and ownership fences
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/tabs/tabsKept.test.ts
+- note: Stage 6 S3 push review, a test gap. Practice and Speak open locked doors through `tapThrough`, and Journey opens a lock only while its read is owned; a source contract now fails if a hook loses one.
+- verified-by: `the data hooks keep the old tabs' fences on locked and owned doors`
+
+### F1397 — Dark-mode ink on the S3 leads, the identity disc, the week's today dot and the caps label's place
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/friends/FriendsView.tsx, apps/mobile/src/look/speak/SpeakView.tsx, apps/mobile/src/look/practice/PracticeView.tsx, apps/mobile/src/look/profile/ProfileView.tsx, apps/mobile/src/look/today/TodayView.tsx, apps/mobile/src/look/parts/Buttons.tsx
+- note: Stage 6 S3 design review. In the dark looks a challenge on Friends' lead, Speak's "Prepare first, free" and Practice's sound-guide link wrote in ink on the sun or coral lead, the Profile disc wrote its initial on the wrong ground, the week's today dot ignored the board, and the leads' caps labels sat centred. The lead's text and links take `inkOnAccent`, the disc writes in ink on quiet, the today dot is sun in Corail and second in Citron, and the caps labels sit top left.
+- verified-by: `a challenge on the lead card writes in inkOnAccent, and the links on a sun or coral ground take the lead's ink`
+- verified-by: `the identity disc writes its initial in ink on quiet, and the week's today dot follows the board`
+- verified-by: `the leads put their caps label top left, as Today and the boards do (R11)`
+
+### F1398 — Silent locks on Explore and Profile, high trailing badges, quiet-on-quiet See plans, a bare Journey button, a lone mark, an unnamed friend options button
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/explore/ExploreView.tsx, apps/mobile/src/look/explore/exploreModel.ts, apps/mobile/src/look/profile/ProfileView.tsx, apps/mobile/src/look/parts/ListRow.tsx, apps/mobile/src/look/journey/JourneyView.tsx, apps/mobile/src/tabs/useJourneyLookData.ts, apps/mobile/src/look/practice/PracticeView.tsx, apps/mobile/src/look/friends/FriendsView.tsx
+- note: Stage 6 S3 design review. Explore and Profile drew their plan badges as a trailing Pill, so VoiceOver never heard the row was locked; both use the ListRow `lock` with `lockSpoken`'s words now. ListRow centres its badge and trailing, Profile's See plans is a white button on its quiet card, Journey's Profile button shows the initial, Practice drops a lone saved mark, and each friend's options button says whose options they are.
+- verified-by: `a locked row on Explore or Profile is a ListRow lock, so a screen reader hears it`
+- verified-by: `a locked row says it is locked in lockSpoken's words, from the plan name its badge shows`
+- verified-by: `a row's badge and trailing sit centred, not pinned to the top`
+- verified-by: `Profile's See plans is a white button on its quiet card, and Practice draws no lone leading mark`
+- verified-by: `Journey's Profile button shows the initial, and each friend's options button names the friend`
+
+### F1399 — Practice's "Comes up often" card nests its "Practise this" button inside the pressable card
+- severity: P3
+- status: [ ]
+- where: apps/mobile/src/look/practice/PracticeView.tsx, apps/mobile/src/practice/PracticeParts.tsx
+- verified-by: `the pattern card holds one action, so Practise this is reached on its own`
+- note: Stage 6 S3 push check (browser pass, real routes). The card opens Your fixes and "Practise this" opens the drill, so the web build logs a button inside a button, and on iOS the card's label groups its children, so VoiceOver may never reach "Practise this" on its own. The old `PatternCard` on main nests the same way, so this is inherited, not new. Fix with Practice's rebuild (S5): take "Practise this" out of the pressable card, or let the card hold only one action.
+
+### F1410 — A rebuilt wall could re-implement purchase, restore or settle
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/wall/useWallController.ts, apps/mobile/src/wall/WallScreen.tsx
+- note: Stage 6 S7a (audit C1), no behaviour change. Everything the wall reads, decides and asks the store moved out of `WallScreen.tsx` line for line (423 lines byte-identical) into `useWallController`, which the old view renders now and the S7b view will render. The five money functions keep their hashes in `moneyUntouched.test.ts`; the source-run tests in `storeRecovery.test.ts` and `funnel.test.ts` run the moved `buy`, `restore`, `settle`, `checkAcceptedPurchase` and `leave` with fakes. The wall's doors are unchanged (H4): `launchWall.test.ts` still runs each door's own rule.
+- verified-by: `the old view reaches no purchase, account, storage or store call itself`
+- verified-by: `the controller holds every store call the wall makes, and draws nothing`
+- verified-by: `the view calls every hook above its first early return, so hooks run in one order on every render`
+- verified-by: `every money function inside an edited file is byte-identical`
+- verified-by: `each door shows its own pages, with a store and without one`
+
+### F1411 — A rebuilt Delete account page could re-implement re-authentication
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/settings/useDeleteAccount.ts, apps/mobile/src/settings/SettingsScreen.tsx
+- note: Stage 6 S7a (audit C1), no behaviour change. The delete draft (password and reason, F490) and the verify step moved out of `SettingsScreen.tsx` into `useDeleteAccount`; the actions take their state as arguments, so they now run with fakes. A password account sends its password, any other sends nothing; a refusal shows its reason and frees the button; a success stays busy.
+- verified-by: `forgetting the draft clears both halves, the password and the last reason (F490)`
+- verified-by: `a refusal shows its own reason and lets the learner try again`
+- verified-by: `the delete sheet opens with no failure from a previous attempt`
+
 ### F1400 — A rebuilt Drill would have to re-implement the sitting's writes
 - severity: P2
 - status: [x]

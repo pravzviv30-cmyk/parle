@@ -577,7 +577,7 @@ describe('the part of the day the reminder lands in — F576', () => {
     assert.match(TAB, /selected=\{chosen.value === option.value\}/);
     assert.match(TAB, /onPress=\{\(\) => chooseReminderTime\(option.value\)\}/);
     assert.match(TAB, /footer=\{<PillButton label="Done" onPress=\{\(\) => setSheet\('none'\)\}/);
-    const writer = TAB.slice(TAB.indexOf('const chooseReminderTime'), TAB.indexOf('const forgetDeleteDraft'));
+    const writer = TAB.slice(TAB.indexOf('const chooseReminderTime'), TAB.indexOf('const closeCurrentSheet'));
     assert.doesNotMatch(writer, /setSheet\('none'\)/, 'choosing stays open until Done');
     assert.ok(writtenBefore(REMINDER_CARD, 'row.on && (', 'REMINDER_TIME_TITLE'));
   });

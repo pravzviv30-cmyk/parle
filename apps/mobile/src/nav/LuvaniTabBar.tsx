@@ -94,7 +94,7 @@ export function DetachedTabBar({ onTab }: { onTab: (route: string) => void }) {
 }
 
 /** The review deck's due count, read again whenever `key` changes; null until read. */
-function useDueCount(key: number): number | null {
+export function useDueCount(key: number): number | null {
   const [due, setDue] = useState<number | null>(null);
   useEffect(() => {
     let cancelled = false;

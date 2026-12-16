@@ -93,7 +93,7 @@ describe('the store free trial, said only when it is real', () => {
     }
     // The constant is gone: the screen reads the hook's real state.
     assert.doesNotMatch(read('./trialTimeline.ts'), /TRIAL_REMINDER_SCHEDULED/, 'a reminder is promised by a constant');
-    assert.match(read('./WallScreen.tsx'), /const trialReminder = useTrialReminder\(\);/);
+    assert.match((read('./useWallController.ts') + read('./WallScreen.tsx')), /const trialReminder = useTrialReminder\(\);/);
 
     // Every line is warm, plain and true: no guilt, no dash, no countdown, never a month of minutes.
     for (const line of [view.title, view.cta, view.terms, ...view.nodes.map((node) => node.line), ...(promised?.nodes.map((node) => node.line) ?? [])]) {
@@ -105,7 +105,7 @@ describe('the store free trial, said only when it is real', () => {
 
     // The screen draws only what this decides: the timeline from the chosen
     // product, the button from its call to action, the terms at the button.
-    const screen = read('./WallScreen.tsx');
+    const screen = (read('./useWallController.ts') + read('./WallScreen.tsx'));
     assert.match(screen, /const trial = trialCopyAllowed\(status\) \? trialTimeline\(\{\s*offer: chosen,\s*minutes: chosen === null \? null : storeTrialMinutes\(latestCatalogue\(\), chosen\.plan\),\s*remind: trialReminder\.promised,\s*\}\) : null;/);
     assert.match(screen, /const offerView = chosen === null \? null : paywallOffer\(chosen, trial, \{ lapsed: status\?\.lapsed === true, unlocks: entry === 'locked' \? feature : null \}\);/);
     assert.match(screen, /paywallCta\(\{ offer: offerView, busy, morphLabel, notice \}\)/);

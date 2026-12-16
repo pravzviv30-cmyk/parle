@@ -156,7 +156,7 @@ describe('the screen is layout over the model (source probes)', () => {
 
   test('an unknown id gets a way back to Explore', () => {
     assert.match(screen, /if \(model === null\)/);
-    assert.match(screen, /nav\.navigate\('Tabs', \{ screen: 'Explore' \}\)/);
+    assert.match(screen, /toTab\(nav, 'Explore'\)/); // N2: back to the one Tabs (nav/leave.ts)
   });
 
   test('French is tagged and upright, and every line has a hear control', () => {

@@ -67,7 +67,7 @@ describe('the wall is as long as it has something to show', () => {
     }
     // The frame no longer draws them either, so a page that came back into the
     // list would render nothing rather than an old four-page wall.
-    const screen = read('./WallScreen.tsx');
+    const screen = (read('./useWallController.ts') + read('./WallScreen.tsx'));
     assert.doesNotMatch(screen, /<WallMapPage|<WallFrenchPage/, 'the frame still draws a retired page');
   });
 
@@ -80,7 +80,7 @@ describe('the wall is as long as it has something to show', () => {
   });
 
   test('a missing store or failed load draws a recoverable state, never a blank page', () => {
-    const screen = read('./WallScreen.tsx');
+    const screen = (read('./useWallController.ts') + read('./WallScreen.tsx'));
     assert.doesNotMatch(screen, /if \([^\n]*page === undefined[^\n]*\) return null/);
     // 19 October 2026, "P2 · Luvani": the same shell, its own words, a way out and a retry.
     assert.match(screen, /\{PAYWALL_UNAVAILABLE_TITLE\}/);
@@ -159,7 +159,7 @@ describe('a door that changes on a mounted wall', () => {
     // The same door again changes nothing.
     assert.deepEqual(doorChange(lock, { ...lock }, false), { resetIndex: false, clearSelection: false });
     const { readFileSync } = await import('node:fs');
-    const screen = readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8');
+    const screen = (readFileSync(new URL('./useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8'));
     assert.match(screen, /const change = doorChange\(door\.current, \{ entry, feature: feature \?\? unlock \}, touched\.current\);[\s\S]*?if \(change\.resetIndex\) setIndex\(0\);[\s\S]*?if \(change\.clearSelection\) setSelected\(null\);[\s\S]*?\}, \[entry, feature, unlock\]\);/);
     // The brief is read from the current door on every render.
     assert.match(screen, /: lockBrief\(entry, feature\)\}/);

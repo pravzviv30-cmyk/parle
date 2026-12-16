@@ -30,11 +30,12 @@ export function QuietButton({ label, onPress, onQuiet, disabled }: { label: stri
   </Tap>;
 }
 
-export function LinkButton({ label, onPress, danger, disabled }: { label: string; onPress: () => void; danger?: boolean; disabled?: boolean }) {
+export function LinkButton({ label, onPress, danger, disabled, onLead }: { label: string; onPress: () => void; danger?: boolean; disabled?: boolean;
+  /** On the lead card the link takes the lead's ink, as its words do. */ onLead?: boolean }) {
   const { theme, colours: c } = useLook();
   return <Tap label={label} onPress={onPress} disabled={disabled}
     surface={{ minHeight: lookHeights.target, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' }}>
-    <Text style={[lookText(theme).bold(16), { color: disabled ? c.muted : danger ? c.error : c.ink, textAlign: 'center' }]}>{label}</Text>
+    <Text style={[lookText(theme).bold(16), { color: disabled ? c.muted : danger ? c.error : onLead ? c.inkOnAccent : c.ink, textAlign: 'center' }]}>{label}</Text>
   </Tap>;
 }
 

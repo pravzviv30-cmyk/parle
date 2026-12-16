@@ -135,7 +135,7 @@ describe('a refused permission is the only one worth a row — F476', () => {
       'Settings reads something on mount, which goes stale the first time a learner leaves the app',
     );
     const at = SETTINGS.indexOf('useFocusEffect(');
-    const effect = SETTINGS.slice(at, SETTINGS.indexOf('const forgetDeleteDraft', at));
+    const effect = SETTINGS.slice(at, SETTINGS.indexOf('const closeCurrentSheet', at));
     for (const call of ['microphonePermission()', 'reminderPermission()', '.offering(user.id)', 'loadConsent()']) {
       assert.ok(effect.includes(call), `the focus effect never reads ${call}`);
     }
@@ -210,7 +210,7 @@ describe('a refused permission is the only one worth a row — F476', () => {
    */
   test("returning from the phone's settings re-reads the permission, not only re-entering the screen", () => {
     const at = SETTINGS.indexOf('useFocusEffect(');
-    const effect = SETTINGS.slice(at, SETTINGS.indexOf('const forgetDeleteDraft', at));
+    const effect = SETTINGS.slice(at, SETTINGS.indexOf('const closeCurrentSheet', at));
 
     // The listener, keyed on the one state change that means "the learner is
     // looking at Luvani again". `background` and `inactive` are the way out and

@@ -47,7 +47,9 @@ describe('look/ may not import purchases, auth or store modules (audit C1)', () 
       'react-native-purchases', '@react-native-async-storage/async-storage', '@supabase/supabase-js', '../auth/deleteAccountFlow.ts']) {
       assert.notEqual(bannedImport(bad), null, `${bad} got through`);
     }
-    for (const ok of ['../palette.ts', './tokens.ts', 'react-native', '../journey/journeyView.ts', '../wall/wallCopy.ts', '../main/bTheme.tsx', '../nav/redesignReady.ts']) {
+    for (const ok of ['../palette.ts', './tokens.ts', 'react-native', '../journey/journeyView.ts', '../wall/wallCopy.ts', '../main/bTheme.tsx', '../nav/redesignReady.ts',
+      // Stage 6 S7a: the controllers a rebuilt view renders instead.
+      '../wall/useWallController.ts', '../settings/useDeleteAccount.ts']) {
       assert.equal(bannedImport(ok), null, `${ok} was banned`);
     }
     // The new Drill renders the drill's controller (stage 6 S5a), so the ban must let it through.

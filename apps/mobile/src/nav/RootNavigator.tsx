@@ -20,7 +20,7 @@ import { WalkIntro } from '../walk/WalkIntro.tsx';
  * paths do not diverge, and so no route ever has to carry a summary object.
  */
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { View, Text, ActivityIndicator, StyleSheet, Platform } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator, type NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -79,6 +79,15 @@ import { FixesScreen } from '../practice/FixesScreen.tsx';
 import { ThenNowScreen } from '../journey/ThenNowScreen.tsx';
 import { ProfileTab } from '../tabs/ProfileTab.tsx';
 import { FriendsTab } from '../tabs/FriendsTab.tsx';
+import { TodayView } from '../look/today/TodayView.tsx';
+import { ExploreView } from '../look/explore/ExploreView.tsx';
+import { SpeakView } from '../look/speak/SpeakView.tsx';
+import { PracticeView } from '../look/practice/PracticeView.tsx';
+import { JourneyView } from '../look/journey/JourneyView.tsx';
+import { ProfileView } from '../look/profile/ProfileView.tsx';
+import { FriendsView } from '../look/friends/FriendsView.tsx';
+import { LookTabBar } from '../look/tabs/LookTabBar.tsx';
+import { lookFor } from './redesignReady.ts';
 import { InviteFriendsScreen } from '../friends/InviteFriendsScreen.tsx';
 import { SocialSettingsScreen } from '../friends/SocialSettingsScreen.tsx';
 import { DailyPracticeScreen } from '../daily/DailyPracticeScreen.tsx';
@@ -779,6 +788,15 @@ function SoundCheckRoute() {
  * matters beyond tidiness: a children function re-creates its element on every
  * render of the parent, and the parent here is the whole root stack.
  */
+/**
+ * A ready route's view (stage 6): Citron or Corail when the build flag is on
+ * and the route is on REDESIGN_READY, Bright Luvani otherwise. Both are fixed
+ * at build time, so the pick never changes while the app runs.
+ */
+function viewFor(route: string, old: ComponentType, next: ComponentType): ComponentType {
+  return lookFor(route) === 'new' ? next : old;
+}
+
 function Tabs() {
   // UI-008 (2026-10-20): each tab renders under PinLight unless its route is
   // in DARK_READY, and the scene ground and the bar follow the focused route.
@@ -787,13 +805,16 @@ function Tabs() {
     <Tab.Navigator
       screenOptions={({ route }) => ({ headerShown: false, sceneStyle: { backgroundColor: groundFor(route.name) } })}
       screenLayout={({ route, children }) => <RouteTheme route={route.name}>{children}</RouteTheme>}
-      tabBar={(props) => <RouteTheme route={props.state.routes[props.state.index]?.name ?? 'Home'}><LuvaniTabBar {...props} /></RouteTheme>}
+      tabBar={(props) => {
+        const focused = props.state.routes[props.state.index]?.name ?? 'Home';
+        return <RouteTheme route={focused}>{lookFor(focused) === 'new' ? <LookTabBar {...props} /> : <LuvaniTabBar {...props} />}</RouteTheme>;
+      }}
     >
-      <Tab.Screen name="Home" component={HomeTab} />
-      <Tab.Screen name="Explore" component={ExploreTab} />
-      <Tab.Screen name="Tutor" component={TutorTab} />
-      <Tab.Screen name="Practice" component={PracticeTab} />
-      <Tab.Screen name="MyFrench" component={MyFrenchTab} />
+      <Tab.Screen name="Home" component={viewFor('Home', HomeTab, TodayView)} />
+      <Tab.Screen name="Explore" component={viewFor('Explore', ExploreTab, ExploreView)} />
+      <Tab.Screen name="Tutor" component={viewFor('Tutor', TutorTab, SpeakView)} />
+      <Tab.Screen name="Practice" component={viewFor('Practice', PracticeTab, PracticeView)} />
+      <Tab.Screen name="MyFrench" component={viewFor('MyFrench', MyFrenchTab, JourneyView)} />
     </Tab.Navigator>
   );
 }
@@ -823,8 +844,8 @@ export function RootNavigator({
     >
       {/* iOS 26+ draws a white scroll-edge fade over Today's first scroll view; Tabs opts out. */}
       <Stack.Screen name="Tabs" component={Tabs} options={{ scrollEdgeEffects: { top: 'hidden' } }} />
-      <Stack.Screen name="Profile" component={ProfileTab} />
-      <Stack.Screen name="Friends">{() => <FriendsTab pushed />}</Stack.Screen>
+      <Stack.Screen name="Profile" component={viewFor('Profile', ProfileTab, ProfileView)} />
+      <Stack.Screen name="Friends">{() => lookFor('Friends') === 'new' ? <FriendsView /> : <FriendsTab pushed />}</Stack.Screen>
       <Stack.Screen name="AddFriends" component={InviteFriendsScreen} />
       <Stack.Screen name="SocialSettings" component={SocialSettingsScreen} />
       <Stack.Screen name="DailyPractice" component={DailyPracticeScreen} />

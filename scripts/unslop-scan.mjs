@@ -27,8 +27,13 @@ export const GRADIENT_ALLOW = ['apps/mobile/src/art/sky/'];
 export const HEAVY_WEIGHT_ALLOW = ['apps/mobile/src/theme.ts'];
 /** Looping animation is written only in the motion engine (DESIGN.md, Motion rule 5). */
 export const REPEAT_ALLOW = ['apps/mobile/src/motion/drive.ts'];
-/** The eyebrow type tokens are defined in the theme; a ratchet counts uses, not the definitions. */
-export const EYEBROW_ALLOW = ['apps/mobile/src/theme.ts'];
+/**
+ * The eyebrow type tokens are defined in the theme; a ratchet counts uses, not the definitions.
+ * The retirement (UI-023) is Bright Luvani's: Citron and Corail's boards draw the caps label
+ * (`.eb`, DESIGN.md "Citron and Corail"), in the rebuilt views and the hook that hands Journey
+ * its stage line (F1391).
+ */
+export const EYEBROW_ALLOW = ['apps/mobile/src/theme.ts', 'apps/mobile/src/look/', 'apps/mobile/src/tabs/useJourneyLookData.ts'];
 
 /** Files the scan skips: tests, dev previews and art, where colours and curves are data. */
 export function isScanned(rel) {
