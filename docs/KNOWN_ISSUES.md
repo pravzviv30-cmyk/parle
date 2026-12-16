@@ -15084,3 +15084,35 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `forgetting the draft clears both halves, the password and the last reason (F490)`
 - verified-by: `a refusal shows its own reason and lets the learner try again`
 - verified-by: `the delete sheet opens with no failure from a previous attempt`
+
+### F1570 — The new look had five tabs and two ways into speaking, Explore beside Speak (UX structure change 5)
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/nav/tabBarModel.ts, apps/mobile/src/look/tabs/LookTabBar.tsx, apps/mobile/src/look/explore/ExploreView.tsx, apps/mobile/src/look/explore/exploreModel.ts, apps/mobile/src/look/speak/SpeakView.tsx, apps/mobile/src/tabs/useSpeakLookData.ts
+- note: Stage 6 S3b, founder 2026-12-15 ("Four tabs"). With the flag on the bar draws Today, Speak, Practice and Journey. Explore keeps its route for links and `toTab` but is Speak's Library: titled Library, a back to Speak on screen and on Android, Speak lit in the bar while it shows, and reached from Speak's new Library section. The old look keeps five tabs.
+- verified-by: `Today, Speak, Practice and Journey; Explore stays a route (deep links) but leaves the bar`
+- verified-by: `the library lights Speak, the tab it belongs to; every tab lights itself`
+- verified-by: `the new tab bar draws only the four tabs and lights Speak on the library`
+- verified-by: `the old look keeps its five tabs: LuvaniTabBar is not narrowed`
+- verified-by: `the library has a back to Speak, on screen and on Android's back`
+- verified-by: `Speak's library rows: search the library, then Something coming up? with its Max lock`
+
+### F1571 — Today's lead hid the day's loop behind XP quests and an "After this" card (UX structure changes 1 and 7)
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/today/todayModel.ts, apps/mobile/src/look/today/TodayView.tsx, apps/mobile/src/tabs/useTodayLookData.ts
+- note: Stage 6 S3b, founder 2026-12-15 ("Adopt both"). The scene lead now carries the loop Warm up, Speak, Lock it in; ticks come only from the activity log (a conversation or lesson today, a drill after it), the warm-up never ticks because it keeps no record, and the filled button moves to "Lock it in, 2 min" once the learner has spoken. Today's three and "After this" are gone; the week line is weekly with a fresh start each Monday and no loss words.
+- verified-by: `the day is one loop (S3b, change 1): Warm up, Speak, Lock it in; no After this, no Today's three`
+- verified-by: `after speaking, Lock it in is the filled button and the other way in goes`
+- verified-by: `loop facts come from today's activity: a conversation or lesson today, then a drill after it`
+- verified-by: `the week line is weekly, fresh each Monday, with no loss words (change 7)`
+- verified-by: `Today draws the loop and no longer draws After this or Today's three`
+- verified-by: `the loop's facts and doors: today's activity, the scene preview for the warm-up, the recommended sitting for Lock it in`
+
+### F1572 — Speak's recommended card said only the goal, not the scene or the lines you will need
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/speak/speakModel.ts, apps/mobile/src/look/speak/SpeakView.tsx
+- note: Stage 6 S3b (ux-structure, "Speak"). The lead shows Scenario (your role, with the tutor's part), Goal and up to three lines you will need with their English, from the mission's own fields; a conversation with no scene keeps its sentence.
+- verified-by: `a scene gives its roles, its goal and up to three lines with their English`
+- verified-by: `Speak draws the library rows and the scene brief`

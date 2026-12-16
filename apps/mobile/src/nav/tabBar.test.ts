@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { b } from '../palette.ts';
-import { CAPSULE_HEIGHT, CAPSULE_INSET, MAIN_TABS, TAB_ICONS, TAB_LABELS, LABEL_SIZE, WIDEST_LABEL, WRAPS_UNDER_GLYPH, labelsWrapUnderGlyph, tabAccessibilityLabel, tabCellAt, tabCellUnderFinger, tabLabelsShown, tabPillLeft, tabCapsuleWidth, tabDot } from './tabBarModel.ts';
+import { LOOK_TABS, lookTabFor, CAPSULE_HEIGHT, CAPSULE_INSET, MAIN_TABS, TAB_ICONS, TAB_LABELS, LABEL_SIZE, WIDEST_LABEL, WRAPS_UNDER_GLYPH, labelsWrapUnderGlyph, tabAccessibilityLabel, tabCellAt, tabCellUnderFinger, tabLabelsShown, tabPillLeft, tabCapsuleWidth, tabDot } from './tabBarModel.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
@@ -594,4 +594,16 @@ describe('the selected tab icon pops once — F737', () => {
 test('a cold Friends link exits to the main tabs instead of creating a Profile back loop', () => {
   const source = readFileSync(new URL('../tabs/FriendsTab.tsx', import.meta.url), 'utf8');
   assert.match(source, /if \(nav.canGoBack\(\)\) nav.goBack\(\); else nav.navigate\('Tabs'\)/);
+});
+
+describe('the new look has four tabs (stage 6 S3b, change 5, founder 2026-12-15)', () => {
+  test('Today, Speak, Practice and Journey; Explore stays a route (deep links) but leaves the bar', () => {
+    assert.deepEqual([...LOOK_TABS], ['Home', 'Tutor', 'Practice', 'MyFrench']);
+    assert.deepEqual(LOOK_TABS.map((r) => TAB_LABELS[r]), ['Today', 'Speak', 'Practice', 'Journey']);
+    assert.ok((MAIN_TABS as readonly string[]).includes('Explore'), 'the Explore route must stay so links and toTab keep working');
+  });
+  test('the library lights Speak, the tab it belongs to; every tab lights itself', () => {
+    assert.equal(lookTabFor('Explore'), 'Tutor');
+    for (const r of LOOK_TABS) assert.equal(lookTabFor(r), r);
+  });
 });

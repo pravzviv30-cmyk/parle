@@ -2,22 +2,23 @@
  * The navigator's tab bar in Citron and Corail (stage 6, S3): the TabBar part
  * fed by the bottom-tab navigator. It keeps LuvaniTabBar's press rule (the
  * tabPress event, then navigate, then the announcement), its labels, the
- * Practice dot and its spoken label (nav/tabBarModel.ts; F1393).
+ * Practice dot and its spoken label (nav/tabBarModel.ts; F1393). Four tabs
+ * (S3b): the library (the Explore route) is not drawn and lights Speak.
  */
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { ExploreMark, JourneyMark, PracticeMark, SpeakMark, TodayMark, type MarkProps } from '../marks/Marks.tsx';
+import { JourneyMark, PracticeMark, SpeakMark, TodayMark, type MarkProps } from '../marks/Marks.tsx';
 import { TabBar, type TabItem } from '../parts/TabBar.tsx';
-import { TAB_LABELS, tabAccessibilityLabel, tabDot } from '../../nav/tabBarModel.ts';
+import { LOOK_TABS, lookTabFor, TAB_LABELS, tabAccessibilityLabel, tabDot } from '../../nav/tabBarModel.ts';
 import { announceTab, useDueCount } from '../../nav/LuvaniTabBar.tsx';
 
 const MARKS: Readonly<Record<string, (props: MarkProps) => ReturnType<typeof TodayMark>>> = {
-  Home: TodayMark, Explore: ExploreMark, Tutor: SpeakMark, Practice: PracticeMark, MyFrench: JourneyMark,
+  Home: TodayMark, Tutor: SpeakMark, Practice: PracticeMark, MyFrench: JourneyMark,
 };
 
 export function LookTabBar({ state, navigation }: BottomTabBarProps) {
   // Re-read on every tab change, as LuvaniTabBar does, so finishing a sitting clears the dot.
   const due = useDueCount(state.index);
-  const items: TabItem[] = state.routes.map((route) => {
+  const items: TabItem[] = state.routes.filter((route) => (LOOK_TABS as readonly string[]).includes(route.name)).map((route) => {
     const Mark = MARKS[route.name] ?? TodayMark;
     const dot = tabDot(route.name, due);
     return { key: route.key, label: TAB_LABELS[route.name] ?? route.name, spoken: tabAccessibilityLabel(route.name, dot), dot: dot === true,
@@ -33,5 +34,6 @@ export function LookTabBar({ state, navigation }: BottomTabBarProps) {
       announceTab(route.name);
     }
   };
-  return <TabBar items={items} activeKey={state.routes[state.index]?.key ?? ''} onSelect={onSelect} />;
+  const lit = lookTabFor(state.routes[state.index]?.name ?? '');
+  return <TabBar items={items} activeKey={state.routes.find((r) => r.name === lit)?.key ?? ''} onSelect={onSelect} />;
 }

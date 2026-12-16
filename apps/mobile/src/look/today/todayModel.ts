@@ -2,7 +2,10 @@
  * Today in the new look (stage 6 S3, board Today.dc.html and the Today row of
  * HeroCitron/HeroCorail): which state the screen is in, what the lead says,
  * the one filled button, Cloud's mood and pose, the week in one line, "After
- * this" and Today's three. Pure: no React, no React Native. The container
+ * this" and Today's three. Since S3b (founder 2026-12-15, ux-structure change
+ * 1) the scene lead is the day's loop, Warm up, Speak, Lock it in, which
+ * replaces "After this" and Today's three; the week line is weekly (change
+ * 7). Pure: no React, no React Native. The container
  * (`TodayView`) reads the same models the old tab reads (`home/todayView.ts`,
  * `practice/nextTask.ts`, the game layer) and hands the facts in.
  */
@@ -16,9 +19,6 @@ export const TODAY_LOOK_COPY = {
   day1: 'Day 1 starts here',
   tomorrow: 'À demain.',
   doneUnread: 'Today, done.',
-  afterThis: 'After this',
-  three: 'Today’s three',
-  todaysPhrase: 'Today’s phrase',
   sayPhrase: 'Say today’s phrase',
   failedTitle: 'Your next scene could not be loaded.',
   failedBody: 'We could not check your saved work. Today’s phrase is available on this phone while we try again.',
@@ -36,15 +36,25 @@ export const TODAY_LOOK_COPY = {
   cafe: 'Try the offline café line',
   plans: 'See the plans',
   exploreTitle: 'Something new',
-  exploreBody: 'Your next scene isn’t ready yet. Explore has scenes and topics you can start now.',
-  openExplore: 'Open Explore',
+  exploreBody: 'Your next scene isn’t ready yet. Speak’s library has scenes and topics you can start now.',
+  openExplore: 'Open the library',
   fixLabel: 'One fix to try',
+  warmup: 'Warm up',
+  warmupLine: 'Hear and say the lines you’ll need. 1 min.',
+  speak: 'Speak',
+  speakLine: 'Today’s scene with your tutor.',
+  lockIn: 'Lock it in',
+  lockInLine: 'Practise what you just said. 2 min.',
+  lockInAction: 'Lock it in, 2 min',
+  freshWeek: 'This week starts now',
+  doneToday: 'Done today.',
+  nowPill: 'Now',
   weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
 } as const;
 const C = TODAY_LOOK_COPY;
 
 export type TodayLeadKind = 'loading' | 'plans' | 'lapsed' | 'outOfTime' | 'starter' | 'local' | 'scene' | 'explore' | 'fix';
-export type TodayAction = 'start' | 'startAlt' | 'retry' | 'phrase' | 'cafe' | 'review' | 'plans' | 'recheck' | 'explore' | 'fix' | 'streak' | 'profile';
+export type TodayAction = 'start' | 'startAlt' | 'retry' | 'phrase' | 'cafe' | 'review' | 'plans' | 'recheck' | 'explore' | 'fix' | 'streak' | 'profile' | 'warmup' | 'lockIn';
 export type TodayState = 'first-day' | 'gap' | 'day' | 'done' | 'loading' | 'failed' | 'offline' | 'free-used' | 'held' | 'explore' | 'fix' | 'starter';
 export type TodayButton = { label: string; action: TodayAction };
 export type TodayCloud = { mood: CloudMood; pose: CloudPose } | null;
@@ -71,7 +81,11 @@ export interface TodayInput {
   phrase: { fr: string };
   /** The bundled café line is offered (at Starter). */
   cafe: boolean;
-  quests: { done: number; rows: readonly { id: string; title: string; trailing: string; complete: boolean }[] } | null;
+  /**
+   * The day's loop: whether the scene has lines to warm up on, whether the
+   * learner spoke today, and whether a sitting followed it (`dayLoopFacts`).
+   */
+  loop: { warmup: boolean; spoke: boolean; lockedIn: boolean };
 }
 
 export interface TodayLead {
@@ -95,9 +109,24 @@ export interface TodayScreen {
   primary: TodayButton | null;
   primaryIn: 'lead' | 'footer';
   week: { days: { letter: string; on: boolean; today: boolean }[]; left: string; right: string | null } | null;
-  after: { label: string; title: string; chips: string[]; action: TodayAction } | null;
-  three: { title: string; count: string; rows: NonNullable<TodayInput["quests"]>["rows"] } | null;
-  threeCloud: TodayCloud;
+  /**
+   * The day's loop under the scene lead, or null off the scene lead. A step is
+   * done (a tick, from the activity log), now (the filled button's step), open
+   * (a door that keeps no record: the warm-up) or later (not yet useful).
+   */
+  loop: { key: 'warmup' | 'speak' | 'lockIn'; title: string; line: string; mark: 'done' | 'now' | 'open' | 'later'; action: TodayAction | null }[] | null;
+}
+
+/**
+ * The loop's facts from the activity log: spoke is a conversation or lesson
+ * since the day began; locked in is a practice sitting (a drill entry) after
+ * the latest of them. A review is not the sitting.
+ */
+export function dayLoopFacts(activity: readonly { at: number; kind: string }[], dayStart: number): { spoke: boolean; lockedIn: boolean } {
+  const talks = activity.filter((e) => e.at >= dayStart && (e.kind === 'convo' || e.kind === 'lesson')).map((e) => e.at);
+  if (talks.length === 0) return { spoke: false, lockedIn: false };
+  const last = Math.max(...talks);
+  return { spoke: true, lockedIn: activity.some((e) => e.kind === 'drill' && e.at >= last) };
 }
 
 const CLOUD: Record<TodayState, TodayCloud> = {
@@ -148,7 +177,8 @@ function weekLine(i: TodayInput, state: TodayState): TodayScreen['week'] {
   if (state === 'gap') return { days, left: `${i.streak.lifetimeDays} ${plural(i.streak.lifetimeDays, 'practice day', 'practice days')} so far`, right: null };
   const count = i.week.filter(Boolean).length;
   const right = i.goal === null ? null : i.goal.target !== null ? `${i.goal.minutes} of ${i.goal.target} min` : `${i.goal.minutes} min today`;
-  return { days, left: `${count} of 7 days`, right };
+  // Weekly, Monday first, so every week starts fresh; no count of what was missed (change 7).
+  return { days, left: count === 0 ? C.freshWeek : `${count} ${plural(count, 'practice day', 'practice days')} this week`, right };
 }
 
 const empty = (kind: TodayLead['kind']): TodayLead => ({ kind, label: null, title: null, when: null, lines: [], closing: null, quiet: null, link: null });
@@ -158,6 +188,7 @@ export function todayScreen(i: TodayInput): TodayScreen {
   let lead = empty('card');
   let primary: TodayButton | null = null;
   let primaryIn: 'lead' | 'footer' = 'footer';
+  let loop: TodayScreen['loop'] = null;
   if (state === 'loading') lead = empty('blocks');
   else if (state === 'failed') {
     lead = { ...lead, title: C.failedTitle, lines: [C.failedBody], quiet: { label: C.phrase, action: 'phrase' } };
@@ -188,23 +219,18 @@ export function todayScreen(i: TodayInput): TodayScreen {
   } else if (state === 'starter') lead = empty('starter');
   else if (i.scene !== null) {
     const label = i.scene.label ?? (state === 'gap' ? C.welcomeBack : C.nextUp);
+    const lockNext = i.loop.spoke && !i.loop.lockedIn;
     lead = { ...empty('lead'), label, title: i.scene.title, titleLang: i.scene.titleLang, lines: [i.scene.line, ...(i.start.held !== null ? [i.start.held] : [])],
-      link: { label: i.start.alt, action: 'startAlt' } };
-    primary = { label: i.start.label, action: 'start' };
+      link: lockNext ? null : { label: i.start.alt, action: 'startAlt' } };
+    primary = lockNext ? { label: C.lockInAction, action: 'lockIn' } : { label: i.start.label, action: 'start' };
     primaryIn = 'lead';
+    loop = [
+      ...(i.loop.warmup ? [{ key: 'warmup' as const, title: C.warmup, line: C.warmupLine, mark: 'open' as const, action: 'warmup' as const }] : []),
+      { key: 'speak', title: C.speak, line: i.loop.spoke ? C.doneToday : C.speakLine, mark: i.loop.spoke ? 'done' : 'now', action: null },
+      { key: 'lockIn', title: C.lockIn, line: i.loop.lockedIn ? C.doneToday : C.lockInLine, mark: i.loop.lockedIn ? 'done' : lockNext ? 'now' : 'later', action: null },
+    ];
   }
 
   const calm = state === 'loading' || state === 'failed';
-  const taken = new Set([primary?.action, lead.quiet?.action, lead.link?.action]);
-  let after: TodayScreen['after'] = null;
-  if (!calm && state !== 'done' && state !== 'starter') {
-    const review = i.review !== null && !taken.has('review') ? { label: C.afterThis, title: i.review.title, chips: i.review.phrases.slice(0, 3), action: 'review' as const } : null;
-    after = review ?? (taken.has('phrase') ? null : { label: C.afterThis, title: C.todaysPhrase, chips: [i.phrase.fr], action: 'phrase' });
-  }
-  const three = calm || i.quests === null ? null : { title: C.three, count: `${i.quests.done} of 3 done`, rows: i.quests.rows };
-  return {
-    state, cloud: CLOUD[state], lead, primary, primaryIn,
-    week: calm ? null : weekLine(i, state),
-    after, three, threeCloud: three === null ? null : { mood: 'curious', pose: 'peek' },
-  };
+  return { state, cloud: CLOUD[state], lead, primary, primaryIn, week: calm ? null : weekLine(i, state), loop };
 }

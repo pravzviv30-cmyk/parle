@@ -37,9 +37,11 @@
 ## Current presentation and preview
 
 Every screen draws Bright Luvani. Citron and Corail (UI-027) are built behind
-`EXPO_PUBLIC_LUVANI_REDESIGN`, pinned off, with an empty ready list in `nav/redesignReady.ts`.
+`EXPO_PUBLIC_LUVANI_REDESIGN`, pinned off; `nav/redesignReady.ts` lists the routes rebuilt so far.
 Their shared parts, marks and Cloud's stills (S2) are in `look/parts/`, `look/marks/` and
-`look/cloud/`; no screen uses them yet, and only the dev specimens draw them.
+`look/cloud/`. The tabs (S3) draw them with the flag on; since S3b the new look has four
+tabs (Today, Speak, Practice, Journey), Explore is Speak's library, and Today leads with the
+day's loop (Warm up, Speak, Lock it in). With the flag off the five old tabs are unchanged.
 
 `index.ts` registers `App.tsx`; `nav/RootNavigator.tsx` is the only app navigator.
 The five tab routes are Home, Explore, Tutor, Practice and MyFrench, displayed as

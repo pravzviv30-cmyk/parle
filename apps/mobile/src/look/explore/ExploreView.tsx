@@ -3,11 +3,13 @@
  * per-screen.md "Tabs"; bn:64,108-110,160-161). The container makes the old
  * tab's reads (tabs/ExploreTab.tsx) and builds the state; ExploreBody draws
  * it. The state, Cloud and the board's changes are exploreModel.ts's; what a
- * filter keeps and what a row says stay main/exploreView.ts's.
+ * filter keeps and what a row says stay main/exploreView.ts's. Since S3b it is
+ * Speak's library: titled Library, with a back to Speak, out of the tab bar.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
+import { useHardwareBack } from '../../nav/useHardwareBack.ts';
 import { MISSIONS } from '@luvani/core';
 import { seedOf } from '../../tutor/convoStart.ts';
 import { useProfile } from '../../app/ProfileContext.tsx';
@@ -25,8 +27,6 @@ import { TUTOR_DAILY_AUDIO } from '../../daily/tutorAudioManifest.ts';
 import { tutorNameOf } from '../../tutor/tutorName.ts';
 import { useHear } from '../../scenes/useHear.ts';
 import { useLook } from '../../main/bTheme.tsx';
-import { avatarInitial } from '../../profile/avatar.ts';
-import { lookRadii } from '../tokens.ts';
 import { CloudSlot } from '../cloud/CloudSlot.tsx';
 import { MicMark, PracticeMark, SavedMark, SpeakMark } from '../marks/Marks.tsx';
 import { IconButton, LinkButton, QuietButton } from '../parts/Buttons.tsx';
@@ -40,7 +40,7 @@ import { Page } from '../parts/Page.tsx';
 import { Tile } from '../parts/Tile.tsx';
 import { lookText } from '../parts/text.ts';
 import {
-  clearLabel, COLLECTIONS_TITLE, EXPLORE_TITLE, exploreCloud, exploreState, filtersShown, FURTHER_SHOWN, FURTHER_TITLE, furtherPill, lockSpokenFor, MORE_PHRASES, MORE_SITUATIONS,
+  clearLabel, COLLECTIONS_TITLE, exploreCloud, LIBRARY_COPY, exploreState, filtersShown, FURTHER_SHOWN, FURTHER_TITLE, furtherPill, lockSpokenFor, MORE_PHRASES, MORE_SITUATIONS,
   NEXT_TITLE, nextLine, NO_PHRASE, NO_SITUATION, PRACTICE_TITLE, practiceIcon, prepareRow, RESULTS_TITLE, SEARCH_LABEL, SEARCH_PLACEHOLDER, SEED_LINE,
   SITUATIONS_TITLE, TOPIC_TONES, TOPICS_TITLE, TUTOR_FAILED, WORDS_TITLE, type ExploreState, type PracticeIcon,
 } from './exploreModel.ts';
@@ -68,13 +68,12 @@ export type ExploreBodyState = {
   further: readonly Row[];
   seed: { title: string; disabled: boolean } | null;
   failed: boolean;
-  /** The avatar's initial for the header's Profile button, or null for the plain mark. */ initial: string | null;
 };
 
 export type ExploreActions = {
   search: (text: string) => void; toggle: (key: ExploreFilter) => void; clear: () => void;
   idea: (key: string) => void; topic: (key: string) => void; allTopics: () => void; seeAll: () => void;
-  browseWords: () => void; more: () => void; seed: () => void; profile: () => void;
+  browseWords: () => void; more: () => void; seed: () => void; back: () => void;
 };
 
 export function ExploreView() {
@@ -86,6 +85,9 @@ export function ExploreView() {
   const [topic, setTopic] = useState<ExploreTopic | null>(isExploreTopic(routeTopic) ? routeTopic : null); const [query, setQuery] = useState(''); const [limit, setLimit] = useState(12);
   const [filters, setFilters] = useState<ReadonlySet<ExploreFilter>>(new Set());
   const sound = useHear();
+  // Speak's library (S3b): Android's back returns to Speak, as the header's back does, not to the first tab.
+  const focused = useIsFocused();
+  useHardwareBack(focused, () => nav.navigate(LIBRARY_COPY.back));
   useEffect(() => { if (isExploreTopic(routeTopic)) setTopic(routeTopic); }, [routeTopic]);
   useEffect(() => setLimit(12), [topic, query, filters]);
   const env = useMemo(() => ({ audio: TUTOR_DAILY_AUDIO, voice }), [voice]);
@@ -106,7 +108,7 @@ export function ExploreView() {
   const prepare = prepareRow(tutorName, locks.access('realMoment') === 'locked');
 
   const state: ExploreBodyState = {
-    view, query, initial: avatarInitial(profile.name),
+    view, query,
     filters: EXPLORE_FILTERS.map(f => ({ ...f, on: filters.has(f.key) })),
     showFilters: filtersShown({ searching, narrowing }),
     clear: narrowing ? clearLabel(searching) : null,
@@ -152,7 +154,7 @@ export function ExploreView() {
     browseWords: () => nav.navigate('DailyLibrary'),
     more: () => setLimit(n => n + 12),
     seed: () => { if (conversation.checking) return; if (topicSeed) conversation.start({ seedTopic: topicSeed }); else nav.navigate('Tutor'); },
-    profile: () => nav.navigate('Profile'),
+    back: () => nav.navigate(LIBRARY_COPY.back),
   };
   return <ExploreBody state={state} actions={actions} />;
 }
@@ -171,8 +173,7 @@ export function ExploreBody({ state: s, actions: a }: { state: ExploreBodyState;
     lock={r.pill ? { label: r.pill, said: lockSpokenFor(r.pill) } : undefined} onPress={r.onPress} />)}</Card>;
   const browse = s.view === 'browse';
 
-  return <Page header={<ScreenHeader title={EXPLORE_TITLE} trailing={<IconButton label="Profile" onPress={a.profile}
-    icon={s.initial ? <Text aria-hidden style={[t.bold(16), { color: c.ink }]}>{s.initial}</Text> : <View aria-hidden style={{ width: 6, height: 6, borderRadius: lookRadii.pill, backgroundColor: c.ink }} />} />} />}>
+  return <Page header={<ScreenHeader title={LIBRARY_COPY.title} onBack={a.back} />}>
     <Field label={SEARCH_LABEL} value={s.query} onChangeText={a.search} placeholder={SEARCH_PLACEHOLDER} />
     {s.showFilters ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {s.filters.map(f => <Chip key={f.key} label={f.label} on={f.on} onPress={() => a.toggle(f.key)} />)}

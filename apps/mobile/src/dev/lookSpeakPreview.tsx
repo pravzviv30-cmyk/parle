@@ -1,4 +1,6 @@
 /** Speak's new-look states for the preview seam (stage 6, S3): fixture state, no-op actions, no network or navigation. */
+import { sceneBrief } from '../look/speak/speakModel.ts';
+import { libraryRows } from '../look/explore/exploreModel.ts';
 import type { ReactElement } from 'react';
 import { SpeakBody, type SpeakActions, type SpeakBodyState } from '../look/speak/SpeakView.tsx';
 
@@ -17,6 +19,7 @@ const ready: SpeakBodyState = {
   tutor: { name: 'Émilie', caption: null, playing: false },
   minutes: '8 free minutes left, refills on Thursday at 4:10 pm', outOfTime: null,
   cafe: { fr: 'Un café, s’il vous plaît.', en: 'A coffee, please.' }, walk: false,
+  brief: sceneBrief('mission:cafe'), library: libraryRows('Émilie', true),
 };
 
 const draw = (state: SpeakBodyState) => () => <SpeakBody state={state} actions={actions} />;

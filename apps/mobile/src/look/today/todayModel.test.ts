@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TODAY_LOOK_COPY as C, todayScreen, type TodayInput } from './todayModel.ts';
+import { TODAY_LOOK_COPY as C, dayLoopFacts, todayScreen, type TodayInput } from './todayModel.ts';
 
 const base: TodayInput = {
   read: 'ready', lead: 'scene',
@@ -13,7 +13,7 @@ const base: TodayInput = {
   week: [true, true, true, false, false, false, false], todayIndex: 3, savedToday: 3,
   review: { title: 'Review 3 phrases', phrases: ['un crème', 'une carafe d’eau', 'sur place ou à emporter', 'extra'] },
   phrase: { fr: 'Je voudrais un café.' }, cafe: true,
-  quests: { done: 1, rows: [{ id: 'a', title: 'Finish a practice', trailing: '+10 XP', complete: true }] },
+  loop: { warmup: true, spoke: false, lockedIn: false },
 };
 const at = (patch: Partial<TodayInput>) => todayScreen({ ...base, ...patch });
 
@@ -44,7 +44,7 @@ describe('Today in the new look (Today.dc.html)', () => {
     const s = at({});
     assert.equal(s.state, 'day');
     assert.deepEqual(s.cloud, { mood: 'idle', pose: 'sit' });
-    assert.equal(s.week?.left, '3 of 7 days');
+    assert.equal(s.week?.left, '3 practice days this week');
     assert.equal(s.week?.right, '6 of 10 min');
   });
   test('done by day: proud sit, no filled button, À demain. is the answer, review quiet', () => {
@@ -56,7 +56,7 @@ describe('Today in the new look (Today.dc.html)', () => {
     assert.deepEqual(s.lead.lines, ['You saved 3 new phrases.']);
     assert.equal(s.lead.closing, 'À demain.');
     assert.deepEqual(s.lead.quiet, { label: 'Review 3 phrases', action: 'review' });
-    assert.equal(s.after, null);
+    assert.equal(s.loop, null);
   });
   test('done without a review says today\'s phrase; one minute and none read plainly', () => {
     const s = at({ goal: { minutes: 1, target: 1, met: true }, review: null, savedToday: 0 });
@@ -64,12 +64,53 @@ describe('Today in the new look (Today.dc.html)', () => {
     assert.deepEqual(s.lead.lines, []);
     assert.equal(s.lead.quiet?.action, 'phrase');
   });
-  test('below the fold: After this is a sun card with three French chips; the three with Cloud peeking; no Coming up', () => {
+  test('the day is one loop (S3b, change 1): Warm up, Speak, Lock it in; no After this, no Today\'s three', () => {
     const s = at({});
-    assert.deepEqual(s.after, { label: C.afterThis, title: 'Review 3 phrases', chips: ['un crème', 'une carafe d’eau', 'sur place ou à emporter'], action: 'review' });
-    assert.deepEqual(s.threeCloud, { mood: 'curious', pose: 'peek' });
-    assert.equal(s.three?.rows.length, 1);
+    assert.deepEqual(s.loop?.map((step) => [step.key, step.title, step.mark, step.action]), [
+      ['warmup', C.warmup, 'open', 'warmup'],
+      ['speak', C.speak, 'now', null],
+      ['lockIn', C.lockIn, 'later', null],
+    ]);
+    assert.deepEqual(s.primary, { label: 'Start speaking', action: 'start' });
+    assert.ok(!('after' in s), 'After this goes: step 3 is the after');
+    assert.ok(!('three' in s), 'the XP quests leave Today');
     assert.ok(!('comingUp' in s));
+  });
+  test('the loop has no warm-up when the scene has no lines to hear', () => {
+    assert.deepEqual(at({ loop: { warmup: false, spoke: false, lockedIn: false } }).loop?.map((step) => step.key), ['speak', 'lockIn']);
+  });
+  test('after speaking, Lock it in is the filled button and the other way in goes', () => {
+    const s = at({ loop: { warmup: true, spoke: true, lockedIn: false } });
+    assert.deepEqual(s.loop?.map((step) => step.mark), ['open', 'done', 'now']);
+    assert.deepEqual(s.primary, { label: C.lockInAction, action: 'lockIn' });
+    assert.equal(s.primaryIn, 'lead');
+    assert.equal(s.lead.link, null);
+  });
+  test('the whole loop done, goal not met: both ticks, Start again is the filled button', () => {
+    const s = at({ loop: { warmup: true, spoke: true, lockedIn: true } });
+    assert.deepEqual(s.loop?.map((step) => step.mark), ['open', 'done', 'done']);
+    assert.deepEqual(s.primary, { label: 'Start speaking', action: 'start' });
+  });
+  test('the loop shows only on the scene lead: not done, loading, offline, explore or fix', () => {
+    for (const patch of [{ goal: { minutes: 6, target: 6, met: true } }, { read: 'loading' as const }, { lead: 'local' as const }, { lead: 'explore' as const, scene: null },
+      { lead: 'fix' as const, fix: { title: 'I would like a coffee.', line: 'One fix', action: 'Say it better, then compare' } }]) {
+      assert.equal(at(patch).loop, null, JSON.stringify(patch));
+    }
+  });
+  test('loop facts come from today\'s activity: a conversation or lesson today, then a drill after it', () => {
+    const day = Date.UTC(2026, 11, 16, 0, 0);
+    const hour = 3_600_000;
+    assert.deepEqual(dayLoopFacts([], day), { spoke: false, lockedIn: false });
+    assert.deepEqual(dayLoopFacts([{ at: day - hour, kind: 'convo' }, { at: day + hour, kind: 'drill' }], day), { spoke: false, lockedIn: false }, 'yesterday\'s talk does not count');
+    assert.deepEqual(dayLoopFacts([{ at: day + hour, kind: 'convo' }], day), { spoke: true, lockedIn: false });
+    assert.deepEqual(dayLoopFacts([{ at: day + hour, kind: 'lesson' }, { at: day + 2 * hour, kind: 'drill' }], day), { spoke: true, lockedIn: true });
+    assert.deepEqual(dayLoopFacts([{ at: day + hour, kind: 'drill' }, { at: day + 2 * hour, kind: 'convo' }], day), { spoke: true, lockedIn: false }, 'a drill before the latest talk is not its lock-in');
+    assert.deepEqual(dayLoopFacts([{ at: day + hour, kind: 'convo' }, { at: day + 2 * hour, kind: 'review' }], day), { spoke: true, lockedIn: false }, 'a review is not the sitting');
+  });
+  test('the week line is weekly, fresh each Monday, with no loss words (change 7)', () => {
+    assert.equal(at({ week: [true, false, false, false, false, false, false] }).week?.left, '1 practice day this week');
+    assert.equal(at({ week: [false, false, false, false, false, false, false], todayIndex: 0 }).week?.left, C.freshWeek);
+    for (const s of [at({}), at({ week: [false, false, false, false, false, false, false] })]) assert.doesNotMatch(s.week?.left ?? '', /lose|lost|miss|broke|streak/i);
   });
   test('loading: blocks only, no Cloud, no button, nothing below', () => {
     const s = at({ read: 'loading' });
@@ -77,7 +118,7 @@ describe('Today in the new look (Today.dc.html)', () => {
     assert.equal(s.cloud, null);
     assert.equal(s.primary, null);
     assert.equal(s.lead.kind, 'blocks');
-    assert.equal(s.after, null); assert.equal(s.three, null); assert.equal(s.week, null);
+    assert.equal(s.loop, null); assert.equal(s.week, null);
   });
   test('could not load: oops sit; the retry is the one filled button (P1), the phrase quiet', () => {
     const s = at({ read: 'failed' });
@@ -85,7 +126,7 @@ describe('Today in the new look (Today.dc.html)', () => {
     assert.deepEqual(s.cloud, { mood: 'oops', pose: 'sit' });
     assert.deepEqual(s.primary, { label: C.retry, action: 'retry' });
     assert.deepEqual(s.lead.quiet, { label: C.phrase, action: 'phrase' });
-    assert.equal(s.three, null);
+    assert.equal(s.loop, null);
   });
   test('offline: calm sit, the café line filled at Starter, Check again quiet', () => {
     const s = at({ lead: 'local' });
@@ -112,7 +153,6 @@ describe('Today in the new look (Today.dc.html)', () => {
     assert.equal(noTime.lead.lines[0], 'Your free conversation is used for now. Practice and review still work offline.');
     const past = at({ lead: 'plans', cafe: false });
     assert.deepEqual(past.primary, { label: 'Review 3 phrases', action: 'review' });
-    assert.equal(past.after?.action, 'phrase');
   });
   test('every state has at most one filled button', () => {
     for (const lead of ['scene', 'local', 'plans', 'lapsed', 'outOfTime', 'explore', 'fix', 'starter'] as const) {
@@ -128,6 +168,9 @@ describe('Today in the new look (Today.dc.html)', () => {
     assert.deepEqual(lapsed.lead.link, { label: C.plans, action: 'plans' });
     const ex = at({ lead: 'explore', scene: null });
     assert.deepEqual(ex.primary, { label: C.openExplore, action: 'explore' });
+    // Four tabs (S3b): Explore is Speak's library now, so the words name the library, not a tab.
+    assert.equal(C.openExplore, 'Open the library');
+    assert.doesNotMatch(C.exploreBody, /Explore/);
     const fix = at({ lead: 'fix', fix: { title: 'I would like a coffee.', line: 'One fix: how would you say this in French?', action: 'Say it better, then compare' } });
     assert.deepEqual(fix.primary, { label: 'Say it better, then compare', action: 'fix' });
   });

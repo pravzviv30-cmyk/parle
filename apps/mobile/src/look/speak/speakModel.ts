@@ -5,6 +5,7 @@
  * tutor/speakView.ts, tutor/orbState.ts) still decide the words; this module
  * decides which state the page is in, its one filled button and its Cloud.
  */
+import { getMission } from '@luvani/core';
 
 export type SpeakState = 'loading' | 'unread' | 'offline' | 'outOfTime' | 'ready';
 
@@ -52,17 +53,44 @@ export function sceneMark(state: 'earned' | 'here' | 'ahead'): 'done' | 'next' |
   return state === 'earned' ? 'done' : state === 'here' ? 'next' : 'ahead';
 }
 
-export type SpeakSection = 'loading' | 'unread' | 'cafe' | 'away' | 'outOfTime' | 'lead' | 'scenes' | 'lessHelp' | 'talk' | 'tutorAndMinutes';
+export type SpeakSection = 'loading' | 'unread' | 'cafe' | 'away' | 'outOfTime' | 'lead' | 'scenes' | 'lessHelp' | 'talk' | 'library' | 'tutorAndMinutes';
 
 /** Moved to Profile's Learning group (bn:70); never a Speak section. */
 export const SPEAK_MOVED_TILES = ['pronunciation', 'memory', 'howItWorks'] as const;
 
-/** The page, top to bottom. The away card stands where the lead was (board, "tutor cannot connect"). */
+/**
+ * The page, top to bottom. The away card stands where the lead was (board,
+ * "tutor cannot connect"). The library (S3b, Explore's old tab) sits under
+ * "Talk about anything"; it needs no history, so an unread history keeps it.
+ */
 export function speakSections(state: SpeakState): SpeakSection[] {
-  const below: SpeakSection[] = ['scenes', 'lessHelp', 'talk', 'tutorAndMinutes'];
+  const below: SpeakSection[] = ['scenes', 'lessHelp', 'talk', 'library', 'tutorAndMinutes'];
   if (state === 'loading') return ['loading'];
-  if (state === 'unread') return ['unread', 'cafe'];
+  if (state === 'unread') return ['unread', 'cafe', 'library'];
   if (state === 'offline') return ['away', ...below];
   if (state === 'outOfTime') return ['outOfTime', 'lead', ...below];
   return ['lead', ...below];
+}
+
+/** The brief's block labels (S3b, ux-structure "Speak": Hablo's two-block brief). */
+export const BRIEF_COPY = { scenario: 'Scenario', goal: 'Goal', lines: 'Lines you’ll need' } as const;
+
+export type SceneBrief = { scenario: string; goal: string; lines: readonly { fr: string; en: string }[] };
+
+const sentence = (words: string) => /[.!?]$/.test(words.trim()) ? words.trim() : `${words.trim()}.`;
+
+/**
+ * The recommended scene's brief: who you are and who you talk to, the goal,
+ * and up to three lines you will need with their English (the scene's
+ * reference lines, the same ones the scene preview plays). Null for a
+ * conversation with no scene behind it.
+ */
+export function sceneBrief(missionId: string | undefined): SceneBrief | null {
+  const mission = missionId === undefined ? undefined : getMission(missionId);
+  if (mission === undefined) return null;
+  return {
+    scenario: `${sentence(mission.learnerRole)} With ${mission.tutorPart}.`,
+    goal: mission.goalEn,
+    lines: mission.referencePhrases.slice(0, 3).map((fr, n) => ({ fr, en: mission.referencePhrasesEn[n] ?? '' })),
+  };
 }
