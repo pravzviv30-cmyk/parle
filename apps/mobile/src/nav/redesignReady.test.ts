@@ -17,8 +17,10 @@ const NAMES = [...ROUTES, ...Object.keys(SURFACES)];
 const EVERYTHING: ReadonlySet<string> = new Set(NAMES);
 
 describe('the redesign ready list (stage 6 S1)', () => {
-  test('S3 lists the five tabs, Profile and Friends, and it imports nothing', () => {
-    assert.deepEqual([...REDESIGN_READY].sort(), ['Explore', 'Friends', 'Home', 'MyFrench', 'Practice', 'Profile', 'Tutor']);
+  test('S3 lists the five tabs, Profile and Friends; S6 adds Journey\'s pages and the takeovers and toast; it imports nothing', () => {
+    assert.deepEqual([...REDESIGN_READY].sort(), [
+      'CelebrationTakeover', 'CelebrationToast', 'Explore', 'Friends', 'GoalStep', 'Home', 'MyFrench', 'Postcards', 'Practice', 'Profile', 'Streak', 'ThenNow', 'Tutor', 'WeekWrapped',
+    ]);
     assert.doesNotMatch(strip(read('./redesignReady.ts')), /^\s*import\s/m, 'redesignReady.ts imports something');
   });
 
@@ -86,6 +88,9 @@ describe('the navigator draws a listed route\'s new view (stage 6 S3)', () => {
   const VIEWS: ReadonlyArray<readonly [string, string, string]> = [
     ['Home', 'HomeTab', 'TodayView'], ['Explore', 'ExploreTab', 'ExploreView'], ['Tutor', 'TutorTab', 'SpeakView'],
     ['Practice', 'PracticeTab', 'PracticeView'], ['MyFrench', 'MyFrenchTab', 'JourneyView'], ['Profile', 'ProfileTab', 'ProfileView'],
+    // S6, Journey and keepsakes.
+    ['Streak', 'StreakScreen', 'StreakView'], ['Postcards', 'PostcardsScreen', 'PostcardsView'], ['WeekWrapped', 'WeekWrappedScreen', 'WeekView'],
+    ['GoalStep', 'GoalStepScreen', 'GoalStepView'], ['ThenNow', 'ThenNowScreen', 'ThenNowView'],
   ];
   test('each ready route picks its view by the flag and the list, and keeps the old one otherwise', () => {
     for (const [route, old, next] of VIEWS) {

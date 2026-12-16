@@ -36,10 +36,11 @@
 
 ## Current presentation and preview
 
-Every screen draws Bright Luvani. Citron and Corail (UI-027) are built behind
-`EXPO_PUBLIC_LUVANI_REDESIGN`, pinned off, with an empty ready list in `nav/redesignReady.ts`.
-Their shared parts, marks and Cloud's stills (S2) are in `look/parts/`, `look/marks/` and
-`look/cloud/`; no screen uses them yet, and only the dev specimens draw them.
+Every shipped build draws Bright Luvani. Citron and Corail (UI-027) are built behind
+`EXPO_PUBLIC_LUVANI_REDESIGN`, pinned off; `nav/redesignReady.ts` lists what is rebuilt:
+the tabs, Profile and Friends (S3), and Journey's pages, the takeovers and the phrase toast
+(S6). Shared parts, marks and Cloud's stills (S2) are in `look/parts/`, `look/marks/` and
+`look/cloud/`; each rebuilt screen is under `look/<area>/`.
 
 `index.ts` registers `App.tsx`; `nav/RootNavigator.tsx` is the only app navigator.
 The five tab routes are Home, Explore, Tutor, Practice and MyFrench, displayed as

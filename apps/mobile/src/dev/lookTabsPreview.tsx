@@ -13,9 +13,13 @@ import { PROFILE_LOOK_PREVIEWS } from './lookProfilePreview.tsx';
 import { SPEAK_LOOK_PREVIEWS } from './lookSpeakPreview.tsx';
 import { TODAY_LOOK_PREVIEWS } from './lookTodayPreview.tsx';
 import { JOURNEY_LOOK_PREVIEWS } from './lookJourneyPreview.tsx';
+import { KEEPSAKES_LOOK_PREVIEWS } from './lookKeepsakesPreview.tsx';
+import { STREAK_LOOK_PREVIEWS } from './lookStreakPreview.tsx';
 
 export const LOOK_TAB_PREVIEWS: Readonly<Record<string, { label: string; render: () => ReactElement }>> = {
   ...TODAY_LOOK_PREVIEWS, ...JOURNEY_LOOK_PREVIEWS, ...EXPLORE_LOOK_PREVIEWS, ...SPEAK_LOOK_PREVIEWS, ...PRACTICE_LOOK_PREVIEWS, ...PROFILE_LOOK_PREVIEWS, ...FRIENDS_LOOK_PREVIEWS,
+  // S6, Journey and keepsakes.
+  ...STREAK_LOOK_PREVIEWS, ...KEEPSAKES_LOOK_PREVIEWS,
 };
 
 /** The tab preview a `?preview=` key names, or null. */

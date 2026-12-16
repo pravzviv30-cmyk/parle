@@ -39,7 +39,7 @@ export function StreakBody({ data }: { data: StreakLookData }) {
   const look = streakLook({ read: data.read, running: s?.hero.running ?? false, repair: s?.repair != null });
   const header = <ScreenHeader title={copy.title} onBack={a.back} />;
 
-  if (look.state === 'loading' || s === null) {
+  if (look.state === 'loading' || look.state === 'unread' || s === null) {
     if (look.state === 'unread') return <Page header={header} primary={{ label: copy.retry, onPress: a.retry }}>
       {look.cloud ? <View style={{ alignItems: 'center' }}><CloudSlot mood={look.cloud.mood} pose={look.cloud.pose} size={140} ground={look.cloud.ground} /></View> : null}
       <Note bad>{copy.unread}</Note>
@@ -48,12 +48,12 @@ export function StreakBody({ data }: { data: StreakLookData }) {
   }
 
   const { hero, month } = s;
-  const cell = (d: DayCellView | null, key: string) => <View key={key} accessible={d !== null} accessibilityLabel={d?.label} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+  const cell = (d: DayCellView | null, key: string, ink: string = c.ink) => <View key={key} accessible={d !== null} accessibilityLabel={d?.label} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
     {d ? <>
-      <Text aria-hidden style={[d.today ? t.bold(13) : t.body(13), { color: c.ink }]}>{d.mark}</Text>
+      <Text aria-hidden style={[d.today ? t.bold(13) : t.body(13), { color: ink }]}>{d.mark}</Text>
       <View aria-hidden style={{ width: 28, height: 28, borderRadius: lookRadii.pill,
-        backgroundColor: d.state === 'practised' ? c.ink : d.state === 'covered' ? c.surface : 'transparent',
-        borderWidth: d.state === 'ahead' ? 0 : 2, borderColor: c.ink }} />
+        backgroundColor: d.state === 'practised' ? ink : d.state === 'covered' ? c.surface : 'transparent',
+        borderWidth: d.state === 'ahead' ? 0 : 2, borderColor: ink }} />
     </> : null}
   </View>;
   const start = look.primary === 'start' ? { label: data.start, onPress: a.startFirst, waiting: data.checking, waitingLabel: TUTOR_OFFLINE.checking } : undefined;
@@ -72,7 +72,7 @@ export function StreakBody({ data }: { data: StreakLookData }) {
         </View>
         {look.cloud && look.cloud.ground === 'sun' ? <CloudSlot mood={look.cloud.mood} pose={look.cloud.pose} size={110} ground="sun" /> : null}
       </View>
-      <View style={{ flexDirection: 'row', marginTop: 8 }}>{s.week.map((d) => cell(d, d.day))}</View>
+      <View style={{ flexDirection: 'row', marginTop: 8 }}>{s.week.map((d) => cell(d, d.day, c.inkOnAccent))}</View>
       {data.week ? <Text style={[t.body(15), { color: c.inkOnAccent, textAlign: 'center' }]}>{data.week}</Text> : null}
     </Card>
 
