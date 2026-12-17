@@ -15190,11 +15190,12 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P2
 - status: [x]
 - where: apps/mobile/src/look/cloud/cloudModel.ts, apps/mobile/src/look/cloud/CloudSlot.tsx, apps/mobile/src/look/today/TodayView.tsx, apps/mobile/src/look/friends/FriendsView.tsx, apps/mobile/src/look/streak/StreakView.tsx
-- note: Stage 6 MF (MIX.md "Cloud", the successor of P7). Cloud's #141414 pen line vanishes on a dark ground, so in dark and the room only periwinkle takes Cloud. A host passes its placement round Cloud (centring, a pull onto the next block) as CloudSlot's `frame`, never a View of its own, so a refused Cloud leaves no empty wrapper or gap (push review).
+- note: Stage 6 MF (MIX.md "Cloud", the successor of P7). Cloud's #141414 pen line vanishes on a dark ground, so in dark and the room only periwinkle takes Cloud. A host passes its placement round Cloud (centring, a pull onto the next block) as CloudSlot's `frame`, never a View of its own, so a refused Cloud leaves no empty wrapper or gap (push review). A perch lifted above its card stands on the page, so it declares the page's ground and is refused in dark (design review).
 - verified-by: `Cloud is allowed exactly where its pen line stands off the ground, 3 to 1, in light, dark and the room`
 - verified-by: `light allows every page ground; dark and the room allow only periwinkle`
 - verified-by: `the still for a refused ground is nothing, so a host on a dark ground draws no Cloud`
 - verified-by: `no host wraps Cloud in a View of its own: the slot draws the frame and drops it with Cloud, so a refused Cloud leaves no gap`
+- verified-by: `a Cloud pulled up above a card stands on the page, so it declares the page's ground, never the card's periwinkle (design review, MF)`
 - verified-by: `a white body, pink limbs, and the #141414 pen line and marks`
 
 ### F1613 — A part's shape could lose its contrast on a ground it sits on

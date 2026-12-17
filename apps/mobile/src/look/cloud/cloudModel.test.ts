@@ -68,6 +68,22 @@ describe('Cloud never sits on a dark ground (MIX.md "Cloud", the successor of P7
     }
     assert.ok(framed >= 10, `only ${framed} hosts pass a frame; the scan has gone blind`);
   });
+
+  test('a Cloud pulled up above a card stands on the page, so it declares the page\'s ground, never the card\'s periwinkle (design review, MF)', () => {
+    // A perch's frame lifts most of Cloud above the card onto the page. Declared
+    // as sun, it drew on the dark page in dark, its pen line lost (DESIGN.md "Mélange").
+    const LOOK = fileURLToPath(new URL('../', import.meta.url));
+    let pulled = 0;
+    for (const file of readdirSync(LOOK, { recursive: true }) as string[]) {
+      if (!file.endsWith('.tsx') || file.startsWith('cloud/')) continue;
+      const source = strip(readFileSync(join(LOOK, file), 'utf8'));
+      for (const slot of source.matchAll(/<CloudSlot\b[^>]*?frame=\{\{[^}]*marginBottom: -\d+[^}]*\}\}[^>]*?\/>/g)) {
+        pulled += 1;
+        assert.doesNotMatch(slot[0], /ground="sun"/, `look/${file} lifts Cloud off its card but declares the card's ground: ${slot[0].slice(0, 90)}`);
+      }
+    }
+    assert.ok(pulled >= 5, `only ${pulled} pulled-up Clouds found; the scan has gone blind`);
+  });
 });
 
 describe('a still for every mood and pose S3 draws', () => {

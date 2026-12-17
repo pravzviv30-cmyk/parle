@@ -155,7 +155,7 @@ export function PracticeBody({ state, extras, actions }: { state: PracticeLook; 
       {s.newestLink ? <LinkButton label={s.newestLink} disabled={extras.loading} onPress={actions.newest} /> : null}
 
       {s.pattern ? <View>
-        <CloudSlot mood={s.pattern.cloud.mood} pose={s.pattern.cloud.pose} host="perch" size={96} ground="sun" frame={{ alignSelf: 'flex-end', marginRight: 22, marginBottom: -36, zIndex: 1 }} />
+        <CloudSlot mood={s.pattern.cloud.mood} pose={s.pattern.cloud.pose} host="perch" size={96} ground="ground" frame={{ alignSelf: 'flex-end', marginRight: 22, marginBottom: -36, zIndex: 1 }} />
         <Card sun label={s.pattern.cardTap ? [`${s.pattern.eyebrow}, ${s.pattern.title}, ${s.pattern.hint}`, s.pattern.lock?.said].filter(Boolean).join('. ') : undefined}
           onPress={s.pattern.cardTap ? () => actions.tap(s.pattern!.cardTap!) : undefined}>
           <Text style={[t.caps(), { color: c.inkOnAccent }]}>{s.pattern.eyebrow}</Text>

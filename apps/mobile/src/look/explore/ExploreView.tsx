@@ -184,7 +184,7 @@ export function ExploreBody({ state: s, actions: a }: { state: ExploreBodyState;
     </View> : null}
 
     {browse && s.shown.next ? <View style={{ gap: 8 }}>
-      {cloud ? <CloudSlot mood={cloud.mood} pose={cloud.pose} host="perch" size={64} ground="sun" frame={{ alignItems: 'flex-end', marginBottom: -14, paddingRight: 16 }} /> : null}
+      {cloud ? <CloudSlot mood={cloud.mood} pose={cloud.pose} host="perch" size={64} ground={cloud.ground} frame={{ alignItems: 'flex-end', marginBottom: -14, paddingRight: 16 }} /> : null}
       <Card sun>
         <Text style={[t.caps(), { color: c.inkOnAccent }]}>{NEXT_TITLE}</Text>
         <Text style={[t.bold(16), { color: c.inkOnAccent }]}>{s.next.line}</Text>
