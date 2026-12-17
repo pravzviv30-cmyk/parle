@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 
 import { OWN_LEASE_BACKOFF_MS, OWN_LEASE_CLOSING, ownLeaseRetry } from './ownLease.ts';
 import { classifyFailure, failureCopy, TokenServerError } from './failure.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (r: string): string => readFileSync(new URL(r, import.meta.url), 'utf8');
 
@@ -41,7 +42,7 @@ describe('switching waits for its own lease — F903', () => {
     const rebuild = hook.slice(hook.indexOf('const leaveForRebuild = useCallback('), hook.indexOf('}, [leave]);', hook.indexOf('const leaveForRebuild = useCallback(')));
     assert.match(rebuild, /ownLeaseRetryRef\.current = true;\s*await leave\(\);\s*$/);
     assert.doesNotMatch(rebuild, /abandonSession/);
-    const screen = read('../ConvoScreen.tsx');
+    const screen = convoSource();
     assert.match(screen, /void live\.leaveForRebuild\(\)\.finally\(/, 'the switch tears down as an ordinary leave, so its own 409 reads as another device');
     assert.match(screen, /live\.status\.failure === 'own-session-closing'/);
     assert.match(screen, /<OwnLeaseClosing onRetry=\{live\.start\} onLeave=\{leaveNow\} \/>/);

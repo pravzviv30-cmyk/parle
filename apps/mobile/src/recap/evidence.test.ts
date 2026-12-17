@@ -7,6 +7,7 @@ import { missionStates, type MissionCompletion } from '@luvani/core';
 import { streakGuiltIn } from '../copy/guilt.ts';
 import { missionCompletionsFrom } from '../missions/chooserView.ts';
 import { firstEarnedFinish, postcardLine, postcardStamp, recapCanDo, earnedPostcards } from './evidence.ts';
+import { convoSource } from '../testing/convoSource.ts';
 const id='mission:premier-cafe';
 const at=new Date(2026,9,2,12).getTime();
 test('a postcard celebrates a first independent finish, never help, an unknown scene or an unread history',()=>{
@@ -78,7 +79,7 @@ test('a postcard stamp never claims an earlier finish it could not read',async()
 
  // The conversation's read, run as it is written. A read that fails leaves
  // the history unknown, even where another account's history sat before it.
- const convo=read('../ConvoScreen.tsx');
+ const convo=convoSource();
  const body=historyRead(convo);
  const prior:{current:readonly MissionCompletion[]|null}={current:missionCompletionsFrom([{id,rung:4,at}])};
  runHistoryRead(body,()=>Promise.reject(new Error('unreadable')),prior);

@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const convo=readFileSync(new URL('../ConvoScreen.tsx',import.meta.url),'utf8');
+import { readSrc } from '../testing/convoSource.ts';
+const convo=readSrc('useConvoController.ts');
 const transcript=readFileSync(new URL('./Transcript.tsx',import.meta.url),'utf8');
 
 test('conversation opening and recap timeout use committed state without resetting the deadline',()=>{
@@ -22,5 +23,5 @@ test('the conversation announces only its newest typed tutor reply',()=>{
  assert.match(transcript,/accessibilityLiveRegion=\{announceReply && isLastTutorLine \? 'polite' : 'none'\}/);
  const room=readFileSync(new URL('../live/C2LiveRoom.tsx',import.meta.url),'utf8');
  assert.match(room,/announceReply=\{typing\}/);
- assert.equal((convo.match(/<C2LiveRoom\b/g)??[]).length,2);
+ assert.equal((readSrc('ConvoScreen.tsx').match(/<C2LiveRoom\b/g)??[]).length,2);
 });

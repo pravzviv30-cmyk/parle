@@ -49,6 +49,7 @@ import {
   sampleCaption,
   sceneIcon,
 } from './speakTabView.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const NOW = new Date(2026, 9, 20, 9, 0, 0).getTime();
 const locked = () => 'locked' as const;
@@ -434,7 +435,7 @@ test('a free-talk idea sends its instructions as a brief', async () => {
   assert.doesNotMatch(read('./speakTabView.ts'), /seedTopic: \{ fr: idea\.fr, en: idea\.en \}/);
   assert.match(read('../live/useLiveSession.ts'), /\.\.\.\(seedTopic !== undefined \? \{ seedTopic \} : \{\}\)/);
   // The room's prop is typed to carry the brief, not just structurally allowed to.
-  assert.match(read('../ConvoScreen.tsx'), /\n  seedTopic\?: SeedTopic;\n/);
+  assert.match(convoSource(), /\n  seedTopic\?: SeedTopic;\n/);
 });
 
 // F856: "Recommended" claims a judgement; a pick that is only the next scene

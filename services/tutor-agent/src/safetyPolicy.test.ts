@@ -173,10 +173,10 @@ const APP = path.join(REPO, 'apps', 'mobile', 'src');
  * described that as the tutor stopping the session.
  */
 const WITHHELD_ON_STOP = [
-  { symbol: 'onRecap', file: path.join(APP, 'ConvoScreen.tsx') },
-  { symbol: 'recordActivity', file: path.join(APP, 'ConvoScreen.tsx') },
-  { symbol: 'recordMissionCompletion', file: path.join(APP, 'ConvoScreen.tsx') },
-  { symbol: 'bankPractice', file: path.join(APP, 'ConvoScreen.tsx') },
+  { symbol: 'onRecap', file: path.join(APP, 'useConvoController.ts') },
+  { symbol: 'recordActivity', file: path.join(APP, 'useConvoController.ts') },
+  { symbol: 'recordMissionCompletion', file: path.join(APP, 'useConvoController.ts') },
+  { symbol: 'bankPractice', file: path.join(APP, 'useConvoController.ts') },
   { symbol: 'onFinish', file: path.join(APP, 'LiveSessionScreen.tsx') },
   { symbol: 'journalRecap', file: path.join(APP, 'live', 'useLiveSession.ts') },
 ] as const;

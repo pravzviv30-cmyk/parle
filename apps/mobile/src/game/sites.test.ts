@@ -24,6 +24,19 @@ function stripComments(source: string): string {
 
 const flat = (relative: string): string => stripComments(read(relative)).replace(/\s+/g, ' ');
 
+/** The files that write a finished sitting's activity entry (S4a moved the conversation's, S5a the drill's, into controllers). */
+const FINISHED_WRITERS = ['useConvoController.ts', 'nav/RootNavigator.tsx', 'useDrillController.ts', 'ReviewScreen.tsx'];
+
+/** Every source file under src/ that is not a test. */
+function sources(dir = SRC, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) sources(full, out);
+    else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) out.push(full.slice(SRC.length));
+  }
+  return out;
+}
+
 const SETTLE_CALL = /\b(settleSitting|beginSettle|finishSettle|settleGuestHandoff)\(/g;
 
 /** Where each settle call starts, in source order. */
@@ -41,7 +54,7 @@ describe('a sitting settles where it finished, and nowhere else — F744', () =>
   test('a safety stop settles nothing', () => {
     // The conversation: one settle, inside the recap effect, after the stop
     // guard and before that effect closes, so a stopped session never reaches it.
-    const convo = flat('ConvoScreen.tsx');
+    const convo = flat('useConvoController.ts');
     const calls = settleCalls(convo);
     assert.equal(calls.length, 1, 'the conversation settles in more than one place, and a second one may not be guarded');
     const guard = at(convo, 'if (!live.recap || stopped) return;');
@@ -74,7 +87,7 @@ describe('a sitting settles where it finished, and nowhere else — F744', () =>
 
   test('every place a practice finishes settles through game/settle.ts, and says it finished', () => {
     const sites: readonly { file: string; source: string; via: RegExp }[] = [
-      { file: 'ConvoScreen.tsx', source: 'convo', via: /settleSitting\(\{ source: 'convo'/ },
+      { file: 'useConvoController.ts', source: 'convo', via: /settleSitting\(\{ source: 'convo'/ },
       { file: 'nav/RootNavigator.tsx', source: 'lesson', via: /settleSitting\(\{ source: 'lesson'/ },
       { file: 'useDrillController.ts', source: 'drill', via: /settleSitting\(\{ source: 'drill'/ },
       { file: 'practice/completion.ts', source: 'drill', via: /finishSettle\(token, \{ source: 'drill'/ },
@@ -90,7 +103,7 @@ describe('a sitting settles where it finished, and nowhere else — F744', () =>
 
     // Each activity write a settle makes says the sitting finished, so a
     // zero-XP finished sitting is still a day (F731).
-    for (const file of ['ConvoScreen.tsx', 'nav/RootNavigator.tsx', 'useDrillController.ts', 'ReviewScreen.tsx']) {
+    for (const file of FINISHED_WRITERS) {
       const body = flat(file);
       const write = body.indexOf('recordActivity(');
       assert.ok(write >= 0, `${file} no longer writes its sitting, so this test is stale`);
@@ -113,6 +126,13 @@ describe('a sitting settles where it finished, and nowhere else — F744', () =>
     const guest = flat('onboarding/GuestAccountHandoff.tsx');
     assert.ok(at(guest, "userKey('onboarding-practice')") < at(guest, 'settleGuestHandoff(guest)'));
     assert.ok(at(guest, 'settleGuestHandoff(guest)') < at(guest, 'setSaved(true);'));
+  });
+
+  test('the finished-sitting list names every file that writes an activity entry, controllers included (S5a merge with S4a)', () => {
+    // A merge that keeps one side of the list leaves the test green and blind to a controller.
+    const writers = sources().filter((file) => file !== 'progress/activity.ts' && /\brecordActivity\(/.test(stripComments(read(file))));
+    assert.ok(writers.includes('useConvoController.ts') && writers.includes('useDrillController.ts'), 'the scan no longer finds the controllers, so it is reading the wrong place');
+    assert.deepEqual(writers.sort(), [...FINISHED_WRITERS].sort(), 'a file writes an activity entry that the finished-sitting check does not read');
   });
 
   test('a practice sitting settles only when the durable plan says this call completed it', () => {

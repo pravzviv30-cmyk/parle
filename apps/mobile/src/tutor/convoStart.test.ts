@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { tutorGate } from './gate.ts';
 import { parseSeedTopic, stringifySeedTopic } from './convoStart.ts';
 import { boolParam, convoStartFromParams, micAfterAsk, micOpensOnReady } from './convoStart.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 const typer = { preferTyping: true } as const;
@@ -42,7 +43,7 @@ describe('a conversation opens the way its button said — F903, F923', () => {
     assert.match(nav, /const start = convoStartFromParams\(route\.params, profile\);/);
     assert.match(nav, /startInTextMode=\{start\.openedTyped\}/);
     assert.match(nav, /openMicOnReady=\{start\.openMicOnReady\}/);
-    assert.match(read('../ConvoScreen.tsx'), /useState\(typingOpenAtStart \?\? \(listenOnly \|\| prefersTyping\(profile\)\)\)/);
+    assert.match(convoSource(), /useState\(typingOpenAtStart \?\? \(listenOnly \|\| prefersTyping\(profile\)\)\)/);
   });
 
   test('a reloaded conversation address keeps its mode', () => {
@@ -69,7 +70,7 @@ describe('a conversation opens the way its button said — F903, F923', () => {
     assert.equal(micOpensOnReady({ ...ready, openedTyped: true }), false);
     assert.equal(micOpensOnReady({ ...ready, walkMode: true }), false, 'the walk has its own microphone path');
     assert.equal(micOpensOnReady({ ...ready, openMicOnReady: false }), false, 'a start with no stated intent opened the microphone');
-    const screen = read('../ConvoScreen.tsx');
+    const screen = convoSource();
     assert.match(screen, /micOpensOnReady\(\{/);
     assert.match(screen, /micOnReadyAsked\.current = true;\s*const askedFor = live\.sessionId;\s*void live\.openMic\(\)\.then\(opened => \{/);
   });
@@ -127,7 +128,7 @@ describe('a conversation opens the way its button said — F903, F923', () => {
     assert.equal(micAfterAsk({ opened: true, askedFor: 's1', now: 's1' }), 'done');
     assert.equal(micAfterAsk({ opened: false, askedFor: 's1', now: 's1' }), 'open-box');
     assert.equal(micAfterAsk({ opened: false, askedFor: 'typed-1', now: 'voice-2' }), 'ask-again', 'a torn-down room opened the box');
-    const screen = read('../ConvoScreen.tsx');
+    const screen = convoSource();
     assert.match(screen, /sessionId: live\.sessionId, leftSessionId: leftSessionRef\.current/);
     assert.match(screen, /leftSessionRef\.current = live\.sessionId;/);
     assert.match(screen, /micAfterAsk\(\{ opened, askedFor, now: sessionIdRef\.current \}\)/);

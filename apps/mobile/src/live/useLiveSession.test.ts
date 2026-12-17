@@ -49,6 +49,7 @@ import { createProfile } from '@luvani/brain/profile';
 import { setActiveUser } from '../storage/scope.ts';
 import { journalRecap } from './journal.ts';
 import { recoveryPlan } from './journalRules.ts';
+import { convoSource } from '../testing/convoSource.ts';
 import { classifyPipelineError, failureCopy, type LiveFailure } from './failure.ts';
 import { afterDismiss } from './safetyState.ts';
 import { opensSession } from './sessionOpened.ts';
@@ -1623,7 +1624,7 @@ describe('the voice the learner chose, on its way to the agent — F291', () => 
     // no use if the screens never fill it: the default would then be sent for
     // every learner, including the ones who chose.
     for (const screen of ['../ConvoScreen.tsx', '../LiveSessionScreen.tsx']) {
-      const source = read(screen);
+      const source = screen === '../ConvoScreen.tsx' ? convoSource() : read(screen);
       const call = source.slice(source.indexOf('useLiveSession('), source.indexOf('useLiveSession(') + 900);
       assert.match(
         call,
