@@ -93,12 +93,14 @@ import {
   webhookAuthorised,
 } from './billing/revenuecat.ts';
 import {
+  MemoryRateLimiter,
   RATE_LIMITS,
   clientIp,
   createRateLimiter,
   createSessionLeaseStore,
   installationSignal,
   privateSignal,
+  type RateLimiter,
   type RateLimitRule,
 } from './rateLimit.ts';
 import { refusalRefillsAt } from './refusalRefill.ts';
@@ -127,6 +129,8 @@ const GUEST_REPLY_LIMIT = { name: 'guest-reply', limit: 20, windowSec: 3600 };
 const PORT = Number(process.env.PORT ?? 8787);
 const originPolicy = createOriginPolicy(process.env);
 const rateLimiter = createRateLimiter(process.env);
+// The worker heartbeat is limited in this process: it runs every 10 s per worker and alone spent staging's Redis quota (F1617).
+const workerLimiter = new MemoryRateLimiter();
 const sessionLeases = createSessionLeaseStore(process.env);
 const trustProxy = process.env.LUVANI_TRUST_PROXY === '1';
 const rateLimitSalt = process.env.LUVANI_RATE_LIMIT_SALT ?? 'luvani-local-development-rate-limit-salt';
@@ -280,9 +284,10 @@ async function withinLimits(
   req: IncomingMessage,
   res: ServerResponse,
   checks: readonly (readonly [RateLimitRule, 'ip' | 'user' | 'installation', string])[],
+  limiter: RateLimiter = rateLimiter,
 ): Promise<boolean> {
   const decisions = await Promise.all(
-    checks.map(([rule, kind, signal]) => rateLimiter.consume(rule, privateSignal(rateLimitSalt, kind, signal))),
+    checks.map(([rule, kind, signal]) => limiter.consume(rule, privateSignal(rateLimitSalt, kind, signal))),
   );
   const refused = decisions.find((decision) => !decision.allowed);
   if (!refused) return true;
@@ -368,7 +373,7 @@ const server = createServer({ connectionsCheckingInterval: 5_000 }, protectHttpH
     }
     if (req.method === 'POST' && url.pathname === '/agent/heartbeat') {
       if (!AGENT_SECRET || !agentDebitAllowed(AGENT_SECRET, req.headers['x-luvani-agent'])) return json(res, 401, { error: 'agent authentication required' });
-      if (!(await withinLimits(req, res, [ipCheck(req, RATE_LIMITS.heartbeatIp)]))) return;
+      if (!(await withinLimits(req, res, [ipCheck(req, RATE_LIMITS.heartbeatIp)], workerLimiter))) return;
       const body = await readJson(req, 1024);
       if (!tutorSessions || body.role !== 'tutor' || typeof body.workerId !== 'string' || !sessionIdPattern.test(body.workerId)
         || typeof body.ready !== 'boolean' || Object.keys(body).some(key => !['role','workerId','ready'].includes(key))) return json(res, 400, { error: 'invalid worker heartbeat' });

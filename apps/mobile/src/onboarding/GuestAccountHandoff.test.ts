@@ -19,7 +19,7 @@ import { keptPhrase, savedPhraseTasks } from './guestProgress.ts';
 import { freshPreAccountDraft } from './preAccountDraft.ts';
 import { onboardingProgress } from './onboardingProgress.ts';
 import { readFileSync } from 'node:fs';
-import { stripTypeScriptTypes } from 'node:module';
+import { guestHandoffActions } from '../controllers/guestHandoffActions.ts';
 import { guestScenePhrases, phraseKeyOf, type GuestSceneTurnId } from '@luvani/core';
 import { LearnerError, errorCopy } from '../copy/errorCopy.ts';
 import { GuestClaimRefused, claimRefusalCopy, claimRefusalIsFinal, claimRefusalOf, scenePhrasebookEntries } from './guestScene.ts';
@@ -34,7 +34,7 @@ function attempt(task: StarterTask, reply: string, extra: Partial<GuestAttempt> 
 
 describe('the hand-off', () => {
   test('the hand-off retains the guest route through auth until its durable welcome completes', () => {
-    const handoff = evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx');
+    const handoff = (evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx') + evidence('apps/mobile/src/controllers/useGuestHandoff.ts') + evidence('apps/mobile/src/controllers/guestHandoffActions.ts'));
     const source = handoff.slice(handoff.indexOf('const progress = onboardingProgress('), handoff.indexOf('if (welcoming)'));
     assert.ok(source.startsWith('const progress'), 'this check must execute the production route assignment');
     for (const onboardingVariant of ['full', 'five'] as const) {
@@ -75,7 +75,7 @@ describe('the hand-off', () => {
       }
     }
 
-    const handoff = evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx');
+    const handoff = (evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx') + evidence('apps/mobile/src/controllers/useGuestHandoff.ts') + evidence('apps/mobile/src/controllers/guestHandoffActions.ts'));
     // The toast: after the durable phrasebook write, and before nothing else that could fail it.
     const durable = handoff.indexOf("if ((await addPhrases(phrases, { source: 'curated' })) !== 'durable')");
     const toast = handoff.indexOf('publishCelebrations(');
@@ -118,7 +118,7 @@ describe('the hand-off', () => {
 
     // The hand-off writes exactly those, and its card names the newest of
     // them, or says the practice is saved and names no phrase.
-    const handoff = evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx');
+    const handoff = (evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx') + evidence('apps/mobile/src/controllers/useGuestHandoff.ts') + evidence('apps/mobile/src/controllers/guestHandoffActions.ts'));
     assert.match(handoff, /const phrases = scene \? scenePhrasebookEntries\(scene\) : savedPhraseTasks\(guest\)\.map\(\(task\) => \(\{ fr: keptPhrase\(task\),/, 'the hand-off saves a different list from the one its card names');
     assert.match(handoff, /const shown = savedPhraseTasks\(guest\)\.at\(-1\);/);
     assert.match(handoff, /<Text accessibilityRole="header"[^>]*> \{saved \? \(shownLine \? 'Your phrase is saved\.' : 'Your practice is saved\.'\) : 'Keep this practice\?'\}/, 'the hand-off says a phrase is saved when none was');
@@ -132,9 +132,6 @@ describe('the hand-off', () => {
   });
 });
 
-const raw = readFileSync(new URL('./GuestAccountHandoff.tsx', import.meta.url), 'utf8');
-const keepSource = stripTypeScriptTypes(raw.slice(raw.indexOf('  const keep = async () => {'), raw.indexOf('  const finish = async () => {')));
-const finishSource = stripTypeScriptTypes(raw.slice(raw.indexOf('  const finish = async () => {'), raw.indexOf('  if (readError) return')));
 const sessionId = '11111111-1111-4111-8111-111111111111';
 const brief = { version: 1 as const, goals: [], level: 'zero' as const, confidence: null, focus: null, minutes: null, tutorVoice: DEFAULT_TUTOR_VOICE };
 
@@ -163,8 +160,7 @@ async function runHandoff(guest: Partial<GuestPractice>, claim: () => Promise<{ 
     GuestClaimRefused, claimRefusalIsFinal, LearnerError, errorCopy,
     guestPracticeCompletes, markConversationDone: async () => { calls.push('conversation-done'); return true; },
   };
-  const body = which === 'keep' ? `${keepSource}; return keep();` : `${finishSource}; return finish();`;
-  await new Function(...Object.keys(world), body)(...Object.values(world));
+  await guestHandoffActions(world as never)[which]();
   return { calls, written, error };
 }
 
@@ -249,7 +245,7 @@ describe('the café scene hand-off', () => {
 
 describe('the hand-off error line', () => {
   test('a caught message never reaches the screen, and Luvani\'s own sentences are LearnerErrors', () => {
-    const handoff = readFileSync(new URL('./GuestAccountHandoff.tsx', import.meta.url), 'utf8');
+    const handoff = readFileSync(new URL('../controllers/guestHandoffActions.ts', import.meta.url), 'utf8');
     assert.match(handoff, /setError\(errorCopy\(cause, 'Your practice could not be linked yet\.'\)\)/);
     assert.doesNotMatch(handoff, /instanceof Error \? cause\.message/);
     assert.doesNotMatch(handoff, /throw new Error\(/, 'a plain Error here is replaced by the fallback, so the sentence is never read.');

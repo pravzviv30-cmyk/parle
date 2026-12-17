@@ -24,10 +24,11 @@ import { streakGuiltIn } from './copy/guilt.ts';
 import { TIMELINES } from './celebrate/timelines.ts';
 import { earnedFinish, firstEarnedFinish, postcardLine, postcardStamp } from './recap/evidence.ts';
 import { recapMoment } from './recap/moment.ts';
+import { convoSource } from './testing/convoSource.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 const screen = read('./RecapScreen.tsx');
-const convo = read('./ConvoScreen.tsx');
+const convo = convoSource();
 const keepsake = read('./live/recapKeepsake.ts');
 const sheet = read('./recap/FocusSheet.tsx');
 const nav = read('./nav/RootNavigator.tsx');

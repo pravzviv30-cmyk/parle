@@ -30,24 +30,17 @@
  * learner meets one thing on both doors rather than two.
  */
 
-import { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { paper, space, type } from '../theme.ts';
 import { PillButton, GhostButton, QuietLine } from '../components.tsx';
 import { OnboardingLayout } from './OnboardingLayout.tsx';
 import { onboardingProgress } from './onboardingProgress.ts';
-import { AGE_CONFIRM, AGE_DENY, AGE_RETURN_NOTE, AGE_RETURN_SUB, AGE_RETURN_TITLE, ageGate } from './answers.ts';
+import { AGE_CONFIRM, AGE_DENY, AGE_RETURN_NOTE, AGE_RETURN_SUB, AGE_RETURN_TITLE } from './answers.ts';
+import { useAgeGate } from '../controllers/useAgeGate.ts';
 import { AgeRefusal } from './AgeRefusal.tsx';
 
 export function AgeGateScreen({ onPass, onSignOut }: { onPass: () => void; onSignOut: () => void }) {
-  // What they said on this pass. Null until they answer either way, so the
-  // refusal only appears once it has been earned.
-  const [oldEnough, setOldEnough] = useState<boolean | null>(null);
-  const passed = useRef(false);
-  useEffect(() => {
-    passed.current = false;
-  }, []);
-  const refusal = oldEnough === false ? ageGate(false).refusal : null;
+  const { oldEnough, refusal, deny, confirm } = useAgeGate(onPass);
 
   // Gone once they have said they are younger. A refusal with the way through
   // still sitting under it is not a gate, it is a suggestion. Closing the app
@@ -55,16 +48,8 @@ export function AgeGateScreen({ onPass, onSignOut }: { onPass: () => void; onSig
   // mis-tap and is deliberately not a button.
   const answers = oldEnough !== false && (
     <View style={st.answers}>
-      <GhostButton label={AGE_DENY} onPress={() => setOldEnough(false)} />
-      <PillButton
-        label={AGE_CONFIRM}
-        onPress={() => {
-          if (passed.current) return;
-          passed.current = true;
-          setOldEnough(true);
-          onPass();
-        }}
-      />
+      <GhostButton label={AGE_DENY} onPress={deny} />
+      <PillButton label={AGE_CONFIRM} onPress={confirm} />
     </View>
   );
 

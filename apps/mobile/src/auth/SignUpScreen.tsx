@@ -9,11 +9,11 @@ import { onboardingProgress } from '../onboarding/onboardingProgress.ts';
 import type { PreAccountOnboardingDraft } from '../onboarding/preAccountDraft.ts';
 import { AccountField as Field } from './AccountField.tsx';
 import { AuthForm, useWebFieldName } from './AuthForm.tsx';
-import { useAuth } from './useAuth.tsx';
+import { useSignUp } from '../controllers/useSignUp.ts';
 import { looksLikeEmail, PASSWORD_MIN } from './validate.ts';
-import { authButtonLabel, type AuthAction } from './busyLabel.ts';
+import { authButtonLabel } from './busyLabel.ts';
 import { PasswordMeter } from './PasswordMeter.tsx';
-import { signupProblems, signupReady, signupWaitingReason, passwordsMatch, visibleFormHeight } from './signupForm.ts';
+import { signupReady, signupWaitingReason, passwordsMatch, visibleFormHeight } from './signupForm.ts';
 import { useFormKeyboard } from './useFormKeyboard.ts';
 import { BoldScene } from '../onboarding/motion/BoldScene.tsx';
 import { ProviderButton } from './ProviderButton.tsx';
@@ -24,8 +24,6 @@ import { TermsScreen } from '../legal/TermsScreen.tsx';
 import { PolicyScreen } from '../legal/PolicyScreen.tsx';
 import type { SignUpFormDraft } from './signUpFormDraft.ts';
 import { Feedback } from '../motion/Feedback.tsx';
-import { friendly } from './friendly.ts';
-import { appleSignInOffered } from './apple.ts';
 import { focusedFieldScroll } from './focusedFieldScroll.ts';
 import { useReduceMotion } from '../motion.ts';
 import { BArt } from '../art/BArt.tsx';
@@ -34,27 +32,13 @@ import { useB } from '../main/bTheme.tsx';
 import { bType } from '../theme.ts';
 
 export function SignUpScreen({ onBack, onSignIn, planDraft = null, onEmailChange, embedded = false, accountFirst = false, formDraft, onFormDraftChange, onTermsAccepted }: { onBack: () => void; onSignIn: () => void; planDraft?: PreAccountOnboardingDraft | null; onEmailChange?: (email: string) => void; embedded?: boolean; accountFirst?: boolean; formDraft?: SignUpFormDraft; onFormDraftChange?: (draft: SignUpFormDraft) => void; onTermsAccepted?: (email: string) => boolean | void }) {
-  const { adapter } = useAuth();
   // 2026-10-21 UI-008: onboarding is pinned light, so these are b.light.
   const b = useB();
   const [legal, setLegal] = useState<'terms' | 'privacy' | null>(null);
-  const [email, setEmail] = useState(planDraft?.accountEmail ?? formDraft?.email ?? '');
-  const [password, setPassword] = useState(formDraft?.password ?? '');
-  const [confirm, setConfirm] = useState(formDraft?.confirm ?? '');
-  // Autofill may update several fields in one batch. Publish the committed
-  // values together rather than overwriting a sibling with a stale snapshot.
-  useEffect(() => { onFormDraftChange?.({ email, password, confirm }); }, [email, password, confirm, onFormDraftChange]);
-  const [emailError, setEmailError] = useState<string | null>(null);
-  const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [confirmError, setConfirmError] = useState<string | null>(null);
-  const [formMessage, setFormMessage] = useState<string | null>(null);
-  const [providerMessage, setProviderMessage] = useState<string | null>(null);
-  const [formOk, setFormOk] = useState(false);
-  // One flag, naming the request that is running: everything greys, and only
-  // the button that started it changes its words.
-  const [pending, setPending] = useState<AuthAction | null>(null);
-  const [resending, setResending] = useState(false);
-  const busy = pending !== null || resending;
+  const emailRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
+  const confirmRef = useRef<TextInput>(null);
+  const { email, setEmail, password, setPassword, confirm, setConfirm, emailError, setEmailError, passwordError, setPasswordError, confirmError, setConfirmError, formMessage, providerMessage, formOk, pending, resending, busy, alive, requestRunning, appleOffered, canResend, clearResult, validateForm, submit, resend, google, apple } = useSignUp({ initialEmail: planDraft?.accountEmail ?? formDraft?.email ?? '', formDraft, onFormDraftChange, onTermsAccepted, emailRef, passwordRef, confirmRef });
   const fontScale = useFontScale();
   const reduced = useReduceMotion();
   const reducedRef = useRef(reduced);
@@ -64,9 +48,6 @@ export function SignUpScreen({ onBack, onSignIn, planDraft = null, onEmailChange
   const focusFrame = useRef<number | null>(null);
   const focusMeasurement = useRef(0);
   const headingRef = useRef<Text>(null);
-  const emailRef = useRef<TextInput>(null);
-  const passwordRef = useRef<TextInput>(null);
-  const confirmRef = useRef<TextInput>(null);
   useWebFieldName(emailRef, 'email');
   useWebFieldName(passwordRef, 'new-password');
   useWebFieldName(confirmRef, 'new-password');
@@ -74,16 +55,12 @@ export function SignUpScreen({ onBack, onSignIn, planDraft = null, onEmailChange
   const passwordGroup = useRef<View>(null);
   const confirmGroup = useRef<View>(null);
   const focused = useRef<'email' | 'password' | 'confirm' | null>(null);
-  const alive = useRef(true);
-  const requestRunning = useRef(false);
   useEffect(() => {
-    alive.current = true;
     if (!embedded) {
       const node = headingRef.current;
       if (Platform.OS === 'web') (node as unknown as { focus?: () => void })?.focus?.();
       else { const handle = findNodeHandle(node); if (handle) AccessibilityInfo.setAccessibilityFocus(handle); }
     }
-    return () => { alive.current = false; };
   }, []);
   useEffect(() => {
     if (embedded) return;
@@ -127,17 +104,6 @@ export function SignUpScreen({ onBack, onSignIn, planDraft = null, onEmailChange
   }, [providerMessage, formMessage]);
   const ready = signupReady(email, password, confirm);
   const match = passwordsMatch(password, confirm);
-  const clearResult = () => { setFormMessage(null); setProviderMessage(null); setFormOk(false); };
-  const validateForm = () => {
-    const problems = signupProblems(email, password, confirm);
-    setEmailError(problems.email);
-    setPasswordError(problems.password);
-    setConfirmError(problems.confirm);
-    if (problems.email) emailRef.current?.focus();
-    else if (problems.password) passwordRef.current?.focus();
-    else if (problems.confirm) confirmRef.current?.focus();
-    return problems.email === null && problems.password === null && problems.confirm === null;
-  };
   const finishEditing = () => {
     if (busy || !validateForm()) return;
     // Done only finishes editing. Creating an account always takes a button tap.
@@ -150,103 +116,6 @@ export function SignUpScreen({ onBack, onSignIn, planDraft = null, onEmailChange
     Keyboard.dismiss();
     next();
   };
-  // Asked once, and false until it answers. The Apple door is drawn only where
-  // the platform can open it; the adapter checks provider configuration.
-  const [appleOffered, setAppleOffered] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    void appleSignInOffered().then((offered) => {
-      if (alive) setAppleOffered(offered);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
-  const submit = async () => {
-    if (busy || requestRunning.current) return;
-    setFormMessage(null);
-    setProviderMessage(null);
-    if (!validateForm()) return;
-    Keyboard.dismiss();
-    requestRunning.current = true;
-    setPending('createAccount');
-    try {
-      if (onTermsAccepted?.(email.trim()) === false) return;
-      const result = await adapter.signUpWithPassword(email.trim(), password);
-      if (!alive.current) return;
-      if (result.ok) {
-        // Confirmation-pending never triggers the account-created celebration.
-        if (result.message) {
-          setFormOk(true);
-          setFormMessage(result.message);
-        }
-      } else {
-        setFormOk(false);
-        setFormMessage(result.message);
-      }
-    } catch (error) {
-      if (alive.current) { setFormOk(false); setFormMessage(friendly(error as { message?: string })); }
-    } finally {
-      requestRunning.current = false;
-      if (alive.current) setPending(null);
-    }
-  };
-
-  const resend = async () => {
-    if (busy || requestRunning.current || !formOk || !adapter.resendConfirmation) return;
-    requestRunning.current = true;
-    setResending(true);
-    try {
-      const result = await adapter.resendConfirmation(email.trim());
-      if (alive.current) setFormMessage(result.message ?? 'Check your email for a confirmation link.');
-    } catch (error) {
-      if (alive.current) setFormMessage(friendly(error as { message?: string }));
-    } finally {
-      requestRunning.current = false;
-      if (alive.current) setResending(false);
-    }
-  };
-
-  const google = async () => {
-    if (busy) return;
-    if (requestRunning.current) return;
-    requestRunning.current = true;
-    setPending('google');
-    setFormMessage(null);
-    setProviderMessage(null);
-    try {
-      Keyboard.dismiss();
-      if (onTermsAccepted?.(email.trim()) === false) return;
-      const result = await adapter.signInWithGoogle();
-      if (alive.current && !result.ok) setProviderMessage(result.message);
-    } catch (error) {
-      if (alive.current) setProviderMessage(friendly(error as { message?: string }));
-    } finally {
-      requestRunning.current = false;
-      if (alive.current) setPending(null);
-    }
-  };
-
-  const apple = async () => {
-    if (busy) return;
-    if (requestRunning.current) return;
-    requestRunning.current = true;
-    setPending('apple');
-    setFormMessage(null);
-    setProviderMessage(null);
-    try {
-      Keyboard.dismiss();
-      if (onTermsAccepted?.(email.trim()) === false) return;
-      const result = await adapter.signInWithApple();
-      if (alive.current && !result.ok) setProviderMessage(result.message);
-    } catch (error) {
-      if (alive.current) setProviderMessage(friendly(error as { message?: string }));
-    } finally {
-      requestRunning.current = false;
-      if (alive.current) setPending(null);
-    }
-  };
-
   return (
     <>
     <OnboardingLayout
@@ -280,7 +149,7 @@ export function SignUpScreen({ onBack, onSignIn, planDraft = null, onEmailChange
         />
       </View>
 
-      {formOk && adapter.resendConfirmation && <Press haptic="light" disabled={busy}
+      {formOk && canResend && <Press haptic="light" disabled={busy}
         accessibilityRole="button" accessibilityState={{ disabled: busy, busy: resending }}
         onPress={() => void resend()} style={st.resendRow}>
         <Text style={[type.bodyStrong, { color: paper.ink }]}>{resending ? 'Sending confirmation…' : 'Resend confirmation email'}</Text>

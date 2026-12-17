@@ -38,6 +38,7 @@ import { convoUsesFrom, type PracticeBatch } from './live/journalRules.ts';
 import { loadDeck } from './review/store.ts';
 import { setActiveUser } from './storage/scope.ts';
 import { loadTopics } from './topics/store.ts';
+import { convoSource } from './testing/convoSource.ts';
 
 const NOW = new Date(2026, 7, 20, 14).getTime();
 
@@ -251,7 +252,7 @@ describe('the conversation screen banks through the outbox — F118, F124', () =
 });
 
 describe('the conversation screen no longer banks by hand — F118, F124', () => {
-  const screen = stripComments(read('./ConvoScreen.tsx'));
+  const screen = stripComments(convoSource());
 
   test('both ways out of a conversation go through bankPractice', () => {
     // Journalled first, then banked, and the bank is handed the batch the
@@ -322,7 +323,7 @@ describe('the conversation screen no longer banks by hand — F118, F124', () =>
  * pinned the same way `tabs/TutorTab.test.ts` pins that one.
  */
 describe('a goal step is recorded once, from a real room — Stage 4', () => {
-  const flat = stripComments(read('./ConvoScreen.tsx')).replace(/\s+/g, ' ');
+  const flat = stripComments(convoSource()).replace(/\s+/g, ' ');
   const navigator = stripComments(read('./nav/RootNavigator.tsx')).replace(/\s+/g, ' ');
 
   test('the effect records only after a view and a session id, once per id, with the goal key and task it was given', () => {
@@ -361,7 +362,7 @@ describe('the tutor talking to an empty room is not practice time — Stage 1 id
   // clock through the tutor's speaking boundaries. Behaviour lives in
   // progress/activeTime.ts (`learnerEngaged`, walked with rescues in its own
   // suite); what this file can ask is whether the screen goes through it.
-  const body = stripComments(read('./ConvoScreen.tsx')).replace(/\s+/g, ' ');
+  const body = stripComments(convoSource()).replace(/\s+/g, ' ');
 
   test('a tutor speaking boundary touches the clock only while the learner acted recently', () => {
     const at = body.indexOf('[roomOpen, live.tutorSpeaking');

@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { SWITCH_WAIT, leaveDuringSwitch, rebuildAfterTeardown, switchAfterStop, switchToVoiceCopy, switchToVoicePlan } from './switchToVoice.ts';
 import { canResumeSpeaking } from './c2TranscriptPolicy.ts';
 import { LEAVE_RECAP_WAIT_MS } from './leaveKeepingWork.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
@@ -36,7 +37,7 @@ describe('Speak in a typed start — F903', () => {
     assert.equal(switchToVoicePlan({ learnerReplies: 0, stopped: false }), 'rebuild');
     assert.equal(switchToVoicePlan({ learnerReplies: 2, stopped: true }), 'none');
 
-    const screen = read('../ConvoScreen.tsx');
+    const screen = convoSource();
     // Speak in a typed start opens the sheet instead of doing nothing.
     assert.match(screen, /else if \(openedTyped\) setSwitchAsking\(true\);/);
     assert.match(screen, /switchToVoiceCopy\(tutorName\)/);
@@ -67,7 +68,7 @@ describe('Speak in a typed start — F903', () => {
     assert.equal(switchAfterStop({ switching: 'rebuilding', stopped: true }), 'cancel');
     assert.equal(switchAfterStop({ switching: 'waiting', stopped: false }), 'carry-on');
     assert.equal(switchAfterStop({ switching: null, stopped: true }), 'carry-on');
-    const screen = read('../ConvoScreen.tsx');
+    const screen = convoSource();
     // The stop cancels a switch in flight, and neither the timer, the recap nor the leave's end can rebuild after it.
     assert.match(screen, /if \(switchAfterStop\(\{ switching, stopped \}\) === 'cancel'\) \{ switchingRef\.current = false; setSwitching\(null\); \}/);
     const rebuild = screen.slice(screen.indexOf('const rebuildAsVoice = () => {'), screen.indexOf('const switchRebuild'));
@@ -82,7 +83,7 @@ describe('Speak in a typed start — F903', () => {
     assert.equal(leaveDuringSwitch('waiting'), 'wait-for-recap');
     // The recap already came and was kept as a switch (not settled): settle the minutes locally, then go.
     assert.equal(leaveDuringSwitch('rebuilding'), 'settle-locally');
-    const screen = read('../ConvoScreen.tsx');
+    const screen = convoSource();
     assert.match(screen, /onLeave=\{leaveFromSwitch\}/);
     assert.match(screen, /if \(leaveDuringSwitch\(switching\) === 'wait-for-recap'\) \{ switchingRef\.current = false; setSwitching\(null\); leaveRequestedRef\.current = true; setLeaveWaiting\(true\); setFinishing\(true\); \}/);
     assert.match(screen, /else \{ switchingRef\.current = false; leaveTimedOut\(\); \}/);
@@ -92,7 +93,7 @@ describe('Speak in a typed start — F903', () => {
     assert.equal(rebuildAfterTeardown({ stopped: false, left: false }), 'rebuild');
     assert.equal(rebuildAfterTeardown({ stopped: false, left: true }), 'none', 'a Leave during the teardown still opened a voice session');
     assert.equal(rebuildAfterTeardown({ stopped: true, left: false }), 'none');
-    const screen = read('../ConvoScreen.tsx');
+    const screen = convoSource();
     // The rebuild's end asks, and every exit raises the flag first.
     assert.match(screen, /\.finally\(\(\) => \{\s*if \(rebuildAfterTeardown\(\{ stopped: stoppedRef\.current, left: leftRef\.current \}\) === 'none'\) return;/);
     assert.match(screen, /const leaveTo = \(afterLeave: \(\) => void\) => \{\s*leftRef\.current = true;/);
