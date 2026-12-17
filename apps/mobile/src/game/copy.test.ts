@@ -100,7 +100,7 @@ describe('game copy — what the streak, goal, quests and badges say', () => {
 
   test('Board A lines say exactly what the founder approved, and pass both guilt lists', () => {
     assert.equal(GAME_COPY.streak.carried(13), '13 days of French.');
-    assert.equal(GAME_COPY.streak.back(12), 'Your 12-day streak is back.');
+    assert.equal(GAME_COPY.streak.back(12), 'Your 12-day streak carries on.');
     assert.equal(GAME_COPY.nudge.coveredDay('yesterday'), 'A freeze covered yesterday.');
     assert.equal(GAME_COPY.nudge.coveredDay('Tuesday'), 'A freeze covered Tuesday.');
     assert.equal(GAME_COPY.nudge.coveredDays(3), 'Freezes covered 3 days.');

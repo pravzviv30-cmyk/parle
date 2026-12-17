@@ -20,6 +20,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { lookFonts } from './look/tokens.ts';
+
 const SRC = fileURLToPath(new URL('.', import.meta.url));
 
 /** The theme with its comments gone, so a comment may say anything. */
@@ -232,7 +234,7 @@ describe('the revamp tokens are named once, in the theme — F569', () => {
     for (const [name, file] of pairs) {
       assert.equal(name, file, `App.tsx loads ${file}.ttf under the name ${name}, so the theme's name and the file disagree`);
     }
-    // Stage 6 S1: Citron's and Corail's faces load only behind the redesign flag
+    // Stage 6 MF: Mélange's Gabarito loads only behind the redesign flag
     // (lookSpecimen.test.ts pins the gate); Bright Luvani loads the six Outfit cuts always.
     const gate = loader.indexOf("...(process.env.EXPO_PUBLIC_LUVANI_REDESIGN === '1' ? {");
     assert.notEqual(gate, -1, 'the redesign faces are not behind the flag');
@@ -246,9 +248,12 @@ describe('the revamp tokens are named once, in the theme — F569', () => {
     );
     assert.deepEqual(
       flagged,
-      ['Baloo2-ExtraBold', 'BricolageGrotesque-ExtraBold', 'Figtree-Bold', 'Figtree-Regular', 'Figtree-SemiBold', 'Nunito-Bold', 'Nunito-Regular'],
-      'App.tsx does not load exactly the seven Citron and Corail faces behind the flag',
+      ['Gabarito-Bold', 'Gabarito-ExtraBold', 'Gabarito-Medium'],
+      'App.tsx does not load exactly Gabarito\'s three cuts behind the flag',
     );
+    for (const face of [lookFonts.display, lookFonts.text, lookFonts.textBold, lookFonts.textStrong]) {
+      assert.ok(flagged.includes(face), `look/tokens.ts names ${face}, which the flag never loads, so it renders in the system face`);
+    }
 
     // Dotfiles are the file system's, not the bundle's: nothing requires them.
     const folder = readdirSync(join(SRC, '..', 'assets', 'fonts'))
@@ -256,8 +261,7 @@ describe('the revamp tokens are named once, in the theme — F569', () => {
       .sort();
     assert.deepEqual(
       folder,
-      ['Baloo2-ExtraBold.ttf', 'BricolageGrotesque-ExtraBold.ttf', 'Figtree-Bold.ttf', 'Figtree-Regular.ttf', 'Figtree-SemiBold.ttf', 'Nunito-Bold.ttf', 'Nunito-Regular.ttf',
-        'OFL-Baloo2.txt', 'OFL-BricolageGrotesque.txt', 'OFL-Figtree.txt', 'OFL-Nunito.txt', 'OFL-Outfit.txt',
+      ['Gabarito-Bold.ttf', 'Gabarito-ExtraBold.ttf', 'Gabarito-Medium.ttf', 'OFL-Gabarito.txt', 'OFL-Outfit.txt',
         'Outfit-Black.ttf', 'Outfit-Bold.ttf', 'Outfit-ExtraBold.ttf', 'Outfit-Medium.ttf', 'Outfit-Regular.ttf', 'Outfit-SemiBold.ttf'],
       'the fonts folder carries a face nothing loads, or has lost one the loader needs, or its licence',
     );

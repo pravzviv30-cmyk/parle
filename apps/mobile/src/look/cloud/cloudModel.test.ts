@@ -1,14 +1,19 @@
 /**
- * Cloud's still, the model behind CloudSlot (stage 6, S2). The plan's tests:
- * P7 (in Corail, Cloud never sits on the coral action ground), a still for
- * every mood and pose S3 draws, and Cloud's colours per theme and place
- * (stage5/tokens.md "Cloud's colours").
+ * Cloud's still, the model behind CloudSlot (stage 6, S2; Mélange, MF). The
+ * plan's tests: Cloud never sits on a dark ground (MIX.md "Cloud", the successor
+ * of P7), a still for every mood and pose S3 draws, and Cloud's one set of
+ * colours (MIX.md: white body, pink limbs, a #141414 pen line).
  */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-import { CLOUD_STILL_ARMS, CLOUD_STILL_MOODS, CLOUD_STILL_POSES, cloudColoursFor, cloudGroundAllowed, cloudPlace, peekBox, stillFor } from './cloudModel.ts';
+import { cloudColours } from '../../palette.ts';
+import { contrast } from '../../testing/contrast.ts';
+import { lookSet, roomColours } from '../tokens.ts';
+import { CLOUD_STILL_ARMS, CLOUD_STILL_MOODS, CLOUD_STILL_POSES, cloudGroundAllowed, peekBox, stillFor, type CloudGround } from './cloudModel.ts';
 
 const strip = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
@@ -16,25 +21,69 @@ const strip = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replac
 const S3_MOODS = ['idle', 'wave', 'wow', 'proud', 'curious', 'oops', 'calm', 'encourage', 'wink', 'cheer', 'speak'] as const;
 const S3_POSES = ['sit', 'stand', 'walk', 'peek', 'perch', 'hold', 'float'] as const;
 
-describe('Cloud never sits on Corail\'s coral (P7)', () => {
-  test('Corail refuses the action ground; every other ground is allowed', () => {
-    assert.equal(cloudGroundAllowed('corail', 'action'), false);
-    for (const ground of ['ground', 'surface', 'quiet', 'sun', 'room'] as const) {
-      assert.equal(cloudGroundAllowed('corail', ground), true, `Corail refused ${ground}`);
-      assert.equal(cloudGroundAllowed('citron', ground), true, `Citron refused ${ground}`);
+const GROUNDS: readonly CloudGround[] = ['ground', 'surface', 'quiet', 'sun', 'room'];
+const PLACES = [['light', false], ['dark', false], ['light', true], ['dark', true]] as const;
+
+describe('Cloud never sits on a dark ground (MIX.md "Cloud", the successor of P7)', () => {
+  test('Cloud is allowed exactly where its pen line stands off the ground, 3 to 1, in light, dark and the room', () => {
+    for (const [mode, room] of PLACES) for (const ground of GROUNDS) {
+      const colour = ground === 'room' ? roomColours().ground : lookSet(mode, room)[ground];
+      const stands = contrast(cloudColours.ink, colour) >= 3;
+      assert.equal(cloudGroundAllowed(mode, room, ground), stands,
+        `${mode}${room ? ' room' : ''}: ${ground} is ${contrast(cloudColours.ink, colour).toFixed(2)} to 1, so Cloud should ${stands ? '' : 'not '}sit there`);
     }
-    assert.equal(cloudGroundAllowed('citron', 'action'), true, 'P7 is Corail\'s rule only');
   });
 
-  test('the still for a refused ground is nothing, so a host on coral draws no Cloud', () => {
-    assert.equal(stillFor({ theme: 'corail', ground: 'action', mood: 'idle', pose: 'sit' }), null);
-    assert.deepEqual(stillFor({ theme: 'citron', ground: 'action', mood: 'idle', pose: 'sit' }), { mood: 'idle', pose: 'sit' });
+  test('light allows every page ground; dark and the room allow only periwinkle', () => {
+    for (const ground of ['ground', 'surface', 'quiet', 'sun'] as const) assert.equal(cloudGroundAllowed('light', false, ground), true, `light refused ${ground}`);
+    for (const [mode, room] of [['dark', false], ['light', true], ['dark', true]] as const) {
+      assert.deepEqual(GROUNDS.filter((g) => cloudGroundAllowed(mode, room, g)), ['sun'], `${mode}${room ? ' room' : ''}`);
+    }
   });
 
-  test('CloudSlot takes its ground as a required prop and asks the model before drawing', () => {
+  test('the still for a refused ground is nothing, so a host on a dark ground draws no Cloud', () => {
+    assert.equal(stillFor({ mode: 'dark', room: false, ground: 'surface', mood: 'idle', pose: 'sit' }), null);
+    assert.equal(stillFor({ mode: 'light', room: true, ground: 'surface', mood: 'idle', pose: 'sit' }), null);
+    assert.deepEqual(stillFor({ mode: 'dark', room: false, ground: 'sun', mood: 'idle', pose: 'sit' }), { mood: 'idle', pose: 'sit' });
+  });
+
+  test('CloudSlot takes its ground as a required prop and asks the model, with the room, before drawing', () => {
     const slot = strip(readFileSync(new URL('./CloudSlot.tsx', import.meta.url), 'utf8'));
     assert.match(slot, /\bground: CloudGround;/, 'the ground is optional, so a host can skip declaring it');
-    assert.match(slot, /stillFor\(/, 'CloudSlot draws without asking stillFor');
+    assert.match(slot, /stillFor\(\{ mode, room, /, 'CloudSlot draws without asking stillFor where it is');
+    assert.doesNotMatch(slot, /\bsplash\b/, 'Cloud has one set of colours now; the splash prop is gone');
+  });
+
+  test('no host wraps Cloud in a View of its own: the slot draws the frame and drops it with Cloud, so a refused Cloud leaves no gap', () => {
+    const slot = strip(readFileSync(new URL('./CloudSlot.tsx', import.meta.url), 'utf8'));
+    assert.match(slot, /if \(!still\) return null;[\s\S]*\bframe\b/, 'CloudSlot draws its frame before asking whether Cloud may sit there');
+    const LOOK = fileURLToPath(new URL('../', import.meta.url));
+    let framed = 0;
+    for (const file of readdirSync(LOOK, { recursive: true }) as string[]) {
+      if (!file.endsWith('.tsx') || file.startsWith('cloud/')) continue;
+      const source = strip(readFileSync(join(LOOK, file), 'utf8'));
+      const lone = source.match(/<View\b[^>]*>\s*<CloudSlot\b[^>]*?\/>\s*<\/View>/);
+      assert.equal(lone, null, `look/${file} wraps Cloud in a View that stays when Cloud is refused: ${lone?.[0].slice(0, 70)}`);
+      framed += source.match(/<CloudSlot\b[^>]*\bframe=/g)?.length ?? 0;
+    }
+    assert.ok(framed >= 10, `only ${framed} hosts pass a frame; the scan has gone blind`);
+  });
+
+  test('a Cloud pulled up above a card stands on the page, so it declares the page\'s ground, never the card\'s periwinkle (design review, MF)', () => {
+    // A perch's frame lifts most of Cloud above the card onto the page. Declared
+    // as sun, it drew on the dark page in dark, its pen line lost (DESIGN.md "Mélange").
+    const LOOK = fileURLToPath(new URL('../', import.meta.url));
+    let pulled = 0;
+    for (const file of readdirSync(LOOK, { recursive: true }) as string[]) {
+      if (!file.endsWith('.tsx') || file.startsWith('cloud/')) continue;
+      const source = strip(readFileSync(join(LOOK, file), 'utf8'));
+      for (const slot of source.matchAll(/<CloudSlot\b[^>]*?frame=\{\{[^}]*marginBottom: -\d+[^}]*\}\}[^>]*?\/>/g)) {
+        pulled += 1;
+        assert.doesNotMatch(slot[0], /ground="sun"/, `look/${file} lifts Cloud off its card but declares the card's ground: ${slot[0].slice(0, 90)}`);
+      }
+    }
+    // The floor is the exact count; S3b removed Today's three and its perch (5 to 4).
+    assert.ok(pulled >= 4, `only ${pulled} pulled-up Clouds found; the scan has gone blind`);
   });
 });
 
@@ -46,9 +95,9 @@ describe('a still for every mood and pose S3 draws', () => {
 
   test('a mood or pose not yet ported falls back to idle and sit, never to nothing', () => {
     const unported = (['listen', 'think', 'sleep', 'show'] as const).find((m) => !CLOUD_STILL_MOODS.includes(m));
-    if (unported) assert.deepEqual(stillFor({ theme: 'citron', ground: 'ground', mood: unported, pose: 'sit' }), { mood: 'idle', pose: 'sit' });
+    if (unported) assert.deepEqual(stillFor({ mode: 'light', room: false, ground: 'ground', mood: unported, pose: 'sit' }), { mood: 'idle', pose: 'sit' });
     const unportedPose = (['jump'] as const).find((p) => !CLOUD_STILL_POSES.includes(p));
-    if (unportedPose) assert.deepEqual(stillFor({ theme: 'citron', ground: 'ground', mood: 'wave', pose: unportedPose }), { mood: 'wave', pose: 'sit' });
+    if (unportedPose) assert.deepEqual(stillFor({ mode: 'light', room: false, ground: 'ground', mood: 'wave', pose: unportedPose }), { mood: 'wave', pose: 'sit' });
   });
 
   test('the drawing file has a branch for every ported mood and pose', () => {
@@ -69,22 +118,9 @@ describe('a still shows each gesture at its peak, not its first frame', () => {
   });
 });
 
-describe('Cloud\'s colours come from the theme, the mode and the place', () => {
-  test('the room and dark use the dark set; the splash its own; light screens the screen set', () => {
-    assert.equal(cloudPlace('light', false), 'screen');
-    assert.equal(cloudPlace('dark', false), 'dark');
-    assert.equal(cloudPlace('light', true), 'splash');
-    assert.equal(cloudPlace('dark', true), 'dark', 'the dark splash is the dark ground, so Cloud wears its dark set');
-  });
-
-  test('the values match stage5/tokens.md', () => {
-    assert.deepEqual(cloudColoursFor('corail', 'screen'), { body: '#FFFFFF', limb: '#F04A2A', ink: '#2B1436', accent: '#7B4DFF', shadow: '#F5C4B3' });
-    assert.deepEqual(cloudColoursFor('corail', 'dark'), { body: '#FFF6F2', limb: '#FF6F52', ink: '#2B1436', accent: '#FFC93C', shadow: '#120818' });
-    assert.equal(cloudColoursFor('corail', 'splash').limb, '#FFC93C');
-    assert.equal(cloudColoursFor('corail', 'splash').shadow, '#D9401F');
-    for (const place of ['screen', 'dark', 'splash'] as const) {
-      assert.deepEqual(cloudColoursFor('citron', place), { body: '#FFFFFF', limb: '#FF6A48', ink: '#1B1A3A', accent: '#2A45E8', shadow: '#E5B700' });
-    }
+describe('Cloud wears one set everywhere (MIX.md "Cloud")', () => {
+  test('a white body, pink limbs, and the #141414 pen line and marks', () => {
+    assert.deepEqual(cloudColours, { body: '#FFFFFF', limb: '#E49BEA', ink: '#141414', accent: '#141414', shadow: 'rgba(0,0,0,0.18)' });
   });
 });
 

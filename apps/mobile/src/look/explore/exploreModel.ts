@@ -48,7 +48,7 @@ export function exploreState(facts: { searching: boolean; narrowing: boolean; no
 
 /** Cloud perches on the sun next-conversation card while browsing; sits curious when nothing is found. */
 export function exploreCloud(state: ExploreState): ExploreCloud {
-  if (state === 'browse') return { mood: 'idle', pose: 'perch', ground: 'sun' };
+  if (state === 'browse') return { mood: 'idle', pose: 'perch', ground: 'ground' };
   if (state === 'nothing') return { mood: 'curious', pose: 'sit', ground: 'ground' };
   return null;
 }

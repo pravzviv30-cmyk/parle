@@ -34,7 +34,7 @@ import { TodayPreview } from './TodayPreview.tsx';
 import { LookTabPreview, lookTabKey } from './lookTabsPreview.tsx';
 import { TODAY_PREVIEW_KEYS, TODAY_PREVIEW_LABELS, todayPreviewState } from './todayPreviewFixtures.ts';
 import { preferredMode, type MainMode } from '../main/appearanceModel.ts';
-import { ModeScope, ThemeScope, useB, useLook } from '../main/bTheme.tsx';
+import { ModeScope, useB } from '../main/bTheme.tsx';
 import { previewLook } from './previewLook.ts';
 import { LookSpecimen } from './LookSpecimen.tsx';
 import { LookParts } from './LookParts.tsx';
@@ -80,7 +80,7 @@ const LABELS: Record<Preview, string> = {
   'live-speaking': 'Live speaking layout', 'live-typing': 'Live typing layout',
   'live-tap-to-send': 'Live tap to send, a turn held', 'live-wrap-up': 'Live wrap-up note',
   orb: 'Fluid orb states', 'hear-it': 'Welcome', reason: 'Purpose', interests: 'Interests', 'start-level': 'French today', confidence: 'Confidence', focus: 'Practice style', time: 'Daily goal',
-  'auth-flow': 'Sign in and create account flow', journey: 'Complete onboarding flow', plan: 'Personal plan', tutor: 'Choose your tutor', signup: 'Create account', signin: 'Sign in', streak: 'Streak', 'streak-long': '7-day streak', 'streak-empty': 'Before first practice', saved: 'First session achievements', celebration: 'First session celebration', partial: 'Interrupted practice', account: 'Account ready', 'look-specimen': 'Citron and Corail specimen', 'look-parts': 'Citron and Corail parts', 'look-cloud': 'Cloud stills', select: 'Screen preview',
+  'auth-flow': 'Sign in and create account flow', journey: 'Complete onboarding flow', plan: 'Personal plan', tutor: 'Choose your tutor', signup: 'Create account', signin: 'Sign in', streak: 'Streak', 'streak-long': '7-day streak', 'streak-empty': 'Before first practice', saved: 'First session achievements', celebration: 'First session celebration', partial: 'Interrupted practice', account: 'Account ready', 'look-specimen': 'Mélange specimen', 'look-parts': 'Mélange parts', 'look-cloud': 'Cloud stills', select: 'Screen preview',
   'your-french-full': 'Your French, full', 'your-french-sounds': 'Your French, sounds only', 'your-french-scenes': 'Your French, scenes only',
   'your-french-forward': 'Your French, nothing yet', 'your-french-free': 'Your French, free plan',
   'how-its-going-both': 'How it’s going, both rows', 'how-its-going-better': 'How it’s going, getting better only',
@@ -98,13 +98,12 @@ function previewOptions() {
   const wanted = query?.get('preview');
   // Begin streak review from the selector so the launch overlay cannot consume
   // its synthetic achievement; explicit setup/account/tutor links stay useful.
-  // Stage 6 S1: &look= picks Citron or Corail and &mode= the mode (&theme= is its older name).
+  // Stage 6 S1: &mode= picks the mode (&theme= is its older name); one theme since MF.
   const asked = previewLook(query?.toString() ?? '');
   return {
     screen: PREVIEWS.includes(wanted as Preview) && !wanted?.startsWith('streak') ? wanted as Preview : 'select' as Preview,
     controls: query?.get('controls') !== '0',
     theme: asked.mode,
-    look: asked.look,
   };
 }
 
@@ -169,8 +168,6 @@ export function OnboardingPreview() {
   const yourFrenchMode = options.theme ?? preferredMode('system', useColorScheme());
   // Stage 6 S3: the tabs' bodies, keyed look-<area>-<state> (dev/lookTabsPreview.tsx).
   const [tabKey] = useState(() => lookTabKey(Platform.OS === 'web' && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('preview') : null));
-  const outer = useLook();
-  const look = options.look ?? outer.theme;
   const yourFrench = yourFrenchState(screen);
   const going = progressState(screen);
   const today = todayPreviewState(screen);
@@ -187,9 +184,9 @@ export function OnboardingPreview() {
     'hear-it': 'Welcome to Luvani', reason: 'Make French yours', 'start-level': 'How’s your French?', confidence: 'How does speaking feel?',
     focus: 'What would help you most?', time: 'Your daily French moment', plan: 'Your personal plan',
   };
-  return <ThemeScope theme={look} setTheme={() => {}}><AuthProvider adapter={previewAdapter}>
+  return <AuthProvider adapter={previewAdapter}>
     <View style={st.root}>
-      {tabKey !== null ? <LookTabPreview key={tabKey} preview={tabKey} theme={look} mode={yourFrenchMode} />
+      {tabKey !== null ? <LookTabPreview key={tabKey} preview={tabKey} mode={yourFrenchMode} />
       : screen === 'select' ? <ScrollScreen>
         <View style={[readingColumn, { gap: space(4) }]}>
           <Text accessibilityRole="header" style={[type.title, st.heading]}>Screen preview</Text>
@@ -200,9 +197,9 @@ export function OnboardingPreview() {
       </ScrollScreen> : yourFrench !== null ? <YourFrenchPreview state={yourFrench} mode={yourFrenchMode} onBack={controlsVisible ? () => go('select') : undefined} /> : going !== null ? <HowItsGoingPreview state={going} mode={yourFrenchMode} onBack={controlsVisible ? () => go('select') : undefined} /> : today !== null ? <TodayPreview state={today} mode={yourFrenchMode} onBack={controlsVisible ? () => go('select') : undefined} />
       : drill !== null ? <ModeScope mode={yourFrenchMode}><DrillPreview key={drill} preview={drill} /></ModeScope>
       : recap !== null ? <RecapPreview key={recap} preview={recap} mode={yourFrenchMode} />
-      : screen === 'look-specimen' ? <LookSpecimen theme={look} mode={yourFrenchMode} onBack={controlsVisible ? () => go('select') : undefined} />
-      : screen === 'look-parts' ? <LookParts theme={look} mode={yourFrenchMode} onBack={controlsVisible ? () => go('select') : undefined} />
-      : screen === 'look-cloud' ? <LookCloud theme={look} mode={yourFrenchMode} onBack={controlsVisible ? () => go('select') : undefined} />
+      : screen === 'look-specimen' ? <LookSpecimen mode={yourFrenchMode} onBack={controlsVisible ? () => go('select') : undefined} />
+      : screen === 'look-parts' ? <LookParts mode={yourFrenchMode} onBack={controlsVisible ? () => go('select') : undefined} />
+      : screen === 'look-cloud' ? <LookCloud mode={yourFrenchMode} onBack={controlsVisible ? () => go('select') : undefined} />
       : screen === 'live-error' ? <ModeScope mode={yourFrenchMode}><LiveErrorView failure="mic-denied" message={LIVE_ERROR_PREVIEW_MESSAGE} onBack={() => go('select')} onType={() => go('select')} /></ModeScope>
       : <OnboardingFrame initialProgress={onboardingProgress({ page: screen === 'tutor' ? 'choose-tutor' : screen.startsWith('streak') ? 'remind' : screen })}>
         <Animated.View style={[st.root, transition.style]}>
@@ -248,7 +245,7 @@ export function OnboardingPreview() {
         </>}
       </View>}
     </View>
-  </AuthProvider></ThemeScope>;
+  </AuthProvider>;
 }
 
 /** The reminder ask's step 2 (T1.4) with Camille, which web never reaches because reminders are native only. Nothing is saved. */

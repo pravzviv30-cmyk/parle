@@ -1,4 +1,4 @@
-/** A list row (theme.css .li): 60 high, a rule in the ground colour between rows. Put rows in a Card. */
+/** A list row (theme.css .li): 60 high, a rule in the line colour between rows (MF). Put rows in a Card. */
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { useLook } from '../../main/bTheme.tsx';
@@ -12,8 +12,8 @@ export function ListRow({ title, detail, value, leading, trailing, lock, first, 
   /** A locked row (S3): the plan's badge, and what a screen reader says, lockSaid's "Locked. Part of Core." */ lock?: { label: string; said: string };
   /** The first row draws no rule above it. */ first?: boolean; danger?: boolean; onPress?: () => void;
 }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const body = <>
     {leading}
     <View style={{ flex: 1 }}>
@@ -24,7 +24,7 @@ export function ListRow({ title, detail, value, leading, trailing, lock, first, 
     {lock || trailing ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{lock ? <Pill tone="lock" label={lock.label} /> : null}{trailing}</View> : null}
   </>;
   const frame = { minHeight: lookHeights.row, paddingVertical: 8, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12,
-    borderTopWidth: first ? 0 : lookLines.field, borderTopColor: c.ground };
+    borderTopWidth: first ? 0 : lookLines.field, borderTopColor: c.line };
   if (!onPress) return <View style={frame}>{body}</View>;
   return <Tap label={[title, detail, value].filter(Boolean).join(', ') + (lock?.said ? `. ${lock.said}` : '')} onPress={onPress} surface={frame}>{body}</Tap>;
 }

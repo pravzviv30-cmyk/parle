@@ -11,8 +11,9 @@ describe('Explore in the new look (board Tabs, Explore cells)', () => {
     assert.equal(exploreState({ searching: false, narrowing: true, nothingFound: true }), 'nothing');
   });
 
-  test('Cloud perches on the sun next-conversation card; sits curious when nothing is found', () => {
-    assert.deepEqual(exploreCloud('browse'), { mood: 'idle', pose: 'perch', ground: 'sun' });
+  test('Cloud perches on the sun next-conversation card, standing on the page above it; sits curious when nothing is found', () => {
+    // The perch's frame lifts Cloud onto the page, so in dark it is refused (design review, MF).
+    assert.deepEqual(exploreCloud('browse'), { mood: 'idle', pose: 'perch', ground: 'ground' });
     assert.deepEqual(exploreCloud('nothing'), { mood: 'curious', pose: 'sit', ground: 'ground' });
     assert.equal(exploreCloud('results'), null);
   });

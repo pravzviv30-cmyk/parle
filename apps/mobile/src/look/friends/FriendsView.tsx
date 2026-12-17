@@ -71,8 +71,8 @@ export function FriendsView() {
 }
 
 export function FriendsBody({ state, sheet, busy, actions }: { state: FriendsState; sheet: FriendsSheet; busy: boolean; actions: FriendsActions }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const primary = state.primary ? {
     label: state.primary.label,
     onPress: state.primary.key === 'retry' ? actions.retry : state.primary.key === 'setup' ? actions.addFriends : actions.scene,
@@ -121,7 +121,7 @@ export function FriendsBody({ state, sheet, busy, actions }: { state: FriendsSta
     <Group title={state.friendsHeading}>
       {state.friends.length === 0 ? <Card>
         <Text style={[t.body(16), { color: c.ink }]}>{state.emptyCircle}</Text>
-        <QuietButton onQuiet label={state.inviteFriend} onPress={actions.addFriends} />
+        <QuietButton label={state.inviteFriend} onPress={actions.addFriends} />
       </Card> : <Card list>
         {state.friends.map((f, i) => <ListRow key={f.id} first={i === 0} title={f.name} detail={f.username}
           leading={<View aria-hidden accessible={false} style={{ width: 40, height: 40, borderRadius: lookRadii.pill, backgroundColor: c.quiet, alignItems: 'center', justifyContent: 'center' }}>
@@ -131,20 +131,18 @@ export function FriendsBody({ state, sheet, busy, actions }: { state: FriendsSta
     </Group>
 
     <Group title={state.togetherHeading}>
-      {state.cloud ? <View style={{ alignItems: 'center', marginBottom: -12 }}>
-        <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} ground={state.cloud.ground} host="perch" size={104} />
-      </View> : null}
+      {state.cloud ? <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} ground={state.cloud.ground} host="perch" size={104} frame={{ alignItems: 'center', marginBottom: -12 }} /> : null}
       {state.challenges.map((ch) => {
         if (ch.kind === 'pending') return <Card key={ch.id}>
           <Text style={[t.bold(18), { color: c.ink }]}>{ch.title}</Text>
           <Text style={[t.body(16), { color: c.muted }]}>{ch.line}</Text>
-          {ch.join ? <QuietButton onQuiet label={ch.join} onPress={() => actions.join(ch.id)} /> : null}
+          {ch.join ? <QuietButton label={ch.join} onPress={() => actions.join(ch.id)} /> : null}
           <LinkButton label={ch.dismiss.label} onPress={() => actions.dismiss(ch.id, ch.dismiss.action)} />
         </Card>;
         if (ch.kind === 'finished') return <Card key={ch.id}>
           <Text accessibilityLanguage="fr-FR" style={[t.display(22), { color: c.ink }]}>{ch.french}</Text>
           <Text style={[t.body(16), { color: c.muted }]}>{ch.line}</Text>
-          <QuietButton onQuiet label={ch.share} onPress={() => actions.share(ch.partner)} />
+          <QuietButton label={ch.share} onPress={() => actions.share(ch.partner)} />
         </Card>;
         const ink = ch.lead ? c.inkOnAccent : c.ink;
         const body = <>
@@ -158,7 +156,7 @@ export function FriendsBody({ state, sheet, busy, actions }: { state: FriendsSta
           <LinkButton label={ch.leave} onPress={() => actions.leave(ch.id)} />
         </View>;
         return <Card key={ch.id}>{body}
-          <QuietButton onQuiet label={ch.scene} onPress={actions.scene} />
+          <QuietButton label={ch.scene} onPress={actions.scene} />
           <LinkButton label={ch.leave} onPress={() => actions.leave(ch.id)} />
         </Card>;
       })}
@@ -191,9 +189,9 @@ export function FriendsBody({ state, sheet, busy, actions }: { state: FriendsSta
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
-  const { theme, colours: c } = useLook();
+  const { colours: c } = useLook();
   return <View style={{ gap: 8 }}>
-    <Text accessibilityRole="header" style={[lookText(theme).bold(18), { color: c.ink }]}>{title}</Text>
+    <Text accessibilityRole="header" style={[lookText().bold(18), { color: c.ink }]}>{title}</Text>
     {children}
   </View>;
 }

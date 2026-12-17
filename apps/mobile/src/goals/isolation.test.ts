@@ -141,12 +141,13 @@ describe('the goal record and the learning ledgers never meet — contract test 
     }
   });
 
-  test('only goals/store.ts writes the self-report, and only the goal screen calls it', () => {
+  // Stage 6 S6: the new look's goal step reads and writes through goals/useGoalStepLookData.ts, the old screen's calls copied unchanged.
+  test('only goals/store.ts writes the self-report, and only the goal screen (either look) calls it', () => {
     const callers = sourceFiles(APP_SRC)
       .filter((file) => /\brecordUsedOutside\(/.test(withoutComments(readFileSync(file, 'utf8'))))
       .map((file) => file.slice(APP_SRC.length))
       .sort();
-    assert.deepEqual(callers, ['goals/GoalStepScreen.tsx', 'goals/store.ts']);
+    assert.deepEqual(callers, ['goals/GoalStepScreen.tsx', 'goals/store.ts', 'goals/useGoalStepLookData.ts']);
   });
 
   test('the scan bites: on a path, on a core name, on a dynamic import, and leaves prose and allowed imports alone', () => {

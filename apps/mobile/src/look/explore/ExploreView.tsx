@@ -1,5 +1,5 @@
 /**
- * Explore in Citron and Corail (stage 6, S3; board Tabs, Explore cells;
+ * Explore in Mélange (stage 6, S3; board Tabs, Explore cells;
  * per-screen.md "Tabs"; bn:64,108-110,160-161). The container makes the old
  * tab's reads (tabs/ExploreTab.tsx) and builds the state; ExploreBody draws
  * it. The state, Cloud and the board's changes are exploreModel.ts's; what a
@@ -162,8 +162,8 @@ export function ExploreView() {
 const ICONS: Record<PracticeIcon, typeof SpeakMark> = { sound: SpeakMark, hear: SavedMark, keep: PracticeMark, start: MicMark };
 
 export function ExploreBody({ state: s, actions: a }: { state: ExploreBodyState; actions: ExploreActions }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const cloud = exploreCloud(s.view);
   const heading = (words: string, link?: { label: string; onPress: () => void }) => <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
     <Text accessibilityRole="header" style={[t.bold(18), { color: c.ink }]}>{words}</Text>
@@ -185,7 +185,7 @@ export function ExploreBody({ state: s, actions: a }: { state: ExploreBodyState;
     </View> : null}
 
     {browse && s.shown.next ? <View style={{ gap: 8 }}>
-      {cloud ? <View style={{ alignItems: 'flex-end', marginBottom: -14, paddingRight: 16 }}><CloudSlot mood={cloud.mood} pose={cloud.pose} host="perch" size={64} ground="sun" /></View> : null}
+      {cloud ? <CloudSlot mood={cloud.mood} pose={cloud.pose} host="perch" size={64} ground={cloud.ground} frame={{ alignItems: 'flex-end', marginBottom: -14, paddingRight: 16 }} /> : null}
       <Card sun>
         <Text style={[t.caps(), { color: c.inkOnAccent }]}>{NEXT_TITLE}</Text>
         <Text style={[t.bold(16), { color: c.inkOnAccent }]}>{s.next.line}</Text>

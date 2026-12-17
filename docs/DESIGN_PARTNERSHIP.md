@@ -138,7 +138,7 @@ Working principles drawn from these (to confirm on the first screens):
 | 9 | Journey (My French) | Queued |
 | 10 | Profile and Settings: A's Settings with B's Profile ([board](https://claude.ai/artifact/XsB1g1G2V8t4j244S5P8zS)). The 2026-11-01 "Profile, Pause personal memory" proposal stays in its side lane; the build takes its line only if that lane has not landed it | Board picked (founder, 2026-11-06); build queued after Journey |
 
-Stage 6 of the redesign (UI-027) builds Citron and Corail behind a flag that is pinned off; S1 (tokens, flag, ready list, theme row) is on `claude/redesign-s1-seam-tokens`.
+Stage 6 of the redesign (UI-027) builds behind a flag that is pinned off. Citron and Corail were replaced by one theme, Mélange, on 2026-12-16 (UI-028); its foundation, MF (tokens, Gabarito, Holo's shapes, Cloud's host rule), is on `claude/redesign-mf-foundation`.
 
 Founder's order, 2026-10-31: one screen per session, each starting only after the one before lands.
 Reordered by journey on 2026-11-02 (founder, Journey map board): recap, onboarding (added after
@@ -305,6 +305,14 @@ from 2026-12-06), and the founder chooses per row. A screen's redesign session r
 | 2026-12-15 | Practice's lead | The lead shows no progress through the practice at a glance. | Five progress dots on the lead. (design) | `claude/redesign-s3-tabs` | queued for a board |
 | 2026-12-15 | Journey's stage | "Where you are" writes the five stages as a row of words. | A five-segment stage bar with the words. (design) | `claude/redesign-s3-tabs` | queued for a board |
 | 2026-12-15 | Explore's topics | The topic tiles alternate tint and white, a rhythm that says nothing about the topic. | White tiles, each with its topic's coloured dot. (design) | `claude/redesign-s3-tabs` | queued for a board |
+| 2026-12-16 | Postcards' newest card | The card holds two drawings: a floating Cloud over the scene's illustration. | Perch Cloud on the postcard's edge, or let the postcard carry the card alone. (design) | `claude/redesign-s6-journey` | queued for a board |
+| 2026-12-16 | Streak with no run | The sun band says the forward line twice: the hero's line and the week sentence. | Keep one line (take things off first). (design) | `claude/redesign-s6-journey` | queued for a board |
+| 2026-12-16 | Your week's second page | "Done" is filled while the page suggests a scene, and "Choose a scene" and "Previous" stack under it as two quiet buttons. | Make the scene the filled next step with Done quiet, and keep at most one quiet button (R4). (design) | `claude/redesign-s6-journey` | queued for a board |
+| 2026-12-16 | Journey's can-dos | Now that can-dos lead, one done with help shows a tick close to one earned on your own. | A clearly different mark for "with help", so the progress stays honest. (design) | `claude/redesign-s6-journey` | queued for a board |
+| 2026-12-16 | Mélange, a chosen chip on the dark lead | In dark and the room `soft` equals `sun`, so a chosen chip on the periwinkle lead (Speak's Speak, Listen, Type) has the card's own fill and only the 14 pt tick says it is chosen. It meets DESIGN.md, but MIX's dark "selected = periwinkle" never covered periwinkle cards. | A chosen fill for the dark lead, for example ink with white words, so the choice reads at a glance. (design) | `claude/redesign-mf-foundation` | queued for a board |
+| 2026-12-16 | Mélange, notes on the light page | In light `quiet` sits almost on `ground`, so a Note or a quiet card on the page loses its box. | Decide whether notes are visible boxes (a `line` edge, or the surface) or plain text; uncluttered must not mean bare. (design) | `claude/redesign-mf-foundation` | queued for a board |
+| 2026-12-16 | Mélange, word chips | Chips that are only words (Today's phrases, Journey's can-dos) wear the same 2 pt outlined pill as chips you tap, so they can read as buttons (R4). | Give word chips their own look, for example MIX's phrase chip with its speaker mark, or no outline. (design) | `claude/redesign-mf-foundation` | queued for a board |
+| 2026-12-16 | Mélange, Cloud in dark | Cloud never sits on a dark ground, so every empty or failed state on a dark page loses Cloud (Postcards none, Your week, Goal step unread, Journey's end, the perches above cards). | M6's periwinkle disc behind Cloud on dark pages, already marked as MP's to decide; listed so it reaches the board with R9. (design) | `claude/redesign-mf-foundation` | queued for a board |
 
 ## Tools and how they are used
 

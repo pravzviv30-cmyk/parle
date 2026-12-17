@@ -128,6 +128,10 @@ describe('F921: control borders', () => {
       ['onboarding/BOnboardingParts.tsx#inline:BStageCard', 'ordinal stage dots under visible stage names; the current stage is a brand fill that passes'],
       ['onboarding/motion/C2Scene.tsx#inline:DayOneBadge', 'the day-one badge inside the scene art'],
       ['onboarding/motion/OnboardingScenes.tsx#inline:GlowAction', 'the glow behind an onboarding action, decorative'],
+      // Mélange (stage 6 MF): dashed frames take the line colour, the boards' rule; their words say what is missing.
+      ['look/journey/JourneyView.tsx#inline:JourneyBody', 'the dashed frame of a Then and now cell not yet earned, like DashedCell'],
+      ['look/keepsakes/PostcardsView.tsx#inline:PostcardsBody', 'the dashed frame where the first postcard will sit, a plain View'],
+      ['look/keepsakes/ThenNowView.tsx#inline:ThenNowBody', 'the dashed frame of a Then and now cell not yet earned, like DashedCell'],
     ]);
     // A mark that does not sit on the card or the cream names its real ground
     // (a token in `b`). Every colour in its border is then measured against

@@ -94,15 +94,15 @@ export function ProfileView() {
 }
 
 function SheetLine({ children }: { children: string }) {
-  const { theme, colours: c } = useLook();
-  return <Text style={[lookText(theme).body(16), { color: c.muted }]}>{children}</Text>;
+  const { colours: c } = useLook();
+  return <Text style={[lookText().body(16), { color: c.muted }]}>{children}</Text>;
 }
 
 export type ProfileActions = { back: () => void; settings: () => void; open: (target: ProfileTarget) => void };
 
 export function ProfileBody({ state, actions }: { state: ProfileState; actions: ProfileActions }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   return <Page header={<ScreenHeader onBack={actions.back} trailing={<Chip label={state.header.settings} onPress={actions.settings} />} />}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <View aria-hidden accessible={false} style={{ width: 56, height: 56, borderRadius: lookRadii.pill, backgroundColor: c.quiet, alignItems: 'center', justifyContent: 'center' }}>
@@ -139,16 +139,14 @@ export function ProfileBody({ state, actions }: { state: ProfileState; actions: 
       </Card>
     </Group>)}
 
-    <View style={{ alignItems: 'center', marginTop: 24 }}>
-      <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} ground={state.cloud.ground} size={166} />
-    </View>
+    <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} ground={state.cloud.ground} size={166} frame={{ alignItems: 'center', marginTop: 24 }} />
   </Page>;
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
-  const { theme, colours: c } = useLook();
+  const { colours: c } = useLook();
   return <View style={{ gap: 8 }}>
-    <Text accessibilityRole="header" style={[lookText(theme).bold(16), { color: c.ink }]}>{title}</Text>
+    <Text accessibilityRole="header" style={[lookText().bold(16), { color: c.ink }]}>{title}</Text>
     {children}
   </View>;
 }

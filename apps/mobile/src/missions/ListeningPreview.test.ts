@@ -89,7 +89,7 @@ describe('the listening preview control — Stage 4 item 4', () => {
       /const silence = useCallback\(\(\) => \{ ticket\.current \+= 1; releaseDailyPlayback\(player\); stopOwnVoice\(\); \}, \[player, stopOwnVoice\]\);/,
       'leaving stops only one of the two sources',
     );
-    assert.match(FLAT, /<IconAction layout="inline" icon="speaker" label=\{PREVIEW_COPY\.stop\} ground=\{ground === \'blue\' \? \'blue\' : \'paper\'\} onPress=\{silence\} \/>/);
+    assert.match(FLAT, /<IconAction layout="inline" icon="speaker" label=\{PREVIEW_COPY\.stop\} ground=\{control\} onPress=\{silence\} \/>/);
   });
 
   test('it stops the device voice only when it started it — Stage 4 review (2026-09-25)', () => {
@@ -114,9 +114,20 @@ describe('the listening preview control — Stage 4 item 4', () => {
   test('it does not repeat the host’s own description unless asked — Stage 4 review (2026-09-25)', () => {
     // On the chooser's hero the context line is the goal line drawn just
     // above it, so the host opts in rather than out.
-    assert.match(FLAT, /export function ListeningPreview\(\{ selection, showContext = false, ground = 'white' \}: \{ selection: PreviewSelection; showContext\?: boolean; ground\?: 'white' \| 'blue' \}\)/);
+    assert.match(FLAT, /export function ListeningPreview\(\{ selection, showContext = false, ground = 'white' \}: \{ selection: PreviewSelection; showContext\?: boolean; ground\?: 'white' \| 'blue' \| 'sun' \}\)/);
     assert.equal((CONTROL.match(/preview\.context/g) ?? []).length, 1);
     assert.match(FLAT, /\{showContext && <Text[^>]*>\{preview\.context\}<\/Text>\}/, 'the context line is drawn whether or not the host already says it');
+  });
+
+  test('on the new look\u2019s sun card its words and both controls take ink, never the page\u2019s cream (S6 review, 2026-12-16)', () => {
+    // The Goal step draws it inside a sun card: in dark the page ink is cream,
+    // which vanishes on yellow, so the sun ground names its own ink.
+    assert.match(FLAT, /const ink = ground === 'white' \? t\.text : textOn\[ground\];/);
+    assert.match(FLAT, /const quiet = ground === 'white' \? t\.muted : onColour\[ground\];/);
+    assert.match(FLAT, /const control: ControlGround = ground === 'white' \? 'paper' : ground;/);
+    assert.equal((CONTROL.match(/ground=\{control\}/g) ?? []).length, 2, 'the play or stop control does not take the card\u2019s ground');
+    const goal = readFileSync(new URL('../look/keepsakes/GoalStepView.tsx', import.meta.url), 'utf8');
+    assert.match(goal, /<ListeningPreview selection=\{\{ kind: 'mission', mission: data\.suggestion\.mission \}\} showContext ground="sun" \/>/, 'the new Goal step draws the preview in the page\u2019s ink on its sun card, or drops the context line the old screen shows');
   });
 
   test('it listens to nothing, records nothing and fetches nothing', () => {

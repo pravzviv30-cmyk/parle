@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { STOP_SIGNALS, UNSET_NAMES, buildTokenEnv, buildWebEnv, mainCheckoutRoot, parseLook, printable, redact, removeFile, secretValues } from './canvasFree.mjs';
+import { STOP_SIGNALS, UNSET_NAMES, buildTokenEnv, buildWebEnv, mainCheckoutRoot, parseRedesign, printable, redact, removeFile, secretValues } from './canvasFree.mjs';
 
 const ENV_TEXT = [
   '# token server',
@@ -89,24 +89,21 @@ test('the web env points at the local token server and drops every other EXPO_PU
   ]);
 });
 
-// Stage 6 S1: the script strips the shell's EXPO_PUBLIC_ values, so it sets the redesign flag and the look itself.
-test('the web env pins the redesign flag off, and turns it on with the look only when asked', () => {
+// Stage 6 S1: the script strips the shell's EXPO_PUBLIC_ values, so it sets the redesign flag itself.
+// MF: one theme, so there is no look to pick; a shell's old EXPO_PUBLIC_LUVANI_LOOK never reaches the app.
+test('the web env pins the redesign flag off, and turns it on only when asked', () => {
   const off = buildWebEnv({ base: { PATH: '/bin', EXPO_PUBLIC_LUVANI_REDESIGN: '1', EXPO_PUBLIC_LUVANI_LOOK: 'corail' } });
   assert.equal(off.EXPO_PUBLIC_LUVANI_REDESIGN, '0', 'the shell turned the redesign on');
   assert.equal('EXPO_PUBLIC_LUVANI_LOOK' in off, false);
-  const on = buildWebEnv({ base: { PATH: '/bin' }, redesign: true, look: 'corail' });
+  const on = buildWebEnv({ base: { PATH: '/bin', EXPO_PUBLIC_LUVANI_LOOK: 'corail' }, redesign: true });
   assert.equal(on.EXPO_PUBLIC_LUVANI_REDESIGN, '1');
-  assert.equal(on.EXPO_PUBLIC_LUVANI_LOOK, 'corail');
-  assert.equal('EXPO_PUBLIC_LUVANI_LOOK' in buildWebEnv({ base: {}, redesign: true }), false);
+  assert.equal('EXPO_PUBLIC_LUVANI_LOOK' in on, false);
 });
 
-test('--redesign and --look are read from the arguments, and an unknown look is refused', () => {
-  assert.deepEqual(parseLook([]), { redesign: false, look: null });
-  assert.deepEqual(parseLook(['--port', '8094', '--redesign']), { redesign: true, look: null });
-  assert.deepEqual(parseLook(['--redesign', '--look', 'citron']), { redesign: true, look: 'citron' });
-  assert.deepEqual(parseLook(['--look', 'corail']), { redesign: true, look: 'corail' });
-  assert.throws(() => parseLook(['--look', 'rose']), /citron or corail/);
-  assert.throws(() => parseLook(['--look']), /citron or corail/);
+test('--redesign is read from the arguments, and the retired --look says what to use instead', () => {
+  assert.deepEqual(parseRedesign([]), { redesign: false });
+  assert.deepEqual(parseRedesign(['--port', '8094', '--redesign']), { redesign: true });
+  assert.throws(() => parseRedesign(['--look', 'corail']), /--look is retired.*--redesign/);
 });
 
 test('the printed text never carries a secret value', () => {
