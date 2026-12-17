@@ -17,6 +17,18 @@ describe('four tabs in the new look', () => {
     assert.match(bar, /lookTabFor\(state\.routes\[state\.index\]\?\.name \?\? ''\)/, 'LookTabBar does not light the tab the focused route belongs to');
   });
 
+  test('the four tabs draw through the TabBar part, so the current one is its content-sized outlined pill with its label (Mélange, MF)', () => {
+    const bar = read('./LookTabBar.tsx');
+    assert.match(bar, /import \{ TabBar, type TabItem \} from '\.\.\/parts\/TabBar\.tsx'/, 'LookTabBar does not use the TabBar part');
+    assert.match(bar, /return <TabBar items=\{items\} activeKey=\{[^}]*\}\s*onSelect=\{onSelect\} \/>;/, 'LookTabBar draws a bar of its own');
+    assert.doesNotMatch(bar, /Pressable|borderWidth|borderRadius|backgroundColor/, 'LookTabBar styles its tabs itself, beside the part');
+    const tab = read('../parts/TabBar.tsx');
+    assert.match(tab, /borderWidth: active \? lookLines\.outline : 0, borderColor: c\.ink, borderRadius: lookRadii\.pill/, 'the current tab is not an outlined pill');
+    assert.match(tab, /flexGrow: active \? 0 : 1, flexShrink: active \? 0 : 1, flexBasis: active \? 'auto' : 0/, 'the current tab is not sized to its words');
+    assert.match(tab, /numberOfLines=\{1\}[^>]*>\{item\.label\}<\/Text>/, 'a tab drops its label');
+    assert.doesNotMatch(readFileSync(new URL('./LookTabBar.tsx', import.meta.url), 'utf8'), /Citron|Corail/, 'LookTabBar still names a retired theme');
+  });
+
   test('the old look keeps its five tabs: LuvaniTabBar is not narrowed', () => {
     assert.doesNotMatch(read('../../nav/LuvaniTabBar.tsx'), /LOOK_TABS|lookTabFor/);
   });

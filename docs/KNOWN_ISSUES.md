@@ -15167,10 +15167,11 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P3
 - status: [x]
 - where: apps/mobile/src/nav/tabBarModel.ts, apps/mobile/src/look/tabs/LookTabBar.tsx, apps/mobile/src/look/explore/ExploreView.tsx, apps/mobile/src/look/explore/exploreModel.ts, apps/mobile/src/look/speak/SpeakView.tsx, apps/mobile/src/tabs/useSpeakLookData.ts
-- note: Stage 6 S3b, founder 2026-12-15 ("Four tabs"). With the flag on the bar draws Today, Speak, Practice and Journey. Explore keeps its route for links and `toTab` but is Speak's Library: titled Library, a back to Speak on screen and on Android, Speak lit in the bar while it shows, and reached from Speak's new Library section. The old look keeps five tabs.
+- note: Stage 6 S3b, founder 2026-12-15 ("Four tabs"). With the flag on the bar draws Today, Speak, Practice and Journey. Explore keeps its route for links and `toTab` but is Speak's Library: titled Library, a back to Speak on screen and on Android, Speak lit in the bar while it shows, and reached from Speak's new Library section. The old look keeps five tabs. After MF the bar draws through the TabBar part, so the current tab is Mélange's content-sized outlined pill with its label; checked at 320.
 - verified-by: `Today, Speak, Practice and Journey; Explore stays a route (deep links) but leaves the bar`
 - verified-by: `the library lights Speak, the tab it belongs to; every tab lights itself`
 - verified-by: `the new tab bar draws only the four tabs and lights Speak on the library`
+- verified-by: `the four tabs draw through the TabBar part, so the current one is its content-sized outlined pill with its label (Mélange, MF)`
 - verified-by: `the old look keeps its five tabs: LuvaniTabBar is not narrowed`
 - verified-by: `the library has a back to Speak, on screen and on Android's back`
 - verified-by: `Speak's library rows: search the library, then Something coming up? with its Max lock`

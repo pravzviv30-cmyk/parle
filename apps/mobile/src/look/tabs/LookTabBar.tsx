@@ -1,6 +1,7 @@
 /**
- * The navigator's tab bar in Citron and Corail (stage 6, S3): the TabBar part
- * fed by the bottom-tab navigator. It keeps LuvaniTabBar's press rule (the
+ * The navigator's tab bar in Mélange (stage 6, S3): the TabBar part fed by the
+ * bottom-tab navigator, so the current tab is the part's content-sized outlined
+ * pill with its label (MF). It keeps LuvaniTabBar's press rule (the
  * tabPress event, then navigate, then the announcement), its labels, the
  * Practice dot and its spoken label (nav/tabBarModel.ts; F1393). Four tabs
  * (S3b): the library (the Explore route) is not drawn and lights Speak.
