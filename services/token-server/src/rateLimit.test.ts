@@ -280,8 +280,11 @@ describe('the redis boundary — failures refuse, keys are hashed', () => {
   });
 
   test('no raw ip, user or installation value reaches a redis key without the deployment-salted hmac', () => {
-    const consumeCalls = callArguments(serverSource, 'rateLimiter.consume(');
-    assert.ok(consumeCalls.length > 0, 'the limiter must still be called from the server');
+    // withinLimits consumes through the limiter it is given (F1617); readiness through rateLimiter.
+    const givenLimiterCalls = callArguments(serverSource, 'limiter.consume(');
+    assert.ok(givenLimiterCalls.length > 0, 'withinLimits must still be scanned: every learner limit passes through it');
+    const consumeCalls = [...callArguments(serverSource, 'rateLimiter.consume('), ...givenLimiterCalls];
+    assert.ok(consumeCalls.length > 1, 'the limiter must still be called from the server');
     for (const args of consumeCalls) {
       assert.ok(isHashedAtSource(args[1] ?? ''), `rateLimiter.consume key argument is raw: ${args[1]}`);
     }

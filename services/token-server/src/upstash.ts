@@ -10,12 +10,26 @@ export async function upstashCommand(
   request: typeof fetch, url: string, token: string,
   command: readonly unknown[], failure: (status: number) => Error, maxBytes = 64 * 1024,
 ): Promise<unknown> {
-  const { status, value } = await boundedFetchJson(request, url, {
-    method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify(command),
-  }, { timeoutMs: 3000, maxBytes });
+  let answer: { status: number; value: unknown };
+  try {
+    answer = await boundedFetchJson(request, url, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify(command),
+    }, { timeoutMs: 3000, maxBytes });
+  } catch (error) {
+    // Only a fixed reason: a parse error's message quotes the body, a network error's names the host.
+    const reason = error instanceof Error ? (/^[a-z-]+$/.test(error.message) ? error.message : error.name) : 'unknown';
+    console.error('[luvani] upstash refused', { reason });
+    throw error;
+  }
+  const { status, value } = answer;
   const body = value as { result?: unknown; error?: unknown } | null;
-  if (status < 200 || status >= 300 || !body || body.error) throw failure(status);
+  if (status < 200 || status >= 300 || !body || body.error) {
+    // Upstash's own words (a spent quota, a wrong token) cut before any quoted key or argument (F1618).
+    const error = typeof body?.error === 'string' ? body.error.split(/["'`]/)[0]!.slice(0, 120) : undefined;
+    console.error('[luvani] upstash refused', error === undefined ? { status } : { status, error });
+    throw failure(status);
+  }
   return body.result;
 }

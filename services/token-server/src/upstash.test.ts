@@ -140,3 +140,48 @@ describe('Upstash REST adapters', () => {
     assert.deepEqual(await store.get('k'), row);
   });
 });
+
+// F1618: a refusal names its cause in the log, so a spent quota and a wrong token read differently.
+describe('an Upstash refusal is logged without its credentials', () => {
+  const command = ['EVAL', 'return 1', 1, 'luvani:rate:worker-heartbeat-ip:hashed', 60];
+  const failure = (status: number) => new Error(`distributed rate limiter returned ${status}`);
+
+  test('an Upstash refusal logs its status and error, never the address or token', async (t) => {
+    const logged = t.mock.method(console, 'error', () => {});
+    const quota = json(400, { error: 'ERR max requests limit exceeded. Limit: 500000, Usage: 500000 "luvani:rate:worker-heartbeat-ip:hashed"' });
+    await assert.rejects(upstashCommand(fake(quota), BASE, TOKEN, command, failure), { message: 'distributed rate limiter returned 400' });
+    assert.equal(logged.mock.callCount(), 1);
+    const [label, detail] = logged.mock.calls[0]!.arguments as [string, Record<string, unknown>];
+    assert.equal(label, '[luvani] upstash refused');
+    assert.equal(detail.status, 400);
+    assert.equal(detail.error, 'ERR max requests limit exceeded. Limit: 500000, Usage: 500000 ', 'cut at the first quote, so no key or argument is echoed');
+    const line = JSON.stringify(logged.mock.calls[0]!.arguments);
+    for (const secret of [TOKEN, 'redis.example', 'luvani:rate', 'EVAL']) assert.ok(!line.includes(secret), `the log must not carry ${secret}`);
+
+    // An error that is not a string, and a long one, never pass through as they are.
+    await assert.rejects(upstashCommand(fake(json(401, { error: { token: TOKEN } })), BASE, TOKEN, command, failure));
+    assert.deepEqual(logged.mock.calls[1]!.arguments[1], { status: 401 });
+    await assert.rejects(upstashCommand(fake(json(500, { error: 'E'.repeat(500) })), BASE, TOKEN, command, failure));
+    assert.equal((logged.mock.calls[2]!.arguments[1] as { error: string }).error.length, 120);
+  });
+
+  test('an Upstash call that fails before an answer logs a fixed reason, never the error text', async (t) => {
+    const logged = t.mock.method(console, 'error', () => {});
+    const unreachable = (async () => { throw new TypeError(`fetch failed: ${BASE} ${TOKEN}`); }) as unknown as typeof fetch;
+    await assert.rejects(upstashCommand(unreachable, BASE, TOKEN, command, failure), TypeError, 'the original failure still reaches the caller');
+    const page = () => new Response(`<html>quota page ${TOKEN}</html>`, { status: 502 });
+    await assert.rejects(upstashCommand(fake(page), BASE, TOKEN, command, failure), SyntaxError);
+    const hung = (async (_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+      init.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+    })) as unknown as typeof fetch;
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const timedOut = assert.rejects(upstashCommand(hung, BASE, TOKEN, command, failure));
+    t.mock.timers.tick(3000);
+    await timedOut;
+    assert.deepEqual(logged.mock.calls.map((call) => call.arguments), [
+      ['[luvani] upstash refused', { reason: 'TypeError' }],
+      ['[luvani] upstash refused', { reason: 'SyntaxError' }],
+      ['[luvani] upstash refused', { reason: 'network-operation-stopped' }],
+    ]);
+  });
+});
