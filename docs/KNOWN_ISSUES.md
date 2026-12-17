@@ -14854,7 +14854,8 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - where: apps/mobile/eas.json, scripts/checkMobilePreview.mjs
 - note: Stage 6 S1 (UI-027). The flag is pinned "0" in staging, production and the hosted preview check. The EAS "preview" environment needs `EXPO_PUBLIC_LUVANI_REDESIGN=0` set, or the preview publish refuses.
 - verified-by: `the redesign flag is pinned off in every non-development build and the hosted preview`
-- verified-by: `the web env pins the redesign flag off, and turns it on with the look only when asked`
+- note: MF (UI-028) retired `--look`; the flag is turned on by `--redesign` alone.
+- verified-by: `the web env pins the redesign flag off, and turns it on only when asked`
 
 ### F1375 — A route or surface could draw the new look without the flag and the ready list
 - severity: P1
@@ -14870,9 +14871,8 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - status: [x]
 - where: apps/mobile/src/palette.ts, apps/mobile/src/look/tokens.ts
 - note: Stage 6 S1 (UI-027). The pairs from stage5/contrast.py are pinned, Corail's 4.55 exactly. Text pairs are held to 4.5 and shapes to 3 (R10); Corail's second accent carries no text (its "today" is the sun), so its pair is an icon's, at 3.
-- verified-by: `every pair contrast.py measures holds its measured ratio exactly, and clears its floor`
-- verified-by: `text pairs are held to 4.5 and shapes to 3 (R10)`
-- verified-by: `Corail light's label on its coral passes by a hair, 4.55, and may not drift`
+- note: Superseded by MF (UI-028): Citron and Corail are gone, and F1610 pins Mélange's pairs the same way.
+- verified-by: `every pair holds its measured ratio exactly in light, dark and the room, and clears its floor`
 
 ### F1377 — look/ could import purchases, auth, storage or store modules
 - severity: P2
@@ -14896,10 +14896,9 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - status: [x]
 - where: apps/mobile/src/main/themeChoice.ts, apps/mobile/src/main/useLookThemeChoice.ts
 - note: Stage 6 S1 (UI-027). Device key `@luvani/look-theme/v1`, read at the app root only with the flag on. A choice made while the stored theme is read wins over it, and writes run in order.
-- verified-by: `the key is a device key, never an account key`
-- verified-by: `the store is read only with the flag on, through the choice below`
-- verified-by: `a choice made before the stored theme arrives wins over it`
-- verified-by: `writes run one after another, the last choice last, and a failed write does not stop the next`
+- note: Retired by MF (UI-028): there is one theme, so the store, its hook and the key are gone (F1611).
+- verified-by: `the store and its hook are deleted, and nothing imports them`
+- verified-by: `no code names the retired key`
 
 ### F1380 — The new fonts could load with the flag off
 - severity: P2
@@ -14912,9 +14911,10 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 
 ### F1381 — With the flag on, the launch could draw before the stored theme arrives
 - severity: P2
-- status: [ ]
+- status: [x]
 - where: apps/mobile/App.tsx, apps/mobile/src/main/useLookThemeChoice.ts
-- verified-by: `the launch holds its first frame until the stored theme is read`
+- note: Closed by MF (UI-028): there is no stored theme to wait for, so no frame can draw the wrong one.
+- verified-by: `the root provides no theme, and the appearance carries none`
 - note: Stage 6 S1 push review. The app root starts on the default theme (Citron) and applies the stored one when the device read lands; the launch waits for the fonts but not for that read. Nothing draws Citron or Corail before S8, so nothing shows yet. When the launch, welcome or a takeover joins the ready list (S8), hold the first frame on the read too, or a Corail phone can flash Citron.
 
 ### F1382 — A rebuilt view could draw a second filled button or a control of its own
@@ -14940,9 +14940,9 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - status: [x]
 - where: apps/mobile/src/look/cloud/cloudModel.ts, apps/mobile/src/look/cloud/CloudSlot.tsx
 - note: Stage 6 S2 (P7). Corail's coral hides Cloud's coral limbs. A host declares its ground, and the slot draws nothing on Corail's action ground.
-- verified-by: `Corail refuses the action ground; every other ground is allowed`
-- verified-by: `the still for a refused ground is nothing, so a host on coral draws no Cloud`
-- verified-by: `CloudSlot takes its ground as a required prop and asks the model before drawing`
+- note: Superseded by MF (UI-028): the coral is gone; Cloud's rule is now the dark ground (F1612).
+- verified-by: `the still for a refused ground is nothing, so a host on a dark ground draws no Cloud`
+- verified-by: `CloudSlot takes its ground as a required prop and asks the model, with the room, before drawing`
 
 ### F1385 — A moving part could ignore Reduce Motion
 - severity: P2
@@ -14966,7 +14966,8 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - status: [x]
 - where: apps/mobile/src/look/parts/Card.tsx, apps/mobile/src/look/parts/partModel.ts
 - note: Stage 6 S2 design review. The page's one filled button in the lead was the action colour on the sun, #FFD12E on #FFD12E in Citron dark (1 to 1), and Corail dark's light pill on coral was about 2.5 to 1. leadButton follows the board: inkOnAccent with a white label everywhere but Citron light (R10).
-- verified-by: `the lead card's button stands off the lead (3 to 1) and its words off the button (4.5 to 1) in all four sets (R10)`
+- note: MF (UI-028): the lead is periwinkle with the ink pill and white words in every set.
+- verified-by: `its button stands off the lead (3 to 1) and its words off the button (4.5 to 1) in every set (R10)`
 
 ### F1388 — A sheet could trap a screen-reader user, and a replaced toast dismissed the next one
 - severity: P2
@@ -15161,3 +15162,83 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `forgetting the draft clears both halves, the password and the last reason (F490)`
 - verified-by: `a refusal shows its own reason and lets the learner try again`
 - verified-by: `the delete sheet opens with no failure from a previous attempt`
+
+### F1610 — The Mélange contrast pairs could drift
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/palette.ts, apps/mobile/src/look/tokens.ts
+- note: Stage 6 MF (UI-028). Every pair is pinned to two decimals in light, dark and the room, text at 4.5 and shapes at 3 (R10). The room is the near-black stage in both modes. The values are the boards' (six-directions/palettes.json, key melange); the dark error is the founder's #FF8A8A.
+- verified-by: `every pair holds its measured ratio exactly in light, dark and the room, and clears its floor`
+- verified-by: `the values are the boards' (six-directions/palettes.json, melange)`
+- verified-by: `the room is the near-black stage in both modes (melange-plan.md, decision 5)`
+- verified-by: `each set has the same names, and every value is a six-digit hex`
+
+### F1611 — The retired theme choice could linger in code, Settings or the preview
+- severity: P2
+- status: [x]
+- where: apps/mobile/App.tsx, apps/mobile/src/main/bTheme.tsx, apps/mobile/src/settings/, apps/mobile/src/dev/, scripts/dev/canvasFree.mjs
+- note: Stage 6 MF (UI-028). One theme: no ThemeScope, no theme in the appearance context, no Settings Theme row, no `&look=` and no `--look`. `@luvani/look-theme/v1` is retired with no migration (docs/STATE_AND_STORAGE.md).
+- verified-by: `the store and its hook are deleted, and nothing imports them`
+- verified-by: `no code names the retired key`
+- verified-by: `the root provides no theme, and the appearance carries none`
+- verified-by: `Settings offers no theme row or sheet`
+- verified-by: `tokens.ts names no theme, and palette.ts keeps no Citron or Corail`
+- verified-by: `one theme: no part asks which theme it is in`
+- verified-by: `--redesign is read from the arguments, and the retired --look says what to use instead`
+
+### F1612 — Cloud could sit on a dark ground
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/cloud/cloudModel.ts, apps/mobile/src/look/cloud/CloudSlot.tsx, apps/mobile/src/look/today/TodayView.tsx, apps/mobile/src/look/friends/FriendsView.tsx, apps/mobile/src/look/streak/StreakView.tsx
+- note: Stage 6 MF (MIX.md "Cloud", the successor of P7). Cloud's #141414 pen line vanishes on a dark ground, so in dark and the room only periwinkle takes Cloud. A host passes its placement round Cloud (centring, a pull onto the next block) as CloudSlot's `frame`, never a View of its own, so a refused Cloud leaves no empty wrapper or gap (push review). A perch lifted above its card stands on the page, so it declares the page's ground and is refused in dark (design review).
+- verified-by: `Cloud is allowed exactly where its pen line stands off the ground, 3 to 1, in light, dark and the room`
+- verified-by: `light allows every page ground; dark and the room allow only periwinkle`
+- verified-by: `the still for a refused ground is nothing, so a host on a dark ground draws no Cloud`
+- verified-by: `no host wraps Cloud in a View of its own: the slot draws the frame and drops it with Cloud, so a refused Cloud leaves no gap`
+- verified-by: `a Cloud pulled up above a card stands on the page, so it declares the page's ground, never the card's periwinkle (design review, MF)`
+- verified-by: `a white body, pink limbs, and the #141414 pen line and marks`
+
+### F1613 — A part's shape could lose its contrast on a ground it sits on
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/partModel.ts, apps/mobile/src/look/parts/
+- note: Stage 6 MF. Holo's pills, chips and options take their fill, outline and words from pure functions in partModel, measured on every ground they sit on in light, dark and the room; the parts draw from them.
+- verified-by: `on the page, the filled pill is the action and the others are outlined in ink`
+- verified-by: `on a colour card, the pills take the card's ink, whatever the mode`
+- verified-by: `every chip clears its pairs on every ground it sits on`
+- verified-by: `every option clears its pairs on the page, chosen or not`
+- verified-by: `its button stands off the lead (3 to 1) and its words off the button (4.5 to 1) in every set (R10)`
+- verified-by: `the filled and quiet buttons are pills from pillShape; the quiet one is outlined in 2 points`
+- verified-by: `a control on a colour card takes the card's ink, so it never draws the page's ink on periwinkle (push review, MF)`
+- verified-by: `the toast draws its words in onInk on its ink pill, the pair tokens.test.ts measures (push review, MF)`
+
+### F1614 — Gabarito could load with the flag off, or the fonts folder keep a face nothing loads
+- severity: P2
+- status: [x]
+- where: apps/mobile/App.tsx, apps/mobile/assets/fonts/
+- note: Stage 6 MF. Gabarito 500, 700 and 800 (OFL) load behind the literal flag, in place of Bricolage Grotesque, Figtree, Baloo 2 and Nunito, which are deleted with their licences.
+- verified-by: `App.tsx asks for them behind the literal flag, so a flag-off bundle drops them`
+- verified-by: `each font file and its licence is in the repo`
+- verified-by: `the theme names the six Outfit cuts App.tsx loads, and the bundle carries no other face`
+- verified-by: `Gabarito 500, 700 and 800 are the one family; headlines track -0.03em`
+
+### F1615 — A shadow could spread beyond the two the boards draw
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/Card.tsx, apps/mobile/src/look/parts/TabBar.tsx, apps/mobile/src/surfaceContract.test.ts
+- note: Stage 6 MF (founder answer 4, 2026-12-16). The card and the tab bar cast the boards' soft lift in light only; each is allowed by its exact line, and dark and the room have none.
+- verified-by: `the card and the tab bar cast the boards' soft shadow in light, none in dark or the room (founder answer 4)`
+- verified-by: `cards and the tab bar take the light-only shadow; the tab bar's current tab is an outlined pill with its label`
+- verified-by: `only the live glow and restrained tutor card shadow are drawn`
+
+### F1616 — A state could show by a pale fill alone, or a decorative shape vanish
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/, apps/mobile/src/look/tokens.ts
+- note: Stage 6 MF (audit H2, R10). A shape that alone shows a state is outlined in ink or muted, and a chosen chip or option adds a tick; a shape that only decorates takes `line`, held above the boards' floor.
+- verified-by: `chosen is the soft fill, ink-on-accent words and outline, and a tick; unchosen has no tick`
+- verified-by: `chosen fills the ring and ticks it, so the state is not the fill alone`
+- verified-by: `a waiting pill is the quiet colour with muted words, outlined so it never melts into the page`
+- verified-by: `line only decorates, and may not fade further than the boards draw it (audit H2)`
+- verified-by: `shapes that only decorate take the line colour: skeleton blocks, the bar's track, the rule between rows`
+- verified-by: `a control border never uses the decorative hairline`

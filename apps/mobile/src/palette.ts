@@ -540,64 +540,61 @@ export const sky = {
 } as const;
 
 /**
- * Citron and Corail, the redesign's two themes (stage 6, S1; DESIGN.md
- * "Citron and Corail (building behind the flag)"). Raw values only: they live
- * here because palette.ts is the one file allowed to hold hex, and
- * look/tokens.ts names them. Nothing draws them until a route or surface joins
- * REDESIGN_READY with EXPO_PUBLIC_LUVANI_REDESIGN on.
+ * Mélange, the redesign's one theme (stage 6 MF, founder 2026-12-16; DESIGN.md
+ * "Mélange (building behind the flag)"). Raw values only: they live here
+ * because palette.ts is the one file allowed to hold hex, and look/tokens.ts
+ * names them. Nothing draws them until a route or surface joins REDESIGN_READY
+ * with EXPO_PUBLIC_LUVANI_REDESIGN on.
  *
- * Source: handoffs/redesign-2026-12/stage5/tokens.md, from the stage 4 boards
- * (theme.css). The room is dark in both themes and uses the dark set. Every pair
- * is pinned in look/tokens.test.ts.
- * - Dark had no error colour on the boards; #FF9EB0 and #FF8FA3 are the
- *   founder's S1 check (2026-12-07).
- * - On ink is white in light and the ground in dark (white on the dark ink is 1.06).
- * - On ink-on-accent is white in every set (the room's sun-card button).
- * - Corail light's label on its coral is 4.55: no lighter label or deeper coral.
+ * Source: handoffs/redesign-2026-12/six-directions/palettes.json, key `melange`
+ * (boards M1 to M6). Every pair is pinned in look/tokens.test.ts.
+ * - `quiet` is the boards' raised fill behind words; `line` their rule colour,
+ *   for shapes that only decorate. A shape that alone shows a state is outlined in ink.
+ * - `soft` is the selected chip and option; `third` the orange accent.
+ * - Dark had no error colour on the boards; #FF8A8A is the founder's (2026-12-16).
+ * - On ink is white in light and the ground in dark; on ink-on-accent is white everywhere.
  */
-const citronLight = {
-  ground: '#FFF6CC', surface: '#FFFFFF', quiet: '#FFE98A', ink: '#1B1A3A', muted: '#57547A',
-  action: '#2A45E8', onAction: '#FFFFFF', sun: '#FFD12E', second: '#FF6A48', error: '#B3261E',
-  iconLine: '#1B1A3A', inkOnAccent: '#1B1A3A', speakMark: '#FFFFFF', halo: '#FFD12E', splash: '#FFF6CC',
+const melangeLight = {
+  ground: '#F5F6FA', surface: '#FFFFFF', quiet: '#F2F4FB', line: '#E1E4EE', ink: '#121212', muted: '#4B5068',
+  action: '#121212', onAction: '#FFFFFF', sun: '#8EA4F7', second: '#E49BEA', third: '#F59A3C', soft: '#C9D3FF',
+  error: '#B3261E', iconLine: '#121212', inkOnAccent: '#121212', speakMark: '#FFFFFF', halo: '#C9D3FF', splash: '#8EA4F7',
   onInk: '#FFFFFF', onInkOnAccent: '#FFFFFF',
 } as const;
-const citronDark = {
-  ground: '#14132B', surface: '#201F45', quiet: '#2C2A5C', ink: '#FFF8E0', muted: '#B5B2D6',
-  action: '#FFD12E', onAction: '#1B1A3A', sun: '#FFD12E', second: '#FF7A5C', error: '#FF9EB0',
-  iconLine: '#FFF8E0', inkOnAccent: '#1B1A3A', speakMark: '#1B1A3A', halo: '#FFD12E', splash: '#14132B',
-  onInk: '#14132B', onInkOnAccent: '#FFFFFF',
+const melangeDark = {
+  ground: '#121318', surface: '#1C1E27', quiet: '#262938', line: '#2E3140', ink: '#F2F3F8', muted: '#A3A8C0',
+  action: '#F2F3F8', onAction: '#121212', sun: '#8EA4F7', second: '#E49BEA', third: '#F59A3C', soft: '#8EA4F7',
+  error: '#FF8A8A', iconLine: '#F2F3F8', inkOnAccent: '#121212', speakMark: '#121212', halo: '#8EA4F7', splash: '#8EA4F7',
+  onInk: '#121318', onInkOnAccent: '#FFFFFF',
 } as const;
-const corailLight = {
-  ground: '#FFEBE3', surface: '#FFFFFF', quiet: '#FFD3C4', ink: '#2B1436', muted: '#6B4A70',
-  action: '#F04A2A', onAction: '#2B1436', sun: '#FFC93C', second: '#7B4DFF', error: '#A81C3A',
-  iconLine: '#2B1436', inkOnAccent: '#2B1436', speakMark: '#2B1436', halo: 'transparent', splash: '#F04A2A',
-  onInk: '#FFFFFF', onInkOnAccent: '#FFFFFF',
-} as const;
-const corailDark = {
-  ground: '#1E0F27', surface: '#2E1A3A', quiet: '#40264F', ink: '#FFEFE8', muted: '#CDB0CF',
-  action: '#FF6F52', onAction: '#1E0F27', sun: '#FFC93C', second: '#A98BFF', error: '#FF8FA3',
-  iconLine: '#FFEFE8', inkOnAccent: '#2B1436', speakMark: '#1E0F27', halo: 'transparent', splash: '#1E0F27',
-  onInk: '#1E0F27', onInkOnAccent: '#FFFFFF',
+/**
+ * The room: the near-black stage of the splash, in both modes (melange-plan.md,
+ * decision 5; MIX.md "The room"). Its line is the stage's own rule colour.
+ */
+const melangeRoom = {
+  ground: '#0E0E0E', surface: '#1C1C1E', quiet: '#3A3A3C', line: '#3A3A3C', ink: '#F6F6F2', muted: '#B5B5AE',
+  action: '#F6F6F2', onAction: '#0E0E0E', sun: '#8EA4F7', second: '#E49BEA', third: '#F59A3C', soft: '#8EA4F7',
+  error: '#FF8A8A', iconLine: '#F6F6F2', inkOnAccent: '#121212', speakMark: '#0E0E0E', halo: '#8EA4F7', splash: '#8EA4F7',
+  onInk: '#0E0E0E', onInkOnAccent: '#FFFFFF',
 } as const;
 
-export const citron = { light: citronLight, dark: citronDark } as const;
-export const corail = { light: corailLight, dark: corailDark } as const;
+export const melange = { light: melangeLight, dark: melangeDark, room: melangeRoom } as const;
 
 /**
- * Cloud's five colours per theme and place (stage 6, S2; stage5/tokens.md
- * "Cloud's colours"). Citron uses one set everywhere. Corail has its screens'
- * set in light, a room-and-dark set, and the splash's limb and shadow on the
- * coral sky. White fills inside Cloud's things (the cup, the card) take `body`.
+ * The boards' two soft shadows, light only (palettes.json shadow-card,
+ * shadow-tab; `none` in dark). The founder allowed them with the boards
+ * (2026-12-16); surfaceContract.test.ts holds each to one exact line.
  */
-const cloudCitron = { body: '#FFFFFF', limb: '#FF6A48', ink: '#1B1A3A', accent: '#2A45E8', shadow: '#E5B700' } as const;
-export const cloudColours = {
-  citron: { screen: cloudCitron, dark: cloudCitron, splash: cloudCitron },
-  corail: {
-    screen: { body: '#FFFFFF', limb: '#F04A2A', ink: '#2B1436', accent: '#7B4DFF', shadow: '#F5C4B3' },
-    dark: { body: '#FFF6F2', limb: '#FF6F52', ink: '#2B1436', accent: '#FFC93C', shadow: '#120818' },
-    splash: { body: '#FFFFFF', limb: '#FFC93C', ink: '#2B1436', accent: '#7B4DFF', shadow: '#D9401F' },
-  },
+export const melangeShadows = {
+  card: '0 10px 24px -18px rgba(38,52,120,.35)',
+  tab: '0 -8px 24px -14px rgba(38,52,120,.22)',
 } as const;
 
-/** The scrim under a sheet, in both themes and modes (theme.css: rgba(8,6,20,.6)). */
+/**
+ * Cloud's one set (MIX.md "Cloud": a white body, pink limbs, a #141414 pen
+ * line and marks, shadow #0000002E). White fills inside Cloud's things (the
+ * cup, the card) take `body`. Cloud never sits on a dark ground (cloudModel.ts).
+ */
+export const cloudColours = { body: '#FFFFFF', limb: '#E49BEA', ink: '#141414', accent: '#141414', shadow: 'rgba(0,0,0,0.18)' } as const;
+
+/** The scrim under a sheet, in both modes (theme.css: rgba(8,6,20,.6)). */
 export const lookScrim = { colour: '#080614', opacity: 0.6 } as const;

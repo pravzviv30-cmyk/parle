@@ -36,8 +36,8 @@
 
 ## Current presentation and preview
 
-Every shipped build draws Bright Luvani. Citron and Corail (UI-027) are built behind
-`EXPO_PUBLIC_LUVANI_REDESIGN`, pinned off; `nav/redesignReady.ts` lists what is rebuilt:
+Every shipped build draws Bright Luvani. Mélange (UI-027, UI-028; it replaced Citron and
+Corail in MF) is built behind `EXPO_PUBLIC_LUVANI_REDESIGN`, pinned off; `nav/redesignReady.ts` lists what is rebuilt:
 the tabs, Profile and Friends (S3), and Journey's pages, the takeovers and the phrase toast
 (S6). Shared parts, marks and Cloud's stills (S2) are in `look/parts/`, `look/marks/` and
 `look/cloud/`; each rebuilt screen is under `look/<area>/`.

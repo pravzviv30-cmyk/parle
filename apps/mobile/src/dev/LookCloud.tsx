@@ -1,16 +1,17 @@
 /**
  * Cloud's stills (stage 6, S2), developer-only: every ported mood sitting,
- * every ported pose idle, `hold` with each item, at 90 points on the theme's
- * ground, plus one Corail host on the action ground, which draws nothing (P7).
+ * every ported pose idle, `hold` with each item, at 90 points on periwinkle,
+ * which takes Cloud in both modes, plus one host on the dark ground, which
+ * draws nothing (MIX.md "Cloud", MF).
  */
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Press } from '../components.tsx';
-import { LookScope, ModeScope, ThemeScope, useLook } from '../main/bTheme.tsx';
+import { LookScope, ModeScope, useLook } from '../main/bTheme.tsx';
 import { CloudSlot } from '../look/cloud/CloudSlot.tsx';
 import { CLOUD_STILL_MOODS, CLOUD_STILL_POSES, type CloudItem } from '../look/cloud/cloudModel.ts';
-import { lookHeights, lookPage, lookType, type LookTheme } from '../look/tokens.ts';
+import { lookHeights, lookPage, lookRadii, lookType } from '../look/tokens.ts';
 
 const SIZE = 90;
 const ITEMS: readonly CloudItem[] = ['cup', 'mail', 'card'];
@@ -20,51 +21,47 @@ function Cell({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View style={{ alignItems: 'center', width: SIZE + 8, marginBottom: 12 }}>
       {children}
-      <Text style={{ color: colours.ink, fontSize: lookType.text.small }}>{label}</Text>
+      <Text style={{ color: colours.inkOnAccent, fontSize: lookType.text.small }}>{label}</Text>
     </View>
   );
 }
 
 function Grid() {
   const { colours } = useLook();
-  const row = { flexDirection: 'row' as const, flexWrap: 'wrap' as const };
+  const row = { flexDirection: 'row' as const, flexWrap: 'wrap' as const, backgroundColor: colours.sun, borderRadius: lookRadii.card, padding: 8 };
   const head = { color: colours.ink, fontSize: lookType.text.large, marginVertical: 8 };
   return (
     <>
       <Text style={head}>Moods, sitting</Text>
-      <View style={row}>{CLOUD_STILL_MOODS.map((mood) => <Cell key={mood} label={mood}><CloudSlot mood={mood} pose="sit" size={SIZE} ground="ground" /></Cell>)}</View>
+      <View style={row}>{CLOUD_STILL_MOODS.map((mood) => <Cell key={mood} label={mood}><CloudSlot mood={mood} pose="sit" size={SIZE} ground="sun" /></Cell>)}</View>
       <Text style={head}>Poses, idle</Text>
       <View style={row}>
-        {CLOUD_STILL_POSES.filter((p) => p !== 'hold').map((pose) => <Cell key={pose} label={pose}><CloudSlot mood="idle" pose={pose} size={SIZE} ground="ground" /></Cell>)}
-        {ITEMS.map((item) => <Cell key={item} label={`hold ${item}`}><CloudSlot mood="idle" pose="hold" item={item} size={SIZE} ground="ground" /></Cell>)}
+        {CLOUD_STILL_POSES.filter((p) => p !== 'hold').map((pose) => <Cell key={pose} label={pose}><CloudSlot mood="idle" pose={pose} size={SIZE} ground="sun" /></Cell>)}
+        {ITEMS.map((item) => <Cell key={item} label={`hold ${item}`}><CloudSlot mood="idle" pose="hold" item={item} size={SIZE} ground="sun" /></Cell>)}
       </View>
     </>
   );
 }
 
-function CorailOnAction() {
+function DarkGround() {
   const { colours } = useLook();
   return (
-    <View style={{ backgroundColor: colours.action, minHeight: SIZE, padding: 8, marginTop: 8 }}>
-      <Text style={{ color: colours.onAction, fontSize: lookType.text.small }}>Corail, action ground: no Cloud (P7)</Text>
-      <CloudSlot mood="idle" size={SIZE} ground="action" />
+    <View style={{ backgroundColor: colours.ground, minHeight: SIZE, padding: 8, marginTop: 8 }}>
+      <Text style={{ color: colours.ink, fontSize: lookType.text.small }}>Dark ground: no Cloud</Text>
+      <CloudSlot mood="idle" size={SIZE} ground="ground" />
     </View>
   );
 }
 
-export function LookCloud({ theme, mode, onBack }: { theme: LookTheme; mode: 'light' | 'dark'; onBack?: () => void }) {
+export function LookCloud({ mode, onBack }: { mode: 'light' | 'dark'; onBack?: () => void }) {
   const insets = useSafeAreaInsets();
-  const [scoped, setScoped] = useState<LookTheme>(theme);
-  const [corail, setCorail] = useState<LookTheme>('corail');
   return (
     <ModeScope mode={mode}>
       <LookScope look="new">
-        <ThemeScope theme={scoped} setTheme={setScoped}>
-          <Page insets={insets.top} onBack={onBack}>
-            <Grid />
-            <ThemeScope theme={corail} setTheme={setCorail}><CorailOnAction /></ThemeScope>
-          </Page>
-        </ThemeScope>
+        <Page insets={insets.top} onBack={onBack}>
+          <Grid />
+          <ModeScope mode="dark"><DarkGround /></ModeScope>
+        </Page>
       </LookScope>
     </ModeScope>
   );

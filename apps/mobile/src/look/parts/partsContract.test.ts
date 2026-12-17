@@ -1,5 +1,5 @@
 /**
- * The source contracts for Citron and Corail's shared parts (stage 6, S2; plan
+ * The source contracts for the redesign's shared parts (stage 6, S2; Mélange, MF; plan
  * "Source contracts for every rebuilt view", audit M3). Per-file greps cannot
  * count buttons or measure targets, so the rules live in the parts and these
  * tests hold the parts and the views to them:
@@ -11,7 +11,8 @@
  * - icon-only controls carry a label (R4);
  * - the header's back is a plain chevron with no parent's name (P6);
  * - ConfirmSheet keeps the app's weights: cancel filled, confirm quiet;
- * - the room has its own dark scope and status bar (audit L1).
+ * - the room has its own dark scope and status bar (audit L1), and draws the stage set;
+ * - Holo's shapes: pills outlined in 2 points, one filled; colours from partModel (MF).
  * The view rules are checked against every file under look/ outside parts/
  * and cloud/, so the first S3 view to break one fails here.
  */
@@ -21,9 +22,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { contrast } from '../../testing/contrast.ts';
-import { LOOK_THEMES, lookColours } from '../tokens.ts';
-import { leadButton, partMotion, TOAST_ABOVE_FOOTER, TOAST_HOLD_MS, type MovingPart } from './partModel.ts';
+import { partMotion, TOAST_ABOVE_FOOTER, TOAST_HOLD_MS, type MovingPart } from './partModel.ts';
 
 const PARTS = fileURLToPath(new URL('.', import.meta.url));
 const LOOK = join(PARTS, '..');
@@ -107,24 +106,23 @@ describe('sizes live in the parts (R6)', () => {
     }
   });
 
-  test('cards take their radius per theme; the tab bar its label size and icon size', () => {
+  test('cards take their one radius; the tab bar its label size and icon size', () => {
     const card = part('Card.tsx');
-    assert.ok(card.includes('lookRadii.card[theme]'), 'Card does not take the theme\'s card radius');
+    assert.match(card, /lookRadii\.card\b(?!\[)/, 'Card does not take the card radius');
     assert.match(fn(card, 'Card'), /<Tap\b/, 'a card that opens something does not press through Tap (S3)');
     assert.match(fn(card, 'Card'), /c\.sun\b/, 'Card has no sun card (theme.css .card.sun, S3)');
     assert.ok(part('Tile.tsx').includes('lookRadii.tileCard'), 'Tile does not take the tile radius (theme.css .tile 20)');
-    assert.match(fn(part('Chip.tsx'), 'Chip'), /c\.sun\b/, 'Chip has no sun chip (the board\'s phrases as sun chips, S3)');
-    // A chip on a sun card takes the surface, so its words are the surface's ink: ink on accent there is dark on dark in dark mode.
-    assert.match(fn(part('Chip.tsx'), 'Chip'), /color: sun \? c\.inkOnAccent : c\.ink/, 'a chip on a sun card does not write in the surface\'s ink');
+    // The chip's colours, its sun chip and its chip on a sun card included, are chipShape's (partModel.test.ts measures them).
+    assert.match(fn(part('Chip.tsx'), 'Chip'), /chipShape\(sun \? 'sun' : onSun \? 'onSun' : 'plain', !!on, c\)/, 'Chip does not take its colours from chipShape');
     assert.match(fn(part('Field.tsx'), 'Field'), /maxLength=\{maxLength\}/, 'a field cannot hold its limit (Friends\' 500-character reason, S3)');
     assert.match(fn(part('Tile.tsx'), 'Tile'), /accessibilityLanguage=\{lang === 'fr' \? 'fr-FR' : undefined\}/, 'a French tile is not read in French');
     const row = fn(part('ListRow.tsx'), 'ListRow');
     assert.match(row, /<Pill tone="lock" label=\{lock\.label\}/, 'a locked row does not draw its plan badge');
     assert.match(row, /lock\?\.said/, 'a locked row does not say it is locked (the old lockSaid)');
-    assert.ok(card.includes('lookRadii.lead[theme]'), 'LeadCard does not take the theme\'s lead radius');
+    assert.match(card, /lookRadii\.lead\b(?!\[)/, 'LeadCard does not take the lead radius');
     const tabs = part('TabBar.tsx');
     assert.ok(tabs.includes('lookType.text.tab'), 'tab labels are not 11');
-    assert.ok(tabs.includes('lookLines.tabIcon'), 'tab icons are not 30');
+    assert.ok(tabs.includes('lookLines.tabIcon'), 'tab icons are not 24');
   });
 });
 
@@ -255,21 +253,107 @@ describe('every moving part has a still path (R15, audit L4)', () => {
 });
 
 describe('the room has its own dark scope and status bar (audit L1)', () => {
-  test('RoomScope pins dark and sets a light status bar for its subtree', () => {
+  test('RoomScope pins dark, marks the room so useLook hands its subtree the stage set, and sets a light status bar', () => {
     const room = part('RoomScope.tsx');
-    assert.match(room, /<ModeScope mode="dark">/);
+    assert.match(room, /<ModeScope mode="dark">\s*<RoomOn>/);
     assert.match(room, /<StatusBar[^>]*style="light"/);
+    const appearance = strip(readFileSync(join(LOOK, '..', 'main', 'bTheme.tsx'), 'utf8'));
+    assert.match(appearance, /colours: lookSet\(mode, room\)/, 'useLook does not hand the room its stage set');
+  });
+});
+
+describe('Holo\'s shapes, coloured by partModel (Mélange, MF)', () => {
+  test('the filled and quiet buttons are pills from pillShape; the quiet one is outlined in 2 points', () => {
+    const buttons = part('Buttons.tsx');
+    assert.match(fn(buttons, 'FilledButton'), /pillShape\(waiting \? 'waiting' : 'filled', !!onLead, c\)/);
+    const quiet = fn(buttons, 'QuietButton');
+    assert.match(quiet, /pillShape\('outlined', !!onLead, c\)/);
+    assert.match(quiet, /borderWidth: lookLines\.outline/);
+    assert.doesNotMatch(buttons, /\bonQuiet\b/, 'the quiet button still takes the old quiet fill');
+  });
+
+  test('the link is ExtraBold with a 2 point underline drawn 4 below its words', () => {
+    const link = fn(part('Buttons.tsx'), 'LinkButton');
+    assert.match(link, /t\.strong\(16\)/);
+    assert.match(link, /borderBottomWidth: lookLines\.outline, paddingBottom: 4/);
+  });
+
+  test('an option is a pill with a 24 point ring at the right, ticked when chosen', () => {
+    const option = fn(part('Option.tsx'), 'Option');
+    assert.match(option, /optionShape\(chosen, c\)/);
+    assert.match(option, /borderRadius: lookRadii\.pill/);
+    assert.match(option, /width: 24, height: 24/);
+    assert.match(option, /<OkMark size=\{\d+\} colour=\{o\.tick\} \/>/);
+  });
+
+  test('a field is outlined in ink at rest, one point heavier when focused, and the error colour when wrong', () => {
+    const field = fn(part('Field.tsx'), 'Field');
+    assert.match(field, /const width = focused \? lookLines\.field \+ 1 : lookLines\.field;/);
+    assert.match(field, /const border = error \? c\.error : c\.ink;/);
+    assert.match(field, /paddingHorizontal: 18 - width/, 'the words move when the outline thickens');
+  });
+
+  test('cards and the tab bar take the light-only shadow; the tab bar\'s current tab is an outlined pill with its label', () => {
+    assert.match(part('Card.tsx'), /const shadow = lookShadow\(mode, room\);/);
+    const tabs = part('TabBar.tsx');
+    assert.match(fn(tabs, 'TabBar'), /const shadow = lookShadow\(mode, room\);/);
+    const tab = fn(tabs, 'Tab');
+    assert.match(tab, /borderWidth: active \? lookLines\.outline : 0/);
+    assert.match(tab, /flexDirection: active \? 'row' : 'column'/);
+    // On the web `flex: 0` is a zero basis: the current tab shrank to 44 while its
+    // pill stayed 93 to 105 wide, over its neighbours at 320 (push review, MF).
+    assert.match(tab, /flexGrow: active \? 0 : 1, flexShrink: active \? 0 : 1, flexBasis: active \? 'auto' : 0/,
+      'the current tab can shrink below its pill, so it spills over the next tab at 320');
+    assert.doesNotMatch(tab, /\bflex: active/, 'a flex shorthand on the tab gives the current tab a zero basis on the web');
+  });
+
+  test('shapes that only decorate take the line colour: skeleton blocks, the bar\'s track, the rule between rows', () => {
+    assert.match(part('Skeleton.tsx'), /backgroundColor: c\.line/);
+    assert.match(part('Bar.tsx'), /backgroundColor: c\.line, overflow: 'hidden'/);
+    assert.match(part('ListRow.tsx'), /borderTopColor: c\.line/);
+  });
+
+  test('a tile comes in the three accents as well as the surface and quiet', () => {
+    assert.match(fn(part('Tile.tsx'), 'Tile'), /tone\?: 'surface' \| 'sun' \| 'second' \| 'third' \| 'quiet'/);
+  });
+
+  test('a control on a colour card takes the card\'s ink, so it never draws the page\'s ink on periwinkle (push review, MF)', () => {
+    // In dark the page's ink is near white, about 2 to 1 on periwinkle: a quiet
+    // button, link or chip drawn there without onLead or onSun fails R10.
+    const cards = /<(Card\b[^>]*?\bsun\b|LeadCard\b)/g;
+    let seen = 0;
+    for (const file of sources(LOOK).filter((f) => !f.startsWith(PARTS))) {
+      const source = strip(readFileSync(file, 'utf8'));
+      for (const card of source.matchAll(cards)) {
+        const close = card[1]!.startsWith('LeadCard') ? '</LeadCard>' : '</Card>';
+        const body = source.slice(card.index! + card[0].length, source.indexOf(close, card.index!));
+        for (const control of body.matchAll(/<(QuietButton|LinkButton|FilledButton|Chip)\b[\s\S]*?\/>/g)) {
+          seen += 1;
+          const wants = control[1] === 'Chip' ? /\bonSun\b|\bsun\b/ : /\bonLead\b/;
+          assert.match(control[0], wants, `look/${relative(LOOK, file)}: ${control[0].slice(0, 80)} sits on a colour card without the card's ink`);
+        }
+      }
+    }
+    assert.ok(seen >= 10, `only ${seen} controls found on colour cards; the scan has gone blind`);
+  });
+
+  test('the toast draws its words in onInk on its ink pill, the pair tokens.test.ts measures (push review, MF)', () => {
+    const toast = fn(part('Toast.tsx'), 'Toast');
+    assert.match(toast, /backgroundColor: c\.ink\b/);
+    assert.match(toast, /\{ color: c\.onInk \}/, 'the toast\'s words are not onInk, so no test measures what it draws');
+  });
+
+  test('one theme: no part asks which theme it is in', () => {
+    for (const file of sources(LOOK)) {
+      const source = strip(readFileSync(file, 'utf8'));
+      assert.doesNotMatch(source, /\blookText\(theme\)|\btheme ===|\[theme\]|\bLookTheme\b/, `look/${relative(LOOK, file)} still branches on Citron and Corail`);
+    }
   });
 });
 
 describe('the parts keep what the old parts already did (design review, S2)', () => {
-  test('the lead card\'s button stands off the lead (3 to 1) and its words off the button (4.5 to 1) in all four sets (R10)', () => {
-    for (const theme of LOOK_THEMES) for (const mode of ['light', 'dark'] as const) {
-      const { lead, fill, ink } = leadButton(theme, mode, lookColours[theme][mode]);
-      assert.ok(contrast(fill, lead) >= 3, `${theme} ${mode}: the lead's button is ${contrast(fill, lead).toFixed(2)} to 1 on the lead`);
-      assert.ok(contrast(ink, fill) >= 4.5, `${theme} ${mode}: the button's words are ${contrast(ink, fill).toFixed(2)} to 1`);
-    }
-    assert.match(part('Card.tsx'), /leadButton\(theme, mode, c\)/, 'LeadCard does not take its colours from leadButton');
+  test('the lead card takes its colours from leadButton (partModel.test.ts measures them in every set, R10)', () => {
+    assert.match(part('Card.tsx'), /leadButton\(c\)/, 'LeadCard does not take its colours from leadButton');
   });
 
   test('every tappable part presses through Tap: it scales on the press spring, deeper for tiles, still under Reduce Motion (DESIGN.md, The press)', () => {

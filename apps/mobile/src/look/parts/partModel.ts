@@ -1,14 +1,18 @@
 /**
- * What the moving parts do, as a pure model (stage 6, S2). Every moving part
+ * What the parts do and wear, as a pure model (stage 6, S2; Mélange, MF). Every moving part
  * (the toast, the sheet, the tab press) has a still path: with Reduce Motion on
  * nothing travels, fades over time or springs (R15, audit L4). The toast still
  * leaves by itself after the same hold, because it has no button.
+ *
+ * Holo's shapes take their colours here (melange-plan.md "part shapes go in
+ * partModel"; audit H3), so partModel.test.ts can measure every pill, chip,
+ * option and lead card on every ground it sits on, in light, dark and the room.
  *
  * Takes its durations from the app's motion vocabulary (motion/tokens.ts) and its
  * colours from look/tokens.ts, and imports nothing else, so it is tested without React Native.
  */
 import { DUR } from '../../motion/tokens.ts';
-import type { LookColours, LookTheme } from '../tokens.ts';
+import type { LookColours } from '../tokens.ts';
 
 export type MovingPart = 'toast' | 'sheet' | 'tab';
 export type PartMotion = { readonly durationMs: number; readonly travel: number; readonly spring: boolean };
@@ -38,13 +42,54 @@ export type PrimaryAction = {
   readonly waitingLabel?: string;
 };
 
+/** A shape's colours: its fill ('transparent' shows the ground), its outline and its words. */
+export type Shape = { readonly fill: string; readonly outline: string; readonly ink: string };
+export type PillKind = 'filled' | 'outlined' | 'waiting';
+
 /**
- * The lead card and its button (theme.css .lead, .co .lead .btn, .rm .card.sun .btn):
- * the action's own pill on Citron's light sun; elsewhere the action would sink
- * into the lead (Citron dark is sun on sun), so the button is inkOnAccent with
- * a white label, as the board does for Corail and for the room's sun card (R10).
+ * Holo's pills (MIX.md .pl): the one filled pill is the action, the rest are
+ * outlined in ink. On a colour card (`onLead`) they take the card's ink, the
+ * filled one with white words. A waiting pill is the quiet colour with muted
+ * words, outlined in muted so it never melts into the page.
  */
-export function leadButton(theme: LookTheme, mode: 'light' | 'dark', c: LookColours): { lead: string; fill: string; ink: string } {
-  const lead = theme === 'corail' ? c.action : c.sun;
-  return theme === 'citron' && mode === 'light' ? { lead, fill: c.action, ink: c.onAction } : { lead, fill: c.inkOnAccent, ink: c.onInkOnAccent };
+export function pillShape(kind: PillKind, onLead: boolean, c: LookColours): Shape {
+  if (kind === 'waiting') return { fill: c.quiet, outline: c.muted, ink: c.muted };
+  if (onLead) return kind === 'filled'
+    ? { fill: c.inkOnAccent, outline: c.inkOnAccent, ink: c.onInkOnAccent }
+    : { fill: 'transparent', outline: c.inkOnAccent, ink: c.inkOnAccent };
+  return kind === 'filled' ? { fill: c.action, outline: c.action, ink: c.onAction } : { fill: 'transparent', outline: c.ink, ink: c.ink };
+}
+
+/** Where a chip sits: on the page, on a colour card, or a sun chip of its own on the page. */
+export type ChipTone = 'plain' | 'onSun' | 'sun';
+
+/**
+ * A chip is outlined; chosen, it fills with the selected colour, takes the
+ * card's ink and draws a small tick before its words, so the state is not the
+ * fill alone (founder, 2026-12-16; R10).
+ */
+export function chipShape(tone: ChipTone, on: boolean, c: LookColours): Shape & { readonly tick: string | null } {
+  if (on) return { fill: c.soft, outline: c.inkOnAccent, ink: c.inkOnAccent, tick: c.inkOnAccent };
+  if (tone === 'sun') return { fill: c.sun, outline: c.inkOnAccent, ink: c.inkOnAccent, tick: null };
+  if (tone === 'onSun') return { fill: 'transparent', outline: c.inkOnAccent, ink: c.inkOnAccent, tick: null };
+  return { fill: 'transparent', outline: c.ink, ink: c.ink, tick: null };
+}
+
+/**
+ * An option (MIX.md .opt): an outlined pill with a radio ring at the right.
+ * Chosen, it fills with the selected colour and its ring fills and takes a white tick.
+ */
+export function optionShape(chosen: boolean, c: LookColours): Shape & { readonly detail: string; readonly ring: string; readonly tick: string | null } {
+  return chosen
+    ? { fill: c.soft, outline: c.inkOnAccent, ink: c.inkOnAccent, detail: c.inkOnAccent, ring: c.inkOnAccent, tick: c.onInkOnAccent }
+    : { fill: c.surface, outline: c.ink, ink: c.ink, detail: c.muted, ring: c.ink, tick: null };
+}
+
+/**
+ * The lead card and its button (M1, M3): periwinkle with the ink pill and white
+ * words in every set, the colour card's filled pill (R10).
+ */
+export function leadButton(c: LookColours): { lead: string; fill: string; ink: string } {
+  const pill = pillShape('filled', true, c);
+  return { lead: c.sun, fill: pill.fill, ink: pill.ink };
 }

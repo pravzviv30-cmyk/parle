@@ -1,16 +1,11 @@
 /**
- * The preview seam's look and mode (stage 6 S1): `?preview=<key>&look=citron|corail&mode=light|dark`.
- * `&theme=light|dark` is the older name for the mode and still works. Pure, so it is tested
- * without React Native; OnboardingPreview.tsx scopes every preview to what it returns.
+ * The preview seam's mode (stage 6 S1): `?preview=<key>&mode=light|dark`.
+ * `&theme=light|dark` is the older name for the mode and still works. `&look=`
+ * named Citron or Corail and is ignored since MF, one theme. Pure, so it is
+ * tested without React Native; OnboardingPreview.tsx scopes every preview to what it returns.
  */
-import type { LookTheme } from '../look/tokens.ts';
-
-export function previewLook(search: string): { look: LookTheme | null; mode: 'light' | 'dark' | null } {
+export function previewLook(search: string): { mode: 'light' | 'dark' | null } {
   const query = new URLSearchParams(search);
-  const look = query.get('look');
   const mode = query.get('mode') ?? query.get('theme');
-  return {
-    look: look === 'citron' || look === 'corail' ? look : null,
-    mode: mode === 'light' || mode === 'dark' ? mode : null,
-  };
+  return { mode: mode === 'light' || mode === 'dark' ? mode : null };
 }

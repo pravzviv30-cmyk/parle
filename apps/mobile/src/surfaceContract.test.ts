@@ -220,6 +220,9 @@ describe('reviewed live microphone and tutor card shadows — F569', () => {
           if (welcomeShadows.get(rel(path))?.includes(line.trim())) continue;
           // UI-006: the one soft lift, for illustrated Explore tiles only.
           if (rel(path) === 'theme.ts' && line.trim() === 'export const liftStyle = { boxShadow: shadow.lift.css } as const;') continue;
+          // Mélange (stage 6 MF, founder 2026-12-16): the boards' soft card and tab bar shadows, light only (lookShadow).
+          if (rel(path) === 'look/parts/Card.tsx' && line.trim() === 'boxShadow: shadow?.card,') continue;
+          if (rel(path) === 'look/parts/TabBar.tsx' && line.trim() === 'boxShadow: shadow?.tab,') continue;
           offenders.push(`${rel(path)}  ${line.trim()}`);
         }
       }

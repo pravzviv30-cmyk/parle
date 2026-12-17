@@ -40,16 +40,16 @@ export function TodayBody({ screen, greeting, initial, starter = null, onAction,
   screen: TodayScreen; greeting: string; initial: string; starter?: ReactNode;
   onAction: (action: TodayAction) => void; onProfile: () => void;
 }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const { lead, cloud } = screen;
   const button = (b: TodayButton | null, kind: 'quiet' | 'link', onLead = false) => b === null ? null
-    : kind === 'quiet' ? <QuietButton label={b.label} onQuiet={onLead} onPress={() => onAction(b.action)} /> : <LinkButton label={b.label} onLead={onLead} onPress={() => onAction(b.action)} />;
+    : kind === 'quiet' ? <QuietButton label={b.label} onLead={onLead} onPress={() => onAction(b.action)} /> : <LinkButton label={b.label} onLead={onLead} onPress={() => onAction(b.action)} />;
   const words = (onLead: boolean) => {
     const ink = onLead ? c.inkOnAccent : c.ink;
     return <>
       {lead.label ? <Text style={[t.caps(), { color: ink, alignSelf: onLead ? 'flex-start' : 'center' }]}>{lead.label}</Text> : null}
-      {cloud ? <View aria-hidden><CloudSlot mood={cloud.mood} pose={cloud.pose} size={onLead ? 150 : 120} ground={onLead ? (theme === 'citron' ? 'sun' : 'action') : 'surface'} /></View> : null}
+      {cloud ? <CloudSlot mood={cloud.mood} pose={cloud.pose} size={onLead ? 150 : 120} ground={onLead ? 'sun' : 'surface'} /> : null}
       {lead.title ? <Text accessibilityRole="header" accessibilityLanguage={lead.titleLang === 'fr' ? 'fr-FR' : undefined}
         style={[t.display(onLead ? 32 : 22), { color: ink, textAlign: 'center' }]}>{lead.title}</Text> : null}
       {lead.when ? <View style={{ alignSelf: 'center' }}><Pill label={lead.when} /></View> : null}
@@ -84,7 +84,7 @@ export function TodayBody({ screen, greeting, initial, starter = null, onAction,
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View aria-hidden style={{ flexDirection: 'row', gap: 4, flex: 1 }}>
           {week.days.map((d, n) => <View key={n} style={{ width: 22, height: 22, borderRadius: lookRadii.pill, alignItems: 'center', justifyContent: 'center',
-            backgroundColor: d.on ? c.ink : d.today ? (theme === 'corail' ? c.sun : c.second) : c.quiet }}>
+            backgroundColor: d.on ? c.ink : d.today ? c.sun : c.line }}>
             <Text style={[t.bold(10), { color: d.on ? c.surface : d.today ? c.inkOnAccent : c.ink }]}>{d.letter}</Text>
           </View>)}
         </View>
@@ -102,9 +102,7 @@ export function TodayBody({ screen, greeting, initial, starter = null, onAction,
       </View>
     </Card> : null}
     {screen.three ? <View>
-      {screen.threeCloud ? <View aria-hidden style={{ alignItems: 'center', marginBottom: -8 }}>
-        <CloudSlot mood={screen.threeCloud.mood} pose={screen.threeCloud.pose} size={64} ground="ground" host="peek" />
-      </View> : null}
+      {screen.threeCloud ? <CloudSlot mood={screen.threeCloud.mood} pose={screen.threeCloud.pose} size={64} ground="ground" host="peek" frame={{ alignItems: 'center', marginBottom: -8 }} /> : null}
       <Card list>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 }}>
           <Text accessibilityRole="header" style={[t.bold(16), { color: c.ink }]}>{screen.three.title}</Text>

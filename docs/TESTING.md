@@ -64,20 +64,21 @@ preview keeps its switch in local state and never writes the stored setting.
 Screenshots for VOICE-018 and VOICE-019 are in
 `artifacts/heads-up-tap-send-2026-10-25/`.
 
-### The redesign look (Citron and Corail)
+### The redesign look (Mélange)
 
-Add `&look=<citron|corail>&mode=<light|dark>` to any `?preview=` key to pick the
-theme and mode it draws in. A screen draws Citron or Corail only once it is rebuilt
-and on `REDESIGN_READY`; in S1 only the specimen does. `&theme=` still works as the
-mode. `?preview=look-specimen` is a dev-only specimen: the tokens, the type scale,
-the buttons and a failure block in dark, in both themes. `?preview=look-parts` draws
-every shared part and mark (S2), and `?preview=look-cloud` every Cloud still S3 uses,
-with a Corail host on the coral drawing nothing (P7). Their fonts load only with
+Add `&mode=<light|dark>` to any `?preview=` key to pick the mode it draws in. A
+screen draws Mélange only once it is rebuilt and on `REDESIGN_READY`. `&theme=`
+still works as the mode; `&look=` named Citron or Corail and is ignored since MF.
+`?preview=look-specimen` is a dev-only specimen: the token pairs with their
+contrast, the type scale, the buttons and a failure block in light and in dark.
+`?preview=look-parts` draws every shared part and mark, and `?preview=look-cloud`
+every Cloud still on periwinkle, with a host on the dark ground drawing nothing.
+Gabarito loads only with
 `EXPO_PUBLIC_LUVANI_REDESIGN=1`. Metro's cache does not see a change to that flag,
 so start the web build with `--clear` (`npx expo start --web --clear`) when you
 switch it, or the old bundle comes back.
-`npm run dev:canvas-free` pins the flag "0"; pass `--redesign` to turn it on, or
-`--look citron|corail` (which implies `--redesign`). The hosted preview check
+`npm run dev:canvas-free` pins the flag "0"; pass `--redesign` to turn it on.
+`--look` is retired and stops the script with a note. The hosted preview check
 needs `EXPO_PUBLIC_LUVANI_REDESIGN=0` in the EAS "preview" environment, or it
 refuses to publish.
 

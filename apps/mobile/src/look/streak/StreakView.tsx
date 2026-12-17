@@ -31,8 +31,8 @@ export function StreakView() {
 }
 
 export function StreakBody({ data }: { data: StreakLookData }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const copy = GAME_COPY.streakScreen;
   const a = data.actions;
   const s = data.screen;
@@ -41,7 +41,7 @@ export function StreakBody({ data }: { data: StreakLookData }) {
 
   if (look.state === 'loading' || look.state === 'unread' || s === null) {
     if (look.state === 'unread') return <Page header={header} primary={{ label: copy.retry, onPress: a.retry }}>
-      {look.cloud ? <View style={{ alignItems: 'center' }}><CloudSlot mood={look.cloud.mood} pose={look.cloud.pose} size={140} ground={look.cloud.ground} /></View> : null}
+      {look.cloud ? <CloudSlot mood={look.cloud.mood} pose={look.cloud.pose} size={140} ground={look.cloud.ground} frame={{ alignItems: 'center' }} /> : null}
       <Note bad>{copy.unread}</Note>
     </Page>;
     return <Page header={header}><View accessible accessibilityLabel="Loading" style={{ gap: 12 }}><Skeleton height={240} /><Skeleton height={80} /><Skeleton height={320} /></View></Page>;
@@ -110,7 +110,7 @@ export function StreakBody({ data }: { data: StreakLookData }) {
       <Text style={[t.body(13), { color: c.muted }]}>{s.milestone.progress}</Text>
     </Card>
 
-    {look.foldCloud ? <View style={{ marginBottom: -16 }}><CloudSlot mood={look.foldCloud.mood} pose={look.foldCloud.pose} host="peek" size={80} ground={look.foldCloud.ground} /></View> : null}
+    {look.foldCloud ? <CloudSlot mood={look.foldCloud.mood} pose={look.foldCloud.pose} host="peek" size={80} ground={look.foldCloud.ground} frame={{ marginBottom: -16 }} /> : null}
     <Card>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text accessibilityRole="header" style={[t.bold(17), { color: c.ink }]}>{month.title}</Text>
