@@ -74,7 +74,7 @@ describe('every writer tags its phrases', () => {
     ['../live/recapKeepsake.ts', /\{ source: 'conversation' \}/],
     ['../onboarding/StarterContinuation.tsx', /\{ source: 'curated' \}/],
     ['../controllers/guestHandoffActions.ts', /addPhrases\(phrases, \{ source: 'curated' \}\)/],
-    ['../DrillScreen.tsx', /note: null \}, 'conversation'\)/],
+    ['../useDrillController.ts', /note: null \}, 'conversation'\)/],
     ['./store.ts', /const sources: readonly ReviewSource\[\] = \['lesson'\];/],
   ];
   for (const [file, pattern] of writers) test(file, () => assert.match(read(file), pattern));

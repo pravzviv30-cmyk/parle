@@ -413,7 +413,7 @@ describe('every way out of a scene', () => {
   });
 
   test('every way out of a scene is wired to the early-exit signal', () => {
-    const convo = evidence('apps/mobile/src/ConvoScreen.tsx');
+    const convo = evidence('apps/mobile/src/useConvoController.ts');
     assert.match(convo, /watchRemoval\(navigation, \(action\) => !removalHeldRef\.current && removalIsEarlyExit\('Convo', action, \{ recapSettled: recapSettledRef\.current, leaveRequested: leaveRequestedRef\.current \}\), noteLeftEarly\)/, 'a swipe or system back out of a conversation skips the early-exit signal');
     const first = evidence('apps/mobile/src/nav/RootNavigator.tsx');
     const firstRoute = first.slice(first.indexOf('function FirstSceneRoute('), first.indexOf('function LessonRoute('));
@@ -443,7 +443,7 @@ describe('the App wiring', () => {
     assert.equal(exitIsEarly({ recapSettled: true, leaveRequested: true }), true, 'leaving the end card a Leave asked for was not an early exit');
     assert.equal(exitIsEarly({ recapSettled: true, leaveRequested: false }), false);
 
-    const convo = evidence('apps/mobile/src/ConvoScreen.tsx');
+    const convo = evidence('apps/mobile/src/useConvoController.ts');
     const settled = convo.slice(convo.indexOf("source: 'convo',"), convo.indexOf('One content-free beta event per finished conversation'));
     assert.match(settled, /if \(recapCompletesConversation\(\{ leaveRequested: leaveRequestedRef\.current, switching: switchingRef\.current, learnerReplies \}\)\) void markConversationDone\(\);/, 'the recap marks a finished conversation without asking how it was reached');
     assert.doesNotMatch(convo, /if \(learnerReplies > 0\) void markConversationDone/, 'the old unconditional mark is still there');
@@ -488,7 +488,7 @@ describe('the App wiring', () => {
     assert.match(hook, /reload: RELOADED,/);
     assert.match(hook, /const RELOADED = isWebReload\(/);
     assert.match(hook, /onLeftEarly\(\(\) => wall\.leftEarly\(\)\)/);
-    const convo = evidence('apps/mobile/src/ConvoScreen.tsx');
+    const convo = evidence('apps/mobile/src/useConvoController.ts');
     const settled = convo.slice(convo.indexOf("source: 'convo',"), convo.indexOf('One content-free beta event per finished conversation'));
     assert.match(settled, /void markConversationDone\(\);/, 'a finished conversation is not remembered for the launch wall');
     const local = convo.slice(convo.indexOf('const settleLocally = '), convo.indexOf('const leaveTimedOut = '));

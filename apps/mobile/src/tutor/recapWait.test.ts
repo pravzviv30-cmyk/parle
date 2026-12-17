@@ -13,8 +13,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { LEAVE_LABEL, RECAP_COMING, RECAP_COMING_NOTE, recapWait } from './recapWait.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
-const convo = readFileSync(new URL('../ConvoScreen.tsx', import.meta.url).pathname, 'utf8');
+const convo = convoSource();
 
 describe('pressing Finish and waiting for the recap — F155', () => {
   test('the finish wait says a recap is coming and keeps the door', () => {

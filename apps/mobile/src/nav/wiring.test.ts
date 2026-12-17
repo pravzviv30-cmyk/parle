@@ -19,6 +19,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { leaveConfirmCopy } from '../live/leaveConfirm.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (relative: string) => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
@@ -225,7 +226,7 @@ describe('the door that promises a recap must not close it', () => {
     // door promised a recap and then tore down the channel it arrives through.
     // The screen renders the recap in place precisely so the room can outlive
     // the card, which is what makes the promise keepable at all.
-    const screen = read('../ConvoScreen.tsx');
+    const screen = convoSource();
     const open = screen.indexOf('<MissionWin');
     assert.ok(open >= 0, 'the win card is still rendered');
     const card = screen.slice(open, screen.indexOf('/>', open));
@@ -242,7 +243,7 @@ describe('the last two hops of the mission pipe', () => {
     // tripwire; these two are the hops nobody had reached yet. Delete either
     // spread today and every mission tap silently reverts to the model-written
     // scene build, with all 1421 tests green and nothing anywhere to say so.
-    const screen = read('../ConvoScreen.tsx');
+    const screen = convoSource();
     const opts = screen.slice(screen.indexOf('useLiveSession('), screen.indexOf('useLiveSession(') + 900);
     assert.match(
       opts,
@@ -270,7 +271,7 @@ describe('the under-13 stop reaches the account and the next launch', () => {
     // this entry exists for, because the stop lasting one session is exactly
     // what a stored flag nobody reads looks like from the outside.
     for (const [name, screen] of [
-      ['the conversation', strip(read('../ConvoScreen.tsx'))],
+      ['the conversation', strip(convoSource())],
       ['the lesson', strip(read('../LiveSessionScreen.tsx'))],
     ] as const) {
       assert.match(
@@ -340,7 +341,7 @@ describe('leaving a metered room is confirmed, not instant — F310', () => {
     assert.match(live, /<ConfirmSheet\b/, 'the lesson renders no confirm sheet');
     assert.match(live, /leaveConfirmCopy\('lesson'\)/, 'the lesson confirm is not drawn from the lesson copy');
 
-    const convo = strip(read('../ConvoScreen.tsx'));
+    const convo = strip(convoSource());
     assert.match(convo, /onEnd=\{\(\) => setConfirming\(true\)\}/, 'the conversation end control leaves instead of opening the confirm');
     assert.match(convo, /<ConfirmSheet\b/, 'the conversation renders no confirm sheet');
     assert.match(convo, /leaveConfirmCopy\('conversation', learnerReplies\)/, 'the conversation confirm is not drawn from the conversation copy');
@@ -372,7 +373,7 @@ describe('hardware back and the swipe cannot slip a metered room — F311', () =
       ['the lesson', '../LiveSessionScreen.tsx'],
       ['the conversation', '../ConvoScreen.tsx'],
     ] as const) {
-      const src = strip(read(file));
+      const src = strip((file === '../ConvoScreen.tsx' ? convoSource() : read(file)));
       assert.match(
         src,
         /usePreventRemove\(inRoom && !leaving, \(\) => setConfirming\(true\)\)/,
@@ -389,7 +390,7 @@ describe('hardware back and the swipe cannot slip a metered room — F311', () =
       ['the lesson', '../LiveSessionScreen.tsx'],
       ['the conversation', '../ConvoScreen.tsx'],
     ] as const) {
-      const src = strip(read(file));
+      const src = strip((file === '../ConvoScreen.tsx' ? convoSource() : read(file)));
       assert.match(src, /useEffect\(\(\) => \{[\s\S]{0,80}leaving[\s\S]{0,80}leaveNow\(\)[\s\S]{0,40}\}, \[leaving\]\)/,
         `${name} does not run the exit from an effect keyed on the guard coming down`);
       assert.match(src, /setLeaving\(true\)/, `${name} confirm never lowers the guard, so the exit is prevented forever`);
@@ -426,7 +427,7 @@ describe('the recap handler keeps its identity between renders — F386', () => 
   test('the effect that calls it still keeps it in its dependencies — F386', () => {
     // The memoisation is only worth anything while the effect really does
     // depend on it: if that changes, this fix is load-bearing for nothing.
-    const convo = readFileSync(fileURLToPath(new URL('../ConvoScreen.tsx', import.meta.url)), 'utf8');
+    const convo = convoSource();
     assert.match(convo, /\}, \[live\.recap, onRecap, stopped\]\);/, 'the recap effect no longer depends on onRecap');
   });
 
@@ -474,7 +475,7 @@ describe('a drill opened cold still has a way out', () => {
     );
     assert.doesNotMatch(route, /onDone=\{\(\) => nav\.goBack\(\)\}/, 'the drill goes back unconditionally again');
     // One exit on the screen, so no branch can skip the fallback.
-    const screen = strip(read('../DrillScreen.tsx'));
+    const screen = strip(read('../DrillScreen.tsx') + '\n' + read('../useDrillController.ts'));
     assert.match(screen, /const leave = finishAndLeave;/);
     assert.match(screen, /const doneFooter = <PillButton label="Done" onPress=\{finishAndLeave\} \/>;/);
     assert.match(screen, /void gradeWritesRef\.current\.finally\(onDone\);/, 'the drill leaves before its writes come back, or by some other door');
@@ -553,7 +554,7 @@ describe('Listen only is delivered, not just declared', () => {
   });
 
   test('both screens hand it to the hook and open the typing box with it', () => {
-    const convo = flat(read('../ConvoScreen.tsx'));
+    const convo = flat(convoSource());
     assert.match(convo, /useState\(typingOpenAtStart \?\? \(listenOnly \|\| prefersTyping\(profile\)\)\)/);
     const convoOpts = convo.slice(convo.indexOf('useLiveSession('), convo.indexOf('useLiveSession(') + 300);
     assert.match(convoOpts, /listenOnly,/);

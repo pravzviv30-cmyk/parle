@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { REPORT_COPY } from '../settings/reportMail.ts';
 import { roomMenuRows } from './liveRoomView.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 function stripComments(source: string): string {
@@ -62,7 +63,7 @@ describe('the live room', () => {
 
 describe('the owners pass report only to the live room', () => {
   for (const file of ['../ConvoScreen.tsx', '../LiveSessionScreen.tsx']) {
-    const screen = src(file);
+    const screen = file === '../ConvoScreen.tsx' ? stripComments(convoSource()) : src(file);
     test(`${file} passes report on every C2LiveRoom and nowhere else`, () => {
       const passes = screen.match(/report=\{\{ pending: reportPending, onPending: setReportPending \}\}/g) ?? [];
       const rooms = screen.match(/<C2LiveRoom /g) ?? [];

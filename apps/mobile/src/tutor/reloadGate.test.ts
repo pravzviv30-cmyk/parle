@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 import { RELOAD_INTRO, reloadedIntoConvo } from './reloadGate.ts';
 import { convoStartFromParams } from './convoStart.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
@@ -43,7 +44,7 @@ describe('a reloaded conversation waits to be asked — F923', () => {
 
   test('after switching to voice a reload restarts in voice', () => {
     // The address follows the room: the rebuild writes textMode false before it connects as voice.
-    const screen = read('../ConvoScreen.tsx');
+    const screen = convoSource();
     assert.match(screen, /onModeSwitched\?\.\(\);\s*setOpenedTyped\(false\);/, 'the address still says typed after the switch');
     const nav = read('../nav/RootNavigator.tsx');
     assert.match(nav, /onModeSwitched=\{\(\) => nav\.setParams\(\{ textMode: false \}\)\}/);
@@ -57,7 +58,7 @@ describe('a reloaded conversation waits to be asked — F923', () => {
     const nav = read('../nav/RootNavigator.tsx');
     assert.match(nav, /ownLeaseAtStart=\{afterReload\}/);
     assert.match(nav, /const \[afterReload, setAfterReload\] = useState\(false\);/);
-    assert.match(read('../ConvoScreen.tsx'), /ownLeaseAtStart,\n/);
+    assert.match(convoSource(), /ownLeaseAtStart,\n/);
     const hook = read('../live/useLiveSession.ts');
     assert.match(hook, /const ownLeaseRetryRef = useRef\(opts\?\.ownLeaseAtStart === true\);/, 'the first start after a reload reads its own lease as another device');
   });

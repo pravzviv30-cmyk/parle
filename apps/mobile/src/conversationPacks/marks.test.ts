@@ -50,7 +50,7 @@ describe('what this phone did with a pack (F550)', () => {
 
     // The drill screen says when a sitting finished, separately from Done,
     // which also fires on Leave, and the navigator marks only on that signal.
-    const drill = read('../DrillScreen.tsx');
+    const drill = read('../DrillScreen.tsx') + '\n' + read('../useDrillController.ts');
     assert.match(drill, /onFinished\?: \(nodeId: string\) => void/, 'the drill screen has no finished signal of its own');
     assert.match(drill, /if \(!session\?\.finished \|\| !node \|\| finishedRef\.current\) return;[\s\S]{0,120}onFinished\?\.\(node\.id\)/, 'the finished signal fires on something other than a finished sitting, or twice');
     const navigator = read('../nav/RootNavigator.tsx');

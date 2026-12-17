@@ -149,6 +149,9 @@ DECISIONS.md UI-007):
   2026-10-21 (UI-008), with the Badges sheet pinned light.
 - **Review and Drill** (`ReviewScreen.tsx`, `DrillScreen.tsx`): rebuilt to
   B-Review and B-ReviewReveal in light and dark (2026-10-21, UI-008).
+  Since stage 6 S5a (2026-12-15) the drill's state, effects and every write
+  live in `useDrillController.ts`; `DrillScreen.tsx` only draws it, so the
+  redesign's Drill under `look/` renders the same controller (F1400).
   Review names the source conversation (`review/context.ts`) and shows "Also
   fine:" from the drill bank's accepted French (`review/alsoFine.ts`); its
   count and grade intervals stay held. Since 2026-10-31 (drill B v2, UI-016,
@@ -166,7 +169,10 @@ DECISIONS.md UI-007):
   (`empty/emptyStates.ts`).
 - **Live room and the end of a conversation** (`live/C2LiveRoom.tsx`,
   `RecapScreen.tsx`): rebuilt to B-Live, B-LiveHelp, B-AfterSession,
-  B-Celebrate and B-Recap (2026-10-21, UI-008). The room shows the scene's own
+  B-Celebrate and B-Recap (2026-10-21, UI-008). Since stage 6 S4a (2026-12-16)
+  the conversation's state, effects and every write live in
+  `useConvoController.ts`; `ConvoScreen.tsx` only draws it, so the redesign's
+  room under `look/` renders the same controller (F1430). The room shows the scene's own
   pace, the goals strip from `visibleMissionTasks` (a goal ticks for the beat
   current before the turn when the brain's `goalMet` is true, F949) and the help ladder over the
   live rung (`live/liveRoomView.ts`); the recap is one scroll in the end scene's

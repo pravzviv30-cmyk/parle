@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { convoSource } from '../testing/convoSource.ts';
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 test('Walk ships its handwritten native module while generated iOS output remains ignored', () => {
   const cwd = fileURLToPath(new URL('../../../../', import.meta.url));
@@ -25,7 +26,7 @@ test('Walk ships its handwritten native module while generated iOS output remain
   assert.deepEqual(excluded.stdout.trim().split('\n').sort(), [...generated].sort());
 });
 test('Walk retains safety redirect and immediate exit while recap waits', () => {
-  const screen = read('../ConvoScreen.tsx'); const room = read('./WalkRoom.tsx');
+  const screen = convoSource(); const room = read('./WalkRoom.tsx');
   assert.match(screen, /if \(walkMode\) return <WalkRoom[\s\S]*?safety=\{safety.kind === 'redirect' \? <SafetyBanner/);
   assert.match(room, /label="End now" onPress=\{onExit\}/);
   assert.match(screen, /useLayoutEffect\(\(\) => \{ recapBailLeave\.current = leaveWaiting \? leaveTimedOut : leaveNow; \}\);/);
@@ -36,14 +37,14 @@ test('Walk uses an explicit primer, default dark native capability and a monoton
   assert.match(read('../nav/RootNavigator.tsx'), /if \(walkMode && !walkStarted\) return <WalkIntro/);
   assert.match(read('./observer.native.ts'), /EXPO_PUBLIC_LUVANI_WALK_MODE === '1'/);
   assert.match(read('./observer.native.ts'), /module\.epoch\(\) === epoch/);
-  assert.match(read('../ConvoScreen.tsx'), /state === 'active'\) gate.check\(\)/);
+  assert.match(convoSource(), /state === 'active'\) gate.check\(\)/);
   const swift = read('../../modules/luvani-audio-lifecycle/ios/LuvaniAudioLifecycleModule.swift');
   assert.match(swift, /if type == .began \{ self.interruptionEpoch \+= 1 \}/);
   assert.doesNotMatch(swift, /interruptionEpoch\s*=\s*0/);
 });
 
 test('Walk error recovery describes a new session and offers no in-room typed twin', () => {
-  const screen = read('../ConvoScreen.tsx');
+  const screen = convoSource();
   assert.match(screen, /message=\{walkMode \? "Walk mode cannot continue\. Go back to try another scene or start a typed conversation\." : live.status.message\}/);
   assert.match(screen, /onType=\{!walkMode && typedDoorFor/);
 });
