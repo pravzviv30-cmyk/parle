@@ -15103,3 +15103,22 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `the conversation screen renders the controller once and holds no state, ref or effect of its own`
 - verified-by: `the conversation controller draws nothing: no react-native view, no theme, no component`
 - verified-by: `the conversation view calls every hook above its first early return`
+
+### F1617 — The tutor's heartbeat failed whenever the shared Redis did, so one Upstash refusal read as no tutor
+- severity: P1
+- status: [x]
+- where: services/token-server/src/server.ts:374-376
+- note: the heartbeat's IP limit went through Upstash. On 2026-12-17 staging's free Upstash database reached its 500,000 monthly commands (the console showed 496,559, every one from this heartbeat's own EVAL, INCR, TTL and EXPIRE, about 30,000 a day), every heartbeat answered 500 from 14:07 UTC, `/ready` failed and session start refused. The worker heartbeat is now limited in process; the agent secret check and the database's 300-worker cap are unchanged.
+- verified-by: `a tutor heartbeat is recorded while the shared limiter is down`
+- verified-by: `the worker limit still refuses a flood from one address`
+- verified-by: `a heartbeat without the agent secret is refused before any limiter`
+- verified-by: `the worker heartbeat is limited in process, never through the shared Redis`
+- verified-by: `no raw ip, user or installation value reaches a redis key without the deployment-salted hmac`
+
+### F1618 — An Upstash refusal logged only "internal", so its cause took an hour to find
+- severity: P2
+- status: [x]
+- where: services/token-server/src/upstash.ts:23, services/token-server/src/upstash.ts:31
+- note: `upstashCommand` now logs `[luvani] upstash refused` with the HTTP status and Upstash's error text cut short (never the address, token or command), or only a fixed reason (the error's name or one of the bounded fetch's own codes, such as `network-operation-stopped`) when the call failed before an answer.
+- verified-by: `an Upstash refusal logs its status and error, never the address or token`
+- verified-by: `an Upstash call that fails before an answer logs a fixed reason, never the error text`
