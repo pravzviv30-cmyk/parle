@@ -15136,6 +15136,14 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: Stage 6 S8a left `start`, `continueWithAccount`, `homeFirst`, `saveAccount` and `persist` in the view: they share its page motion, sound preview and generation refs, and about forty source contracts read them there. S8b moves them into a controller before its new onboarding view renders them (test first: the order Start records the declaration, admits, saves, then shows the practice, as `c2TermsAcceptance.test.ts` pins today). The test named below is not written yet; S8b writes it first, so it proves nothing until then.
 - verified-by: `Start records the declaration, admits, saves, then shows the practice, through the onboarding controller`
 
+### F1425 — The one-way-to-XP scan stopped reading the guest hand-off when it moved into controllers/
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/game/display.test.ts, apps/mobile/src/reminders/reminder.test.ts
+- note: Stage 6 S8a, found when main (S4a, S5a) was merged in. The display scan reads every `.tsx` and names the `.ts` controllers one by one; S8a moved the guest hand-off, which settles a sitting, out of `GuestAccountHandoff.tsx` into `controllers/*.ts`, so a level or XP figure worked out there would have passed. The scan now reads the whole `controllers/` folder, with a probe naming four of its files. The reminder guard already read the folder through its recursive scan; a probe now pins that, as S4a and S5a did for their controllers.
+- verified-by: `no screen calls levelFor( or an XP helper for a number it shows; useLevel() and useXp() are the only way in`
+- verified-by: `the reminder guard reads the controllers/ folder, where two sign-out doors and the guest hand-off now live (S8a merge with S4a and S5a)`
+
 ### F1430 — A rebuilt conversation room would have to re-implement the room's writes
 - severity: P2
 - status: [x]

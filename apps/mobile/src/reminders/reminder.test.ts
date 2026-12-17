@@ -178,6 +178,13 @@ test('the reminder guard covers the drill controller, which sits outside the pra
   assert.ok(existsSync(join(APP_SRC, file)), `${file} moved; point the guard at where the drill's writes live`);
 });
 
+test('the reminder guard reads the controllers/ folder, where two sign-out doors and the guest hand-off now live (S8a merge with S4a and S5a)', () => {
+  const read = sourceFiles(APP_SRC).map((file) => file.slice(APP_SRC.length));
+  for (const file of ['controllers/guestHandoffActions.ts', 'controllers/setNewPasswordActions.ts', 'controllers/useAgeGate.ts']) {
+    assert.ok(read.includes(file), `${file} sits outside the scan that holds who may stop or cancel the reminder`);
+  }
+});
+
 describe('the daily reminder', () => {
   test('a stored reminder over a refused permission reads as off, with one honest line', () => {
     const row = reminderRow({ enabled: true, time: 'morning' }, 'denied');
