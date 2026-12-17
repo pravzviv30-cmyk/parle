@@ -20,6 +20,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { TYPING_PING_MS, shouldPingTyping } from './tutor/typingPing.ts';
+import { convoSource } from './testing/convoSource.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
@@ -30,7 +31,7 @@ function stripComments(source: string): string {
 
 const view = stripComments(read('./SessionView.tsx'));
 const screen = stripComments(read('./LiveSessionScreen.tsx'));
-const convo = stripComments(read('./ConvoScreen.tsx'));
+const convo = stripComments(convoSource());
 const liveRoom = stripComments(read('./live/C2LiveRoom.tsx'));
 
 /**

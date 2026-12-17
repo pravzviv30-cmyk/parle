@@ -13,8 +13,8 @@
  * devices use the full page; a guest opens it in a sheet after practice.
  */
 
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, BackHandler, Keyboard, findNodeHandle, Platform, View, Text, StyleSheet, type TextInput, type ScrollView as NativeScrollView } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { AccessibilityInfo, BackHandler, findNodeHandle, Platform, View, Text, StyleSheet, type TextInput, type ScrollView as NativeScrollView } from 'react-native';
 import { colour, paper, space, type, HIT, STROKE } from '../theme.ts';
 import { PillButton, GhostButton, Press, GoogleMark, AppleMark, AlertGlyph, ArrowRight, ROW_WORDS } from '../components.tsx';
 import { AccountField as Field } from './AccountField.tsx';
@@ -28,12 +28,10 @@ import { focusedFieldScroll } from './focusedFieldScroll.ts';
 import { visibleFormHeight } from './signupForm.ts';
 import { useReduceMotion } from '../motion.ts';
 import { readingColumn, ScrollScreen, useFontScale, useScreenGeometry } from '../layout.tsx';
-import { useAuth } from './useAuth.tsx';
+import { useSignIn } from '../controllers/useSignIn.ts';
 import { looksLikeEmail } from './validate.ts';
-import { authButtonLabel, type AuthAction } from './busyLabel.ts';
-import { appleSignInOffered } from './apple.ts';
+import { authButtonLabel } from './busyLabel.ts';
 import { SIGN_IN_PURPOSE, welcomeBackGreeting } from './copy.ts';
-import { friendly } from './friendly.ts';
 import { welcomeLayout } from './welcomeLayout.ts';
 import { WelcomeOrb } from './WelcomeOrb.tsx';
 import { welcomeDividerInk } from '../palette.ts';
@@ -45,19 +43,8 @@ import { onboardingProgress } from '../onboarding/onboardingProgress.ts';
 import type { PreAccountOnboardingDraft } from '../onboarding/preAccountDraft.ts';
 
 export function SignInScreen({ onBack, onCreateAccount, onboarding = false, planDraft = null, onEmailChange, embedded = false }: { onBack?: () => void; onCreateAccount: () => void; onboarding?: boolean; planDraft?: PreAccountOnboardingDraft | null; onEmailChange?: (email: string) => void; embedded?: boolean }) {
-  const { adapter } = useAuth();
-  const [mode, setMode] = useState<'signin' | 'reset' | 'reset-sent'>('signin');
-  const [email, setEmail] = useState(planDraft?.accountEmail ?? '');
-  const [password, setPassword] = useState('');
-  const [emailError, setEmailError] = useState<string | null>(null);
-  const [formMessage, setFormMessage] = useState<string | null>(null);
-  const [providerMessage, setProviderMessage] = useState<string | null>(null);
-  const [formOk, setFormOk] = useState(false);
-  // One flag for the screen, and it names the request that is running. Every
-  // other button disables while anything is in flight; the active button
-  // keeps its colour and shows the request label and spinner.
-  const [pending, setPending] = useState<AuthAction | null>(null);
-  const busy = pending !== null;
+  const passwordRef = useRef<TextInput>(null);
+  const { mode, email, setEmail, password, setPassword, emailError, setEmailError, formMessage, providerMessage, formOk, pending, busy, alive, requestRunning, appleOffered, submit, google, apple, forgot, returnToSignIn, startReset } = useSignIn({ initialEmail: planDraft?.accountEmail ?? '', focusPassword: () => passwordRef.current?.focus() });
   const fontScale = useFontScale();
   const geometry = useScreenGeometry();
   const layout = welcomeLayout(geometry.usableHeight, fontScale, geometry.compact);
@@ -66,11 +53,8 @@ export function SignInScreen({ onBack, onCreateAccount, onboarding = false, plan
   const liveFontMultiplier = fontScale + 1;
   // Sign-in is a returning-user door, including detours from new-user setup.
   useOnboardingFramePresentation(onboardingProgress({ page: 'account' }), { hideProgress: true }, !embedded);
-  const alive = useRef(true);
-  const requestRunning = useRef(false);
   const headingRef = useRef<Text>(null);
   const emailRef = useRef<TextInput>(null);
-  const passwordRef = useRef<TextInput>(null);
   useWebFieldName(emailRef, 'email');
   useWebFieldName(passwordRef, 'current-password');
   const emailGroup = useRef<View>(null);
@@ -110,10 +94,6 @@ export function SignInScreen({ onBack, onCreateAccount, onboarding = false, plan
   }, []);
   useEffect(() => { keepFocusedVisible(); }, [emailError, formMessage, providerMessage, fontScale]);
   useEffect(() => {
-    alive.current = true;
-    return () => { alive.current = false; };
-  }, []);
-  useEffect(() => {
     const message = providerMessage ?? formMessage;
     if (message && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(message);
   }, [providerMessage, formMessage]);
@@ -123,120 +103,13 @@ export function SignInScreen({ onBack, onCreateAccount, onboarding = false, plan
     if (Platform.OS === 'web') (node as unknown as { focus?: () => void })?.focus?.();
     else { const handle = findNodeHandle(node); if (handle) AccessibilityInfo.setAccessibilityFocus(handle); }
   }, [onboarding, embedded]);
-  // Asked once, and false until it answers. A door is drawn only where the
-  // platform can open it; Android and web use configured browser OAuth, and
-  // an iPhone too old for it says no as well. Drawing the button first and
-  // hiding it after would flash a door that was never there.
-  const [appleOffered, setAppleOffered] = useState(false);
   useEffect(() => {
     if (!onboarding || !onBack || embedded) return;
     if (Platform.OS !== 'android') return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => { if (!requestRunning.current && !busy) onBack(); return true; });
     return () => back.remove();
   }, [onboarding, onBack, embedded, busy]);
-  useEffect(() => {
-    let alive = true;
-    void appleSignInOffered().then((offered) => {
-      if (alive) setAppleOffered(offered);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const submit = async () => {
-    // The keyboard's return key is not a button and cannot be greyed out, so
-    // the guard is here rather than only on the pill.
-    if (busy) return;
-    if (requestRunning.current) return;
-    const emailProblem = looksLikeEmail(email) ? null : 'That does not look like an email address.';
-    setEmailError(emailProblem);
-    setFormMessage(null);
-    setProviderMessage(null);
-    if (emailProblem) return;
-    if (!password) { setFormMessage('Enter your password to sign in.'); passwordRef.current?.focus(); return; }
-    Keyboard.dismiss();
-    requestRunning.current = true;
-    setPending('signIn');
-    try {
-      const result = await adapter.signInWithPassword(email.trim(), password);
-      if (alive.current && !result.ok) { setFormOk(false); setFormMessage(result.message); }
-    } catch (error) {
-      if (alive.current) { setFormOk(false); setFormMessage(friendly(error as { message?: string })); }
-    } finally {
-      requestRunning.current = false;
-      if (alive.current) setPending(null);
-    }
-  };
-
-  const google = async () => {
-    if (busy) return;
-    if (requestRunning.current) return;
-    requestRunning.current = true;
-    setPending('google');
-    setFormMessage(null);
-    setProviderMessage(null);
-    try {
-      Keyboard.dismiss();
-      const result = await adapter.signInWithGoogle();
-      if (alive.current && !result.ok) setProviderMessage(result.message);
-    } catch (error) {
-      if (alive.current) setProviderMessage(friendly(error as { message?: string }));
-    } finally {
-      requestRunning.current = false;
-      if (alive.current) setPending(null);
-    }
-  };
-
-  const apple = async () => {
-    if (busy) return;
-    if (requestRunning.current) return;
-    requestRunning.current = true;
-    setPending('apple');
-    setFormMessage(null);
-    setProviderMessage(null);
-    try {
-      Keyboard.dismiss();
-      const result = await adapter.signInWithApple();
-      if (alive.current && !result.ok) setProviderMessage(result.message);
-    } catch (error) {
-      if (alive.current) setProviderMessage(friendly(error as { message?: string }));
-    } finally {
-      requestRunning.current = false;
-      if (alive.current) setPending(null);
-    }
-  };
-
-  const forgot = async () => {
-    if (busy) return;
-    if (requestRunning.current) return;
-    setProviderMessage(null);
-    const emailProblem = looksLikeEmail(email) ? null : 'Type your email above first, then tap this again.';
-    setEmailError(null);
-    if (emailProblem) {
-      setFormOk(false);
-      setFormMessage(emailProblem);
-      return;
-    }
-    Keyboard.dismiss();
-    requestRunning.current = true;
-    setPending('sendReset');
-    try {
-      const result = await adapter.sendPasswordReset(email.trim());
-      if (!alive.current) return;
-      setFormOk(result.ok);
-      if (result.ok) setMode('reset-sent');
-      setFormMessage(result.ok ? result.message ?? 'Check your email for a reset link.' : result.message);
-    } catch (error) {
-      if (alive.current) { setFormOk(false); setFormMessage(friendly(error as { message?: string })); }
-    } finally {
-      requestRunning.current = false;
-      if (alive.current) setPending(null);
-    }
-  };
-
   const Frame = OnboardingLayout;
-  const returnToSignIn = () => { if (busy || requestRunning.current) return; setMode('signin'); setFormMessage(null); setFormOk(false); };
   if (mode !== 'signin') return <OnboardingLayout page="signin" hideProgress embedded={embedded}
     scrollRef={scrollRef} automaticallyAdjustKeyboardInsets keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
     footer={!keyboardVisible ? <View style={{ gap: 4 }}>
@@ -336,7 +209,7 @@ export function SignInScreen({ onBack, onCreateAccount, onboarding = false, plan
       <View style={st.forgot}>
         <GhostButton
           label="Forgot your password?"
-          onPress={() => { if (!busy) { setMode('reset'); setFormMessage(null); } }}
+          onPress={startReset}
           disabled={busy}
           color={colour.blue}
           small

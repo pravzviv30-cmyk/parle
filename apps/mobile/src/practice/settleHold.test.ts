@@ -287,7 +287,7 @@ describe('celebrations wait for the learner to leave — F766', () => {
     assert.match(end, /if \(end\.state === 'unsettled'\) hold\.release\(\);/, 'a sitting whose delta never came keeps the queue held');
     assert.match(end, /useEffect\(\(\) => \{ hold\.open\(\); return \(\) => hold\.close\(\); \}, \[hold\]\);/, 'leaving the page keeps the queue held');
 
-    const drill = flat('../DrillScreen.tsx');
+    const drill = flat('../DrillScreen.tsx') + ' ' + flat('../useDrillController.ts');
     const bank = region(drill, 'const persistGrades = useCallback(');
     assert.ok(before(bank, "if (state.finished) expect({ source: 'drill', at: endedAt });", 'void settleSitting('), 'the drill set settles before it holds the queue');
     const practice = drill.slice(drill.indexOf('const finishPractice = useCallback('), drill.indexOf('const persistGrades = useCallback('));

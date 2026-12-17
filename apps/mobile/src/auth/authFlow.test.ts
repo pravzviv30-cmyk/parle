@@ -255,8 +255,10 @@ test('signup values survive auth-route detours without entering the saved onboar
   assert.doesNotMatch(FLOW, /onDraftChange\(signUpFormDraft\)|onCreateAccount\(signUpFormDraft\)/);
   assert.doesNotMatch(formDraft, /Storage|setItem|JSON\.stringify|console\.|fetch\(/);
   assert.doesNotMatch(read('..', 'onboarding', 'preAccountDraft.ts'), /SignUpFormDraft|\bpassword\b|\bconfirm\b/);
-  const form = read('SignUpScreen.tsx');
-  assert.match(form, /useState\(planDraft\?\.accountEmail \?\? formDraft\?\.email \?\? ''\)/);
+  // S8a: the form state lives in the sign-up controller; the view passes the starting email.
+  const form = read('SignUpScreen.tsx') + read('..', 'controllers', 'useSignUp.ts');
+  assert.match(form, /initialEmail: planDraft\?\.accountEmail \?\? formDraft\?\.email \?\? ''/);
+  assert.match(form, /useState\(initialEmail\)/);
   assert.match(form, /useState\(formDraft\?\.password \?\? ''\)/);
   assert.match(form, /useState\(formDraft\?\.confirm \?\? ''\)/);
   assert.match(form, /onFormDraftChange\?\.\(\{ email, password, confirm \}\)/);
@@ -413,7 +415,8 @@ describe('account-first route from Welcome back', () => {
     assert.match(APP, /preAccountDraft\.accountReturnPage !== 'hear-it' && mayAdoptPreAccountDraft/);
     assert.match(APP, /initialDraft=\{preAccountDraft\?\.accountReturnPage === 'hear-it' \? \{ \.\.\.preAccountDraft, page: 'hear-it' \} : null\}/);
     assert.match(FLOW, /onTermsAccepted=\{acceptAccountTerms\}/);
-    const signup = read('SignUpScreen.tsx');
+    // S8a: the three taps' handlers live in the sign-up controller.
+    const signup = read('SignUpScreen.tsx') + read('..', 'controllers', 'useSignUp.ts') + read('..', 'controllers', 'signUpActions.ts');
     assert.equal((signup.match(/onTermsAccepted\?\.\(email\.trim\(\)\)/g) ?? []).length, 3, 'email, Google and Apple must each record the declaration on their actual tap');
     assert.doesNotMatch(signup, /useEffect\([^;]*onTermsAccepted/);
   });

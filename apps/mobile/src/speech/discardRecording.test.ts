@@ -158,7 +158,7 @@ describe('an attempt recording does not outlive the attempt — F115', () => {
     // it sees that no second scoring path has appeared beside the one that
     // cleans up, which is the shape F115 was.
     const src = join(import.meta.dirname, '..');
-    const screens = ['DrillScreen.tsx', join('soundcheck', 'SoundCheckScreen.tsx')];
+    const screens = ['useDrillController.ts', join('soundcheck', 'SoundCheckScreen.tsx')];
     const count = (body: string, needle: string): number => body.split(needle).length - 1;
 
     for (const screen of screens) {

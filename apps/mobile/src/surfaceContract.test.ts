@@ -675,7 +675,9 @@ describe('a form says out loud what it shows — F109', () => {
     // compute has to reach the field it belongs to rather than a loose line.
     for (const where of ['auth/SignUpScreen.tsx', 'auth/SignInScreen.tsx']) {
       const body = named(where);
-      const states = [...body.matchAll(/const \[(\w*[eE]rror)\b/g)].map((m) => m[1]!);
+      // S8a: the error state lives in the screen's controller hook; the view hands it to the Field.
+      const hook = named(where === 'auth/SignUpScreen.tsx' ? 'controllers/useSignUp.ts' : 'controllers/useSignIn.ts');
+      const states = [...hook.matchAll(/const \[(\w*[eE]rror)\b/g)].map((m) => m[1]!);
       assert.ok(states.length > 0, `${where} no longer tracks a field error; this test is stale`);
       for (const state of states) {
         assert.ok(

@@ -61,7 +61,10 @@ describe('the reset screen, and which line owns which mistake — F157', () => {
 
     // Every field error this screen computes is handed to a field. This is the
     // same rule surfaceContract.test.ts holds the two sign-in screens to.
-    const states = [...screen.matchAll(/const \[(\w*[eE]rror)\b/g)].map((m) => m[1]!);
+    // S8a: the state and handlers live in the screen's controller; the view hands them to the fields.
+    const hook = read('../controllers/useSetNewPassword.ts');
+    const actions = read('../controllers/setNewPasswordActions.ts');
+    const states = [...hook.matchAll(/const \[(\w*[eE]rror)\b/g)].map((m) => m[1]!);
     assert.ok(states.length >= 2, 'the reset screen no longer tracks a field error; this test is stale');
     for (const state of states) {
       assert.match(
@@ -73,7 +76,7 @@ describe('the reset screen, and which line owns which mistake — F157', () => {
 
     // The two checks set the state that belongs to them, and clear the other,
     // or a fixed password would leave its old complaint sitting under the field.
-    const submit = screen.slice(screen.indexOf('const submit = async'), screen.indexOf('return (', screen.indexOf('const submit = async')));
+    const submit = actions.slice(actions.indexOf('const submit = async'), actions.indexOf('return {', actions.indexOf('const submit = async')));
     assert.match(submit, /passwordTooShort\(password\)[\s\S]*setPasswordError\(/, 'the length check writes to some other line');
     assert.match(submit, /confirm !== password[\s\S]*setConfirmError\(/, 'the match check writes to some other line');
     // Both are written on every submit and both are written before either can
@@ -89,7 +92,7 @@ describe('the reset screen, and which line owns which mistake — F157', () => {
     // one place for it. Losing that would strand a learner whose reset link had
     // expired with a saved button that silently does nothing.
     assert.match(
-      screen,
+      actions,
       /completePasswordReset/,
       'the reset screen no longer completes the reset; this test is reading the wrong file',
     );
@@ -106,7 +109,8 @@ describe('the reset screen has a way out that grants nothing — whole-app phase
   test('cancel signs the recovery session out, and never skips the password or clears recovery by itself', () => {
     const screen = read('SetNewPasswordScreen.tsx');
     assert.match(screen, /label=\{leaving \? 'Signing out…' : 'Cancel and sign out'\}/);
-    const cancel = screen.slice(screen.indexOf('const cancel = async'), screen.indexOf('const submit = async'));
+    const actions = read('../controllers/setNewPasswordActions.ts');
+    const cancel = actions.slice(actions.indexOf('const cancel = async'), actions.indexOf('const submit = async'));
     assert.ok(cancel.length > 0, 'the cancel handler moved; this test is stale');
     assert.match(cancel, /await adapter\.signOut\(\);/, 'cancel no longer ends the recovery session');
     assert.doesNotMatch(cancel, /onDone\(\)|clearRecovery/, 'cancel would drop the learner into the app without a new password');

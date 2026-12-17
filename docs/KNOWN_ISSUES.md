@@ -15163,6 +15163,75 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `a refusal shows its own reason and lets the learner try again`
 - verified-by: `the delete sheet opens with no failure from a previous attempt`
 
+### F1400 — A rebuilt Drill would have to re-implement the sitting's writes
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/useDrillController.ts, apps/mobile/src/DrillScreen.tsx
+- note: Stage 6 S5a (audit C1). The drill's state, effects and every write (grades, the practice save and completion, XP, the activity day, the settle, a kept phrase, the scorer, the judge, the quiet-mic window) sat inside DrillScreen, so a new view could only copy them. They moved, unchanged and in order, into `useDrillController`; DrillScreen draws what it returns. The pins on the moved logic read the controller (`drillSource()` reads screen, controller and kinds), and the display, reminder and recording scans now include it.
+- verified-by: `every write the sitting makes lives in the controller, none in the screen`
+- verified-by: `the screen renders the controller and holds no state, ref or effect of its own`
+- verified-by: `the controller draws nothing: no react-native, no theme, no component (a .ts file holds no JSX)`
+
+### F1420 — A rebuilt sign-in or sign-up could re-implement the request path
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/controllers/signInActions.ts, apps/mobile/src/controllers/useSignIn.ts, apps/mobile/src/controllers/signUpActions.ts, apps/mobile/src/controllers/useSignUp.ts
+- note: Stage 6 S8a (audit C1). The request state and handlers moved verbatim out of `SignInScreen` and `SignUpScreen` into controllers outside `auth/`, so a view under look/ can render them while the import ban keeps it off the adapter. The old views no longer call `useAuth` or `adapter.`; nothing a learner sees changes.
+- verified-by: `one request at a time: a second tap while running makes no second call`
+- verified-by: `forgot success goes to reset-sent with the default message`
+- verified-by: `sign-up stops before the adapter when terms are refused`
+
+### F1421 — A rebuilt new-password screen could re-implement the reset or its sign-out
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/controllers/setNewPasswordActions.ts, apps/mobile/src/controllers/useSetNewPassword.ts
+- note: Stage 6 S8a (audit C1). Save and "Cancel and sign out" moved verbatim out of `SetNewPasswordScreen`.
+- verified-by: `completePasswordReset success calls onDone`
+- verified-by: `cancel signs out`
+
+### F1422 — A rebuilt age gate or guest hand-off could open a one-way door twice
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/controllers/useAgeGate.ts, apps/mobile/src/controllers/guestHandoffActions.ts, apps/mobile/src/controllers/useGuestHandoff.ts
+- note: Stage 6 S8a (audit C1). The age answer, the hand-off's keep and finish, the welcome's Continue and its sign-out moved verbatim into controllers, with every run-once guard (`operation`, `finished`, `mounted`, the scope generation) in one place. The views import no auth, storage or purchases module.
+- verified-by: `confirm calls onPass exactly once on a double tap`
+- verified-by: `keep runs its steps in order and settles once`
+- verified-by: `the age gate and hand-off views reach auth, storage and purchases only through their controllers`
+
+### F1423 — A rebuilt onboarding could re-decide Back, the one-way doors or where a draft reopens
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/controllers/onboardingOrder.ts, apps/mobile/src/onboarding/PreAccountOnboarding.tsx
+- note: Stage 6 S8a (nav-map §2). `onboardingBack` answers what Back does (close a surface first, step back through `flow.ts`, nothing on a guest page) and `resumedPage` where a saved draft reopens; the old view acts on both answers.
+- verified-by: `steps back through the six questions in order, and does nothing on the first page`
+- verified-by: `every guest page is a one-way door: Back does nothing`
+- verified-by: `a guest page with a live practice reopens the room while it is active, else keep`
+
+### F1424 — The plan's Start, save and account handlers still sit in the old onboarding view
+- severity: P2
+- status: [ ]
+- where: apps/mobile/src/onboarding/PreAccountOnboarding.tsx
+- note: Stage 6 S8a left `start`, `continueWithAccount`, `homeFirst`, `saveAccount` and `persist` in the view: they share its page motion, sound preview and generation refs, and about forty source contracts read them there. S8b moves them into a controller before its new onboarding view renders them (test first: the order Start records the declaration, admits, saves, then shows the practice, as `c2TermsAcceptance.test.ts` pins today). The test named below is not written yet; S8b writes it first, so it proves nothing until then.
+- verified-by: `Start records the declaration, admits, saves, then shows the practice, through the onboarding controller`
+
+### F1425 — The one-way-to-XP scan stopped reading the guest hand-off when it moved into controllers/
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/game/display.test.ts, apps/mobile/src/reminders/reminder.test.ts
+- note: Stage 6 S8a, found when main (S4a, S5a) was merged in. The display scan reads every `.tsx` and names the `.ts` controllers one by one; S8a moved the guest hand-off, which settles a sitting, out of `GuestAccountHandoff.tsx` into `controllers/*.ts`, so a level or XP figure worked out there would have passed. The scan now reads the whole `controllers/` folder, with a probe naming four of its files. The reminder guard already read the folder through its recursive scan; a probe now pins that, as S4a and S5a did for their controllers.
+- verified-by: `no screen calls levelFor( or an XP helper for a number it shows; useLevel() and useXp() are the only way in`
+- verified-by: `the reminder guard reads the controllers/ folder, where two sign-out doors and the guest hand-off now live (S8a merge with S4a and S5a)`
+
+### F1430 — A rebuilt conversation room would have to re-implement the room's writes
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/useConvoController.ts, apps/mobile/src/ConvoScreen.tsx
+- note: Stage 6 S4a (audit C1), no behaviour change. The conversation's state, effects and every write (the live session and its start, leave and mic, the settle and activity, the practice and drill banks, the mission completion and scene progress, the pack mark, the revisit and goal-step records, the coach marks, analytics, the age stop, the leave gate, the switch to voice and the Walk gate) sat inside ConvoScreen, so a new view could only copy them. They moved, unchanged and in order, into `useConvoController`; ConvoScreen calls it once above its first early return and draws what it returns. The pins on the moved logic read the controller (`testing/convoSource.ts` reads controller and screen in the one file's old order). F1431 to F1439 are kept for S4a follow-ups.
+- verified-by: `every write the conversation makes lives in the controller, none in the screen`
+- verified-by: `the conversation screen renders the controller once and holds no state, ref or effect of its own`
+- verified-by: `the conversation controller draws nothing: no react-native view, no theme, no component`
+- verified-by: `the conversation view calls every hook above its first early return`
+
 ### F1570 — The new look had five tabs and two ways into speaking, Explore beside Speak (UX structure change 5)
 - severity: P3
 - status: [x]
@@ -15280,3 +15349,22 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `line only decorates, and may not fade further than the boards draw it (audit H2)`
 - verified-by: `shapes that only decorate take the line colour: skeleton blocks, the bar's track, the rule between rows`
 - verified-by: `a control border never uses the decorative hairline`
+
+### F1617 — The tutor's heartbeat failed whenever the shared Redis did, so one Upstash refusal read as no tutor
+- severity: P1
+- status: [x]
+- where: services/token-server/src/server.ts:374-376
+- note: the heartbeat's IP limit went through Upstash. On 2026-12-17 staging's free Upstash database reached its 500,000 monthly commands (the console showed 496,559, every one from this heartbeat's own EVAL, INCR, TTL and EXPIRE, about 30,000 a day), every heartbeat answered 500 from 14:07 UTC, `/ready` failed and session start refused. The worker heartbeat is now limited in process; the agent secret check and the database's 300-worker cap are unchanged.
+- verified-by: `a tutor heartbeat is recorded while the shared limiter is down`
+- verified-by: `the worker limit still refuses a flood from one address`
+- verified-by: `a heartbeat without the agent secret is refused before any limiter`
+- verified-by: `the worker heartbeat is limited in process, never through the shared Redis`
+- verified-by: `no raw ip, user or installation value reaches a redis key without the deployment-salted hmac`
+
+### F1618 — An Upstash refusal logged only "internal", so its cause took an hour to find
+- severity: P2
+- status: [x]
+- where: services/token-server/src/upstash.ts:23, services/token-server/src/upstash.ts:31
+- note: `upstashCommand` now logs `[luvani] upstash refused` with the HTTP status and Upstash's error text cut short (never the address, token or command), or only a fixed reason (the error's name or one of the bounded fetch's own codes, such as `network-operation-stopped`) when the call failed before an answer.
+- verified-by: `an Upstash refusal logs its status and error, never the address or token`
+- verified-by: `an Upstash call that fails before an answer logs a fixed reason, never the error text`

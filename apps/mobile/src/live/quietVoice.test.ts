@@ -9,6 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { QUIET_VOICE_KEY, loadQuietVoicePreference, quietVoiceOn, setQuietVoicePreference } from './quietVoicePreference.ts';
 import { QUIET_VOICE_COPY, quietVoiceControl, quietVoiceNote, roomNote, typingNote } from './liveRoomView.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const stripComments = (code: string) => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -121,7 +122,7 @@ describe('the wiring', () => {
       ['../ConvoScreen.tsx', 'setTranscriptVisible', 2],
       ['../onboarding/FirstLivePractice.tsx', 'setTranscript', 1],
     ] as const) {
-      const code = stripComments(read(path));
+      const code = stripComments(path === '../ConvoScreen.tsx' ? convoSource() : read(path));
       assert.match(code, new RegExp(`const \\{ quietVoice, onQuietVoice \\} = useQuietVoice\\(${setter}\\);`), `${path} never reads Quiet voice`);
       assert.equal(code.match(/<C2LiveRoom /g)?.length, rooms, `${path} has a room this test does not know`);
       assert.equal(code.match(/quietVoice=\{quietVoice\} onQuietVoice=\{onQuietVoice\}/g)?.length, rooms, `${path} leaves a room without the switch`);

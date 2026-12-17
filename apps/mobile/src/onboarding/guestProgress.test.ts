@@ -62,7 +62,7 @@ describe('a kept first-run phrase — F757', () => {
     }
 
     // Every place a first-run phrase is kept or shown as kept.
-    const handoff = evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx');
+    const handoff = (evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx') + evidence('apps/mobile/src/controllers/useGuestHandoff.ts') + evidence('apps/mobile/src/controllers/guestHandoffActions.ts'));
     assert.match(handoff, /fr: keptPhrase\(task\),/, 'the hand-off keeps something other than the natural line');
     assert.doesNotMatch(handoff, /fr: a\.feedback\.accepted \? a\.reply/, 'the hand-off keeps the learner\'s spelling again');
     assert.doesNotMatch(handoff, /attempts\.at\(-1\)\?\.reply/, 'the hand-off shows the learner\'s spelling as the kept phrase');
@@ -141,7 +141,7 @@ describe('a guest finish day — F751', () => {
     assert.match(service, /const valid = repairGuestPractice\(keepFinishes\(next, prior\)\);/);
     assert.match(service, /export function offlineGuestPractice\(plan: PreAccountOnboardingDraft, prior: GuestPractice \| null = null\)/);
     assert.match(service, /return keepFinishes\(local, prior\);/);
-    assert.match(evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx'), /settleGuestHandoff\(guest\)/);
+    assert.match((evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx') + evidence('apps/mobile/src/controllers/useGuestHandoff.ts') + evidence('apps/mobile/src/controllers/guestHandoffActions.ts')), /settleGuestHandoff\(guest\)/);
     assert.match(evidence('apps/mobile/src/game/guestHandoff.ts'), /const days = guestPracticeDays\(practice, dayOf\);/, 'the hand-off takes its days from somewhere other than the finishes');
   });
 });

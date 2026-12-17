@@ -21,6 +21,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { replayEar, type ReplayEar } from './replayEar.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
@@ -129,7 +130,7 @@ describe('the ear on the tutor line — F372', () => {
 
     assert.match(transcript, /\{tutorName\}<\/Text>/, 'tutor bubbles must keep the chosen name');
     assert.match(transcript, />You<\/Text>/, 'the learner side must be explicit in the C2 thread');
-    const convo = stripComments(read('../ConvoScreen.tsx'));
+    const convo = stripComments(convoSource());
     assert.match(convo, /const tutorName = tutorNameOf\(profile\);/);
     assert.equal((convo.match(/tutorNameOf\(profile\)/g) ?? []).length, 1);
     const rooms = convo.match(/<C2LiveRoom[^>]*tutorName=\{tutorName\}/g) ?? [];
