@@ -1,5 +1,5 @@
 /**
- * Explore in Citron and Corail (stage 6, S3; board Tabs, Explore cells;
+ * Explore in Mélange (stage 6, S3; board Tabs, Explore cells;
  * per-screen.md "Tabs"; bn:64,108-110,160-161). The container makes the old
  * tab's reads (tabs/ExploreTab.tsx) and builds the state; ExploreBody draws
  * it. The state, Cloud and the board's changes are exploreModel.ts's; what a
@@ -184,7 +184,7 @@ export function ExploreBody({ state: s, actions: a }: { state: ExploreBodyState;
     </View> : null}
 
     {browse && s.shown.next ? <View style={{ gap: 8 }}>
-      {cloud ? <View style={{ alignItems: 'flex-end', marginBottom: -14, paddingRight: 16 }}><CloudSlot mood={cloud.mood} pose={cloud.pose} host="perch" size={64} ground="sun" /></View> : null}
+      {cloud ? <CloudSlot mood={cloud.mood} pose={cloud.pose} host="perch" size={64} ground="sun" frame={{ alignItems: 'flex-end', marginBottom: -14, paddingRight: 16 }} /> : null}
       <Card sun>
         <Text style={[t.caps(), { color: c.inkOnAccent }]}>{NEXT_TITLE}</Text>
         <Text style={[t.bold(16), { color: c.inkOnAccent }]}>{s.next.line}</Text>

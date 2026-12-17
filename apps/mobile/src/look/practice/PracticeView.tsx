@@ -155,16 +155,14 @@ export function PracticeBody({ state, extras, actions }: { state: PracticeLook; 
       {s.newestLink ? <LinkButton label={s.newestLink} disabled={extras.loading} onPress={actions.newest} /> : null}
 
       {s.pattern ? <View>
-        <View style={{ alignSelf: 'flex-end', marginRight: 22, marginBottom: -36, zIndex: 1 }}>
-          <CloudSlot mood={s.pattern.cloud.mood} pose={s.pattern.cloud.pose} host="perch" size={96} ground="sun" />
-        </View>
+        <CloudSlot mood={s.pattern.cloud.mood} pose={s.pattern.cloud.pose} host="perch" size={96} ground="sun" frame={{ alignSelf: 'flex-end', marginRight: 22, marginBottom: -36, zIndex: 1 }} />
         <Card sun label={s.pattern.cardTap ? [`${s.pattern.eyebrow}, ${s.pattern.title}, ${s.pattern.hint}`, s.pattern.lock?.said].filter(Boolean).join('. ') : undefined}
           onPress={s.pattern.cardTap ? () => actions.tap(s.pattern!.cardTap!) : undefined}>
           <Text style={[t.caps(), { color: c.inkOnAccent }]}>{s.pattern.eyebrow}</Text>
           <Text style={[t.display(22), { color: c.inkOnAccent }]}>{s.pattern.title}</Text>
           {s.pattern.lock ? <Pill tone="surface" label={s.pattern.lock.label} /> : null}
           <Text style={[t.body(15), { color: c.inkOnAccent }]}>{s.pattern.hint}</Text>
-          {s.pattern.practise && s.pattern.practiseTap ? <QuietButton label={s.pattern.practise} onPress={() => actions.tap(s.pattern!.practiseTap!)} /> : null}
+          {s.pattern.practise && s.pattern.practiseTap ? <QuietButton onLead label={s.pattern.practise} onPress={() => actions.tap(s.pattern!.practiseTap!)} /> : null}
           {s.pattern.note ? <Text style={[t.body(13), { color: c.inkOnAccent }]}>{s.pattern.note}</Text> : null}
         </Card>
       </View> : null}

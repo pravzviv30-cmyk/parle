@@ -26,7 +26,6 @@ import { Field } from '../parts/Field.tsx';
 import { IconButton, LinkButton, QuietButton } from '../parts/Buttons.tsx';
 import { GoMark, MoreMark } from '../marks/Marks.tsx';
 import { CloudSlot } from '../cloud/CloudSlot.tsx';
-import { cloudGroundAllowed } from '../cloud/cloudModel.ts';
 import { canReport, friendsState, reasonDraft, type FriendsState } from './friendsModel.ts';
 
 export type FriendsActions = {
@@ -72,7 +71,7 @@ export function FriendsView() {
 }
 
 export function FriendsBody({ state, sheet, busy, actions }: { state: FriendsState; sheet: FriendsSheet; busy: boolean; actions: FriendsActions }) {
-  const { mode, room, colours: c } = useLook();
+  const { colours: c } = useLook();
   const t = lookText();
   const primary = state.primary ? {
     label: state.primary.label,
@@ -132,9 +131,7 @@ export function FriendsBody({ state, sheet, busy, actions }: { state: FriendsSta
     </Group>
 
     <Group title={state.togetherHeading}>
-      {state.cloud && cloudGroundAllowed(mode, room, state.cloud.ground) ? <View style={{ alignItems: 'center', marginBottom: -12 }}>
-        <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} ground={state.cloud.ground} host="perch" size={104} />
-      </View> : null}
+      {state.cloud ? <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} ground={state.cloud.ground} host="perch" size={104} frame={{ alignItems: 'center', marginBottom: -12 }} /> : null}
       {state.challenges.map((ch) => {
         if (ch.kind === 'pending') return <Card key={ch.id}>
           <Text style={[t.bold(18), { color: c.ink }]}>{ch.title}</Text>

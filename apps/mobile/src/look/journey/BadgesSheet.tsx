@@ -46,7 +46,7 @@ export function BadgesSheetView({ sheet, weekLine, openStreak }: { sheet: Badges
     </Card> : weekLine ? <Text style={[t.body(14), { color: c.ink }]}>{weekLine}</Text> : null}
     {sheet.state === 'ready' ? <>
       {sheet.empty ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <View aria-hidden><CloudSlot mood={sheet.cloud.mood} pose={sheet.cloud.pose} size={64} ground="ground" /></View>
+        <CloudSlot mood={sheet.cloud.mood} pose={sheet.cloud.pose} size={64} ground="ground" />
         <Text style={[t.body(15), { color: c.ink, flex: 1 }]}>{sheet.empty}</Text>
       </View> : null}
       {sheet.earned.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{sheet.earned.map(tile)}</View> : null}

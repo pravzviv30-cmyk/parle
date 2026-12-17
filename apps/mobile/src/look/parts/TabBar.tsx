@@ -26,10 +26,10 @@ function Tab({ item, active, onSelect }: { item: TabItem; active: boolean; onSel
   const pressed = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return <Pressable accessibilityRole="tab" accessibilityLabel={item.spoken ?? item.label} accessibilityState={{ selected: active }}
     onPress={() => onSelect(item.key)} onPressIn={() => press(PRESS_SCALE)} onPressOut={() => press(1)}
-    style={{ flex: active ? 0 : 1, minWidth: lookHeights.target, minHeight: lookHeights.tab, alignItems: 'center', justifyContent: 'center' }}>
-    <Reanimated.View style={[{ alignItems: 'center', gap: active ? 6 : 3, flexDirection: active ? 'row' : 'column',
+    style={{ flexGrow: active ? 0 : 1, flexShrink: active ? 0 : 1, flexBasis: active ? 'auto' : 0, minWidth: lookHeights.target, minHeight: lookHeights.tab, alignItems: 'center', justifyContent: 'center' }}>
+    <Reanimated.View style={[{ alignItems: 'center', gap: active ? 4 : 3, flexDirection: active ? 'row' : 'column',
       borderWidth: active ? lookLines.outline : 0, borderColor: c.ink, borderRadius: lookRadii.pill,
-      paddingHorizontal: active ? 12 : 0, paddingVertical: active ? 6 : 0 }, pressed]}>
+      paddingHorizontal: active ? 10 : 0, paddingVertical: active ? 6 : 0 }, pressed]}>
       <View>
         {item.icon({ size: lookLines.tabIcon, off: !active })}
         {item.dot ? <View aria-hidden style={{ position: 'absolute', top: 0, right: -2, width: 8, height: 8, borderRadius: lookRadii.pill, backgroundColor: c.action }} /> : null}
@@ -44,7 +44,7 @@ export function TabBar({ items, activeKey, onSelect }: { items: readonly TabItem
   const insets = useSafeAreaInsets();
   // The boards' soft lift above the bar, light only (founder, 2026-12-16; surfaceContract.test.ts).
   const shadow = lookShadow(mode, room);
-  return <View accessibilityRole="tablist" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.surface,
+  return <View accessibilityRole="tablist" style={{ flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: c.surface,
     boxShadow: shadow?.tab,
     paddingTop: 8, paddingHorizontal: 8, paddingBottom: Math.max(insets.bottom, 8) }}>
     {items.map((item) => <Tab key={item.key} item={item} active={item.key === activeKey} onSelect={onSelect} />)}

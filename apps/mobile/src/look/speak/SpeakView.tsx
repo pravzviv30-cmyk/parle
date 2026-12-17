@@ -1,5 +1,5 @@
 /**
- * Speak in Citron and Corail (stage 6, S3; board Tabs, Speak cells; Hero
+ * Speak in Mélange (stage 6, S3; board Tabs, Speak cells; Hero
  * Speak). The container reads the old tab's controller (tabs/useSpeakLookData.ts);
  * SpeakBody draws it. Which state, which filled button and which Cloud are
  * speakModel.ts's. The three tiles live in Profile's Learning group now (bn:70).
@@ -125,7 +125,7 @@ export function SpeakBody({ state: s, actions: a }: { state: SpeakBodyState; act
         case 'unread': return <Note key={section}>{UNREAD_LINE}</Note>;
         case 'cafe': return <View key={section}>{cafe}</View>;
         case 'outOfTime': return s.outOfTime === null ? null : <Card key={section}>
-          {cloud ? <View style={{ alignItems: 'center' }}><CloudSlot mood={cloud.mood} pose={cloud.pose} size={120} ground="surface" /></View> : null}
+          {cloud ? <CloudSlot mood={cloud.mood} pose={cloud.pose} size={120} ground="surface" frame={{ alignItems: 'center' }} /> : null}
           <Text accessibilityRole="header" style={[t.bold(18), { color: c.ink }]}>{s.outOfTime.title}</Text>
           <Text style={[t.body(15), { color: c.ink }]}>{s.outOfTime.body}</Text>
           <QuietButton label={s.outOfTime.action} onPress={() => a.navigate('Wall', { entry: 'refused' })} />

@@ -13,7 +13,6 @@ import { useStreakLookData, type StreakLookData } from '../../game/useStreakLook
 import { NUDGE_COPY } from '../../settings/streakNudge.ts';
 import { TUTOR_OFFLINE } from '../../tutor/gate.ts';
 import { CloudSlot } from '../cloud/CloudSlot.tsx';
-import { cloudGroundAllowed } from '../cloud/cloudModel.ts';
 import { BackMark, GoMark } from '../marks/Marks.tsx';
 import { Bar } from '../parts/Bar.tsx';
 import { IconButton, LinkButton } from '../parts/Buttons.tsx';
@@ -32,7 +31,7 @@ export function StreakView() {
 }
 
 export function StreakBody({ data }: { data: StreakLookData }) {
-  const { mode, room, colours: c } = useLook();
+  const { colours: c } = useLook();
   const t = lookText();
   const copy = GAME_COPY.streakScreen;
   const a = data.actions;
@@ -42,7 +41,7 @@ export function StreakBody({ data }: { data: StreakLookData }) {
 
   if (look.state === 'loading' || look.state === 'unread' || s === null) {
     if (look.state === 'unread') return <Page header={header} primary={{ label: copy.retry, onPress: a.retry }}>
-      {look.cloud ? <View style={{ alignItems: 'center' }}><CloudSlot mood={look.cloud.mood} pose={look.cloud.pose} size={140} ground={look.cloud.ground} /></View> : null}
+      {look.cloud ? <CloudSlot mood={look.cloud.mood} pose={look.cloud.pose} size={140} ground={look.cloud.ground} frame={{ alignItems: 'center' }} /> : null}
       <Note bad>{copy.unread}</Note>
     </Page>;
     return <Page header={header}><View accessible accessibilityLabel="Loading" style={{ gap: 12 }}><Skeleton height={240} /><Skeleton height={80} /><Skeleton height={320} /></View></Page>;
@@ -111,7 +110,7 @@ export function StreakBody({ data }: { data: StreakLookData }) {
       <Text style={[t.body(13), { color: c.muted }]}>{s.milestone.progress}</Text>
     </Card>
 
-    {look.foldCloud && cloudGroundAllowed(mode, room, look.foldCloud.ground) ? <View style={{ marginBottom: -16 }}><CloudSlot mood={look.foldCloud.mood} pose={look.foldCloud.pose} host="peek" size={80} ground={look.foldCloud.ground} /></View> : null}
+    {look.foldCloud ? <CloudSlot mood={look.foldCloud.mood} pose={look.foldCloud.pose} host="peek" size={80} ground={look.foldCloud.ground} frame={{ marginBottom: -16 }} /> : null}
     <Card>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text accessibilityRole="header" style={[t.bold(17), { color: c.ink }]}>{month.title}</Text>

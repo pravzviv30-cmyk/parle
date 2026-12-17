@@ -47,7 +47,7 @@ export function GoalStepBody({ data, example }: { data: GoalStepLookData; exampl
           <Text style={[t.caps(), { color: c.inkOnAccent }]}>{GOAL_NEXT_LABEL}</Text>
           <Text style={[t.bold(17), { color: c.inkOnAccent }]}>{data.suggestion.line}</Text>
         </View>
-        {s.cloud && s.card === 'full' ? <View aria-hidden><CloudSlot mood={s.cloud.mood} pose={s.cloud.pose} size={72} ground="sun" /></View> : null}
+        {s.cloud && s.card === 'full' ? <CloudSlot mood={s.cloud.mood} pose={s.cloud.pose} size={72} ground="sun" /> : null}
       </View>
       {s.card === 'full' ? <>
         <Text style={[t.body(13), { color: c.inkOnAccent }]}>{GOAL_LOOK_COPY.fine}</Text>
@@ -62,7 +62,7 @@ export function GoalStepBody({ data, example }: { data: GoalStepLookData; exampl
 
     {s.trail === 'blocks' ? <View accessible accessibilityLabel="Loading" style={{ gap: 12 }}><Skeleton height={60} /><Skeleton height={60} /></View> : null}
     {s.trail === 'unread' ? <>
-      {s.cloud ? <View aria-hidden style={{ alignItems: 'center' }}><CloudSlot mood={s.cloud.mood} pose={s.cloud.pose} size={100} ground="ground" /></View> : null}
+      {s.cloud ? <CloudSlot mood={s.cloud.mood} pose={s.cloud.pose} size={100} ground="ground" frame={{ alignItems: 'center' }} /> : null}
       <Note bad>{GOAL_UNREAD}</Note>
     </> : null}
     {s.trail === 'empty' ? <Text style={[t.body(14), { color: c.muted }]}>{GOAL_TRAIL_EMPTY}</Text> : null}

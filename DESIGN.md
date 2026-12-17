@@ -112,8 +112,9 @@ in `look/marks/` and Cloud in `look/cloud/`, and nothing else.
   host declares its ground. Cloud wears one set (`cloudColours`: a white body,
   pink limbs, a near-black pen line) and never sits on a dark ground: in dark and in the room
   only periwinkle takes it, and the slot draws nothing elsewhere
-  (`cloudGroundAllowed`, the successor of P7). A host that pulls Cloud onto
-  the next block draws that wrapper only when Cloud is allowed. S2 draws stills
+  (`cloudGroundAllowed`, the successor of P7). A host passes its placement
+  round Cloud as the slot's `frame`, never a View of its own, so a refused
+  Cloud leaves no gap. S2 draws stills
   of the moods and poses S3 uses, and the rest fall back
   to `idle` and `sit`. S10 swaps in Rive behind the same props. The marks and
   Cloud's new faces and positions wait on the illustrator's written OK.

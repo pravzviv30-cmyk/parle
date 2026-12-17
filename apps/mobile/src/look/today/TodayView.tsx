@@ -13,7 +13,6 @@ import { HomeArrival } from '../../onboarding/HomeArrival.tsx';
 import { StarterContinuation } from '../../onboarding/StarterContinuation.tsx';
 import { useTodayLookData } from '../../tabs/useTodayLookData.ts';
 import { CloudSlot } from '../cloud/CloudSlot.tsx';
-import { cloudGroundAllowed } from '../cloud/cloudModel.ts';
 import { LinkButton, QuietButton, IconButton } from '../parts/Buttons.tsx';
 import { Card, LeadCard } from '../parts/Card.tsx';
 import { Chip, Pill } from '../parts/Chip.tsx';
@@ -41,7 +40,7 @@ export function TodayBody({ screen, greeting, initial, starter = null, onAction,
   screen: TodayScreen; greeting: string; initial: string; starter?: ReactNode;
   onAction: (action: TodayAction) => void; onProfile: () => void;
 }) {
-  const { mode, room, colours: c } = useLook();
+  const { colours: c } = useLook();
   const t = lookText();
   const { lead, cloud } = screen;
   const button = (b: TodayButton | null, kind: 'quiet' | 'link', onLead = false) => b === null ? null
@@ -50,7 +49,7 @@ export function TodayBody({ screen, greeting, initial, starter = null, onAction,
     const ink = onLead ? c.inkOnAccent : c.ink;
     return <>
       {lead.label ? <Text style={[t.caps(), { color: ink, alignSelf: onLead ? 'flex-start' : 'center' }]}>{lead.label}</Text> : null}
-      {cloud ? <View aria-hidden><CloudSlot mood={cloud.mood} pose={cloud.pose} size={onLead ? 150 : 120} ground={onLead ? 'sun' : 'surface'} /></View> : null}
+      {cloud ? <CloudSlot mood={cloud.mood} pose={cloud.pose} size={onLead ? 150 : 120} ground={onLead ? 'sun' : 'surface'} /> : null}
       {lead.title ? <Text accessibilityRole="header" accessibilityLanguage={lead.titleLang === 'fr' ? 'fr-FR' : undefined}
         style={[t.display(onLead ? 32 : 22), { color: ink, textAlign: 'center' }]}>{lead.title}</Text> : null}
       {lead.when ? <View style={{ alignSelf: 'center' }}><Pill label={lead.when} /></View> : null}
@@ -103,9 +102,7 @@ export function TodayBody({ screen, greeting, initial, starter = null, onAction,
       </View>
     </Card> : null}
     {screen.three ? <View>
-      {screen.threeCloud && cloudGroundAllowed(mode, room, 'ground') ? <View aria-hidden style={{ alignItems: 'center', marginBottom: -8 }}>
-        <CloudSlot mood={screen.threeCloud.mood} pose={screen.threeCloud.pose} size={64} ground="ground" host="peek" />
-      </View> : null}
+      {screen.threeCloud ? <CloudSlot mood={screen.threeCloud.mood} pose={screen.threeCloud.pose} size={64} ground="ground" host="peek" frame={{ alignItems: 'center', marginBottom: -8 }} /> : null}
       <Card list>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 }}>
           <Text accessibilityRole="header" style={[t.bold(16), { color: c.ink }]}>{screen.three.title}</Text>

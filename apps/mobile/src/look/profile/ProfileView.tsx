@@ -139,9 +139,7 @@ export function ProfileBody({ state, actions }: { state: ProfileState; actions: 
       </Card>
     </Group>)}
 
-    <View style={{ alignItems: 'center', marginTop: 24 }}>
-      <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} ground={state.cloud.ground} size={166} />
-    </View>
+    <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} ground={state.cloud.ground} size={166} frame={{ alignItems: 'center', marginTop: 24 }} />
   </Page>;
 }
 

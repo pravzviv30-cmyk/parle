@@ -29,7 +29,7 @@ export function WeekBody({ data }: { data: WeekLookData }) {
   const header = <ScreenHeader title={W.title} onBack={a.back} />;
   const primary = s.primary ? { label: W[s.primary], onPress: press[s.primary] } : undefined;
   const secondary = s.quiet.length > 0 ? <>{s.quiet.map((k) => <QuietButton key={k} label={W[k]} onPress={press[k]} />)}</> : undefined;
-  const cloud = s.cloud ? <View aria-hidden style={{ alignItems: 'center' }}><CloudSlot mood={s.cloud.mood} pose={s.cloud.pose} size={120} ground="ground" /></View> : null;
+  const cloud = s.cloud ? <CloudSlot mood={s.cloud.mood} pose={s.cloud.pose} size={120} ground="ground" frame={{ alignItems: 'center' }} /> : null;
 
   if (s.state === 'loading') {
     return <Page header={header}><View accessible accessibilityLabel="Loading" style={{ gap: 12 }}><Skeleton height={200} /><Skeleton height={80} /></View></Page>;

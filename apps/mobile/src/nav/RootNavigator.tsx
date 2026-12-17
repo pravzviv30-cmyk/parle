@@ -794,7 +794,7 @@ function SoundCheckRoute() {
  * render of the parent, and the parent here is the whole root stack.
  */
 /**
- * A ready route's view (stage 6): Citron or Corail when the build flag is on
+ * A ready route's view (stage 6): Mélange when the build flag is on
  * and the route is on REDESIGN_READY, Bright Luvani otherwise. Both are fixed
  * at build time, so the pick never changes while the app runs.
  */

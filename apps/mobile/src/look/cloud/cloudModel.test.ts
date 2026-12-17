@@ -6,7 +6,9 @@
  */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { cloudColours } from '../../palette.ts';
 import { contrast } from '../../testing/contrast.ts';
@@ -52,16 +54,19 @@ describe('Cloud never sits on a dark ground (MIX.md "Cloud", the successor of P7
     assert.doesNotMatch(slot, /\bsplash\b/, 'Cloud has one set of colours now; the splash prop is gone');
   });
 
-  test('a host that pulls Cloud onto the next block draws that wrapper only when Cloud is allowed, so no gap or overlap is left', () => {
-    const LOOK = new URL('../', import.meta.url);
-    for (const file of ['today/TodayView.tsx', 'friends/FriendsView.tsx', 'streak/StreakView.tsx']) {
-      const source = strip(readFileSync(new URL(file, LOOK), 'utf8'));
-      for (const m of source.matchAll(/marginBottom: -\d+[^\n]*\n?[^\n]*<CloudSlot\b[^>]*>/g)) {
-        if (/ground="sun"/.test(m[0])) continue;
-        const before = source.slice(Math.max(0, m.index! - 160), m.index!);
-        assert.match(before, /cloudGroundAllowed\(/, `${file} keeps an empty pulled-up wrapper when Cloud is refused: ${m[0].slice(0, 60)}`);
-      }
+  test('no host wraps Cloud in a View of its own: the slot draws the frame and drops it with Cloud, so a refused Cloud leaves no gap', () => {
+    const slot = strip(readFileSync(new URL('./CloudSlot.tsx', import.meta.url), 'utf8'));
+    assert.match(slot, /if \(!still\) return null;[\s\S]*\bframe\b/, 'CloudSlot draws its frame before asking whether Cloud may sit there');
+    const LOOK = fileURLToPath(new URL('../', import.meta.url));
+    let framed = 0;
+    for (const file of readdirSync(LOOK, { recursive: true }) as string[]) {
+      if (!file.endsWith('.tsx') || file.startsWith('cloud/')) continue;
+      const source = strip(readFileSync(join(LOOK, file), 'utf8'));
+      const lone = source.match(/<View\b[^>]*>\s*<CloudSlot\b[^>]*?\/>\s*<\/View>/);
+      assert.equal(lone, null, `look/${file} wraps Cloud in a View that stays when Cloud is refused: ${lone?.[0].slice(0, 70)}`);
+      framed += source.match(/<CloudSlot\b[^>]*\bframe=/g)?.length ?? 0;
     }
+    assert.ok(framed >= 10, `only ${framed} hosts pass a frame; the scan has gone blind`);
   });
 });
 

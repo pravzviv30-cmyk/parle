@@ -15190,11 +15190,11 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P2
 - status: [x]
 - where: apps/mobile/src/look/cloud/cloudModel.ts, apps/mobile/src/look/cloud/CloudSlot.tsx, apps/mobile/src/look/today/TodayView.tsx, apps/mobile/src/look/friends/FriendsView.tsx, apps/mobile/src/look/streak/StreakView.tsx
-- note: Stage 6 MF (MIX.md "Cloud", the successor of P7). Cloud's #141414 pen line vanishes on a dark ground, so in dark and the room only periwinkle takes Cloud. A host that pulls Cloud onto the next block with a negative margin draws that wrapper only when Cloud is allowed.
+- note: Stage 6 MF (MIX.md "Cloud", the successor of P7). Cloud's #141414 pen line vanishes on a dark ground, so in dark and the room only periwinkle takes Cloud. A host passes its placement round Cloud (centring, a pull onto the next block) as CloudSlot's `frame`, never a View of its own, so a refused Cloud leaves no empty wrapper or gap (push review).
 - verified-by: `Cloud is allowed exactly where its pen line stands off the ground, 3 to 1, in light, dark and the room`
 - verified-by: `light allows every page ground; dark and the room allow only periwinkle`
 - verified-by: `the still for a refused ground is nothing, so a host on a dark ground draws no Cloud`
-- verified-by: `a host that pulls Cloud onto the next block draws that wrapper only when Cloud is allowed, so no gap or overlap is left`
+- verified-by: `no host wraps Cloud in a View of its own: the slot draws the frame and drops it with Cloud, so a refused Cloud leaves no gap`
 - verified-by: `a white body, pink limbs, and the #141414 pen line and marks`
 
 ### F1613 — A part's shape could lose its contrast on a ground it sits on
@@ -15208,6 +15208,8 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `every option clears its pairs on the page, chosen or not`
 - verified-by: `its button stands off the lead (3 to 1) and its words off the button (4.5 to 1) in every set (R10)`
 - verified-by: `the filled and quiet buttons are pills from pillShape; the quiet one is outlined in 2 points`
+- verified-by: `a control on a colour card takes the card's ink, so it never draws the page's ink on periwinkle (push review, MF)`
+- verified-by: `the toast draws its words in onInk on its ink pill, the pair tokens.test.ts measures (push review, MF)`
 
 ### F1614 — Gabarito could load with the flag off, or the fonts folder keep a face nothing loads
 - severity: P2

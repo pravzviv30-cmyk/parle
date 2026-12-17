@@ -300,7 +300,11 @@ describe('Holo\'s shapes, coloured by partModel (Mélange, MF)', () => {
     const tab = fn(tabs, 'Tab');
     assert.match(tab, /borderWidth: active \? lookLines\.outline : 0/);
     assert.match(tab, /flexDirection: active \? 'row' : 'column'/);
-    assert.match(tab, /flex: active \? 0 : 1/, 'the current tab is not sized to its words, so five tabs crowd at 320');
+    // On the web `flex: 0` is a zero basis: the current tab shrank to 44 while its
+    // pill stayed 93 to 105 wide, over its neighbours at 320 (push review, MF).
+    assert.match(tab, /flexGrow: active \? 0 : 1, flexShrink: active \? 0 : 1, flexBasis: active \? 'auto' : 0/,
+      'the current tab can shrink below its pill, so it spills over the next tab at 320');
+    assert.doesNotMatch(tab, /\bflex: active/, 'a flex shorthand on the tab gives the current tab a zero basis on the web');
   });
 
   test('shapes that only decorate take the line colour: skeleton blocks, the bar\'s track, the rule between rows', () => {
@@ -311,6 +315,32 @@ describe('Holo\'s shapes, coloured by partModel (Mélange, MF)', () => {
 
   test('a tile comes in the three accents as well as the surface and quiet', () => {
     assert.match(fn(part('Tile.tsx'), 'Tile'), /tone\?: 'surface' \| 'sun' \| 'second' \| 'third' \| 'quiet'/);
+  });
+
+  test('a control on a colour card takes the card\'s ink, so it never draws the page\'s ink on periwinkle (push review, MF)', () => {
+    // In dark the page's ink is near white, about 2 to 1 on periwinkle: a quiet
+    // button, link or chip drawn there without onLead or onSun fails R10.
+    const cards = /<(Card\b[^>]*?\bsun\b|LeadCard\b)/g;
+    let seen = 0;
+    for (const file of sources(LOOK).filter((f) => !f.startsWith(PARTS))) {
+      const source = strip(readFileSync(file, 'utf8'));
+      for (const card of source.matchAll(cards)) {
+        const close = card[1]!.startsWith('LeadCard') ? '</LeadCard>' : '</Card>';
+        const body = source.slice(card.index! + card[0].length, source.indexOf(close, card.index!));
+        for (const control of body.matchAll(/<(QuietButton|LinkButton|FilledButton|Chip)\b[\s\S]*?\/>/g)) {
+          seen += 1;
+          const wants = control[1] === 'Chip' ? /\bonSun\b|\bsun\b/ : /\bonLead\b/;
+          assert.match(control[0], wants, `look/${relative(LOOK, file)}: ${control[0].slice(0, 80)} sits on a colour card without the card's ink`);
+        }
+      }
+    }
+    assert.ok(seen >= 10, `only ${seen} controls found on colour cards; the scan has gone blind`);
+  });
+
+  test('the toast draws its words in onInk on its ink pill, the pair tokens.test.ts measures (push review, MF)', () => {
+    const toast = fn(part('Toast.tsx'), 'Toast');
+    assert.match(toast, /backgroundColor: c\.ink\b/);
+    assert.match(toast, /\{ color: c\.onInk \}/, 'the toast\'s words are not onInk, so no test measures what it draws');
   });
 
   test('one theme: no part asks which theme it is in', () => {

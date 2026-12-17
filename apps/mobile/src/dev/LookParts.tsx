@@ -23,6 +23,7 @@ import { Skeleton } from '../look/parts/Skeleton.tsx';
 import { TabBar } from '../look/parts/TabBar.tsx';
 import { Toast } from '../look/parts/Toast.tsx';
 import { lookText } from '../look/parts/text.ts';
+import { lookPage } from '../look/tokens.ts';
 
 const MARKS = Object.entries(M).filter(([, v]) => typeof v === 'function') as [string, (p: M.MarkProps) => React.ReactNode][];
 const TABS = [
@@ -81,7 +82,8 @@ function Parts({ onBack }: { onBack?: () => void }) {
       {MARKS.map(([key, Mark]) => <View key={key} style={{ gap: 4 }}><Mark size={40} /><Mark size={40} off /></View>)}
     </View>
     {label('Tab bar')}
-    <TabBar items={TABS} activeKey={tab} onSelect={setTab} />
+    {/* Edge to edge, as the navigator draws it, so 320 measures the real bar. */}
+    <View style={{ marginHorizontal: -lookPage.side }}><TabBar items={TABS} activeKey={tab} onSelect={setTab} /></View>
     <Sheet open={sheet} onClose={() => setSheet(false)} title="A sheet" primary={{ label: 'Done', onPress: () => setSheet(false) }}>
       <Text style={[t.body(16), { color: c.ink }]}>One filled button, here.</Text>
     </Sheet>

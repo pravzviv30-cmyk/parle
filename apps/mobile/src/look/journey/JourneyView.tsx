@@ -62,7 +62,7 @@ export function JourneyBody({ data, sheet = true }: { data: JourneyBodyData; /**
     return <Page header={header} primaryIn="lead" primary={{ label: data.start.start, onPress: a.startFirst, waiting: data.checking, waitingLabel: TUTOR_OFFLINE.checking }}>
       <LeadCard>
         {data.start.picked ? <Text style={[t.caps(), { color: c.inkOnAccent }]}>{data.start.picked}</Text> : null}
-        {screen.cloud ? <View aria-hidden><CloudSlot mood={screen.cloud.mood} pose={screen.cloud.pose} size={150} ground="sun" /></View> : null}
+        {screen.cloud ? <CloudSlot mood={screen.cloud.mood} pose={screen.cloud.pose} size={150} ground="sun" /> : null}
         <Text accessibilityRole="header" style={[t.display(28), { color: c.inkOnAccent, textAlign: 'center' }]}>{data.start.title}</Text>
         <Text style={[t.body(15), { color: c.inkOnAccent, textAlign: 'center' }]}>{data.start.body}</Text>
       </LeadCard>
@@ -82,7 +82,7 @@ export function JourneyBody({ data, sheet = true }: { data: JourneyBodyData; /**
           {band.eyebrow ? <Text style={[t.caps(), { color: c.muted }]}>{band.eyebrow}</Text> : null}
           {band.level ? <Text style={[t.body(13), { color: c.ink }]}>{band.level.title}, {band.level.xp}</Text> : null}
         </View>
-        {screen.cloud ? <View aria-hidden><CloudSlot mood={screen.cloud.mood} pose={screen.cloud.pose} size={56} ground="ground" /></View> : null}
+        {screen.cloud ? <CloudSlot mood={screen.cloud.mood} pose={screen.cloud.pose} size={56} ground="ground" /> : null}
       </View>
       {band.level ? <Bar done={Math.round(band.level.fraction * 100)} total={100} label={band.level.barLabel} /> : null}
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -208,9 +208,7 @@ export function JourneyBody({ data, sheet = true }: { data: JourneyBodyData; /**
       {data.rows.map((row, n) => <ListRow key={row.id} first={!data.hasWeek && n === 0} title={row.title} detail={row.detail} onPress={() => a.openLedger(row)} />)}
     </Card> : null}
 
-    {screen.endCloud ? <View aria-hidden style={{ alignItems: 'center', paddingVertical: 12 }}>
-      <CloudSlot mood={screen.endCloud.mood} pose={screen.endCloud.pose} size={110} ground="ground" />
-    </View> : null}
+    {screen.endCloud ? <CloudSlot mood={screen.endCloud.mood} pose={screen.endCloud.pose} size={110} ground="ground" frame={{ alignItems: 'center', paddingVertical: 12 }} /> : null}
 
     {sheet ? <Sheet open={data.badges} onClose={a.closeBadges} title="Badges">
       <BadgesSheetBody weekLine={data.weekLine} />

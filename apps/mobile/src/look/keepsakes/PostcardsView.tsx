@@ -29,7 +29,7 @@ export function PostcardsBody({ data }: { data: PostcardsLookData }) {
   const s = postcardsScreen({ read: data.read, cards: data.cards });
   const a = data.actions;
   const header = <ScreenHeader title={W.title} onBack={a.back} />;
-  const cloud = (ground: 'ground' | 'surface') => s.cloud ? <View aria-hidden style={{ alignItems: 'center' }}><CloudSlot mood={s.cloud.mood} pose={s.cloud.pose} size={120} ground={ground} /></View> : null;
+  const cloud = (ground: 'ground' | 'surface') => s.cloud ? <CloudSlot mood={s.cloud.mood} pose={s.cloud.pose} size={120} ground={ground} frame={{ alignItems: 'center' }} /> : null;
   const primary = s.primary === 'retry' ? { label: W.retry, onPress: a.retry } : s.primary === 'choose' ? { label: W.choose, onPress: a.choose } : undefined;
 
   if (s.state === 'loading') {
