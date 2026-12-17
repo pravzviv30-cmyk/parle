@@ -86,17 +86,17 @@ describe('a sitting settles where it finished, and nowhere else — F744', () =>
   });
 
   test('every place a practice finishes settles through game/settle.ts, and says it finished', () => {
-    const sites: readonly { file: string; source: string; via: RegExp }[] = [
+    const sites: readonly { file: string; source: string; via: RegExp; with?: string }[] = [
       { file: 'useConvoController.ts', source: 'convo', via: /settleSitting\(\{ source: 'convo'/ },
       { file: 'nav/RootNavigator.tsx', source: 'lesson', via: /settleSitting\(\{ source: 'lesson'/ },
       { file: 'useDrillController.ts', source: 'drill', via: /settleSitting\(\{ source: 'drill'/ },
       { file: 'practice/completion.ts', source: 'drill', via: /finishSettle\(token, \{ source: 'drill'/ },
       { file: 'ReviewScreen.tsx', source: 'review', via: /settleSitting\(\{ source: 'review'/ },
       { file: 'daily/DailyPracticeScreen.tsx', source: 'phrase', via: /finishSettle\(settling, \{ source: 'phrase', at, xpEarned: 0/ },
-      { file: 'onboarding/GuestAccountHandoff.tsx', source: 'guest', via: /settleGuestHandoff\(guest\)/ },
+      { file: 'controllers/useGuestHandoff.ts', with: 'controllers/guestHandoffActions.ts', source: 'guest', via: /settleGuestHandoff\(guest\)/ },
     ];
     for (const site of sites) {
-      const body = flat(site.file);
+      const body = flat(site.file) + (site.with ? flat(site.with) : '');
       assert.match(body, site.via, `${site.file} no longer settles its ${site.source} sitting`);
       assert.match(body, /from '(\.\.\/|\.\/)game\/(settle|guestHandoff)\.ts'/, `${site.file} settles through something other than the one pipeline`);
     }
@@ -123,7 +123,7 @@ describe('a sitting settles where it finished, and nowhere else — F744', () =>
 
     // The guest hand-off settles after the practice is saved and before the
     // saved screen, so the flame lights on "Your phrase is saved." (finding 11).
-    const guest = flat('onboarding/GuestAccountHandoff.tsx');
+    const guest = flat('controllers/guestHandoffActions.ts');
     assert.ok(at(guest, "userKey('onboarding-practice')") < at(guest, 'settleGuestHandoff(guest)'));
     assert.ok(at(guest, 'settleGuestHandoff(guest)') < at(guest, 'setSaved(true);'));
   });

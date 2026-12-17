@@ -105,13 +105,19 @@ describe('one way to a level or an XP total on screen — README Part 6, F744', 
     assert.deepEqual(calls('// levelFor(xp) in a comment is not a call'), []);
 
     // The controllers (stage 6: S4a the conversation's, S5a the drill's) are .ts files that price their sitting.
-    const files = [...screens(SRC), APP, join(SRC, 'useConvoController.ts'), join(SRC, 'useDrillController.ts')];
+    // S8a's folder of controllers is read whole.
+    const controllers = readdirSync(join(SRC, 'controllers')).filter((name) => /\.ts$/.test(name) && !/\.test\.ts$/.test(name)).map((name) => join(SRC, 'controllers', name));
+    const files = [...screens(SRC), APP, join(SRC, 'useConvoController.ts'), join(SRC, 'useDrillController.ts'), ...controllers];
     assert.ok(files.length > 50, 'the scan found almost no screens, so it is reading the wrong place');
     // The game layer's own screens are read too, and the two modules where the numbers are made never are.
     const short = files.map((file) => (file === APP ? 'App.tsx' : file.slice(SRC.length)));
     // UI-015: the retired stats-row hero became game/TodayStats.tsx (the container) and game/TodayStatTiles.tsx.
     for (const screen of ['game/TodayStats.tsx', 'game/TodayStatTiles.tsx', 'game/QuestsCard.tsx', 'game/LevelXpCard.tsx', 'game/StreakScreen.tsx', 'game/CountsGrid.tsx']) {
       assert.ok(short.includes(screen), `${screen} is outside the scan`);
+    }
+    // S8a's controllers are .ts files too, and the guest hand-off settles a sitting.
+    for (const controller of ['controllers/guestHandoffActions.ts', 'controllers/useGuestHandoff.ts', 'controllers/useAgeGate.ts', 'controllers/useSignIn.ts']) {
+      assert.ok(short.includes(controller), `${controller} is outside the scan`);
     }
     assert.ok(!short.includes('game/view.ts') && !short.includes('game/settle.ts'), 'the scan reads the modules where the numbers are made');
     const offenders: string[] = [];

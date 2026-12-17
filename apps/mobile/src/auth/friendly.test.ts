@@ -428,7 +428,7 @@ describe('the words are true at the window the server keeps — F163, F164, F166
     // adapter's message rather than one of its own.
     const screen = read('SetNewPasswordScreen.tsx');
     assert.match(
-      screen,
+      read('../controllers/setNewPasswordActions.ts'),
       /setFormMessage\(result\.message\)/,
       'the reset screen no longer shows what the adapter said, so this translation reaches nobody',
     );

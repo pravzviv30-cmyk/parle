@@ -15094,6 +15094,56 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `the screen renders the controller and holds no state, ref or effect of its own`
 - verified-by: `the controller draws nothing: no react-native, no theme, no component (a .ts file holds no JSX)`
 
+### F1420 — A rebuilt sign-in or sign-up could re-implement the request path
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/controllers/signInActions.ts, apps/mobile/src/controllers/useSignIn.ts, apps/mobile/src/controllers/signUpActions.ts, apps/mobile/src/controllers/useSignUp.ts
+- note: Stage 6 S8a (audit C1). The request state and handlers moved verbatim out of `SignInScreen` and `SignUpScreen` into controllers outside `auth/`, so a view under look/ can render them while the import ban keeps it off the adapter. The old views no longer call `useAuth` or `adapter.`; nothing a learner sees changes.
+- verified-by: `one request at a time: a second tap while running makes no second call`
+- verified-by: `forgot success goes to reset-sent with the default message`
+- verified-by: `sign-up stops before the adapter when terms are refused`
+
+### F1421 — A rebuilt new-password screen could re-implement the reset or its sign-out
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/controllers/setNewPasswordActions.ts, apps/mobile/src/controllers/useSetNewPassword.ts
+- note: Stage 6 S8a (audit C1). Save and "Cancel and sign out" moved verbatim out of `SetNewPasswordScreen`.
+- verified-by: `completePasswordReset success calls onDone`
+- verified-by: `cancel signs out`
+
+### F1422 — A rebuilt age gate or guest hand-off could open a one-way door twice
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/controllers/useAgeGate.ts, apps/mobile/src/controllers/guestHandoffActions.ts, apps/mobile/src/controllers/useGuestHandoff.ts
+- note: Stage 6 S8a (audit C1). The age answer, the hand-off's keep and finish, the welcome's Continue and its sign-out moved verbatim into controllers, with every run-once guard (`operation`, `finished`, `mounted`, the scope generation) in one place. The views import no auth, storage or purchases module.
+- verified-by: `confirm calls onPass exactly once on a double tap`
+- verified-by: `keep runs its steps in order and settles once`
+- verified-by: `the age gate and hand-off views reach auth, storage and purchases only through their controllers`
+
+### F1423 — A rebuilt onboarding could re-decide Back, the one-way doors or where a draft reopens
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/controllers/onboardingOrder.ts, apps/mobile/src/onboarding/PreAccountOnboarding.tsx
+- note: Stage 6 S8a (nav-map §2). `onboardingBack` answers what Back does (close a surface first, step back through `flow.ts`, nothing on a guest page) and `resumedPage` where a saved draft reopens; the old view acts on both answers.
+- verified-by: `steps back through the six questions in order, and does nothing on the first page`
+- verified-by: `every guest page is a one-way door: Back does nothing`
+- verified-by: `a guest page with a live practice reopens the room while it is active, else keep`
+
+### F1424 — The plan's Start, save and account handlers still sit in the old onboarding view
+- severity: P2
+- status: [ ]
+- where: apps/mobile/src/onboarding/PreAccountOnboarding.tsx
+- note: Stage 6 S8a left `start`, `continueWithAccount`, `homeFirst`, `saveAccount` and `persist` in the view: they share its page motion, sound preview and generation refs, and about forty source contracts read them there. S8b moves them into a controller before its new onboarding view renders them (test first: the order Start records the declaration, admits, saves, then shows the practice, as `c2TermsAcceptance.test.ts` pins today). The test named below is not written yet; S8b writes it first, so it proves nothing until then.
+- verified-by: `Start records the declaration, admits, saves, then shows the practice, through the onboarding controller`
+
+### F1425 — The one-way-to-XP scan stopped reading the guest hand-off when it moved into controllers/
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/game/display.test.ts, apps/mobile/src/reminders/reminder.test.ts
+- note: Stage 6 S8a, found when main (S4a, S5a) was merged in. The display scan reads every `.tsx` and names the `.ts` controllers one by one; S8a moved the guest hand-off, which settles a sitting, out of `GuestAccountHandoff.tsx` into `controllers/*.ts`, so a level or XP figure worked out there would have passed. The scan now reads the whole `controllers/` folder, with a probe naming four of its files. The reminder guard already read the folder through its recursive scan; a probe now pins that, as S4a and S5a did for their controllers.
+- verified-by: `no screen calls levelFor( or an XP helper for a number it shows; useLevel() and useXp() are the only way in`
+- verified-by: `the reminder guard reads the controllers/ folder, where two sign-out doors and the guest hand-off now live (S8a merge with S4a and S5a)`
+
 ### F1430 — A rebuilt conversation room would have to re-implement the room's writes
 - severity: P2
 - status: [x]

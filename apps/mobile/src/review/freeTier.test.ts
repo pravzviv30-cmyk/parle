@@ -73,7 +73,7 @@ describe('every writer tags its phrases', () => {
     ['../conversationPacks/sampleFixture.ts', /addPhrases\(reviewPhrasesFor\(sample\), \{ source: 'sample',/],
     ['../live/recapKeepsake.ts', /\{ source: 'conversation' \}/],
     ['../onboarding/StarterContinuation.tsx', /\{ source: 'curated' \}/],
-    ['../onboarding/GuestAccountHandoff.tsx', /addPhrases\(phrases, \{ source: 'curated' \}\)/],
+    ['../controllers/guestHandoffActions.ts', /addPhrases\(phrases, \{ source: 'curated' \}\)/],
     ['../useDrillController.ts', /note: null \}, 'conversation'\)/],
     ['./store.ts', /const sources: readonly ReviewSource\[\] = \['lesson'\];/],
   ];

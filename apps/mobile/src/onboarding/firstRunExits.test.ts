@@ -60,7 +60,8 @@ test('every onboarding step after the first offers back', async () => {
   const screen = read('./PreAccountOnboarding.tsx');
   assert.match(screen, /<BQuestionBand page=\{page as C2QuestionPage\} step=\{questionStep\} total=\{questionPages\.length\} onBack=\{backPress\} \/>/);
   assert.equal((screen.match(/<BBand tone="(sun|brand)"[^>]*onBack=\{backPress\}/g) ?? []).length, 3, 'plan, tutor and consent bands');
-  assert.match(screen, /const back = \(\) => \{[\s\S]*const previous = previousStep\(page, questionOrder\);/);
+  assert.match(screen, /const back = \(\) => \{[\s\S]*const move = onboardingBack\(\{[\s\S]*if \(move\.kind === 'step'\) go\(move\.to, true\);/);
+  assert.match(read('../controllers/onboardingOrder.ts'), /const previous = previousStep\(page, questionOrder\);/);
 
   // Web: one guard entry past the first step; browser Back steps back once.
   const w = await webFlow();
@@ -160,7 +161,7 @@ test('the welcome after sign-up shows once and never on a reload', async () => {
   assert.equal(a.welcomePending(false, await a.loadArrival(), true), true, 'a new account sees it');
   await a.markWelcomeSeen(); // drawn; Continue never tapped
   for (const newlyCreated of [true, false]) assert.equal(a.welcomePending(false, await a.loadArrival(), newlyCreated), false, 'a reload never shows it again');
-  const handoff = read('./GuestAccountHandoff.tsx');
+  const handoff = read('../controllers/useGuestHandoff.ts');
   assert.match(handoff, /if \(welcomePending\(value !== null, arrival, newlyCreated\)\) setWelcoming\(true\);/);
   assert.match(handoff, /useEffect\(\(\) => \{ if \(!welcoming\) return; void markWelcomeSeen\(\)\.catch\(\(\) => undefined\); \}, \[welcoming\]\);/);
   // On a reload with the receipt written, the hand-off still finishes.

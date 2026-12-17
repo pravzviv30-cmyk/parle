@@ -68,7 +68,8 @@ describe('what the form checks before the server does — F156', () => {
     // One number, in one place. The screens say it out loud and must say the
     // same one, or a learner is told a rule that is not the rule being applied.
     for (const name of ['SignUpScreen.tsx', 'SetNewPasswordScreen.tsx']) {
-      const screen = read(name);
+      // S8a: the reset screen's length check moved into its controller.
+      const screen = read(name) + (name === 'SetNewPasswordScreen.tsx' ? read('../controllers/setNewPasswordActions.ts') : '');
       assert.match(screen, /PASSWORD_MIN/, `${name} types the minimum length itself instead of reading it`);
       assert.doesNotMatch(screen, /at least 8/i, `${name} has the number typed into its copy`);
     }

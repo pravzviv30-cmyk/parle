@@ -49,7 +49,7 @@ test('Next and Done preserve the keyboard; only the primary tap creates an accou
 test('a pending signup cannot discard its duplicate-request lock by navigating away', () => {
   const source = readFileSync(new URL('./SignUpScreen.tsx', import.meta.url), 'utf8');
   const start = source.indexOf('  const leave =');
-  const end = source.indexOf('  // Asked once', start);
+  const end = source.indexOf('\n  return (\n', start);
   assert.ok(start > 0 && end > start, 'the guarded auth navigation handler is missing');
   // Exercise the actual callback without importing a native screen or engines.
   const callback = stripTypeScriptTypes(source.slice(start, end));

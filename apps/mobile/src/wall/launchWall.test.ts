@@ -425,7 +425,7 @@ describe('every way out of a scene', () => {
     for (const outcome of ['active', 'left', 'abandoned', undefined]) assert.equal(guestPracticeCompletes({ live: { outcome } }), false, `${outcome} counted`);
     assert.equal(guestPracticeCompletes({ live: null }), false);
     assert.equal(guestPracticeCompletes(null), false);
-    const handoff = evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx');
+    const handoff = (evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx') + evidence('apps/mobile/src/controllers/useGuestHandoff.ts') + evidence('apps/mobile/src/controllers/guestHandoffActions.ts'));
     const settled = handoff.indexOf("if ((await settleGuestHandoff(guest)).ack !== 'durable')");
     const marked = handoff.indexOf('if (guestPracticeCompletes(guest)) void markConversationDone();');
     assert.ok(settled > 0, 'the handoff save moved; this check reads nothing');
@@ -500,7 +500,7 @@ describe('the App wiring', () => {
     assert.match(guard, /toWall: \(feature\) => navigationRef\.dispatch\(StackActions\.replace\('Wall', \{ entry: 'locked', feature \}\)\)/);
     assert.match(guard, /onBillingChange\(/);
     // The hand-off still says whether the practice was kept.
-    const handoff = evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx');
+    const handoff = (evidence('apps/mobile/src/onboarding/GuestAccountHandoff.tsx') + evidence('apps/mobile/src/controllers/useGuestHandoff.ts') + evidence('apps/mobile/src/controllers/guestHandoffActions.ts'));
     assert.match(handoff, /onDone: \(kept: boolean, showFirstRunOffer\?: boolean\) => void;/);
     assert.match(handoff, /setGuest\(null\); onDone\(saved, !newlyCreated && !resumeAdoption\);/);
   });
