@@ -2,8 +2,9 @@
  * Today in the new look (stage 6 S3, Today.dc.html and the Today row of the
  * hero boards). The container reads through `tabs/useTodayLookData.ts` (the
  * old tab's reads, unchanged); `todayModel.ts` decides the state; `TodayBody`
- * draws it with the parts: the greeting, the lead, the week in one line,
- * "After this" and Today's three.
+ * draws it with the parts: the greeting, the lead, the day's loop (S3b: Warm
+ * up, Speak, Lock it in, in place of "After this" and Today's three) and the
+ * week in one line.
  */
 import { lookRadii } from '../tokens.ts';
 import { useState, type ReactNode } from 'react';
@@ -14,14 +15,15 @@ import { StarterContinuation } from '../../onboarding/StarterContinuation.tsx';
 import { useTodayLookData } from '../../tabs/useTodayLookData.ts';
 import { CloudSlot } from '../cloud/CloudSlot.tsx';
 import { LinkButton, QuietButton, IconButton } from '../parts/Buttons.tsx';
+import { OkMark } from '../marks/Marks.tsx';
 import { Card, LeadCard } from '../parts/Card.tsx';
-import { Chip, Pill } from '../parts/Chip.tsx';
+import { Pill } from '../parts/Chip.tsx';
 import { ScreenHeader } from '../parts/Header.tsx';
 import { ListRow } from '../parts/ListRow.tsx';
 import { Page } from '../parts/Page.tsx';
 import { Skeleton } from '../parts/Skeleton.tsx';
 import { lookText } from '../parts/text.ts';
-import { todayScreen, type TodayAction, type TodayButton, type TodayScreen } from './todayModel.ts';
+import { TODAY_LOOK_COPY, todayScreen, type TodayAction, type TodayButton, type TodayScreen } from './todayModel.ts';
 
 export function TodayView() {
   const { input, greeting, initial, starter, run, arrival, starterDoors: doors } = useTodayLookData();
@@ -80,36 +82,32 @@ export function TodayBody({ screen, greeting, initial, starter = null, onAction,
     primaryIn={screen.primaryIn}
     secondary={secondary ?? undefined}>
     {leadNode}
+    {screen.loop ? <Card list>{screen.loop.map((step, n) => <ListRow key={step.key} first={n === 0} title={step.title} detail={step.line}
+      leading={<StepMark mark={step.mark} n={n + 1} />}
+      trailing={step.mark === 'now' ? <Pill label={TODAY_LOOK_COPY.nowPill} /> : undefined}
+      onPress={step.action !== null ? () => onAction(step.action!) : undefined} />)}</Card> : null}
     {week ? <Card label={[week.left, week.right].filter(Boolean).join(', ')} onPress={() => onAction('streak')}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <View aria-hidden style={{ flexDirection: 'row', gap: 4, flex: 1 }}>
+      <View style={{ gap: 8 }}>
+        <View aria-hidden style={{ flexDirection: 'row', gap: 4 }}>
           {week.days.map((d, n) => <View key={n} style={{ width: 22, height: 22, borderRadius: lookRadii.pill, alignItems: 'center', justifyContent: 'center',
             backgroundColor: d.on ? c.ink : d.today ? c.sun : c.line }}>
             <Text style={[t.bold(10), { color: d.on ? c.surface : d.today ? c.inkOnAccent : c.ink }]}>{d.letter}</Text>
           </View>)}
         </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={[t.bold(12), { color: c.ink }]}>{week.left}</Text>
-          {week.right ? <Text style={[t.body(12), { color: c.muted }]}>{week.right}</Text> : null}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 8 }}>
+          <Text style={[t.bold(13), { color: c.ink }]}>{week.left}</Text>
+          {week.right ? <Text style={[t.body(13), { color: c.muted }]}>{week.right}</Text> : null}
         </View>
       </View>
     </Card> : null}
-    {screen.after ? <Card sun label={`${screen.after.label}, ${screen.after.title}`} onPress={() => onAction(screen.after!.action)}>
-      <Text style={[t.caps(), { color: c.inkOnAccent }]}>{screen.after.label}</Text>
-      <Text style={[t.display(20), { color: c.inkOnAccent }]}>{screen.after.title}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        {screen.after.chips.map((chip) => <Chip key={chip} label={chip} lang="fr" onSun />)}
-      </View>
-    </Card> : null}
-    {screen.three ? <View>
-      {screen.threeCloud ? <CloudSlot mood={screen.threeCloud.mood} pose={screen.threeCloud.pose} size={64} ground="ground" host="peek" frame={{ alignItems: 'center', marginBottom: -8 }} /> : null}
-      <Card list>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 }}>
-          <Text accessibilityRole="header" style={[t.bold(16), { color: c.ink }]}>{screen.three.title}</Text>
-          <Text style={[t.body(13), { color: c.muted }]}>{screen.three.count}</Text>
-        </View>
-        {screen.three.rows.map((row) => <ListRow key={row.id} title={row.title} trailing={<Pill label={row.trailing} tone={row.complete ? 'sun' : 'surface'} />} />)}
-      </Card>
-    </View> : null}
   </Page>;
+}
+
+/** A loop step's mark, as Speak's path draws it: a tick when done, the step now in sun, the rest a plain number. */
+function StepMark({ mark, n }: { mark: 'done' | 'now' | 'open' | 'later'; n: number }) {
+  const { colours: c } = useLook();
+  return <View aria-hidden style={{ width: 32, height: 32, borderRadius: lookRadii.pill, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: mark === 'now' ? c.sun : c.quiet }}>
+    {mark === 'done' ? <OkMark size={18} /> : <Text style={[lookText().bold(14), { color: mark === 'now' ? c.inkOnAccent : c.ink }]}>{n}</Text>}
+  </View>;
 }

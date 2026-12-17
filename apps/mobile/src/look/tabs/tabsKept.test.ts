@@ -31,10 +31,9 @@ describe('the new tabs keep what the old tabs do', () => {
     assert.match(part, /item\.dot \?/, 'the tab draws no dot');
   });
 
-  test('Explore and Speak carry the board\'s Profile button in the header', () => {
-    for (const file of ['../explore/ExploreView.tsx', '../speak/SpeakView.tsx']) {
-      assert.match(read(file), /<ScreenHeader title=\{\w+\} trailing=\{<IconButton label="Profile"/, `${file} has no Profile button`);
-    }
+  test('Speak carries the board\'s Profile button in the header; the library (S3b) is a page with a back, not a tab', () => {
+    assert.match(read('../speak/SpeakView.tsx'), /<ScreenHeader title=\{\w+\} trailing=\{<IconButton label="Profile"/, 'Speak has no Profile button');
+    assert.doesNotMatch(read('../explore/ExploreView.tsx'), /label="Profile"/, 'the library still carries the tabs\' Profile button');
   });
 
   test('the lead\'s other way in is a link under its filled button', () => {

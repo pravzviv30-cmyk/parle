@@ -10,6 +10,8 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
 import { levelFor, localDayKey, missionStates, refillWhen, totalXp, type ConversationPack, type DrillExercise, type ReviewCard } from '@luvani/core';
+import { practiceRouteParams } from '../practice/practiceRoute.ts';
+import { recommendation } from '../practice/recommendation.ts';
 
 import { useProfile } from '../app/ProfileContext.tsx';
 import { useLive } from '../app/LiveContext.tsx';
@@ -29,7 +31,7 @@ import { useHomeRefresh } from '../home/useHomeRefresh.ts';
 import { useSkyClock } from '../home/useSkyClock.ts';
 import { useSceneStart } from '../home/useSceneStart.ts';
 import { fallbackHero, homeMissionFrom, type HomeMission } from '../home/homeMission.ts';
-import { TODAY_COPY, TODAY_ROUTES, oneFix, questTrailing, reviewRow, sceneHeroLine, sceneTime } from '../home/todayView.ts';
+import { TODAY_COPY, TODAY_ROUTES, oneFix, reviewRow, sceneHeroLine, sceneTime } from '../home/todayView.ts';
 import { dealForTier } from '../review/freeTier.ts';
 import { loadDeck } from '../review/store.ts';
 import { loadDrillBank } from '../drill/store.ts';
@@ -46,11 +48,11 @@ import { goalOf } from '../onboarding/goalLine.ts';
 import { startAtOf } from '../profile/practicePreferences.ts';
 import { madeFromConversations, type Replay } from '../practice/madeFrom.ts';
 import { scopeGeneration } from '../storage/scope.ts';
-import { useGame, useGoal, useQuests, useStreak } from '../game/GameProvider.tsx';
-import { questsCardView } from '../game/questsCardView.ts';
-import type { TodayAction, TodayInput } from '../look/today/todayModel.ts';
+import { useGame, useGoal, useStreak } from '../game/GameProvider.tsx';
+import { dayLoopFacts, leadWithFix, type TodayAction, type TodayInput } from '../look/today/todayModel.ts';
+import type { ActivityEntry } from '../progress/activity.ts';
 
-type Read = { scope: number; now: number; deck: readonly ReviewCard[]; bank: readonly DrillExercise[]; packs: readonly ConversationPack[]; replay: Replay | null; hero: HomeMission | null; levelIndex: number; starter: GuestPractice | null };
+type Read = { scope: number; now: number; activity: readonly ActivityEntry[]; deck: readonly ReviewCard[]; bank: readonly DrillExercise[]; packs: readonly ConversationPack[]; replay: Replay | null; hero: HomeMission | null; levelIndex: number; starter: GuestPractice | null };
 
 /** Monday-first index of a local day. */
 const mondayIndex = (at: number) => (new Date(at).getDay() + 6) % 7;
@@ -72,7 +74,6 @@ export function useTodayLookData(): {
   const { view, refresh } = useGame();
   const run = useStreak();
   const goal = useGoal();
-  const quests = useQuests();
   const startAt = startAtOf(profile);
   // NextTaskCard's placed-learner rule (F917), so the lead names the same scene.
   const startingMissionId = startAt === null && profile.brain.cefr.estimate === 'A1' && profile.brain.cefr.confidence === 'low' && profile.brain.cefr.evidence.length === 0 ? 'mission:cafe' : undefined;
@@ -104,7 +105,7 @@ export function useTodayLookData(): {
         const progress = missionStates(missionCompletionsFrom(completions), deck, now);
         const hero = homeMissionFrom({ progress, records, levelIndex, startingMissionId, goal: goalOf(profile), startAt, now });
         const replay = madeFromConversations({ packs, marks, deck, checks, bank, now })?.replay ?? null;
-        setRead({ scope, now, deck, bank, packs, replay, hero, levelIndex, starter });
+        setRead({ scope, now, activity, deck, bank, packs, replay, hero, levelIndex, starter });
       })
       .catch(() => { if (!cancelled && scopeGeneration() === scope) setFailed(true); });
     return () => { cancelled = true; };
@@ -116,7 +117,7 @@ export function useTodayLookData(): {
   const starter = owned !== null && owned.starter !== null && profile.brain.stats.sessions === 0 ? owned.starter : null;
   const fix = owned === null ? null : oneFix({ replay: owned.replay, deck: owned.deck, bank: owned.bank, packs: owned.packs, now: owned.now, tutorName });
   const baseLead = owned === null ? 'loading' as const : sceneOrExplore(todayLead({ live, billing, starter: starter !== null, answered: billingRead?.answered ?? false }), owned.hero !== null);
-  const lead = fix !== null && baseLead !== 'loading' ? 'fix' as const : baseLead;
+  const lead = leadWithFix(baseLead, fix !== null);
   const now = owned?.now ?? Date.now();
   const daily = todayItems(owned?.levelIndex ?? 0, now).phrase;
   const local = localPracticeFor(profile.tutorVoice, DAILY_ITEMS, TUTOR_DAILY_AUDIO);
@@ -127,11 +128,15 @@ export function useTodayLookData(): {
   const periodEnd = billing?.periodEnd ? new Date(billing.periodEnd) : null;
   const freeWhen = periodEnd !== null && Number.isFinite(periodEnd.getTime()) && periodEnd.getTime() > Date.now() ? refillWhen(periodEnd).replace(/^on /, '') : null;
   const held = billing !== null && (lead === 'outOfTime' || lead === 'lapsed') ? heldWords(billing, Date.now()) : null;
-  const card = questsCardView(quests, { tutorName, goalTarget: goal?.target ?? null });
   const dayStart = new Date(now); dayStart.setHours(0, 0, 0, 0);
   const monday = dayStart.getTime() - mondayIndex(now) * 86_400_000;
   const practised = new Set(view?.days.practiceDays ?? []);
   const week = Array.from({ length: 7 }, (_, n) => practised.has(localDayKey(monday + n * 86_400_000 + 12 * 3_600_000)));
+  // The day's loop (S3b): the warm-up opens the scene preview, so only a spine scene, which has lines, offers it.
+  const warmup = hero !== null && hero.kind === 'scene' && hero.lines.length > 0 ? hero.mission.id : null;
+  const facts = owned === null ? { spoke: false, lockedIn: false } : dayLoopFacts(owned.activity, dayStart.getTime());
+  // Lock it in opens the recommended sitting, which picks as this does (practiceOpening), so offer it only when it has targets.
+  const ready = owned !== null && recommendation({ resumable: null, deck: owned.deck, bank: owned.bank, packs: owned.packs, now: owned.now }).kind === 'start';
 
   const input: TodayInput = {
     read: failed ? 'failed' : owned === null ? 'loading' : 'ready',
@@ -149,7 +154,7 @@ export function useTodayLookData(): {
     review: review === null ? null : { title: review.title, phrases: due.map((c) => c.front) },
     phrase: { fr: daily.fr },
     cafe,
-    quests: card === null ? null : { done: card.done, rows: card.rows.map((r) => ({ id: r.id, title: r.title, trailing: questTrailing(r).label, complete: r.complete })) },
+    loop: { warmup: warmup !== null, ...facts, ready },
   };
 
   const act = (action: TodayAction) => {
@@ -165,6 +170,8 @@ export function useTodayLookData(): {
     else if (action === 'explore') nav.navigate('Explore');
     else if (action === 'fix' && fix !== null) nav.navigate(fix.route.screen, fix.route.params);
     else if (action === 'streak') nav.navigate('Streak');
+    else if (action === 'warmup' && warmup !== null) nav.navigate('ScenePreview', { missionId: warmup });
+    else if (action === 'lockIn') nav.navigate('Drill', practiceRouteParams({ origin: 'recommended', packId: null, exposed: false }));
     else if (action === 'recheck' && !checking) { setChecking(true); void recheck().catch(() => false).finally(() => setChecking(false)); }
   };
   const starterDoors = {

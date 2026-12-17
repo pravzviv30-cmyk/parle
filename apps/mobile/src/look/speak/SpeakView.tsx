@@ -23,7 +23,8 @@ import { Page } from '../parts/Page.tsx';
 import { Skeleton } from '../parts/Skeleton.tsx';
 import { lookText } from '../parts/text.ts';
 import type { PrimaryAction } from '../parts/partModel.ts';
-import { leadLine, lessHelpShown, sceneMark, speakCloud, speakPrimary, speakSections, speakState, type SpeakState } from './speakModel.ts';
+import { BRIEF_COPY, leadLine, lessHelpShown, sceneBrief, sceneMark, speakCloud, speakPrimary, speakSections, speakState, type SceneBrief, type SpeakState } from './speakModel.ts';
+import { LIBRARY_COPY, lockSpokenFor, type LibraryRow } from '../explore/exploreModel.ts';
 
 export type SpeakBodyState = {
   view: SpeakState;
@@ -33,6 +34,8 @@ export type SpeakBodyState = {
   checking: boolean;
   note: string | null;
   rec: { eyebrow: string; title: string; sentence: string; minutes: string | null; prepare: { screen: string; params: object } | null };
+  /** The scene's brief (S3b): scenario, goal and the lines you will need; null for a conversation with no scene. */ brief: SceneBrief | null;
+  /** Speak's library rows (S3b): Explore's way in, then Prepare. */ library: readonly LibraryRow[];
   answer: AnswerMode;
   correctionsChip: string;
   paceChip: string;
@@ -56,7 +59,7 @@ export function SpeakView() {
   const d = useSpeakLookData();
   const view = speakState({ history: d.history, offlineShown: d.offlineShown, outOfTime: d.outOfTime !== null });
   return <SpeakBody actions={d.actions} state={{ ...d, view, answer: d.answer.key,
-    rec: { ...d.rec, prepare: d.rec.prepare }, replay: d.replay }} />;
+    rec: { ...d.rec, prepare: d.rec.prepare }, replay: d.replay, brief: sceneBrief(d.rec.prepare?.params.missionId) }} />;
 }
 
 const CAFE_TITLE = 'Order a coffee';
@@ -71,7 +74,7 @@ export function SpeakBody({ state: s, actions: a }: { state: SpeakBodyState; act
   const { colours: c } = useLook();
   const t = lookText();
   const cloud = speakCloud(s.view);
-  const which = speakPrimary(s.view);
+  const which = speakPrimary(s.view, s.brief !== null);
   const sections = speakSections(s.view);
   const primary: PrimaryAction | undefined = which === null ? undefined
     : which.kind === 'start' ? { label: START, onPress: a.start, waiting: s.checking, waitingLabel: TUTOR_OFFLINE.checking }
@@ -99,7 +102,24 @@ export function SpeakBody({ state: s, actions: a }: { state: SpeakBodyState; act
       <Text style={[t.body(15), { color: onLead, textAlign: 'center' }]}>{TUTOR_OFFLINE.body}</Text>
     </> : <>
       <Text accessibilityRole="header" style={[t.display(28), { color: onLead, textAlign: 'center' }]}>{s.rec.title}</Text>
-      <Text style={[t.body(15), { color: onLead, textAlign: 'center' }]}>{s.rec.sentence}</Text>
+      {s.brief === null ? <Text style={[t.body(15), { color: onLead, textAlign: 'center' }]}>{s.rec.sentence}</Text>
+        : <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 8 }}>
+          <View style={{ gap: 2 }}>
+            <Text style={[t.caps(), { color: onLead }]}>{BRIEF_COPY.scenario}</Text>
+            <Text style={[t.body(15), { color: onLead }]}>{s.brief.scenario}</Text>
+          </View>
+          <View style={{ gap: 2 }}>
+            <Text style={[t.caps(), { color: onLead }]}>{BRIEF_COPY.goal}</Text>
+            <Text style={[t.body(15), { color: onLead }]}>{s.brief.goal}</Text>
+          </View>
+          {s.brief.lines.length > 0 ? <View style={{ gap: 6 }}>
+            <Text style={[t.caps(), { color: onLead }]}>{BRIEF_COPY.lines}</Text>
+            {s.brief.lines.map((line) => <View key={line.fr}>
+              <Text accessibilityLanguage="fr-FR" style={[t.bold(15), { color: onLead }]}>{line.fr}</Text>
+              <Text style={[t.body(13), { color: onLead }]}>{line.en}</Text>
+            </View>)}
+          </View> : null}
+        </View>}
       <View accessibilityRole="radiogroup" accessibilityLabel="How you answer" style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginTop: 6 }}>
         {MODE_CHOICES.map((m) => <Chip key={m.key} label={m.label} on={s.answer === m.key} onSun onPress={() => a.chooseMode(m.key)} />)}
       </View>
@@ -157,6 +177,12 @@ export function SpeakBody({ state: s, actions: a }: { state: SpeakBodyState; act
             {s.talk.map((chip) => <Chip key={chip.label} onSun label={chip.label} onPress={() => a.talk(chip.params)} />)}
           </View>
         </Card>;
+        case 'library': return <View key={section} style={{ gap: 8 }}>
+          {heading(LIBRARY_COPY.heading)}
+          <Card list>{s.library.map((row, i) => <ListRow key={row.key} first={i === 0} title={row.title} detail={row.detail}
+            lock={row.pill ? { label: row.pill, said: lockSpokenFor(row.pill) } : undefined}
+            onPress={() => a.navigate(row.route.screen, row.route.params)} />)}</Card>
+        </View>;
         case 'tutorAndMinutes': return <Card key={section}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View aria-hidden style={{ width: 44, height: 44, borderRadius: lookRadii.pill, backgroundColor: c.quiet, alignItems: 'center', justifyContent: 'center' }}>

@@ -334,7 +334,8 @@ describe('Holo\'s shapes, coloured by partModel (Mélange, MF)', () => {
         }
       }
     }
-    assert.ok(seen >= 10, `only ${seen} controls found on colour cards; the scan has gone blind`);
+    // The floor is the exact count; S3b removed Today's After this card and its chips (10 to 9).
+    assert.ok(seen >= 9, `only ${seen} controls found on colour cards; the scan has gone blind`);
   });
 
   test('the toast draws its words in onInk on its ink pill, the pair tokens.test.ts measures (push review, MF)', () => {

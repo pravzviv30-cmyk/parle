@@ -155,6 +155,37 @@ Friends, draw Mélange when the build flag is on; each route is on
 - **The caps label** (the boards' `.eb`, `t.caps()`) is a Mélange role. The eyebrow retirement (UI-023) and the unslop scan's eyebrow ratchet
   hold Bright Luvani only.
 
+### Four tabs and the day loop (S3b, founder 2026-12-15)
+
+The UX structure proposals' changes 1, 5 and 7, in the new look only.
+
+- **Four tabs:** Today, Speak, Practice, Journey (`LOOK_TABS`,
+  `nav/tabBarModel.ts`). Explore stays a route so links and `toTab` keep
+  working, but leaves the bar: it is Speak's **Library**, with a back to Speak
+  on screen and on Android's back, and while it shows the bar lights Speak
+  (`lookTabFor`). The old look keeps its five tabs.
+- **Speak** gains a Library section under "Talk about anything": search the
+  library, then "Something coming up?" with its Max lock. The recommended lead
+  shows the scene's brief, Scenario, Goal and "Lines you'll need" (the
+  scene's reference lines with their English), in place of the goal sentence.
+  The brief makes the lead tall, so with it Start is pinned in the footer, in
+  the lower third (R6). Minutes keep a no-break space ("2 min").
+- **Today's scene lead is the day's loop**, a list card under the lead:
+  Warm up (opens the scene preview, which plays the lines; only for a scene
+  with lines), Speak, Lock it in (the recommended sitting). A tick means the
+  activity log holds it today (a conversation or lesson; a drill after it);
+  the warm-up keeps no record, so it never ticks. The filled button follows
+  the loop: Start, then "Lock it in, 2 min" once you have spoken and the
+  recommended sitting has something to practise. "After this"
+  and Today's three (the XP quests) are gone from Today. A past correction no
+  longer takes the lead from a scene: a fix leads only when there is no scene
+  (`leadWithFix`); fixes live in Practice.
+- **The week line is weekly:** "3 practice days this week", "This week starts
+  now" on an empty week, Monday first; no words about what was missed. It sits
+  under the day dots, never beside them.
+- **Still elsewhere:** Explore's "Words and phrases" and "A little practice"
+  stay in the library until S5b gives them a home in the Phrasebook and
+  Practice (those screens are S5b's).
 
 ### Journey and keepsakes (S6)
 
@@ -181,6 +212,7 @@ Mélange on the same terms as the tabs.
 - Previews: `look-streak-*`, `look-takeover-*`, `look-toast-saved`,
   `look-postcards-*`, `look-week-*`, `look-goal-*`, `look-thennow-*` and
   `look-journey-badges-*`.
+
 ## UX rules (the founder's standing checklist, 2026-12-01)
 
 Cite these by number in reviews and briefs.

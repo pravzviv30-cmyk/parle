@@ -82,7 +82,8 @@ describe('Cloud never sits on a dark ground (MIX.md "Cloud", the successor of P7
         assert.doesNotMatch(slot[0], /ground="sun"/, `look/${file} lifts Cloud off its card but declares the card's ground: ${slot[0].slice(0, 90)}`);
       }
     }
-    assert.ok(pulled >= 5, `only ${pulled} pulled-up Clouds found; the scan has gone blind`);
+    // The floor is the exact count; S3b removed Today's three and its perch (5 to 4).
+    assert.ok(pulled >= 4, `only ${pulled} pulled-up Clouds found; the scan has gone blind`);
   });
 });
 

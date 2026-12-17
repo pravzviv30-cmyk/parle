@@ -18,11 +18,7 @@ const base: TodayInput = {
   week: [true, true, true, true, true, false, false], todayIndex: 4, savedToday: 3,
   review: { title: 'Review 3 phrases', phrases: ['un crème', 'une carafe d’eau', 'sur place ou à emporter'] },
   phrase: { fr: 'Je voudrais un café, s’il vous plaît.' }, cafe: true,
-  quests: { done: 1, rows: [
-    { id: 'a', title: 'Finish a practice', trailing: '+10 XP', complete: true },
-    { id: 'b', title: 'Practise twice today', trailing: '1 of 2', complete: false },
-    { id: 'c', title: 'Say today’s phrase', trailing: '+10 XP', complete: false },
-  ] },
+  loop: { warmup: true, spoke: false, lockedIn: false, ready: true },
 };
 const draw = (patch: Partial<TodayInput>) => () => <TodayBody screen={todayScreen({ ...base, ...patch })} greeting="Bonjour, Maya" initial="M" onAction={() => {}} onProfile={() => {}} />;
 
@@ -31,6 +27,9 @@ export const TODAY_LOOK_PREVIEWS: Readonly<Record<string, { label: string; rende
   'look-today-first-day': { label: 'Today (new look), first day', render: draw({ streak: { lifetimeDays: 0, current: 0, practisedToday: false }, goal: { minutes: 0, target: 10, met: false }, week: [false, false, false, false, false, false, false], scene: { ...base.scene!, line: 'About 3 minutes, scene 1 of 3' } }) },
   'look-today-gap': { label: 'Today (new look), back after a gap', render: draw({ streak: { lifetimeDays: 5, current: 0, practisedToday: false } }) },
   'look-today-resume': { label: 'Today (new look), back after a gap, resuming', render: draw({ streak: { lifetimeDays: 5, current: 0, practisedToday: false }, scene: { label: 'Pick up where you left off', title: 'Au café', titleLang: 'fr', line: 'About 3 minutes' } }) },
+  'look-today-spoke': { label: 'Today (new look), spoke today, Lock it in next (S3b)', render: draw({ loop: { warmup: true, spoke: true, lockedIn: false, ready: true } }) },
+  'look-today-looped': { label: 'Today (new look), the loop done, goal not met (S3b)', render: draw({ loop: { warmup: true, spoke: true, lockedIn: true, ready: true } }) },
+  'look-today-fresh-week': { label: 'Today (new look), Monday, a fresh week (S3b)', render: draw({ week: [false, false, false, false, false, false, false], todayIndex: 0 }) },
   'look-today-done': { label: 'Today (new look), done by day', render: draw({ goal: { minutes: 6, target: 6, met: true }, streak: { lifetimeDays: 5, current: 3, practisedToday: true } }) },
   'look-today-loading': { label: 'Today (new look), loading', render: draw({ read: 'loading' }) },
   'look-today-failed': { label: 'Today (new look), could not load', render: draw({ read: 'failed' }) },

@@ -40,7 +40,9 @@ Every shipped build draws Bright Luvani. Mélange (UI-027, UI-028; it replaced C
 Corail in MF) is built behind `EXPO_PUBLIC_LUVANI_REDESIGN`, pinned off; `nav/redesignReady.ts` lists what is rebuilt:
 the tabs, Profile and Friends (S3), and Journey's pages, the takeovers and the phrase toast
 (S6). Shared parts, marks and Cloud's stills (S2) are in `look/parts/`, `look/marks/` and
-`look/cloud/`; each rebuilt screen is under `look/<area>/`.
+`look/cloud/`; each rebuilt screen is under `look/<area>/`. Since S3b the new look has four
+tabs (Today, Speak, Practice, Journey), Explore is Speak's library, and Today leads with the
+day's loop (Warm up, Speak, Lock it in). With the flag off the five old tabs are unchanged.
 
 `index.ts` registers `App.tsx`; `nav/RootNavigator.tsx` is the only app navigator.
 The five tab routes are Home, Explore, Tutor, Practice and MyFrench, displayed as

@@ -9,6 +9,17 @@ import type { IconName } from '../icons/names.ts';
 /** The tab routes, in bar order. Route names are what deep links spell; they do not move. */
 export const MAIN_TABS = ['Home', 'Explore', 'Tutor', 'Practice', 'MyFrench'] as const;
 
+/**
+ * The new look's four tabs (stage 6 S3b, founder 2026-12-15): Explore is
+ * Speak's library, so it stays a route (links, `toTab`) but leaves the bar.
+ */
+export const LOOK_TABS = ['Home', 'Tutor', 'Practice', 'MyFrench'] as const;
+
+/** The new bar's lit tab for a focused route: the library lights Speak. */
+export function lookTabFor(route: string): string {
+  return route === 'Explore' ? 'Tutor' : route;
+}
+
 /** The word under each glyph, and what a screen reader announces for the tab. */
 export const TAB_LABELS: Readonly<Record<string, string>> = {
   Home: 'Today',
