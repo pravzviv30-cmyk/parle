@@ -212,6 +212,7 @@ Mélange on the same terms as the tabs.
 - Previews: `look-streak-*`, `look-takeover-*`, `look-toast-saved`,
   `look-postcards-*`, `look-week-*`, `look-goal-*`, `look-thennow-*` and
   `look-journey-badges-*`.
+
 ## UX rules (the founder's standing checklist, 2026-12-01)
 
 Cite these by number in reviews and briefs.
