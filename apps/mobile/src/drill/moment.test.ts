@@ -17,7 +17,7 @@ describe('the moment a replay drill replays (F556)', () => {
     assert.match(routes, /node\?: \{ id: string; title: string; phraseKeys: readonly string\[\];/, 'the drill route cannot carry a node');
     assert.match(routes, /moment\?: \{ quote: string; better: string; why: string \}/, 'the drill route cannot carry the moment');
     // The screen draws it above the exercise, and only when it is there.
-    const screen = read('../DrillScreen.tsx');
+    const screen = read('../DrillScreen.tsx') + '\n' + read('../useDrillController.ts');
     const nodeProp = flat(screen).slice(flat(screen).indexOf('node?: {'), flat(screen).indexOf('* Today’s mix'));
     assert.ok(nodeProp.length > 0, 'the drill screen no longer declares a node prop; this test is reading the wrong thing');
     assert.match(nodeProp, /id: string; title: string; phraseKeys: readonly string\[\];/, 'the drill screen does not accept a node');

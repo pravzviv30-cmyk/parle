@@ -467,7 +467,7 @@ nothing answered arrives with 0 XP exactly as a finished set with nothing right 
 finishes settles it once through `game/settle.ts`, and nothing else writes the game facts
 for a sitting: the conversation inside its stop guard (`useConvoController.ts`, the conversation's controller; a safety stop
 settles nothing, F137), the lesson's summary callback (`nav/RootNavigator.tsx`), the bank
-drill worked to its end (`DrillScreen.tsx`), the practice sitting wherever its durable
+drill worked to its end (`useDrillController.ts`, the drill's controller), the practice sitting wherever its durable
 plan answers `completed` (`practice/completion.ts`: the screen's finish, its retry, or
 the recovery Practice, the next-task card and the drill screen run at launch), the review
 when its queue empties (`ReviewScreen.tsx`, banked once with the unmount path), today's
@@ -582,7 +582,8 @@ before they can be described as release-proven.
 The stores above are the whole of what a learner leaves in AsyncStorage. They are
 not the whole of what a learner leaves on the phone.
 
-Two screens record. The drill's spoken attempt (`DrillScreen`) and the sound check
+Two screens record. The drill's spoken attempt (`DrillScreen`, scored and discarded in
+its controller `useDrillController`) and the sound check
 (`soundcheck/SoundCheckScreen`) both go through `expo-audio`, which writes the take
 to a **file in the app's own cache** and hands back its uri —
 `<cache>/ExpoAudio/recording-<uuid>.m4a` on iOS and `<cache>/Audio/recording-<uuid>.m4a`

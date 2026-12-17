@@ -149,6 +149,9 @@ DECISIONS.md UI-007):
   2026-10-21 (UI-008), with the Badges sheet pinned light.
 - **Review and Drill** (`ReviewScreen.tsx`, `DrillScreen.tsx`): rebuilt to
   B-Review and B-ReviewReveal in light and dark (2026-10-21, UI-008).
+  Since stage 6 S5a (2026-12-15) the drill's state, effects and every write
+  live in `useDrillController.ts`; `DrillScreen.tsx` only draws it, so the
+  redesign's Drill under `look/` renders the same controller (F1400).
   Review names the source conversation (`review/context.ts`) and shows "Also
   fine:" from the drill bank's accepted French (`review/alsoFine.ts`); its
   count and grade intervals stay held. Since 2026-10-31 (drill B v2, UI-016,

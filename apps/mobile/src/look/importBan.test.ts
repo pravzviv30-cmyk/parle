@@ -54,6 +54,8 @@ describe('look/ may not import purchases, auth or store modules (audit C1)', () 
     }
     // The new room renders the conversation's controller (stage 6 S4a), so the ban must let it through.
     assert.equal(bannedImport('../../useConvoController.ts'), null, 'the conversation controller is banned under look/');
+    // The new Drill renders the drill's controller (stage 6 S5a), so the ban must let it through.
+    assert.equal(bannedImport('../../useDrillController.ts'), null, 'the drill controller is banned under look/');
     assert.deepEqual(specifiers(`import { a } from '../auth/x.ts';\nexport { b } from './y.ts';\nconst z = require('../purchases/z');\n// import q from '../storage/q';\nimport { c } from "../purchases/c";\nimport '../auth/effect';\nimport "../storage/side";\nconst d = await import("../wall/useLaunchWall");`),
       ['../auth/x.ts', './y.ts', '../purchases/z', '../purchases/c', '../auth/effect', '../storage/side', '../wall/useLaunchWall']);
   });

@@ -164,12 +164,18 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
 /** Practice folders whose files may not import the reminder. */
 const PRACTICE_SURFACES = /^(drill|review|daily|lesson|practice|progress|missions|game|live|tabs|recap|conversationPacks)\//;
 /** Practice files at the src root, outside those folders, held to the same rule. */
-const PRACTICE_ROOT_FILES = ['DrillScreen.tsx', 'ReviewScreen.tsx', 'ConvoScreen.tsx', 'useConvoController.ts', 'LessonScreen.tsx'];
+const PRACTICE_ROOT_FILES = ['DrillScreen.tsx', 'useDrillController.ts', 'ReviewScreen.tsx', 'ConvoScreen.tsx', 'useConvoController.ts', 'LessonScreen.tsx'];
 
 test('the reminder guard covers the conversation controller, which sits outside the practice folders (S4a push review)', () => {
   const file = 'useConvoController.ts';
   assert.ok(PRACTICE_SURFACES.test(file) || PRACTICE_ROOT_FILES.includes(file), `${file} holds the room's writes and no reminder guard reads it`);
   assert.ok(existsSync(join(APP_SRC, file)), `${file} moved; point the guard at where the room's writes live`);
+});
+
+test('the reminder guard covers the drill controller, which sits outside the practice folders (S5a merge with S4a)', () => {
+  const file = 'useDrillController.ts';
+  assert.ok(PRACTICE_SURFACES.test(file) || PRACTICE_ROOT_FILES.includes(file), `${file} holds the drill's writes and no reminder guard reads it`);
+  assert.ok(existsSync(join(APP_SRC, file)), `${file} moved; point the guard at where the drill's writes live`);
 });
 
 describe('the daily reminder', () => {
