@@ -15373,17 +15373,17 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P2
 - status: [x]
 - where: apps/mobile/src/look/parts/Tap.tsx, apps/mobile/src/look/parts/TabBar.tsx, apps/mobile/src/look/parts/Option.tsx, apps/mobile/src/look/parts/Chip.tsx
-- note: Stage 6 step 3, from the presentation review's defect 1 (2026-12-16): no file under `look/` fired a haptic, so every rebuilt screen was silent in the hand where the old look's `Press` answered each press. `Tap` now answers on press-in: `tapSettled()` for a part marked `choice` (options and chips), `pressed()` for any other press, both asking `hapticsEnabled()` first. The tab bar ticks on press-in when the tab changes, and the open tab stays silent, as the old bar does (F981). A disabled part never presses in. The sheet's scrim stays silent. Not checked on a phone: the web build has no haptics.
-- verified-by: `Tap fires one haptic on press-in: a selection tick for a choice, a light impact for any other press`
+- note: Stage 6 step 3, from the presentation review's defect 1 (2026-12-16): no file under `look/` fired a haptic, so every rebuilt screen was silent in the hand where the old look's `Press` answered each press. `Tap` now answers on the press: `tapSettled()` for a part marked `choice` (options and chips), `pressed()` for any other press, both asking `hapticsEnabled()` first. Not on press-in, as remaining.md first said: press-in fires as the finger lands (`delayPressIn` is 0), so every scroll that starts on a part would buzz (design review, DESIGN.md The press). The tab bar, which never scrolls, ticks on press-in when the tab changes, and on the press when nothing pressed in (TalkBack, a keyboard), as the old bar does (F981); the open tab stays silent. A disabled part never presses. The sheet's scrim stays silent. Not checked on a phone: the web build has no haptics.
+- verified-by: `Tap fires one haptic on a press, never on a touch a scroll takes: a selection tick for a choice, a light impact for any other press`
 - verified-by: `the press and the tick ask the haptic switch first, so a live microphone or room keeps every part still`
 - verified-by: `options and chips tick; buttons, cards, rows and tiles press`
-- verified-by: `the tab bar ticks on press-in when the tab changes; the open tab stays silent`
+- verified-by: `the tab bar ticks on press-in when the tab changes, and on the press when nothing pressed in (TalkBack, a keyboard); the open tab stays silent`
 
 ### F1620 — One tap could buzz twice, or a press celebrate
 - severity: P2
 - status: [x]
 - where: apps/mobile/src/look/parts/, apps/mobile/src/look/
-- note: Stage 6 step 3. Tap and the tab bar are the only parts that answer a press, each in one place, so a part built on Tap cannot add a second answer. A view never calls `pressed()` or `tapSettled()`, because its part already has. No part fires `celebrate()`: it stays with the real wins (DESIGN.md Haptics, UX rule 15).
+- note: Stage 6 step 3. Tap and the tab bar are the only parts that answer a press, each once per tap, so a part built on Tap cannot add a second answer. A view never calls `pressed()` or `tapSettled()`, because its part already has. No part fires `celebrate()`: it stays with the real wins (DESIGN.md Haptics, UX rule 15).
 - verified-by: `only Tap and the tab bar answer a press; no part celebrates, so celebrate() stays with the real wins`
 - verified-by: `a view never answers a press itself: its part already has`
 

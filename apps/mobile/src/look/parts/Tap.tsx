@@ -2,10 +2,11 @@
  * The press every tappable part shares (DESIGN.md, The press): the drawn
  * surface scales to PRESS_SCALE on the press spring, or PRESS_SCALE_TILE for an
  * option or an icon button, and springs back on lift. Still under Reduce
- * Motion. Press-in also answers in the hand (DESIGN.md, Haptics): a choice
+ * Motion. The press also answers in the hand (DESIGN.md, Haptics): a choice
  * ticks, any other press is a light impact, and both stay still while the
- * haptic switch is off or a microphone or live room holds the audio. A part's
- * own; views use the parts, never Tap.
+ * haptic switch is off or a microphone or live room holds the audio. It
+ * answers on the press, not press-in, so a scroll that starts on a part stays
+ * silent. A part's own; views use the parts, never Tap.
  */
 import type { ReactNode } from 'react';
 import { Pressable, type AccessibilityRole, type AccessibilityState, type ViewStyle } from 'react-native';
@@ -23,8 +24,9 @@ export function Tap({ label, onPress, role = 'button', state, checked, disabled,
   const scale = useSharedValue(1);
   const sunk = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return <Pressable accessibilityRole={role} accessibilityLabel={label} accessibilityState={{ ...state, disabled: !!disabled }}
-    aria-checked={checked} disabled={disabled} hitSlop={hitSlop} onPress={onPress} style={surface.alignSelf ? { alignSelf: surface.alignSelf } : undefined}
-    onPressIn={() => { if (choice) tapSettled(); else pressed(); pressTo(scale, tile ? PRESS_SCALE_TILE : PRESS_SCALE, reduced); }} onPressOut={() => pressTo(scale, 1, reduced)}>
+    aria-checked={checked} disabled={disabled} hitSlop={hitSlop} style={surface.alignSelf ? { alignSelf: surface.alignSelf } : undefined}
+    onPress={() => { if (choice) tapSettled(); else pressed(); onPress(); }}
+    onPressIn={() => pressTo(scale, tile ? PRESS_SCALE_TILE : PRESS_SCALE, reduced)} onPressOut={() => pressTo(scale, 1, reduced)}>
     <Reanimated.View style={[surface, sunk]}>{children}</Reanimated.View>
   </Pressable>;
 }

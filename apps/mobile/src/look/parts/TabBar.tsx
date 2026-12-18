@@ -4,7 +4,7 @@
  * icon and label in a row, sized to its words; the others share what is left,
  * icon over label, 44 wide at least, so five tabs still fit at 320.
  */
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Reanimated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,8 +25,11 @@ function Tab({ item, active, onSelect }: { item: TabItem; active: boolean; onSel
   useEffect(() => () => { scale.value = 1; }, [scale]);
   const press = (to: number) => pressTo(scale, to, !motion.spring);
   const pressed = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  // TalkBack and the keyboard open a tab with no press-in, so their tick waits for the press (F981).
+  const ticked = useRef(false);
   return <Pressable accessibilityRole="tab" accessibilityLabel={item.spoken ?? item.label} accessibilityState={{ selected: active }}
-    onPress={() => onSelect(item.key)} onPressIn={() => { if (!active) tapSettled(); press(PRESS_SCALE); }} onPressOut={() => press(1)}
+    onPress={() => { if (!active && !ticked.current) tapSettled(); ticked.current = false; onSelect(item.key); }}
+    onPressIn={() => { ticked.current = !active; if (!active) tapSettled(); press(PRESS_SCALE); }} onPressOut={() => press(1)}
     style={{ flexGrow: active ? 0 : 1, flexShrink: active ? 0 : 1, flexBasis: active ? 'auto' : 0, minWidth: lookHeights.target, minHeight: lookHeights.tab, alignItems: 'center', justifyContent: 'center' }}>
     <Reanimated.View style={[{ alignItems: 'center', gap: active ? 4 : 3, flexDirection: active ? 'row' : 'column',
       borderWidth: active ? lookLines.outline : 0, borderColor: c.ink, borderRadius: lookRadii.pill,

@@ -420,12 +420,14 @@ describe('the parts answer a press in the hand, once (DESIGN.md Haptics, UX rule
   const HAPTIC = /\b(pressed|tapSettled|soft|arrived|tick|thump|celebrate)\(\)/g;
   const partFiles = () => readdirSync(PARTS).filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file));
 
-  test('Tap fires one haptic on press-in: a selection tick for a choice, a light impact for any other press', () => {
+  test('Tap fires one haptic on a press, never on a touch a scroll takes: a selection tick for a choice, a light impact for any other press', () => {
     const tap = part('Tap.tsx');
     assert.match(tap, /import \{ pressed, tapSettled \} from '\.\.\/\.\.\/motion\/haptics\.ts';/, 'Tap does not reach the haptics seam');
     assert.match(tap, /\bchoice\?: boolean/, 'Tap cannot tell a choice from a press');
-    assert.match(tap, /onPressIn=\{\(\) => \{ if \(choice\) tapSettled\(\); else pressed\(\); pressTo\(/, 'press-in does not answer in the hand');
-    assert.equal(tap.match(HAPTIC)?.length, 2, 'Tap answers a press somewhere other than press-in, so one tap can buzz twice');
+    // Press-in fires as the finger lands, before a scroll takes the touch (DESIGN.md, The press).
+    assert.match(tap, /onPress=\{\(\) => \{ if \(choice\) tapSettled\(\); else pressed\(\); onPress\(\); \}\}/, 'a press does not answer in the hand');
+    assert.doesNotMatch(tap.match(/onPressIn=\{[^}]*\}/)?.[0] ?? '', HAPTIC, 'press-in buzzes, so every scroll that starts on a part buzzes');
+    assert.equal(tap.match(HAPTIC)?.length, 2, 'Tap answers a press in more than one place, so one tap can buzz twice');
   });
 
   test('the press and the tick ask the haptic switch first, so a live microphone or room keeps every part still', () => {
@@ -443,11 +445,12 @@ describe('the parts answer a press in the hand, once (DESIGN.md Haptics, UX rule
     }
   });
 
-  test('the tab bar ticks on press-in when the tab changes; the open tab stays silent', () => {
-    const tabs = part('TabBar.tsx');
-    assert.match(tabs, /import \{ tapSettled \} from '\.\.\/\.\.\/motion\/haptics\.ts';/, 'the tab bar does not reach the haptics seam');
-    assert.match(fn(tabs, 'Tab'), /onPressIn=\{\(\) => \{ if \(!active\) tapSettled\(\); press\(PRESS_SCALE\); \}\}/, 'a tab press does not tick, or the open tab ticks');
-    assert.equal(tabs.match(HAPTIC)?.length, 1, 'the tab bar answers a press twice');
+  test('the tab bar ticks on press-in when the tab changes, and on the press when nothing pressed in (TalkBack, a keyboard); the open tab stays silent', () => {
+    const tab = fn(part('TabBar.tsx'), 'Tab');
+    assert.match(part('TabBar.tsx'), /import \{ tapSettled \} from '\.\.\/\.\.\/motion\/haptics\.ts';/, 'the tab bar does not reach the haptics seam');
+    assert.match(tab, /onPressIn=\{\(\) => \{ ticked\.current = !active; if \(!active\) tapSettled\(\); press\(PRESS_SCALE\); \}\}/, 'a tab press does not tick, or the open tab ticks');
+    assert.match(tab, /onPress=\{\(\) => \{ if \(!active && !ticked\.current\) tapSettled\(\); ticked\.current = false; onSelect\(item\.key\); \}\}/, 'a tab opened with no press-in does not tick, or a touch ticks twice');
+    assert.equal(tab.match(HAPTIC)?.length, 2, 'the tab bar answers a press in a third place');
   });
 
   test('only Tap and the tab bar answer a press; no part celebrates, so celebrate() stays with the real wins', () => {

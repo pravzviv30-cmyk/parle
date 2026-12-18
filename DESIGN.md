@@ -93,11 +93,14 @@ in `look/marks/` and Cloud in `look/cloud/`, and nothing else.
   periwinkle with the ink pill and white words (`leadButton`, R10).
 - **The press** is `Tap`, the parts' own copy of The press: the surface scales
   to 0.97, options and round buttons to 0.95, still under Reduce Motion. On
-  press-in it answers in the hand once (Haptics, below): `tapSettled()` for a
+  the press it answers in the hand once (Haptics, below): `tapSettled()` for a
   part marked `choice` (options and chips), `pressed()` for every other press.
-  The tab bar ticks when the tab changes and the open tab stays silent; the
-  sheet's scrim is silent. A view never fires a press haptic itself, and no
-  part fires `celebrate()`: that stays with the real wins.
+  Never on press-in: that fires as the finger lands, so every scroll that
+  starts on a part would buzz. The tab bar, which never scrolls, ticks on
+  press-in when the tab changes, and on the press when nothing pressed in
+  (TalkBack, a keyboard); the open tab stays silent. The sheet's scrim is
+  silent. A view never fires a press haptic itself, and no part fires
+  `celebrate()`: that stays with the real wins.
 - **Sizes live in the parts.** The pills are 60, links and round buttons 44,
   fields 58 (outlined in ink, 3 when focused), options 62 (a pill with a 24
   point radio ring at the right), rows 60, tabs 52. The link is ExtraBold with a
@@ -2380,8 +2383,7 @@ Each beat of `celebrate()` asks the setting again as it fires, so a microphone
 opening mid-pattern silences the rest, and `cancelHaptics()` drops whatever has
 not fired. `Press` takes `haptic`: `light` by default, `selection` for a choice,
 and `none` where the caller answers for itself, as the tab bar does. In
-Mélange the parts answer the same way through `Tap`, on press-in (Mélange,
-Parts).
+Mélange the parts answer the same way through `Tap` (Mélange, Parts).
 
 ### Sound
 
