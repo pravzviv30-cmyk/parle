@@ -757,3 +757,32 @@ describe('merging two copies of one learner', () => {
     assert.deepEqual(mergeLearnerProfiles(null, undefined, 0, 0), createProfile());
   });
 });
+
+// F1650: saved fixes are the learner's record on every device, so a sync keeps them.
+describe('merging saved fixes', () => {
+  const A = brain({ fixes: { 'jsais pas': { corrected: 2, written: 'je sais pas' }, 'on y va': { corrected: 1, saidRight: 3 } } });
+  const B = brain({ fixes: { 'jsais pas': { corrected: 4, saidRight: 3, written: 'je sais pas' }, 'cest bon': { corrected: 0 } } });
+
+  test('both sides keep every fix, each count at its larger value', () => {
+    const m = merge(stored({ brain: A }), stored({ brain: B }))!;
+    assert.deepEqual(m.brain.fixes, {
+      'cest bon': { corrected: 0 },
+      'jsais pas': { corrected: 4, saidRight: 3, written: 'je sais pas' },
+      'on y va': { corrected: 1, saidRight: 3 },
+    });
+    assert.deepEqual(mergeLearnerProfiles(A, B, 1, 2).fixes, m.brain.fixes);
+  });
+
+  test('the fix merge is commutative and idempotent', () => {
+    const ab = merge(stored({ brain: A }), stored({ brain: B }), 1, 2)!;
+    const ba = merge(stored({ brain: B }), stored({ brain: A }), 2, 1)!;
+    assert.ok(same(ab.brain.fixes, ba.brain.fixes));
+    const again = merge(stored({ brain: ab.brain }), stored({ brain: ab.brain }))!;
+    assert.ok(same(again.brain.fixes, ab.brain.fixes));
+  });
+
+  test('profiles from before fixes existed merge with no fixes key', () => {
+    const m = merge(stored(), stored())!;
+    assert.equal('fixes' in m.brain, false);
+  });
+});

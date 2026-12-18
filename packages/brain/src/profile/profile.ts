@@ -132,7 +132,19 @@ export interface LearnerProfile {
    */
   preferences: { strictness: Strictness; lastScenarios: string[]; pace?: Pace };
   stats: { sessions: number; totalTurns: number; rescues: number; lastRung: Rung | null };
+  /**
+   * Saved fixes, keyed by the tutor's better line normalised (F1650). Never
+   * the learner's quote. `corrected` is the `stats.sessions` ordinal of the
+   * latest conversation that saved the fix, `saidRight` the latest one in which
+   * the learner's own line held it unhelped. A fix is resolved only when it was
+   * said right in a conversation after the one that fixed it: see
+   * `isFixResolved`. Optional: profiles from before it carry no key.
+   */
+  fixes?: Record<string, FixRecord>;
 }
+
+/** One saved fix. `written` is the written form, normalised, when it differs from the key. */
+export interface FixRecord { corrected: number; saidRight?: number; written?: string }
 
 /** How many CEFR readings the estimate looks back over. */
 export const EVIDENCE_WINDOW = 12;
@@ -156,6 +168,13 @@ export const MAX_ERROR_PATTERNS = 40;
 export const MAX_PHRASES = 200;
 /** Remembered life facts kept; beyond this the oldest goes. */
 export const MAX_MEMORY_FACTS = 12;
+/**
+ * Fix records kept. A conversation saves at most six fixes, so this is about
+ * ten conversations of churn; it keeps the session snapshot near 3 KB.
+ */
+export const MAX_FIXES_KEPT = 60;
+/** A better line longer than this is a whole speech, not a fix to say again. */
+const MAX_FIX_CHARS = 200;
 const MAX_SCENARIOS = 5;
 
 export function createProfile(): LearnerProfile {
@@ -226,7 +245,7 @@ export function repairProfile(stored: unknown): LearnerProfile {
     return createProfile();
   }
 
-  const migrated = repairLearningHistory(migrateProfile(stored as unknown as LearnerProfile));
+  const migrated = withValidFixes(repairLearningHistory(migrateProfile(stored as unknown as LearnerProfile)));
   const memory = migrated.memory;
   if (isRecord(memory) && Array.isArray(memory.facts)) {
     const { control: rawControl, goal: rawGoal, learnerGoals: rawLearnerGoals, ...memoryFields } = memory;
@@ -291,6 +310,55 @@ function repairLearningHistory(profile: LearnerProfile): LearnerProfile {
     phrases: phrases as LearnerProfile['phrases'],
     errorPatterns: errorPatterns as LearnerProfile['errorPatterns'],
   };
+}
+
+function ordinalOf(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+/** A key or written form as `finishSession` writes it: normalised, non-empty, bounded. */
+function fixTextOf(value: unknown): string | null {
+  return typeof value === 'string' && value.length > 0 && value.length <= MAX_FIX_CHARS && normalise(value) === value ? value : null;
+}
+
+/**
+ * Cap the fix records, in key order so two devices keep the same ones. The
+ * oldest unresolved go first: a resolved fix dropped would come back to the
+ * learner's list, while an unresolved one dropped only stops being able to leave.
+ */
+function capFixes(fixes: Record<string, FixRecord>): Record<string, FixRecord> {
+  const keys = Object.keys(fixes).sort();
+  const resolved = (key: string) => (fixes[key]!.saidRight ?? -1) > fixes[key]!.corrected;
+  const dropped = new Set(keys.length <= MAX_FIXES_KEPT ? [] : [...keys]
+    .sort((a, b) => Number(resolved(a)) - Number(resolved(b)) || fixes[a]!.corrected - fixes[b]!.corrected || (a < b ? -1 : 1))
+    .slice(0, keys.length - MAX_FIXES_KEPT));
+  return Object.fromEntries(keys.filter((key) => !dropped.has(key)).map((key) => [key, fixes[key]!]));
+}
+
+/** Malformed fix records are dropped one by one; a value that is not a record drops the key. */
+function withValidFixes(profile: LearnerProfile): LearnerProfile {
+  const { fixes: raw, ...rest } = profile;
+  if (!isRecord(raw)) return rest;
+  const fixes: Record<string, FixRecord> = {};
+  for (const [key, entry] of Object.entries(raw)) {
+    const corrected = isRecord(entry) && fixTextOf(key) !== null ? ordinalOf(entry.corrected) : null;
+    if (corrected === null || !isRecord(entry)) continue;
+    const saidRight = ordinalOf(entry.saidRight);
+    const written = fixTextOf(entry.written);
+    fixes[key] = { corrected, ...(saidRight !== null ? { saidRight } : {}), ...(written !== null && written !== key ? { written } : {}) };
+  }
+  return { ...rest, fixes: capFixes(fixes) };
+}
+
+/**
+ * Whether the fix whose better line is `better` was said right in a
+ * conversation after the latest one that saved it. Derived, never stored, like
+ * `isMastered`. A fix with no record (saved before records existed, or dropped
+ * by the cap) reads as not resolved: there is nothing to go on.
+ */
+export function isFixResolved(profile: Pick<LearnerProfile, 'fixes'>, better: string): boolean {
+  const fix = profile.fixes?.[normalise(better)];
+  return fix !== undefined && (fix.saidRight ?? -1) > fix.corrected;
 }
 
 /**
@@ -572,7 +640,8 @@ export function applyTurnToProfile(
   profile: LearnerProfile,
   turn: TutorTurn,
   now: string,
-  options: { assisted?: boolean; correctedEarlier?: readonly string[] } = {},
+  // `learnerLine`: what the learner said or typed this turn, read only for saved fixes (F1650).
+  options: { assisted?: boolean; correctedEarlier?: readonly string[]; learnerLine?: string } = {},
 ): LearnerProfile {
   const assisted = options.assisted === true;
   // Forms the coach quoted earlier this session (`state.correctedForms` read
@@ -692,6 +761,19 @@ export function applyTurnToProfile(
     }
   }
 
+  // F1650: code, not the model, decides a fix was said right. The learner's own
+  // line holds the better line as whole words, unhelped, in a later conversation
+  // than the one that saved it, and this turn's coaching does not name it again.
+  const line = normalise(options.learnerLine ?? '');
+  if (!assisted && line.length > 0 && next.fixes) {
+    const ordinal = next.stats.sessions;
+    for (const [key, fix] of Object.entries(next.fixes)) {
+      const forms = fix.written ? [key, fix.written] : [key];
+      if (fix.corrected >= ordinal || !namedInCoaching([line], ...forms) || namedInCoaching(named, ...forms)) continue;
+      next.fixes = { ...next.fixes, [key]: { ...fix, saidRight: ordinal } };
+    }
+  }
+
   return next;
 }
 
@@ -760,6 +842,19 @@ function modeOf(evidence: readonly CefrBand[]): { band: CefrBand; share: number 
  */
 export function finishSession(profile: LearnerProfile, state: ConversationState): LearnerProfile {
   const next = structuredClone(profile);
+
+  // F1650: every fix this conversation saved, at this conversation's ordinal,
+  // read before it moves on. A fix saved again comes back until said right later.
+  for (const item of state.deferred) {
+    const key = normalise(item.better);
+    if (fixTextOf(key) === null || key === normalise(item.quote)) continue;
+    const written = item.betterWritten === null ? null : fixTextOf(normalise(item.betterWritten));
+    next.fixes = {
+      ...next.fixes,
+      [key]: { ...next.fixes?.[key], corrected: profile.stats.sessions, ...(written !== null && written !== key ? { written } : {}) },
+    };
+  }
+  if (next.fixes) next.fixes = capFixes(next.fixes);
 
   next.stats.sessions += 1;
   next.stats.rescues += state.ladder.rescues;

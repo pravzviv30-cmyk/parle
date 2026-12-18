@@ -294,6 +294,14 @@ rest of it, neither `timesUsedWell` nor `timesAssisted`, and the end card leaves
 it out of the wins by the same rule (LEARN-012). The better form the tutor
 offered is not remembered, so adopting it later still counts.
 
+A saved fix is said right only in a later conversation (F1650, founder
+2026-12-17). The learner's own line, typed or spoken, holds the better line as
+whole words, with no hint or line showing, and that turn's coaching does not
+name it again. Code decides this, not the model's wording, so a fix does not
+wait on the model listing the form as a phrase. Using the better line in the
+same conversation that fixed it does not count: the line was just modelled.
+The same mistake fixed again brings the fix back until a later conversation.
+
 A drill answer that comes out right only after a miss is assisted too. The
 phrase still grades `good`, but it comes back tomorrow at the same drill stage
 (reps hold, ease unchanged) and earns no evidence. A changed-situation exercise

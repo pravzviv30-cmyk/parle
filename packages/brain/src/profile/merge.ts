@@ -449,6 +449,33 @@ function unionErrorPatterns(
   return out as LearnerProfile['errorPatterns'];
 }
 
+/**
+ * Union the saved fixes (F1650): each ordinal at its larger value, so a fix
+ * said right on one device stays said right, and one saved again stays back.
+ * Absent on both stays absent. `settle` repairs and caps the result.
+ */
+function unionFixes(a: LearnerProfile['fixes'], b: LearnerProfile['fixes']): Pick<LearnerProfile, 'fixes'> {
+  if (a === undefined && b === undefined) return {};
+  const x: Record<string, unknown> = a ?? {};
+  const y: Record<string, unknown> = b ?? {};
+  const out: Record<string, unknown> = {};
+  for (const key of unionKeys(x, y)) {
+    const p = x[key];
+    const q = y[key];
+    if (!isRecord(p) || !isRecord(q)) {
+      out[key] = isRecord(p) ? p : q;
+      continue;
+    }
+    const written = [p.written, q.written].filter((w): w is string => typeof w === 'string').sort(compareStrings).pop();
+    out[key] = {
+      ...maxOfOptional('corrected', p, q),
+      ...maxOfOptional('saidRight', p, q),
+      ...(written !== undefined ? { written } : {}),
+    };
+  }
+  return { fixes: out as LearnerProfile['fixes'] };
+}
+
 /** Rebuild a keyed record in sorted key order. */
 function inKeyOrder<T>(record: Record<string, T>): Record<string, T> {
   const out: Record<string, T> = {};
@@ -591,6 +618,7 @@ export function mergeLearnerProfiles(
     stats: heavy.brain.stats,
     errorPatterns: unionErrorPatterns(sa.brain.errorPatterns, sb.brain.errorPatterns),
     phrases: unionPhrases(sa.brain.phrases, sb.brain.phrases),
+    ...unionFixes(sa.brain.fixes, sb.brain.fixes),
   });
 }
 
@@ -637,6 +665,7 @@ export function mergeStoredProfiles(
     stats: heavy.brain.stats,
     errorPatterns: unionErrorPatterns(sa.brain.errorPatterns, sb.brain.errorPatterns),
     phrases: unionPhrases(sa.brain.phrases, sb.brain.phrases),
+    ...unionFixes(sa.brain.fixes, sb.brain.fixes),
   };
 
   // A dead-even evidence tie used to be settled by these very settings. Once

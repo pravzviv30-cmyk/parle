@@ -15172,3 +15172,16 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - note: `upstashCommand` now logs `[luvani] upstash refused` with the HTTP status and Upstash's error text cut short (never the address, token or command), or only a fixed reason (the error's name or one of the bounded fetch's own codes, such as `network-operation-stopped`) when the call failed before an answer.
 - verified-by: `an Upstash refusal logs its status and error, never the address or token`
 - verified-by: `an Upstash call that fails before an answer logs a fixed reason, never the error text`
+
+### F1650 — A fix said right in a later conversation was never recorded, so "Your fixes" could never let one go
+- severity: P2
+- status: [x]
+- where: packages/brain/src/profile/profile.ts:359, packages/brain/src/profile/profile.ts:767, packages/brain/src/profile/profile.ts:848, packages/brain/src/profile/merge.ts:457, services/tutor-agent/src/convo.ts:3203
+- note: Credit for a corrected form landed only when the model also listed it as a phrase, and the profile kept no session for a use or a correction. `LearnerProfile.fixes` now records each saved fix by its better line (never the quote) with the conversation ordinal that saved it and the one in which the learner's own line held it, unhelped, in a later conversation. Code decides, not the model's wording (founder, 2026-12-17). `isFixResolved` is derived, never stored. Fixes saved before this have no record and stay listed. No database change: the field lives in the synced profile, which the sync merge now keeps.
+- verified-by: `finishSession records each saved fix at the session it came from, never the quote`
+- verified-by: `saying the better line in the conversation it was fixed in does not resolve it`
+- verified-by: `saying the better line in a later conversation resolves it`
+- verified-by: `help on screen, coaching that names it again, or a partial word never resolve it`
+- verified-by: `the same mistake fixed again brings the fix back until a later conversation`
+- verified-by: `both sides keep every fix, each count at its larger value`
+- verified-by: `the learner's own spoken line holding the better form resolves the fix`

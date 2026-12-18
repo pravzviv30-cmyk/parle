@@ -8,12 +8,14 @@ import {
   EVIDENCE_WINDOW,
   MASTERY_USES,
   MAX_ERROR_PATTERNS,
+  MAX_FIXES_KEPT,
   MAX_MEMORY_FACTS,
   MAX_PHRASES,
   applyExtractionToProfile,
   applyTurnToProfile,
   createProfile,
   finishSession,
+  isFixResolved,
   learnerSnapshotFrom,
   migrateProfile,
   patternStatus,
@@ -751,5 +753,109 @@ describe('what the profile export ships to the app', () => {
     for (const heavy of ['engine/conversation.ts', 'prompt/system.ts', 'prompt/safetyConduct.ts', 'authenticity/fr.ts']) {
       assert.equal(loaded.has(resolve(src, heavy)), false, `profile.ts reaches ${heavy}`);
     }
+  });
+});
+
+// F1650: a fix leaves "Your fixes" only once said right in a later conversation.
+describe('fix resolution (F1650)', () => {
+  const FIX = sampleCoachItem(); // quote "Je ne sais pas", better "J'sais pas", written "Je sais pas"
+
+  function ended(deferred: TutorTurn['coach'] = [FIX]) {
+    const state = createConversation(
+      CAFE_FRAME,
+      { cefr: 'A2', confidence: 'low', watchFor: [], lastRung: null, sessions: 0, name: null },
+      { strictness: 'balanced', maxTurns: 24 },
+      1_000,
+    );
+    return { ...state, deferred };
+  }
+
+  function atSession(sessions: number, over: Partial<LearnerProfile> = {}): LearnerProfile {
+    const profile = createProfile();
+    return { ...profile, stats: { ...profile.stats, sessions }, ...over };
+  }
+
+  function said(profile: LearnerProfile, learnerLine: string, options: { assisted?: boolean; turn?: TutorTurn } = {}): LearnerProfile {
+    return applyTurnToProfile(profile, options.turn ?? sampleTurn({ coach: [] }), NOW, { learnerLine, assisted: options.assisted });
+  }
+
+  test('finishSession records each saved fix at the session it came from, never the quote', () => {
+    const next = finishSession(atSession(3), ended());
+    assert.equal(next.stats.sessions, 4);
+    assert.deepEqual(next.fixes, { 'jsais pas': { corrected: 3, written: 'je sais pas' } });
+    assert.equal(Object.keys(next.fixes ?? {}).includes('je ne sais pas'), false);
+  });
+
+  test('a fix whose better line is empty, too long or the quote itself is not recorded', () => {
+    const next = finishSession(atSession(0), ended([
+      sampleCoachItem({ better: '  ', betterWritten: null }),
+      sampleCoachItem({ quote: 'Bonjour', better: 'bonjour!', betterWritten: null }),
+      sampleCoachItem({ better: 'a '.repeat(150), betterWritten: null }),
+    ]));
+    assert.deepEqual(next.fixes ?? {}, {});
+  });
+
+  test('saying the better line in the conversation it was fixed in does not resolve it', () => {
+    let profile = said(atSession(0), 'Bon, je sais pas trop');
+    profile = finishSession(profile, ended());
+    assert.equal(isFixResolved(profile, FIX.better), false);
+  });
+
+  test('saying the better line in a later conversation resolves it', () => {
+    let profile = finishSession(atSession(0), ended());
+    assert.equal(isFixResolved(profile, FIX.better), false);
+    profile = said(profile, 'Bon, je sais pas trop');
+    assert.equal(profile.fixes?.['jsais pas']?.saidRight, 1);
+    assert.equal(isFixResolved(profile, FIX.better), true);
+  });
+
+  test('help on screen, coaching that names it again, or a partial word never resolve it', () => {
+    const fixed = finishSession(atSession(0), ended());
+    assert.equal(isFixResolved(said(fixed, 'je sais pas', { assisted: true }), FIX.better), false);
+    const coachedAgain = sampleTurn({ coach: [sampleCoachItem({ quote: 'je sais pas quoi' })] });
+    assert.equal(isFixResolved(said(fixed, 'je sais pas quoi', { turn: coachedAgain }), FIX.better), false);
+    assert.equal(isFixResolved(said(fixed, 'je sais passer le sel'), FIX.better), false);
+  });
+
+  test('the same mistake fixed again brings the fix back until a later conversation', () => {
+    let profile = said(finishSession(atSession(0), ended()), 'je sais pas');
+    assert.equal(isFixResolved(profile, FIX.better), true);
+    profile = finishSession(profile, ended());
+    assert.equal(isFixResolved(profile, FIX.better), false);
+    profile = said(profile, 'Je sais pas, moi.');
+    assert.equal(isFixResolved(profile, FIX.better), true);
+  });
+
+  test('a fix with no record reads as not resolved', () => {
+    assert.equal(isFixResolved(createProfile(), FIX.better), false);
+    assert.equal(isFixResolved(atSession(5, { fixes: { 'jsais pas': { corrected: 2 } } }), FIX.better), false);
+  });
+
+  test(`at most ${MAX_FIXES_KEPT} fixes are kept, the oldest unresolved going first`, () => {
+    const fixes: NonNullable<LearnerProfile['fixes']> = { 'old resolved': { corrected: 0, saidRight: 1 } };
+    for (let i = 0; i < MAX_FIXES_KEPT - 1; i += 1) fixes[`line ${String(i).padStart(2, '0')}`] = { corrected: 1 + i };
+    const next = finishSession(atSession(MAX_FIXES_KEPT + 1, { fixes }), ended());
+    assert.equal(Object.keys(next.fixes ?? {}).length, MAX_FIXES_KEPT);
+    assert.ok(next.fixes?.['old resolved'], 'a resolved fix outlived an unresolved one');
+    assert.ok(next.fixes?.['jsais pas'], 'the newest fix was dropped');
+    assert.equal(next.fixes?.['line 00'], undefined);
+  });
+
+  test('repairProfile keeps valid fix records and drops malformed ones', () => {
+    const stored = {
+      ...createProfile(),
+      fixes: {
+        'jsais pas': { corrected: 2, saidRight: 3, written: 'je sais pas' },
+        'bad count': { corrected: -1 },
+        'Not Normalised': { corrected: 1 },
+        'bad said right': { corrected: 1, saidRight: 'soon' },
+        'not a record': 4,
+      },
+    };
+    assert.deepEqual(repairProfile(stored).fixes, {
+      'bad said right': { corrected: 1 },
+      'jsais pas': { corrected: 2, saidRight: 3, written: 'je sais pas' },
+    });
+    assert.equal('fixes' in repairProfile({ ...createProfile(), fixes: 'nope' }), false);
   });
 });
