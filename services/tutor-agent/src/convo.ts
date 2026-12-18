@@ -3199,7 +3199,9 @@ export class LuvaniConversation extends voice.Agent {
     // F1352: a forced advance right after a withheld or blocking turn may be the recogniser's doing.
     const recogniserSuspect = suspectBefore && (state.helpedBeatIds?.length ?? 0) > helpedBefore;
     this.state = state;
-    this.profile = applyTurnToProfile(this.profile, turn, new Date().toISOString(), { assisted, correctedEarlier });
+    this.profile = applyTurnToProfile(this.profile, turn, new Date().toISOString(), {
+      assisted, correctedEarlier, learnerLine: input.type === 'spoke' ? input.text : undefined,
+    });
 
     // Guarded once, before both, so the screen and the speaker can never carry
     // different words. Two checks would be two chances to disagree at the exact

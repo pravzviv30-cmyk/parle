@@ -919,6 +919,7 @@ separate concern from the brain's own `repairProfile`, which repairs the nested
 | `memory` | facts worth remembering (each with its source and updated time), and an opener |
 | `preferences` | strictness, recent scenarios |
 | `stats` | sessions, turns, rescues, `lastRung` |
+| `fixes` | optional (F1650): each saved fix keyed by its better line normalised (never the quote), with `corrected`, the `stats.sessions` ordinal of the latest conversation that saved it, and `saidRight`, the latest one in which the learner's own line held it unhelped; `isFixResolved` is true only when `saidRight` is later than `corrected`. Written by `finishSession` (only the recap's fixes, at most six) and `applyTurnToProfile`, kept by the sync merge (larger ordinal wins per key), capped at 60 with the fixes saved longest ago going first (in one conversation, unresolved before resolved). A recap replaces the phone's map until the next sync merge brings back any record another device added. A fix with no record (saved before 2026-12-17, or dropped by the cap) reads as not resolved. Old builds keep one side's copy on merge, and ordinals are per device until a sync, so an offline second device can mark a fresh fix resolved early |
 
 Everything is capped — 12 memory facts, 200 phrases, 40 error patterns — and the
 phrase cap has a hard reason: **the whole profile rides the session join
@@ -1103,6 +1104,14 @@ whichever copy had more grades. The note and the id sit outside the tiebreak
 order except as its last step, so the merge stays commutative, idempotent and
 associative. There is no migration: the field is optional, and each card grows
 by about 50 bytes.
+
+A drill's source is its card's `contextPackId` (founder, 2026-12-17). Every drill
+exercise names its card by `phraseKey`, so the conversation it came from is the
+card's, when that pack is still on the phone. Exercises carry no pack id of their
+own: the drills sync keeps the canonically greater of two same-identity rows, so
+a stored id would come and go with each sync. This shows where the learner first
+met the phrase, works for drills banked before the rule, and clears itself with
+the card note when the conversation is deleted.
 
 ## Explicit conversation text
 

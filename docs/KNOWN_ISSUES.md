@@ -15395,3 +15395,18 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `no part passes a literal size: every text style names a step of lookType`
 - verified-by: `a named style takes its size from the frozen scale`
 - verified-by: `the link is ExtraBold with a 2 point underline drawn 4 below its words`
+
+### F1650 — A fix said right in a later conversation was never recorded, so "Your fixes" could never let one go
+- severity: P2
+- status: [x]
+- where: packages/brain/src/profile/profile.ts:361, packages/brain/src/profile/profile.ts:769, packages/brain/src/profile/profile.ts:850, packages/brain/src/profile/merge.ts:457, services/tutor-agent/src/convo.ts:3203
+- note: Credit for a corrected form landed only when the model also listed it as a phrase, and the profile kept no session for a use or a correction. `LearnerProfile.fixes` now records each saved fix by its better line (never the quote) with the conversation ordinal that saved it and the one in which the learner's own line held it, unhelped, in a later conversation. Code decides, not the model's wording (founder, 2026-12-17). `isFixResolved` is derived, never stored. Fixes saved before this have no record and stay listed. No database change: the field lives in the synced profile, which the sync merge now keeps. Push review: the cap first dropped unresolved records before older resolved ones, so with 60 resolved a new fix lost its record at once; it now drops the records saved longest ago, and only the recap's fixes (at most six) are recorded.
+- verified-by: `finishSession records each saved fix at the session it came from, never the quote`
+- verified-by: `saying the better line in the conversation it was fixed in does not resolve it`
+- verified-by: `saying the better line in a later conversation resolves it`
+- verified-by: `help on screen, coaching that names it again, or a partial word never resolve it`
+- verified-by: `the same mistake fixed again brings the fix back until a later conversation`
+- verified-by: `both sides keep every fix, each count at its larger value`
+- verified-by: `the learner's own spoken line holding the better form resolves the fix`
+- verified-by: `at most 60 fixes are kept, the ones saved longest ago going first`
+- verified-by: `finishSession records only the fixes the recap shows`

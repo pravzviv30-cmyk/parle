@@ -27,6 +27,7 @@ import {
   createProfile,
   MASTERY_USES,
   MAX_ERROR_PATTERNS,
+  MAX_FIXES_KEPT,
   MAX_PHRASES,
   type LearnerProfile,
 } from './profile.ts';
@@ -755,5 +756,40 @@ describe('merging two copies of one learner', () => {
     // Rubbish on either side degrades to the good one, never to a crash.
     assert.ok(same(mergeLearnerProfiles(a, 'nonsense', 1, 2), mergeLearnerProfiles(a, a, 1, 2)));
     assert.deepEqual(mergeLearnerProfiles(null, undefined, 0, 0), createProfile());
+  });
+});
+
+// F1650: saved fixes are the learner's record on every device, so a sync keeps them.
+describe('merging saved fixes', () => {
+  const A = brain({ fixes: { 'jsais pas': { corrected: 2, written: 'je sais pas' }, 'on y va': { corrected: 1, saidRight: 3 } } });
+  const B = brain({ fixes: { 'jsais pas': { corrected: 4, saidRight: 3, written: 'je sais pas' }, 'cest bon': { corrected: 0 } } });
+
+  test('both sides keep every fix, each count at its larger value', () => {
+    const m = merge(stored({ brain: A }), stored({ brain: B }))!;
+    assert.deepEqual(m.brain.fixes, {
+      'cest bon': { corrected: 0 },
+      'jsais pas': { corrected: 4, saidRight: 3, written: 'je sais pas' },
+      'on y va': { corrected: 1, saidRight: 3 },
+    });
+    assert.deepEqual(mergeLearnerProfiles(A, B, 1, 2).fixes, m.brain.fixes);
+  });
+
+  test('the fix merge is commutative and idempotent', () => {
+    const ab = merge(stored({ brain: A }), stored({ brain: B }), 1, 2)!;
+    const ba = merge(stored({ brain: B }), stored({ brain: A }), 2, 1)!;
+    assert.ok(same(ab.brain.fixes, ba.brain.fixes));
+    const again = merge(stored({ brain: ab.brain }), stored({ brain: ab.brain }))!;
+    assert.ok(same(again.brain.fixes, ab.brain.fixes));
+  });
+
+  test(`the merge keeps ${MAX_FIXES_KEPT} fixes, the ones saved longest ago going first`, () => {
+    const side = (from: number) => brain({ fixes: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`line ${String(from + i).padStart(2, '0')}`, { corrected: from + i, saidRight: from + i + 1 }])) });
+    const m = merge(stored({ brain: side(0) }), stored({ brain: side(40) }))!;
+    assert.deepEqual(Object.keys(m.brain.fixes ?? {}), Array.from({ length: MAX_FIXES_KEPT }, (_, i) => `line ${String(80 - MAX_FIXES_KEPT + i).padStart(2, '0')}`));
+  });
+
+  test('profiles from before fixes existed merge with no fixes key', () => {
+    const m = merge(stored(), stored())!;
+    assert.equal('fixes' in m.brain, false);
   });
 });

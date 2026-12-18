@@ -89,7 +89,8 @@ function headlineFor(state: ConversationState, wins: string[]): string {
   return family[Math.abs(Math.trunc(state.turnCount)) % family.length]!;
 }
 
-function dedupeFixes(deferred: readonly CoachItem[]): CoachItem[] {
+/** The fixes a recap shows: one per kind and quote, the most important first, at most `MAX_FIXES`. */
+export function dedupeFixes(deferred: readonly CoachItem[]): CoachItem[] {
   const seen = new Set<string>();
   const fixes: CoachItem[] = [];
   for (const item of deferred) {
