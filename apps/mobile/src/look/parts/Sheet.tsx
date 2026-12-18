@@ -76,7 +76,7 @@ export function Sheet({ open, onClose, title, children, primary }: {
           <View aria-hidden style={{ width: 40, height: 5, borderRadius: lookRadii.grabber, backgroundColor: c.muted, opacity: 0.5 }} />
         </View>
         <Text ref={heading} accessibilityRole="header" {...(Platform.OS === 'web' ? { tabIndex: -1 } as object : {})}
-          style={[lookText().display(24), { color: c.ink }]}>{title}</Text>
+          style={[lookText().display('title3'), { color: c.ink }]}>{title}</Text>
         <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ gap: 12 }}>
           <WithoutPagePrimary>{children}</WithoutPagePrimary>
         </ScrollView>

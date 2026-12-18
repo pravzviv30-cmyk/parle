@@ -26,14 +26,14 @@ export function Field({ label, value, onChangeText, placeholder, error, hint, se
   }, [error]);
   const webError: Record<string, string> | null = error && Platform.OS === 'web' ? { 'aria-describedby': errorId, 'aria-invalid': 'true' } : null;
   return <View style={{ gap: 6 }}>
-    <Text style={[t.bold(14), { color: c.ink }]}>{label}</Text>
+    <Text style={[t.bold('small'), { color: c.ink }]}>{label}</Text>
     <TextInput accessibilityLabel={label} accessibilityHint={error ?? hint} value={value} onChangeText={onChangeText}
       placeholder={placeholder} placeholderTextColor={c.muted} secureTextEntry={secureTextEntry} keyboardType={keyboardType}
       textContentType={textContentType} autoComplete={autoComplete} autoCapitalize={autoCapitalize} onSubmitEditing={onSubmitEditing} maxLength={maxLength}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} {...webError}
-      style={[t.body(16), { minHeight: lookHeights.field, borderRadius: lookRadii.field, borderWidth: width, borderColor: border,
+      style={[t.body('body'), { minHeight: lookHeights.field, borderRadius: lookRadii.field, borderWidth: width, borderColor: border,
         backgroundColor: c.surface, color: c.ink, paddingHorizontal: 18 - width }]} />
-    {error ? <Text nativeID={errorId} accessibilityLiveRegion="polite" style={[t.body(14), { color: c.error }]}>{error}</Text>
-      : hint ? <Text style={[t.body(14), { color: c.muted }]}>{hint}</Text> : null}
+    {error ? <Text nativeID={errorId} accessibilityLiveRegion="polite" style={[t.body('small'), { color: c.error }]}>{error}</Text>
+      : hint ? <Text style={[t.body('small'), { color: c.muted }]}>{hint}</Text> : null}
   </View>;
 }

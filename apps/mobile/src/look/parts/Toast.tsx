@@ -48,7 +48,7 @@ export function Toast({ message, onDone, overFooter, leading }: {
     <Reanimated.View accessibilityLiveRegion="polite" accessibilityRole="alert" style={[{
       backgroundColor: c.ink, borderRadius: lookRadii.pill, paddingVertical: 12, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 10 }, look]}>
       {leading}
-      <Text style={[lookText().bold(16), { color: c.onInk }]}>{message}</Text>
+      <Text style={[lookText().bold('body'), { color: c.onInk }]}>{message}</Text>
     </Reanimated.View>
   </View>;
 }

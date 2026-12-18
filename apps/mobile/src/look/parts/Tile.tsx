@@ -26,8 +26,8 @@ export function Tile({ title, detail, icon, tone = 'surface', column, lang, onPr
     paddingVertical: column ? 12 : 10, paddingHorizontal: 12 }}>
     {icon}
     <View style={column ? undefined : { flex: 1 }}>
-      <Text accessibilityLanguage={lang === 'fr' ? 'fr-FR' : undefined} style={[t.bold(14), { color: ink }]}>{title}</Text>
-      {detail ? <Text style={[t.body(13), { color: sub }]}>{detail}</Text> : null}
+      <Text accessibilityLanguage={lang === 'fr' ? 'fr-FR' : undefined} style={[t.bold('small'), { color: ink }]}>{title}</Text>
+      {detail ? <Text style={[t.body('small'), { color: sub }]}>{detail}</Text> : null}
     </View>
   </Tap>;
 }

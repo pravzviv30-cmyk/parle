@@ -11,6 +11,6 @@ export function Note({ children, bad, leading }: { children: string; bad?: boole
     backgroundColor: bad ? c.surface : c.quiet, borderRadius: lookRadii.note, borderWidth: bad ? lookLines.error : 0, borderColor: c.error,
     paddingVertical: 12, paddingHorizontal: 14 }}>
     {leading}
-    <Text style={[lookText().body(14), { color: c.ink, flex: 1 }]}>{children}</Text>
+    <Text style={[lookText().body('small'), { color: c.ink, flex: 1 }]}>{children}</Text>
   </View>;
 }

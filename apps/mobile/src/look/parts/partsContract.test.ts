@@ -23,6 +23,8 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { partMotion, TOAST_ABOVE_FOOTER, TOAST_HOLD_MS, type MovingPart } from './partModel.ts';
+import { lookText } from './text.ts';
+import { lookType } from '../tokens.ts';
 
 const PARTS = fileURLToPath(new URL('.', import.meta.url));
 const LOOK = join(PARTS, '..');
@@ -274,7 +276,7 @@ describe('Holo\'s shapes, coloured by partModel (Mélange, MF)', () => {
 
   test('the link is ExtraBold with a 2 point underline drawn 4 below its words', () => {
     const link = fn(part('Buttons.tsx'), 'LinkButton');
-    assert.match(link, /t\.strong\(16\)/);
+    assert.match(link, /t\.strong\('body'\)/);
     assert.match(link, /borderBottomWidth: lookLines\.outline, paddingBottom: 4/);
   });
 
@@ -411,5 +413,78 @@ describe('the parts keep what the old parts already did (design review, S2)', ()
 
   test('a header with no title draws no empty heading', () => {
     assert.match(part('Header.tsx'), /\{title \? <Text accessibilityRole="header"/);
+  });
+});
+
+describe('the parts answer a press in the hand, once (DESIGN.md Haptics, UX rule 15; F1619, F1620)', () => {
+  const HAPTIC = /\b(pressed|tapSettled|soft|arrived|tick|thump|celebrate)\(\)/g;
+  const partFiles = () => readdirSync(PARTS).filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file));
+
+  test('Tap fires one haptic on a press, never on a touch a scroll takes: a selection tick for a choice, a light impact for any other press', () => {
+    const tap = part('Tap.tsx');
+    assert.match(tap, /import \{ pressed, tapSettled \} from '\.\.\/\.\.\/motion\/haptics\.ts';/, 'Tap does not reach the haptics seam');
+    assert.match(tap, /\bchoice\?: boolean/, 'Tap cannot tell a choice from a press');
+    // Press-in fires as the finger lands, before a scroll takes the touch (DESIGN.md, The press).
+    assert.match(tap, /onPress=\{\(\) => \{ if \(choice\) tapSettled\(\); else pressed\(\); onPress\(\); \}\}/, 'a press does not answer in the hand');
+    assert.doesNotMatch(tap.match(/onPressIn=\{[^}]*\}/)?.[0] ?? '', HAPTIC, 'press-in buzzes, so every scroll that starts on a part buzzes');
+    assert.equal(tap.match(HAPTIC)?.length, 2, 'Tap answers a press in more than one place, so one tap can buzz twice');
+  });
+
+  test('the press and the tick ask the haptic switch first, so a live microphone or room keeps every part still', () => {
+    const native = strip(readFileSync(join(PARTS, '../../motion/haptics.native.ts'), 'utf8'));
+    for (const name of ['pressed', 'tapSettled']) {
+      assert.match(fn(native, name), /^export function \w+\(\): void \{\n\s+if \(!hapticsEnabled\(\)\) return;/, `${name} does not ask hapticsEnabled() first`);
+    }
+  });
+
+  test('options and chips tick; buttons, cards, rows and tiles press', () => {
+    assert.match(part('Option.tsx'), /<Tap\b[^>]*\bchoice\b/, 'an option does not tick');
+    assert.match(fn(part('Chip.tsx'), 'Chip'), /<Tap\b[^>]*\bchoice\b/, 'a chip does not tick');
+    for (const file of ['Buttons.tsx', 'Card.tsx', 'ListRow.tsx', 'Tile.tsx']) {
+      assert.doesNotMatch(part(file), /<Tap\b[^>]*\bchoice\b/, `${file} ticks like a choice; a press is a light impact`);
+    }
+  });
+
+  test('the tab bar ticks on press-in when the tab changes, and on the press when nothing pressed in (TalkBack, a keyboard); the open tab stays silent', () => {
+    const tab = fn(part('TabBar.tsx'), 'Tab');
+    assert.match(part('TabBar.tsx'), /import \{ tapSettled \} from '\.\.\/\.\.\/motion\/haptics\.ts';/, 'the tab bar does not reach the haptics seam');
+    assert.match(tab, /onPressIn=\{\(\) => \{ ticked\.current = !active; if \(!active\) tapSettled\(\); press\(PRESS_SCALE\); \}\}/, 'a tab press does not tick, or the open tab ticks');
+    assert.match(tab, /onPress=\{\(\) => \{ if \(!active && !ticked\.current\) tapSettled\(\); ticked\.current = false; onSelect\(item\.key\); \}\}/, 'a tab opened with no press-in does not tick, or a touch ticks twice');
+    assert.equal(tab.match(HAPTIC)?.length, 2, 'the tab bar answers a press in a third place');
+  });
+
+  test('only Tap and the tab bar answer a press; no part celebrates, so celebrate() stays with the real wins', () => {
+    for (const file of partFiles().filter((name) => name !== 'Tap.tsx' && name !== 'TabBar.tsx')) {
+      const source = part(file);
+      assert.ok(!specifiers(source).some((s) => /motion\/haptics/.test(s)), `${file} fires its own haptic beside Tap's`);
+      assert.doesNotMatch(source, HAPTIC, `${file} fires its own haptic beside Tap's`);
+    }
+    for (const file of ['Tap.tsx', 'TabBar.tsx']) assert.doesNotMatch(part(file), /\b(celebrate|arrived|thump|soft|tick)\(\)/, `${file} celebrates a press`);
+  });
+
+  test('a view never answers a press itself: its part already has', () => {
+    for (const file of sources(LOOK).filter((name) => !/\/look\/parts\//.test(name))) {
+      assert.doesNotMatch(strip(readFileSync(file, 'utf8')), /\b(pressed|tapSettled)\(\)/, `look/${relative(LOOK, file)} answers a press its part already answered`);
+    }
+  });
+});
+
+describe('the parts take their type from the named scale (F1621)', () => {
+  test('no part passes a literal size: every text style names a step of lookType', () => {
+    for (const file of readdirSync(PARTS).filter((name) => /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name) && name !== 'text.ts')) {
+      const source = part(file);
+      assert.doesNotMatch(source, /\.(display|body|bold|strong)\(\s*[\d.]/, `${file} passes a literal type size; name a step of lookType`);
+      assert.doesNotMatch(source, /\b(fontSize|lineHeight|letterSpacing):\s*[\d.]/, `${file} sets a literal type metric`);
+    }
+  });
+
+  test('a named style takes its size from the frozen scale', () => {
+    const t = lookText();
+    for (const step of ['large', 'body', 'small'] as const) {
+      for (const face of [t.body, t.bold, t.strong]) assert.equal(face(step).fontSize, lookType.text[step], `${step} is not lookType.text.${step}`);
+    }
+    for (const step of ['title1', 'title2', 'title3'] as const) assert.equal(t.display(step).fontSize, lookType.display[step], `${step} is not lookType.display.${step}`);
+    assert.equal(t.body().fontSize, lookType.text.body, 'text with no step is not body size');
+    assert.equal(t.bold('small').lineHeight, Math.round(lookType.text.small * lookType.text.bodyLineHeight), 'a named step lost its line height');
   });
 });

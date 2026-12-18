@@ -29,10 +29,10 @@ export function Chip({ label, lang, on, onSun, sun, onPress }: {
   };
   const words = <>
     {shape.tick ? <OkMark size={14} colour={shape.tick} /> : null}
-    <Text accessibilityLanguage={lang === 'fr' ? 'fr-FR' : undefined} style={[lookText().bold(14), { color: shape.ink }]}>{label}</Text>
+    <Text accessibilityLanguage={lang === 'fr' ? 'fr-FR' : undefined} style={[lookText().bold('small'), { color: shape.ink }]}>{label}</Text>
   </>;
   if (!onPress) return <View style={surface}>{words}</View>;
-  return <Tap label={label} onPress={onPress} checked={on} state={{ selected: !!on }} surface={surface}>{words}</Tap>;
+  return <Tap choice label={label} onPress={onPress} checked={on} state={{ selected: !!on }} surface={surface}>{words}</Tap>;
 }
 
 export function Pill({ label, tone = 'sun', leading }: { label: string; tone?: 'sun' | 'lock' | 'surface'; leading?: ReactNode }) {
@@ -41,6 +41,6 @@ export function Pill({ label, tone = 'sun', leading }: { label: string; tone?: '
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: ground,
     borderRadius: lookRadii.pill, paddingVertical: 4, paddingHorizontal: 10 }}>
     {leading}
-    <Text style={[lookText().bold(13), { color: tone === 'sun' ? c.inkOnAccent : c.ink }]}>{label}</Text>
+    <Text style={[lookText().bold('small'), { color: tone === 'sun' ? c.inkOnAccent : c.ink }]}>{label}</Text>
   </View>;
 }
