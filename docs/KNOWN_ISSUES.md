@@ -15216,6 +15216,43 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `the new-only pages draw the new view, and no old screen opens them, so the flag off changes nothing`
 - verified-by: `each rebuilt route picks its new view by the flag and the list, and keeps the old one otherwise`
 
+### F1506 — Settings' Cloud declared the Plan card's periwinkle while it stood on the page
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/settings/SettingsView.tsx (SettingsSections)
+- note: Stage 6 step 4 (S7b finish). The group's Cloud sits in the header row above the Plan card, on the page, but declared the card's ground (`sun`), so in dark it drew on the dark page, its pen line lost (waves.md, the perch rule). It now perches over the card on the page's ground; dark refuses it, and M6's periwinkle disc is MP's (MP-L5, Q7).
+- verified-by: `Settings' Cloud perches over the Plan card on the page, so no S7b page declares the card's periwinkle (F1506)`
+
+### F1507 — Switch rows in the new look were not heard as switches and drew no board switch
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/parts/SwitchMark.tsx, apps/mobile/src/look/parts/ListRow.tsx, apps/mobile/src/look/parts/partModel.ts, apps/mobile/src/look/settings/SettingsView.tsx
+- note: Stage 6 step 4 (S7b's known gap, MP-SE5). A switch row was a list row with an On/Off value and the old look's `SwitchKnob`, so a screen reader heard a button. Board M4's `.sx`: 54 by 32, off a 2 px ink outline with an ink knob at the start, on an ink fill with the knob at the end. The row now presses as a switch with its checked state and draws no On/Off words.
+- verified-by: `the switch: off is a 2 px ink outline with an ink knob at the start; on is an ink fill with the knob at the end`
+- verified-by: `a switch row presses as a switch with its state, and draws the switch instead of On or Off (F1507)`
+
+### F1508 — The S7b views passed literal type sizes
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/settings/, apps/mobile/src/look/wall/, apps/mobile/src/look/plans/
+- note: Stage 6 step 4. Step 3 named the scale's steps and DESIGN.md "Mélange" says a new or moved view names one. Every S7b view now does (28 and 24 to `title3`, 16 and 15 to `body`, 14 and 13 to `small`), and the parts contract scans these folders too.
+- verified-by: `the moved views name a step too: Settings, the account pages and the wall (stage 6 step 4, F1508)`
+
+### F1509 — Words on the periwinkle cards took the page's ink, about 1 to 1 in dark
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/ListRow.tsx, apps/mobile/src/look/settings/SettingsView.tsx, apps/mobile/src/look/wall/WallView.tsx
+- note: Stage 6 step 4, found by the plan audit (Fable 5.2). Settings' Plan card drew its rows in the page's ink and muted ("Free" in muted on periwinkle, about 1 to 1 in dark), and the wall's "You're all set" card drew its rows in the page's ink (about 2 to 1 in dark). `ListRow` gains `onLead`, the words on a colour card take `inkOnAccent`, and the colour-card scan reads the S7b views' rows and words too.
+- verified-by: `words on a colour card in the S7b views take the card's ink: rows pass onLead, text never the page's ink (F1509)`
+
+### F1510 — Settings did not follow boards M4 and M6 row by row
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/settings/settingsLookModel.ts, apps/mobile/src/look/settings/SettingsView.tsx
+- note: Stage 6 step 4 (MP-SE3 to MP-SE9). The Plan card holds "Plan" and rows ending in the ink disc; group headers are sentence case in muted; a chevron only where a row opens a page or a sheet (not Email, Sign out, a switch or the status retry); Delete account is a link alone below the list; one Cloud on the page (the end-of-page Cloud went, MP-L14).
+- verified-by: `Settings follows boards M4 and M6 row by row: chevrons only where a row opens a page or sheet (F1510)`
+- verified-by: `the Plan group is the sun with Cloud wink perch, the page's one Cloud`
+
 ### F1400 — A rebuilt Drill would have to re-implement the sitting's writes
 - severity: P2
 - status: [x]

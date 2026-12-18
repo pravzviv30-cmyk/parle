@@ -45,12 +45,12 @@ export function HelpAboutBody({ state, help, actions }: {
     {v ? <Sheet open={help.open} onClose={help.close} title={v.title} primary={{ label: v.write.action, onPress: help.write }}>
       <CloudSlot mood={state.helpCloud.mood} pose={state.helpCloud.pose} ground="ground" host="perch" size={80} frame={{ alignItems: 'center' }} />
       {v.answers.map((a) => <View key={a.heading} style={{ gap: 4 }}>
-        <Text accessibilityRole="header" style={[t.bold(16), { color: c.ink }]}>{a.heading}</Text>
+        <Text accessibilityRole="header" style={[t.bold('body'), { color: c.ink }]}>{a.heading}</Text>
         {a.lines.map((l) => <Line key={l}>{l}</Line>)}
       </View>)}
-      <Text accessibilityRole="header" style={[t.bold(16), { color: c.ink }]}>{v.write.heading}</Text>
+      <Text accessibilityRole="header" style={[t.bold('body'), { color: c.ink }]}>{v.write.heading}</Text>
       <Line>{v.write.line}</Line>
-      <Text selectable style={[t.body(16), { color: c.ink }]}>{v.write.address}</Text>
+      <Text selectable style={[t.body('body'), { color: c.ink }]}>{v.write.address}</Text>
       {help.trouble ? <Trouble>{help.trouble}</Trouble> : null}
     </Sheet> : null}
   </>;

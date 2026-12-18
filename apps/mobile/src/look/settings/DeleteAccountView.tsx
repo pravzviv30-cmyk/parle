@@ -48,13 +48,13 @@ export function DeleteAccountBody({ state: s, actions, password, setPassword }: 
   return <Page header={<ScreenHeader onBack={actions.back} />}
     primary={{ label: s.primary.label, onPress: actions.keep, waiting: s.primary.waiting }}
     secondary={<LinkButton danger label={s.remove.label} onPress={actions.verify} disabled={s.remove.disabled} />}>
-    <Text accessibilityRole="header" style={[t.display(28), { color: c.ink }]}>{s.title}</Text>
-    <Text style={[t.body(16), { color: c.muted }]}>{s.body}</Text>
+    <Text accessibilityRole="header" style={[t.display('title3'), { color: c.ink }]}>{s.title}</Text>
+    <Text style={[t.body('body'), { color: c.muted }]}>{s.body}</Text>
     {s.field ? <Card>
       <Field label={s.field.label} value={password} onChangeText={setPassword} placeholder={s.field.placeholder}
         secureTextEntry autoComplete="current-password" textContentType="password" error={s.field.error ?? undefined} />
     </Card> : null}
-    {s.reauth ? <Text style={[t.body(16), { color: c.muted }]}>{s.reauth}</Text> : null}
+    {s.reauth ? <Text style={[t.body('body'), { color: c.muted }]}>{s.reauth}</Text> : null}
     {s.trouble !== null ? <Note bad>{s.trouble}</Note> : null}
     <CloudSlot mood={s.cloud.mood} pose={s.cloud.pose} ground={s.cloud.ground} size={140} />
   </Page>;

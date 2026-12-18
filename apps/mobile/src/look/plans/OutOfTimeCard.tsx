@@ -17,9 +17,9 @@ export function OutOfTimeCard({ look, onAct }: { look: OutOfTimeLook; onAct: (ac
   const t = lookText();
   return <Card>
     <CloudSlot mood={look.cloud.mood} pose={look.cloud.pose} ground="surface" size={120} frame={{ alignItems: 'center' }} />
-    <Text accessibilityRole="header" style={[t.display(24), { color: c.ink }]}>{look.heading}</Text>
-    <Text style={[t.bold(16), { color: c.ink }]}>{look.title}</Text>
-    <Text style={[t.body(16), { color: c.muted }]}>{look.message}</Text>
+    <Text accessibilityRole="header" style={[t.display('title3'), { color: c.ink }]}>{look.heading}</Text>
+    <Text style={[t.bold('body'), { color: c.ink }]}>{look.title}</Text>
+    <Text style={[t.body('body'), { color: c.muted }]}>{look.message}</Text>
     <QuietButton label={look.quiet.label} onPress={() => onAct(look.quiet.act)} />
   </Card>;
 }

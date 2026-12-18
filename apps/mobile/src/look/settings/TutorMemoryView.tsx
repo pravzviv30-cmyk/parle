@@ -61,17 +61,17 @@ export function TutorMemoryBody({ state: s, actions: a, clearing, editing, draft
   const busy = s.pause.disabled;
   return <>
     <Page header={<ScreenHeader onBack={a.back} />}>
-      <Text accessibilityRole="header" style={[t.display(28), { color: c.ink }]}>{s.title}</Text>
-      <Text style={[t.body(16), { color: c.muted }]}>{s.summary}</Text>
+      <Text accessibilityRole="header" style={[t.display('title3'), { color: c.ink }]}>{s.title}</Text>
+      <Text style={[t.body('body'), { color: c.muted }]}>{s.summary}</Text>
       <Card>
         <Option single={false} label={s.pause.title} detail={s.pause.detail} chosen={s.pause.on} onPress={() => { if (!busy) a.pause(!s.pause.on); }} />
-        <Text style={[t.body(14), { color: c.muted }]}>{s.hint}</Text>
+        <Text style={[t.body('small'), { color: c.muted }]}>{s.hint}</Text>
         <Chip label={details ? 'Hide memory details' : 'What memory uses'} on={details} onPress={() => setDetails(!details)} />
-        {details ? s.details.map((line) => <Text key={line} style={[t.body(14), { color: c.muted }]}>{line}</Text>) : null}
+        {details ? s.details.map((line) => <Text key={line} style={[t.body('small'), { color: c.muted }]}>{line}</Text>) : null}
       </Card>
-      {s.status !== null ? <Text accessibilityLiveRegion="polite" style={[t.body(16), { color: c.ink }]}>{s.status}</Text> : null}
+      {s.status !== null ? <Text accessibilityLiveRegion="polite" style={[t.body('body'), { color: c.ink }]}>{s.status}</Text> : null}
       {s.emptyLine !== null ? <Card quiet>
-        <Text style={[t.body(16), { color: c.ink }]}>{s.emptyLine}</Text>
+        <Text style={[t.body('body'), { color: c.ink }]}>{s.emptyLine}</Text>
         <QuietButton label={s.emptyAction} onPress={a.empty} />
       </Card> : <Card>
         {s.facts.map((fact) => <Item key={fact.en} title={fact.en} lines={[fact.kind, fact.origin]}>
@@ -81,9 +81,9 @@ export function TutorMemoryBody({ state: s, actions: a, clearing, editing, draft
       </Card>}
       {s.showClear ? <LinkButton label={s.clearLabel} onPress={a.askClear} /> : null}
 
-      <Text accessibilityRole="header" style={[t.bold(16), { color: c.ink }]}>{s.goals.label}</Text>
+      <Text accessibilityRole="header" style={[t.bold('body'), { color: c.ink }]}>{s.goals.label}</Text>
       <Card>
-        <Text style={[t.body(14), { color: c.muted }]}>{s.goals.sub}</Text>
+        <Text style={[t.body('small'), { color: c.muted }]}>{s.goals.sub}</Text>
         {s.goals.items.map((goal) => <Item key={goal} title={goal} lines={[]}>
           <Chip label="Edit" onPress={() => a.edit({ kind: 'goal', original: goal, text: goal })} />
           <Chip label={s.goals.remove} onPress={() => a.removeGoal(goal)} />
@@ -98,7 +98,7 @@ export function TutorMemoryBody({ state: s, actions: a, clearing, editing, draft
         <ListRow first title={s.correction.title} value={s.correction.value} onPress={a.corrections}
           trailing={<View aria-hidden accessible={false}><GoMark size={20} /></View>} />
       </Card>
-      <Text style={[t.body(14), { color: c.muted }]}>{s.footnote}</Text>
+      <Text style={[t.body('small'), { color: c.muted }]}>{s.footnote}</Text>
       <CloudSlot mood={s.cloud.mood} pose={s.cloud.pose} ground={s.cloud.ground} size={140} frame={{ alignItems: 'center' }} />
     </Page>
     <Sheet open={editing !== null} onClose={() => a.edit(null)} title={editing?.kind === 'goal' ? 'Edit your goal' : 'Edit remembered detail'}
@@ -115,8 +115,8 @@ function Item({ title, lines, children }: { title: string; lines: readonly strin
   const { colours: c } = useLook();
   const t = lookText();
   return <View style={{ gap: 6, paddingVertical: 8 }}>
-    <Text style={[t.bold(16), { color: c.ink }]}>{title}</Text>
-    {lines.map((line) => <Text key={line} style={[t.body(14), { color: c.muted }]}>{line}</Text>)}
+    <Text style={[t.bold('body'), { color: c.ink }]}>{title}</Text>
+    {lines.map((line) => <Text key={line} style={[t.body('small'), { color: c.muted }]}>{line}</Text>)}
     <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>{children}</View>
   </View>;
 }

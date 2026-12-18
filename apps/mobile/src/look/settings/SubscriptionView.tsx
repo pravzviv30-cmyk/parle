@@ -43,17 +43,17 @@ export function SubscriptionBody({ state, onBack, onAct }: { state: Subscription
     {state.blocks ? <View style={{ gap: 8 }} accessibilityLabel={state.body ?? undefined}>
       <Skeleton height={32} width="40%" /><Skeleton height={72} /><Skeleton height={120} />
     </View> : null}
-    {state.heading ? <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[t.display(28), { color: c.ink }]}>{state.heading}</Text> : null}
-    {state.body && !state.blocks ? <Text style={[t.body(16), { color: c.muted }]}>{state.body}</Text> : null}
+    {state.heading ? <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[t.display('title3'), { color: c.ink }]}>{state.heading}</Text> : null}
+    {state.body && !state.blocks ? <Text style={[t.body('body'), { color: c.muted }]}>{state.body}</Text> : null}
     {state.band ? <Card>
-      <Text style={[t.bold(16), { color: c.ink }]}>{state.band}</Text>
-      {state.period ? <Text style={[t.body(14), { color: c.muted }]}>{state.period}</Text> : null}
+      <Text style={[t.bold('body'), { color: c.ink }]}>{state.band}</Text>
+      {state.period ? <Text style={[t.body('small'), { color: c.muted }]}>{state.period}</Text> : null}
     </Card> : null}
     {state.renewal ? <Card list><ListRow first title={state.renewal.key} detail={state.renewal.value} /></Card> : null}
     {state.storeLine ? <Note>{state.storeLine}</Note> : null}
     {state.blocks ? null : <Card list>
       {state.rows.map((row, i) => <ListRow key={row.act} first={i === 0} title={row.label} onPress={() => onAct(row.act)} />)}
     </Card>}
-    {state.footer ? <Text style={[t.body(13), { color: c.muted }]}>{state.footer}</Text> : null}
+    {state.footer ? <Text style={[t.body('small'), { color: c.muted }]}>{state.footer}</Text> : null}
   </Page>;
 }

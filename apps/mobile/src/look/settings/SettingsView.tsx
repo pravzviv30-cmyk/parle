@@ -14,7 +14,6 @@ import { useNavigation } from '@react-navigation/native';
 import { useBackToHome } from '../../nav/useBackToHome.ts';
 import { toTab, type TabbingNav } from '../../nav/leave.ts';
 import { useLook } from '../../main/bTheme.tsx';
-import { SwitchKnob } from '../../settings/SwitchKnob.tsx';
 import { DISPLAY_OPTIONS } from '../../settings/displayModel.ts';
 import { DISPLAY_ROW, DISPLAY_SUB } from '../../settings/sections.ts';
 import { SIGN_OUT_CONFIRM } from '../../settings/signOutConfirm.ts';
@@ -29,7 +28,7 @@ import { ListRow } from '../parts/ListRow.tsx';
 import { Option } from '../parts/Option.tsx';
 import { Sheet } from '../parts/Sheet.tsx';
 import { Field } from '../parts/Field.tsx';
-import { QuietButton } from '../parts/Buttons.tsx';
+import { LinkButton, QuietButton } from '../parts/Buttons.tsx';
 import { CloudSlot } from '../cloud/CloudSlot.tsx';
 import { GoMark } from '../marks/Marks.tsx';
 import { reminderSheet, settingsState, SETTINGS_TITLE, type Cloud, type SettingsLookState, type SettingsSection, type SettingsTarget, type SwitchKey } from './settingsLookModel.ts';
@@ -87,7 +86,9 @@ export function SettingsBody({ state, look, sheet, draft, name, actions }: {
   return <>
     <Page header={<ScreenHeader title={SETTINGS_TITLE} onBack={actions.back} />}>
       <SettingsSections sections={state.sections} onOpen={actions.open} onFlip={actions.flip} />
-      <CloudFoot cloud={state.end} />
+      <View style={{ alignItems: 'center', marginTop: 8 }}>
+        <LinkButton label={state.deleteLink.label} onPress={() => actions.open(state.deleteLink.open)} />
+      </View>
     </Page>
     <Sheet open={look.signOut.open} onClose={look.signOut.busy ? () => {} : look.signOut.dismiss} title={SIGN_OUT_CONFIRM.title}
       primary={{ label: SIGN_OUT_CONFIRM.stay, onPress: look.signOut.dismiss, waiting: look.signOut.busy }}>
@@ -123,34 +124,53 @@ export function SettingsBody({ state, look, sheet, draft, name, actions }: {
   </>;
 }
 
-/** The grouped list every S7b page draws: a header, a card of rows, a footer; a group's Cloud sits on its card. */
+/**
+ * The grouped list every S7b page draws (boards M4 and M6): a sentence-case
+ * group header in muted, a card of rows, a footer. A group's Cloud perches over
+ * its card's top edge, standing on the page (F1506): dark refuses it. The sun
+ * group (Plan) holds its header inside the card, and its rows take the card's
+ * ink and end in the ink disc with a chevron (MP-SE3, F1509).
+ */
 export function SettingsSections({ sections, onOpen, onFlip }: {
   sections: SettingsSection[]; onOpen: (target: SettingsTarget) => void; onFlip: (key: SwitchKey, next: boolean) => void;
 }) {
   const { colours: c } = useLook();
   const t = lookText();
-  return <>{sections.map((section) => <View key={section.key} style={{ gap: 8 }}>
-    {section.title || section.cloud ? <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
-      {section.title ? <Text accessibilityRole="header" style={[t.bold(16), { color: c.ink, flex: 1 }]}>{section.title}</Text> : <View style={{ flex: 1 }} />}
-      {section.cloud ? <CloudSlot mood={section.cloud.mood} pose={section.cloud.pose} ground={section.tone === 'sun' ? 'sun' : 'ground'}
-        host={section.cloud.pose === 'perch' ? 'perch' : 'free'} size={64} /> : null}
-    </View> : null}
-    <Card list sun={section.tone === 'sun'}>
-      {section.rows.map((r, i) => {
-        if (r.kind === 'line') return <View key={r.key} style={{ paddingVertical: 10, flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-          {r.bad ? <View aria-hidden accessible={false} style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: c.error }} /> : null}
-          <Text accessibilityLiveRegion="polite" style={[t.body(14), { color: c.ink, flex: 1 }]}>{r.title}</Text>
-        </View>;
-        if (r.kind === 'switch') return <ListRow key={r.key} first={i === 0} title={r.title} detail={r.detail} value={r.on ? 'On' : 'Off'}
-          trailing={<SwitchKnob value={!!r.on} disabled={r.saving} on={c.action} off={c.quiet} thumb={c.surface} />}
-          onPress={r.saving ? undefined : () => onFlip(r.switchKey!, !r.on)} />;
-        return <ListRow key={r.key} first={i === 0} title={r.title} detail={r.detail} value={r.value}
-          trailing={r.open ? <View aria-hidden accessible={false}><GoMark size={20} /></View> : undefined}
-          onPress={r.open ? () => onOpen(r.open!) : undefined} />;
-      })}
-    </Card>
-    {section.footer ? <Text style={[t.body(14), { color: c.muted }]}>{section.footer}</Text> : null}
-  </View>)}</>;
+  return <>{sections.map((section) => {
+    const sun = section.tone === 'sun';
+    const header = section.title ? <Text accessibilityRole="header" style={[t.strong('small'), { color: sun ? c.inkOnAccent : c.muted, flex: 1 }]}>{section.title}</Text> : null;
+    return <View key={section.key} style={{ gap: 8 }}>
+      {(header && !sun) || section.cloud ? <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
+        {!sun && header ? header : <View style={{ flex: 1 }} />}
+        {section.cloud ? <CloudSlot mood={section.cloud.mood} pose={section.cloud.pose} ground={section.cloud.ground}
+          host={section.cloud.pose === 'perch' ? 'perch' : 'free'} size={section.cloud.pose === 'perch' ? 88 : 64} frame={section.cloud.pose === 'perch' ? { marginBottom: -28 } : undefined} /> : null}
+      </View> : null}
+      <Card list sun={sun}>
+        {sun && header ? <View style={{ paddingTop: 10 }}>{header}</View> : null}
+        {section.rows.map((r, i) => {
+          if (r.kind === 'line') return <View key={r.key} style={{ paddingVertical: 10, flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+            {r.bad ? <View aria-hidden accessible={false} style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: c.error }} /> : null}
+            <Text accessibilityLiveRegion="polite" style={[t.body('small'), { color: sun ? c.inkOnAccent : c.ink, flex: 1 }]}>{r.title}</Text>
+          </View>;
+          if (r.kind === 'switch') return <ListRow key={r.key} first={i === 0} title={r.title} detail={r.detail} onLead={sun}
+            switchOn={!!r.on} disabled={r.saving} onPress={() => onFlip(r.switchKey!, !r.on)} />;
+          return <ListRow key={r.key} first={i === 0} title={r.title} detail={r.detail} value={r.value} onLead={sun}
+            trailing={r.go ? <Go disc={sun} /> : undefined}
+            onPress={r.open ? () => onOpen(r.open!) : undefined} />;
+        })}
+      </Card>
+      {section.footer ? <Text style={[t.body('small'), { color: c.muted }]}>{section.footer}</Text> : null}
+    </View>;
+  })}</>;
+}
+
+/** A row's chevron; on the Plan card, in the 32 px ink disc (M4, M6: the card stays periwinkle in dark). */
+function Go({ disc }: { disc: boolean }) {
+  const { colours: c } = useLook();
+  if (!disc) return <View aria-hidden accessible={false}><GoMark size={20} /></View>;
+  return <View aria-hidden accessible={false} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.inkOnAccent, alignItems: 'center', justifyContent: 'center' }}>
+    <GoMark size={16} colour={c.onInkOnAccent} />
+  </View>;
 }
 
 export function CloudFoot({ cloud }: { cloud: Cloud }) {
@@ -159,7 +179,7 @@ export function CloudFoot({ cloud }: { cloud: Cloud }) {
 
 export function Line({ children }: { children: string }) {
   const { colours: c } = useLook();
-  return <Text style={[lookText().body(16), { color: c.muted }]}>{children}</Text>;
+  return <Text style={[lookText().body('body'), { color: c.muted }]}>{children}</Text>;
 }
 
 /** A refusal: the error colour's dot beside words in ink, never a red page. */
@@ -167,6 +187,6 @@ export function Trouble({ children }: { children: string }) {
   const { colours: c } = useLook();
   return <View accessibilityRole="alert" style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
     <View aria-hidden accessible={false} style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: c.error }} />
-    <Text accessibilityLiveRegion="polite" style={[lookText().body(14), { color: c.ink, flex: 1 }]}>{children}</Text>
+    <Text accessibilityLiveRegion="polite" style={[lookText().body('small'), { color: c.ink, flex: 1 }]}>{children}</Text>
   </View>;
 }

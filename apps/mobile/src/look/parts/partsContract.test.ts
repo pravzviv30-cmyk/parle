@@ -59,6 +59,7 @@ const PART_FILES: Readonly<Record<string, readonly string[]>> = {
   'Field.tsx': ['Field'],
   'Option.tsx': ['Option'],
   'ListRow.tsx': ['ListRow'],
+  'SwitchMark.tsx': ['SwitchMark'],
   'Card.tsx': ['Card', 'LeadCard'],
   'Note.tsx': ['Note'],
   'Bar.tsx': ['Bar'],
@@ -340,6 +341,37 @@ describe('Holo\'s shapes, coloured by partModel (Mélange, MF)', () => {
     assert.ok(seen >= 9, `only ${seen} controls found on colour cards; the scan has gone blind`);
   });
 
+  test('words on a colour card in the S7b views take the card\'s ink: rows pass onLead, text never the page\'s ink (F1509)', () => {
+    // In dark the page's ink and muted are about 2 and 1 to 1 on periwinkle (the audit of step 4).
+    const cards = /<Card\b[^>]*?\bsun\b[^>]*>/g;
+    let seen = 0;
+    for (const file of ['settings', 'wall', 'plans'].flatMap((dir) => sources(join(LOOK, dir)))) {
+      const source = strip(readFileSync(file, 'utf8'));
+      for (const card of source.matchAll(cards)) {
+        const body = source.slice(card.index! + card[0].length, source.indexOf('</Card>', card.index!));
+        for (const row of body.matchAll(/<ListRow\b[\s\S]*?\/>/g)) { seen += 1; assert.match(row[0], /\bonLead\b/, `look/${relative(LOOK, file)}: a ListRow on a colour card without onLead`); }
+        for (const text of body.matchAll(/<Text\b[^>]*>/g)) { seen += 1; assert.doesNotMatch(text[0], /color: c\.(ink|muted)\b/, `look/${relative(LOOK, file)}: ${text[0].slice(0, 80)} draws the page's ink on a colour card`); }
+      }
+    }
+    assert.ok(seen >= 3, `only ${seen} rows and words found on S7b colour cards; the scan has gone blind`);
+  });
+
+  test('a switch row presses as a switch with its state, and draws the switch instead of On or Off (F1507)', () => {
+    const row = part('ListRow.tsx');
+    assert.match(row, /role=\{switchOn !== undefined \? 'switch' : 'button'\}/, 'the switch role must come from switchOn being given, not from its value');
+    assert.match(row, /checked=\{switchOn\}/, 'an off switch must still say it is off');
+    assert.match(row, /disabled=\{disabled\}/, 'a saving switch must keep its role and state, so it is disabled, not a plain view');
+    assert.match(row, /<SwitchMark on=\{switchOn\}/);
+    const view = strip(readFileSync(join(LOOK, 'settings/SettingsView.tsx'), 'utf8'));
+    assert.match(view, /switchOn=\{!!r\.on\}/);
+    assert.match(view, /disabled=\{r\.saving\}/);
+    assert.doesNotMatch(view, /'On' : 'Off'/, 'the switch shows its state; the words are not drawn beside it');
+    for (const file of sources(LOOK)) assert.doesNotMatch(readFileSync(file, 'utf8'), /SwitchKnob/, `look/${relative(LOOK, file)} draws the old look's switch`);
+    const sw = part('SwitchMark.tsx');
+    assert.match(sw, /switchLook\(on, c\)/);
+    assert.match(sw, /borderWidth: lookLines\.outline/);
+  });
+
   test('the toast draws its words in onInk on its ink pill, the pair tokens.test.ts measures (push review, MF)', () => {
     const toast = fn(part('Toast.tsx'), 'Toast');
     assert.match(toast, /backgroundColor: c\.ink\b/);
@@ -475,6 +507,16 @@ describe('the parts take their type from the named scale (F1621)', () => {
       const source = part(file);
       assert.doesNotMatch(source, /\.(display|body|bold|strong)\(\s*[\d.]/, `${file} passes a literal type size; name a step of lookType`);
       assert.doesNotMatch(source, /\b(fontSize|lineHeight|letterSpacing):\s*[\d.]/, `${file} sets a literal type metric`);
+    }
+  });
+
+  test('the moved views name a step too: Settings, the account pages and the wall (stage 6 step 4, F1508)', () => {
+    const moved = ['settings', 'wall', 'plans'].flatMap((dir) => sources(join(LOOK, dir)));
+    assert.ok(moved.length >= 12, `only ${moved.length} moved views were read`);
+    for (const file of moved) {
+      const source = strip(readFileSync(file, 'utf8'));
+      assert.doesNotMatch(source, /\.(display|body|bold|strong)\(\s*[\d.]/, `look/${relative(LOOK, file)} passes a literal type size; name a step of lookType`);
+      assert.doesNotMatch(source, /\b(fontSize|lineHeight|letterSpacing):\s*[\d.]/, `look/${relative(LOOK, file)} sets a literal type metric`);
     }
   });
 

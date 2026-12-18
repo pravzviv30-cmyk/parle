@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { STRICTNESS_OPTIONS, STRICTNESS_SUB, STRICTNESS_TITLE } from '../../tutor/strictness.ts';
 import { REMINDER_SMART_LABEL, REMINDER_TIMES } from '../../reminders/reminder.ts';
+import { stillFor } from '../cloud/cloudModel.ts';
 import {
   correctionsState, dataPrivacyState, helpAboutState, learningPreferencesState, reminderSheet, settingsState,
   type DataPrivacyInput, type HelpAboutInput, type LearningPreferencesInput, type SettingsLookInput,
@@ -79,20 +80,18 @@ describe('Settings in the new look', () => {
     assert.equal(signOut.key, 'signOut');
     assert.equal(signOut.open, 'signOut');
     assert.equal(signOut.danger, false);
-    const last = s.sections[s.sections.length - 1]!;
-    assert.deepEqual(last.rows.map((r) => r.key), ['delete']);
-    assert.equal(last.rows[0]!.open, 'DeleteAccount');
-    assert.equal(last.rows[0]!.danger, false);
+    assert.equal(s.sections[s.sections.length - 1]!.key, 'account', 'Delete account is a link alone below the list, not a row in a card');
+    assert.deepEqual(s.deleteLink, { label: 'Delete account', open: 'DeleteAccount' });
     assert.deepEqual(s.signOutCloud, { mood: 'proud', pose: 'hold', item: 'card' });
   });
 
-  test('the Plan group is the sun with Cloud wink perch; the page ends with calm sit', () => {
+  test('the Plan group is the sun with Cloud wink perch, the page\'s one Cloud', () => {
     const s = settingsState(SETTINGS_FIXTURE);
     const plan = s.sections[0]!;
     assert.equal(plan.key, 'plan');
     assert.equal(plan.tone, 'sun');
-    assert.deepEqual(plan.cloud, { mood: 'wink', pose: 'perch' });
-    assert.deepEqual(s.end, { mood: 'calm', pose: 'sit' });
+    assert.deepEqual(plan.cloud, { mood: 'wink', pose: 'perch', ground: 'ground' });
+    assert.ok(!('end' in s), 'one Cloud on Settings (M4): no Cloud at the end of the page');
     assert.equal(s.sections.filter((x) => x.tone === 'sun').length, 1);
   });
 
@@ -114,14 +113,14 @@ describe('Settings in the new look', () => {
   test('states: the phone said no (encourage sit), a switch that did not save (oops perch, the line under the row)', () => {
     const said = settingsState({ ...SETTINGS_FIXTURE, phone: [{ key: 'notifications', label: 'Notifications are off', sub: 'Turn them on in Settings' }] });
     const phone = said.sections.find((x) => x.key === 'phone')!;
-    assert.deepEqual(phone.cloud, { mood: 'encourage', pose: 'sit' });
+    assert.deepEqual(phone.cloud, { mood: 'encourage', pose: 'sit', ground: 'ground' });
     assert.equal(phone.rows[0]!.open, 'phone:notifications');
     const failed = settingsState({ ...SETTINGS_FIXTURE, tapToSend: { on: false, saving: false, trouble: 'That preference could not be saved. Try again.' } });
     const practice = failed.sections.find((x) => x.key === 'practice')!;
     const at = practice.rows.findIndex((r) => r.key === 'tapToSend');
     assert.equal(practice.rows[at + 1]!.kind, 'line');
     assert.equal(practice.rows[at + 1]!.bad, true);
-    assert.deepEqual(practice.cloud, { mood: 'oops', pose: 'perch' });
+    assert.deepEqual(practice.cloud, { mood: 'oops', pose: 'perch', ground: 'ground' });
     assert.equal(settingsState(SETTINGS_FIXTURE).sections.find((x) => x.key === 'practice')!.cloud, undefined);
   });
 
@@ -164,3 +163,29 @@ const PREFS_FIXTURE: LearningPreferencesInput = {
   correction: 'Balanced', pace: false, voiceSlower: false, typing: false,
   learningFor: 'Travel', startingPoint: 'From the start',
 };
+
+describe('Settings to boards M4 and M6 (stage 6 step 4)', () => {
+  test('Settings follows boards M4 and M6 row by row: chevrons only where a row opens a page or sheet (F1510)', () => {
+    const s = settingsState({ ...SETTINGS_FIXTURE, reminder: { ...SETTINGS_FIXTURE.reminder, status: 'unread' } });
+    const go = (key: string) => rows(s).find((r) => r.key === key)!.go;
+    for (const key of ['plan', 'freeTime', 'preferences', 'corrects', 'dataPrivacy', 'helpAbout', 'name']) assert.equal(go(key), true, `${key} opens a page or sheet`);
+    for (const key of ['email', 'signOut', 'tapToSend', 'reminderRetry']) assert.equal(go(key), false, `${key} draws no chevron`);
+    const view = read('./SettingsView.tsx');
+    assert.match(view, /trailing=\{r\.go \? <Go disc=\{sun\} \/> : undefined\}/, 'the view draws the chevron the model decides');
+    assert.match(view, /<LinkButton label=\{state\.deleteLink\.label\}/, 'Delete account is a link');
+    assert.doesNotMatch(view, /<CloudFoot cloud=\{state\.end\}/);
+  });
+
+  test('every Settings Cloud stands on the page, so dark refuses it rather than drawing it on the dark ground (F1506)', () => {
+    const failing = settingsState({ ...SETTINGS_FIXTURE, tapToSend: { on: false, saving: false, trouble: 'No.' },
+      phone: [{ key: 'n', label: 'Notifications are off', sub: 'Turn them on.' }] });
+    const clouds = failing.sections.flatMap((x) => (x.cloud ? [x.cloud] : []));
+    assert.ok(clouds.length >= 3, `only ${clouds.length} section Clouds`);
+    for (const cloud of clouds) {
+      assert.equal(cloud.ground, 'ground', `${cloud.mood} ${cloud.pose} declares ${cloud.ground}`);
+      assert.equal(stillFor({ mode: 'dark', room: false, ground: cloud.ground!, mood: cloud.mood, pose: cloud.pose }), null);
+      assert.notEqual(stillFor({ mode: 'light', room: false, ground: cloud.ground!, mood: cloud.mood, pose: cloud.pose }), null);
+    }
+    assert.match(read('./SettingsView.tsx'), /ground=\{section\.cloud\.ground\}/, 'the view draws the ground the model declares');
+  });
+});

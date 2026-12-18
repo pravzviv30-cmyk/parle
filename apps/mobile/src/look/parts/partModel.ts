@@ -86,6 +86,15 @@ export function optionShape(chosen: boolean, c: LookColours): Shape & { readonly
 }
 
 /**
+ * A switch (board M4 .sx): an outlined pill. Off, a 2 px ink outline with an ink
+ * knob at the start; on, an ink fill with the knob at the end in the colour
+ * words take on ink. The state is the knob's place and the fill, never a fill alone.
+ */
+export function switchLook(on: boolean, c: LookColours): { readonly fill: string; readonly outline: string; readonly knob: string; readonly end: boolean } {
+  return on ? { fill: c.ink, outline: c.ink, knob: c.onInk, end: true } : { fill: 'transparent', outline: c.ink, knob: c.ink, end: false };
+}
+
+/**
  * The lead card and its button (M1, M3): periwinkle with the ink pill and white
  * words in every set, the colour card's filled pill (R10).
  */

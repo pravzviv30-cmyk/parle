@@ -110,8 +110,8 @@ export function WallBody({ state, input, actions }: { state: WallLook; input: Pi
 
     {state.outOfTime ? <OutOfTimeCard look={state.outOfTime} onAct={(a) => actions.act(a === 'plans' ? 'forward' : 'leave')} /> : null}
 
-    {state.title ? <Text accessibilityRole="header" style={[t.display(28), { color: c.ink }]}>{state.title}</Text> : null}
-    {state.line ? <Text accessibilityLiveRegion="polite" style={[t.body(16), { color: state.blocks ? c.muted : c.ink }]}>{state.line}</Text> : null}
+    {state.title ? <Text accessibilityRole="header" style={[t.display('title3'), { color: c.ink }]}>{state.title}</Text> : null}
+    {state.line ? <Text accessibilityLiveRegion="polite" style={[t.body('body'), { color: state.blocks ? c.muted : c.ink }]}>{state.line}</Text> : null}
 
     {state.blocks ? <View style={{ gap: 12 }}>
       <Skeleton height={56} /><Skeleton height={44} width="60%" /><Skeleton height={160} /><Skeleton height={20} width="80%" />
@@ -119,16 +119,16 @@ export function WallBody({ state, input, actions }: { state: WallLook; input: Pi
 
     {state.summaryTone === 'sun' ? <Card sun>
       {state.rows.map((r) => <View key={r.key} style={{ flexDirection: 'row', justifyContent: 'space-between', minHeight: 44, alignItems: 'center' }}>
-        <Text style={[t.body(15), { color: c.ink }]}>{r.key}</Text>
-        <Text style={[t.bold(15), { color: c.ink }]}>{r.value}</Text>
+        <Text style={[t.body('body'), { color: c.inkOnAccent }]}>{r.key}</Text>
+        <Text style={[t.bold('body'), { color: c.inkOnAccent }]}>{r.value}</Text>
       </View>)}
     </Card> : null}
-    {state.footnote ? <Text style={[t.body(14), { color: c.muted }]}>{state.footnote}</Text> : null}
+    {state.footnote ? <Text style={[t.body('small'), { color: c.muted }]}>{state.footnote}</Text> : null}
 
     {state.offer ? <>
       {input.account ? <Card quiet>
-        <Text style={[t.bold(15), { color: c.ink }]}>{input.account.title}</Text>
-        {input.account.lines.map((l) => <Text key={l} style={[t.body(14), { color: c.muted }]}>{l}</Text>)}
+        <Text style={[t.bold('body'), { color: c.ink }]}>{input.account.title}</Text>
+        {input.account.lines.map((l) => <Text key={l} style={[t.body('small'), { color: c.muted }]}>{l}</Text>)}
       </Card> : null}
       {input.tiers.length > 1 ? <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8 }}>
         {input.tiers.map((o) => <Chip key={o.productId} label={o.label} on={o.chosen} onPress={() => actions.select(o.productId)} />)}
@@ -137,13 +137,13 @@ export function WallBody({ state, input, actions }: { state: WallLook; input: Pi
         {input.periods.map((o) => <Chip key={o.productId} label={o.label} on={o.chosen} onPress={() => actions.select(o.productId)} />)}
       </View> : null}
       <Card>
-        {state.offer.lead ? <Text style={[t.body(15), { color: c.ink }]}>{state.offer.lead}</Text> : null}
-        <Text style={[t.display(24), { color: c.ink }]}>{state.offer.billed}</Text>
-        <Text style={[t.body(14), { color: c.muted }]}>{state.offer.detail}</Text>
-        {state.offer.benefits.map((b) => <Text key={b} style={[t.body(15), { color: c.ink }]}>{b}</Text>)}
+        {state.offer.lead ? <Text style={[t.body('body'), { color: c.ink }]}>{state.offer.lead}</Text> : null}
+        <Text style={[t.display('title3'), { color: c.ink }]}>{state.offer.billed}</Text>
+        <Text style={[t.body('small'), { color: c.muted }]}>{state.offer.detail}</Text>
+        {state.offer.benefits.map((b) => <Text key={b} style={[t.body('body'), { color: c.ink }]}>{b}</Text>)}
       </Card>
       {input.notice ? <Note bad={input.notice.danger}>{input.notice.title ? `${input.notice.title}. ${input.notice.body}` : input.notice.body}</Note> : null}
-      <Text style={[t.body(13), { color: c.muted }]}>{state.offer.disclosure}</Text>
+      <Text style={[t.body('small'), { color: c.muted }]}>{state.offer.disclosure}</Text>
     </> : null}
   </Page>;
 }

@@ -25,7 +25,7 @@ import {
   ROUTINE_GROUP, STARTING_POINT_GROUP, STARTING_POINT_ROW, TUTOR_HELPS_GROUP,
 } from '../../settings/profileView.ts';
 import { STATED_LEVEL_FOOTER } from '../../profile/practicePreferences.ts';
-import type { CloudItem, CloudMood, CloudPose } from '../cloud/cloudModel.ts';
+import type { CloudGround, CloudItem, CloudMood, CloudPose } from '../cloud/cloudModel.ts';
 
 /** The old Settings' words for the reminder status (SettingsScreen.tsx), kept. */
 export const REMINDER_CHECKING = 'Checking reminder status…';
@@ -37,7 +37,9 @@ export const SOUND_ROW = 'Sound effects';
 export const SOUND_SUB = 'Short sounds when you finish something. They follow your phone’s silent switch and stay quiet while you speak or listen.';
 export { SETTINGS_TITLE, LEARNING_PREFERENCES_TITLE, PRIVACY_GROUP as DATA_PRIVACY_TITLE, HELP_GROUP as HELP_ABOUT_TITLE };
 
+/** A section's Cloud stands on the page above its card, so it declares the page's ground (F1506). */
 export type Cloud = { mood: CloudMood; pose: CloudPose; item?: CloudItem };
+export type SectionCloud = Cloud & { ground: CloudGround };
 
 /** What a row opens: a route name, or a sheet or action the view's container runs. */
 export type SettingsTarget =
@@ -52,21 +54,22 @@ export type SettingsRow = {
   key: string; kind: 'row' | 'switch' | 'line';
   title: string; detail?: string; value?: string;
   open?: SettingsTarget; switchKey?: SwitchKey; on?: boolean; saving?: boolean;
+  /** A chevron: the row opens a page or a sheet (boards M4, M6). Sign out, actions and switches draw none. */ go: boolean;
   /** A line that reports a refusal: the error colour's dot, never a red page. */ bad?: boolean;
   /** Always false: no row on these pages is drawn in the error colour. */ danger: false;
 };
-export type SettingsSection = { key: string; title?: string; tone?: 'sun'; cloud?: Cloud; footer?: string; rows: SettingsRow[] };
+export type SettingsSection = { key: string; title?: string; tone?: 'sun'; cloud?: SectionCloud; footer?: string; rows: SettingsRow[] };
 export type Toggle = { on: boolean; saving: boolean; trouble: string | null };
 
 const row = (key: string, title: string, open?: SettingsTarget, more: Partial<SettingsRow> = {}): SettingsRow =>
-  ({ key, kind: 'row', title, open, danger: false, ...more });
+  ({ key, kind: 'row', title, open, go: open !== undefined, danger: false, ...more });
 const toggle = (key: SwitchKey, title: string, t: Toggle, detail?: string): SettingsRow[] => [
-  { key, kind: 'switch', title, detail, switchKey: key, on: t.on, saving: t.saving, danger: false },
+  { key, kind: 'switch', title, detail, switchKey: key, on: t.on, saving: t.saving, go: false, danger: false },
   ...(t.trouble ? [line(`${key}Trouble`, t.trouble, true)] : []),
 ];
-const line = (key: string, title: string, bad = false): SettingsRow => ({ key, kind: 'line', title, bad, danger: false });
+const line = (key: string, title: string, bad = false): SettingsRow => ({ key, kind: 'line', title, bad, go: false, danger: false });
 /** A switch that did not save turns its group's Cloud to oops on a perch. */
-const failed = (rows: SettingsRow[]): Cloud | undefined => rows.some((r) => r.bad) ? { mood: 'oops', pose: 'perch' } : undefined;
+const failed = (rows: SettingsRow[]): SectionCloud | undefined => rows.some((r) => r.bad) ? { mood: 'oops', pose: 'perch', ground: 'ground' } : undefined;
 
 export type SettingsLookInput = {
   plan: { label: string | null; sub: string | null; freeTime: string | null };
@@ -83,7 +86,8 @@ export type SettingsLookInput = {
 export type SettingsLookState = {
   sections: SettingsSection[];
   /** P4 on a calm list: no filled button. */ primary: null;
-  end: Cloud; signOutCloud: Cloud;
+  /** Delete account: a link alone below the list (M4, MP-SE8). */ deleteLink: { label: string; open: 'DeleteAccount' };
+  signOutCloud: Cloud;
 };
 
 export function settingsState(input: SettingsLookInput): SettingsLookState {
@@ -93,9 +97,9 @@ export function settingsState(input: SettingsLookInput): SettingsLookState {
     ...toggle('tapToSend', TAP_TO_SEND_COPY.label, input.tapToSend, TAP_TO_SEND_COPY.settingsSub),
     row('corrects', correctsRow(input.tutor), 'Corrections', { value: input.correction }),
     ...(r.status === 'checking' ? [line('reminderStatus', REMINDER_CHECKING)] : []),
-    ...(r.status === 'unread' ? [line('reminderStatus', REMINDER_UNREAD), row('reminderRetry', REMINDER_RETRY, 'reminderRetry')] : []),
+    ...(r.status === 'unread' ? [line('reminderStatus', REMINDER_UNREAD), row('reminderRetry', REMINDER_RETRY, 'reminderRetry', { go: false })] : []),
     ...(r.status === 'ready' && r.note ? [line('reminderNote', r.note)] : []),
-    ...(r.status === 'ready' ? [{ key: 'reminder', kind: 'switch' as const, title: REMINDER_ROW, detail: r.value, switchKey: 'reminder' as const, on: r.on, danger: false as const }] : []),
+    ...(r.status === 'ready' ? [{ key: 'reminder', kind: 'switch' as const, title: REMINDER_ROW, detail: r.value, switchKey: 'reminder' as const, on: r.on, go: false, danger: false as const }] : []),
     ...(r.status === 'ready' && r.trouble ? [line('reminderTrouble', r.trouble, true)] : []),
     ...(r.status === 'ready' && r.on && r.time ? [row('reminderTime', REMINDER_TIME_TITLE, 'reminderTime', { value: r.time })] : []),
     ...(r.status === 'ready' && r.talkDays !== null ? [row('talkDays', TALK_DAYS_COPY.row, 'talkDays', { value: r.talkDays })] : []),
@@ -108,12 +112,12 @@ export function settingsState(input: SettingsLookInput): SettingsLookState {
     ...toggle('sound', SOUND_ROW, input.appearance.sound, SOUND_SUB),
   ];
   const sections: SettingsSection[] = [
-    { key: 'plan', title: SUBSCRIPTION_GROUP, tone: 'sun', cloud: { mood: 'wink', pose: 'perch' }, rows: [
+    { key: 'plan', title: SUBSCRIPTION_GROUP, tone: 'sun', cloud: { mood: 'wink', pose: 'perch', ground: 'ground' }, rows: [
       row('plan', PLAN_ROW, 'Subscription', input.plan.label ? { value: input.plan.label } : { detail: input.plan.sub ?? undefined }),
       ...(input.plan.freeTime ? [row('freeTime', FREE_TIME_ROW, 'Subscription', { value: input.plan.freeTime })] : []),
     ] },
     { key: 'practice', title: PRACTICE_GROUP, cloud: failed(practice), footer: r.status === 'ready' ? PHONE_FOOTER : undefined, rows: practice },
-    ...(input.phone.length > 0 ? [{ key: 'phone', title: REMINDERS_GROUP, cloud: { mood: 'encourage', pose: 'sit' } as Cloud,
+    ...(input.phone.length > 0 ? [{ key: 'phone', title: REMINDERS_GROUP, cloud: { mood: 'encourage', pose: 'sit', ground: 'ground' } as SectionCloud,
       rows: input.phone.map((p) => row(`phone:${p.key}`, p.label, `phone:${p.key}`, { detail: p.sub })) }] : []),
     { key: 'appearance', title: APPEARANCE_GROUP, cloud: failed(appearance), rows: appearance },
     { key: 'more', rows: [row('dataPrivacy', PRIVACY_GROUP, 'DataPrivacy'), row('helpAbout', HELP_GROUP, 'HelpAbout')] },
@@ -121,11 +125,10 @@ export function settingsState(input: SettingsLookInput): SettingsLookState {
       row('name', NAME_ROW, 'name', { value: input.name ?? NAME_UNSET_VALUE }),
       row('email', EMAIL_ROW, undefined, { value: input.email ?? EMAIL_UNKNOWN }),
       ...(input.demo ? [row('demo', DEMO_ROW, undefined, { detail: DEMO_VALUE })] : []),
-      row('signOut', SIGN_OUT_ROW, 'signOut'),
+      row('signOut', SIGN_OUT_ROW, 'signOut', { go: false }),
     ] },
-    { key: 'delete', rows: [row('delete', DELETE_ROW, 'DeleteAccount')] },
   ];
-  return { sections, primary: null, end: { mood: 'calm', pose: 'sit' }, signOutCloud: { mood: 'proud', pose: 'hold', item: 'card' } };
+  return { sections, primary: null, deleteLink: { label: DELETE_ROW, open: 'DeleteAccount' }, signOutCloud: { mood: 'proud', pose: 'hold', item: 'card' } };
 }
 
 export type ChoiceOption<V extends string> = { value: V; label: string; detail?: string; chosen: boolean };
@@ -156,7 +159,7 @@ export type LearningPreferencesInput = {
 /** The old screen's rows and values; the correction row opens Corrections instead of editing. */
 export function learningPreferencesState(input: LearningPreferencesInput) {
   const sw = (key: SwitchKey, title: string, on: boolean, detail: string): SettingsRow =>
-    ({ key, kind: 'switch', title, detail, switchKey: key, on, danger: false });
+    ({ key, kind: 'switch', title, detail, switchKey: key, on, go: false, danger: false });
   const sections: SettingsSection[] = [
     { key: 'routine', title: ROUTINE_GROUP, rows: [row('goal', DAILY_GOAL_ROW, 'dailyGoal', { value: input.goal, detail: input.goalLine })] },
     { key: 'helps', title: TUTOR_HELPS_GROUP, rows: [

@@ -247,6 +247,17 @@ privacy, and Help and about. The stage contract with the folded plan review is
   account sits alone at the bottom, quiet, and opens a full page whose filled
   button is "Keep my account". Every back on these pages leaves the delete
   draft cleared.
+- **Row by row to boards M4 and M6** (stage 6 step 4): the Plan card holds
+  "Plan" and its rows in `inkOnAccent`, each ending in the 32 pt ink disc with a
+  chevron, periwinkle in both modes. Cloud winks on a perch over it, standing on
+  the page, so dark refuses it (the periwinkle disc is MP's, MP-L5). Group
+  headers are sentence case in `muted`. A chevron only where a row opens a page
+  or a sheet; Email, Sign out, switches and the status retry draw none. Delete
+  account is a link alone below the list. One Cloud on the page.
+- **The switch** (`SwitchMark`, board M4 `.sx`): off a 2 pt ink outline with an
+  ink knob at the start, on an ink fill with the knob at the end. The row is the
+  switch (`ListRow switchOn`, role switch with its state), so no On or Off words;
+  a saving switch is disabled and keeps its role.
 - **One editor per setting.** The correction style is edited only on its own
   page; Learning preferences and Tutor memory show a row that opens it.
 - **The reminder time** is one sheet: "When I usually practise" (smart) first, then the
