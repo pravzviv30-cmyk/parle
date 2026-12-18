@@ -95,10 +95,12 @@ describe('The plans wall in the new look', () => {
 });
 
 describe('the out-of-time wall after the S7b push review (stage 6 step 4)', () => {
-  test('out of time: free practice is the filled one, "See the plans" waits on the card, and the card\'s heading is the one heading (F1513)', () => {
+  test('out of time: free practice is the filled one, "See the plans" waits on the card, and the card\'s heading and Cloud are the page\'s only ones (F1513)', () => {
     const out = wallLook({ ...base, entry: 'refused', page: 'yours', label: 'See the plans', outOfTime: { title: 'Speaking time used for now', message: 'm' } });
     assert.deepEqual(out.primary, { label: 'Keep practising free', act: 'leave' });
     assert.equal(out.quiet.length, 0);
+    assert.equal(out.cloud, null, 'the page draws Cloud over the card that already draws it');
+    assert.ok(out.outOfTime?.cloud, 'the card lost its Cloud');
     assert.equal(out.title, null);
     assert.equal(out.line, null);
     assert.equal(out.outOfTime?.quiet.label, 'See the plans');

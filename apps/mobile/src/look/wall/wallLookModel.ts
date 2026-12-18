@@ -122,8 +122,8 @@ export function wallLook(i: WallLookInput): WallLook {
     // "Keep practising free" the same size as "See the plans" (bn:248), unless the one button already leaves.
     const quiet: Action[] = i.label === WALL_DONE ? [] : [{ label: YOURS_DECLINE, act: 'leave' }];
     const out = i.entry === 'refused' && i.outOfTime !== null ? outOfTimeLook({ words: i.outOfTime, paying: false }) : null;
-    // Out of time: the card's heading is the page's one heading, its filled button is the page's, and "See the plans" waits on the card.
-    if (out) return { ...blank, kind: 'out-of-time', close: true, cloud: out.cloud,
+    // Out of time: the card's heading and Cloud are the page's only ones, its filled button is the page's, and "See the plans" waits on the card.
+    if (out) return { ...blank, kind: 'out-of-time', close: true, cloud: null,
       primary: { label: out.primary.label, act: out.primary.act === 'plans' ? 'forward' : 'leave' }, outOfTime: out };
     return { ...blank, kind: 'yours', close: true, title: YOURS_TITLE, line: YOURS_SUB,
       cloud: { mood: 'show', pose: 'sit' }, primary: { label: i.label, act: 'forward' }, quiet };
