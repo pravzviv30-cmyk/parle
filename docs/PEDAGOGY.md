@@ -301,6 +301,8 @@ name it again. Code decides this, not the model's wording, so a fix does not
 wait on the model listing the form as a phrase. Using the better line in the
 same conversation that fixed it does not count: the line was just modelled.
 The same mistake fixed again brings the fix back until a later conversation.
+Only the fixes the recap shows are recorded. A one-word better line counts
+whenever the learner says that word, since the rule is the whole line.
 
 A drill answer that comes out right only after a miss is assisted too. The
 phrase still grades `good`, but it comes back tomorrow at the same drill stage

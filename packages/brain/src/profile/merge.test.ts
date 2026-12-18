@@ -27,6 +27,7 @@ import {
   createProfile,
   MASTERY_USES,
   MAX_ERROR_PATTERNS,
+  MAX_FIXES_KEPT,
   MAX_PHRASES,
   type LearnerProfile,
 } from './profile.ts';
@@ -779,6 +780,12 @@ describe('merging saved fixes', () => {
     assert.ok(same(ab.brain.fixes, ba.brain.fixes));
     const again = merge(stored({ brain: ab.brain }), stored({ brain: ab.brain }))!;
     assert.ok(same(again.brain.fixes, ab.brain.fixes));
+  });
+
+  test(`the merge keeps ${MAX_FIXES_KEPT} fixes, the ones saved longest ago going first`, () => {
+    const side = (from: number) => brain({ fixes: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`line ${String(from + i).padStart(2, '0')}`, { corrected: from + i, saidRight: from + i + 1 }])) });
+    const m = merge(stored({ brain: side(0) }), stored({ brain: side(40) }))!;
+    assert.deepEqual(Object.keys(m.brain.fixes ?? {}), Array.from({ length: MAX_FIXES_KEPT }, (_, i) => `line ${String(80 - MAX_FIXES_KEPT + i).padStart(2, '0')}`));
   });
 
   test('profiles from before fixes existed merge with no fixes key', () => {

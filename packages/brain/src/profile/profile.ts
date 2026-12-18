@@ -18,6 +18,7 @@ import type { MemoryExtraction, MemoryFact, TutorTurn } from '../contract/types.
 import { CEFR_BANDS, type CefrBand, type Pace, type RegisterId, type Strictness } from '../types.ts';
 import type { ConversationState, LearnerSnapshot } from '../engine/conversation.ts';
 import { coachedForms, namedInCoaching } from '../engine/coaching.ts';
+import { dedupeFixes } from '../engine/recap.ts';
 import { sanitizeLearnerText } from '../copy.ts';
 import { normalizeErrorTag } from './errorTag.ts';
 import { sensitiveMemoryCategory } from './memoryScreen.ts';
@@ -323,14 +324,15 @@ function fixTextOf(value: unknown): string | null {
 
 /**
  * Cap the fix records, in key order so two devices keep the same ones. The
- * oldest unresolved go first: a resolved fix dropped would come back to the
- * learner's list, while an unresolved one dropped only stops being able to leave.
+ * fixes saved longest ago go first, so a new fix always has a record. Saved in
+ * the same conversation, an unresolved one goes before a resolved one: a
+ * resolved fix dropped would come back to the learner's list.
  */
 function capFixes(fixes: Record<string, FixRecord>): Record<string, FixRecord> {
   const keys = Object.keys(fixes).sort();
   const resolved = (key: string) => (fixes[key]!.saidRight ?? -1) > fixes[key]!.corrected;
   const dropped = new Set(keys.length <= MAX_FIXES_KEPT ? [] : [...keys]
-    .sort((a, b) => Number(resolved(a)) - Number(resolved(b)) || fixes[a]!.corrected - fixes[b]!.corrected || (a < b ? -1 : 1))
+    .sort((a, b) => fixes[a]!.corrected - fixes[b]!.corrected || Number(resolved(a)) - Number(resolved(b)) || (a < b ? -1 : 1))
     .slice(0, keys.length - MAX_FIXES_KEPT));
   return Object.fromEntries(keys.filter((key) => !dropped.has(key)).map((key) => [key, fixes[key]!]));
 }
@@ -843,9 +845,9 @@ function modeOf(evidence: readonly CefrBand[]): { band: CefrBand; share: number 
 export function finishSession(profile: LearnerProfile, state: ConversationState): LearnerProfile {
   const next = structuredClone(profile);
 
-  // F1650: every fix this conversation saved, at this conversation's ordinal,
-  // read before it moves on. A fix saved again comes back until said right later.
-  for (const item of state.deferred) {
+  // F1650: the fixes this conversation's recap shows, at this conversation's
+  // ordinal, read before it moves on. A fix saved again comes back until said right later.
+  for (const item of dedupeFixes(state.deferred)) {
     const key = normalise(item.better);
     if (fixTextOf(key) === null || key === normalise(item.quote)) continue;
     const written = item.betterWritten === null ? null : fixTextOf(normalise(item.betterWritten));

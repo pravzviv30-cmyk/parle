@@ -24,7 +24,9 @@ import {
   withLearnerName,
   type LearnerProfile,
 } from './profile.ts';
+import { normalise } from '@luvani/core';
 import { createConversation } from '../engine/conversation.ts';
+import { MAX_FIXES } from '../engine/recap.ts';
 import { CAFE_FRAME } from '../fixtures.ts';
 import { sampleCoachItem, sampleTurn } from '../contract/samples.ts';
 import type { TutorTurn } from '../contract/types.ts';
@@ -831,14 +833,35 @@ describe('fix resolution (F1650)', () => {
     assert.equal(isFixResolved(atSession(5, { fixes: { 'jsais pas': { corrected: 2 } } }), FIX.better), false);
   });
 
-  test(`at most ${MAX_FIXES_KEPT} fixes are kept, the oldest unresolved going first`, () => {
-    const fixes: NonNullable<LearnerProfile['fixes']> = { 'old resolved': { corrected: 0, saidRight: 1 } };
-    for (let i = 0; i < MAX_FIXES_KEPT - 1; i += 1) fixes[`line ${String(i).padStart(2, '0')}`] = { corrected: 1 + i };
+  test(`at most ${MAX_FIXES_KEPT} fixes are kept, the ones saved longest ago going first`, () => {
+    const fixes: NonNullable<LearnerProfile['fixes']> = {};
+    for (let i = 0; i < MAX_FIXES_KEPT; i += 1) fixes[`line ${String(i).padStart(2, '0')}`] = { corrected: i, saidRight: i + 1 };
     const next = finishSession(atSession(MAX_FIXES_KEPT + 1, { fixes }), ended());
     assert.equal(Object.keys(next.fixes ?? {}).length, MAX_FIXES_KEPT);
-    assert.ok(next.fixes?.['old resolved'], 'a resolved fix outlived an unresolved one');
     assert.ok(next.fixes?.['jsais pas'], 'the newest fix was dropped');
     assert.equal(next.fixes?.['line 00'], undefined);
+    assert.ok(next.fixes?.['line 01']);
+  });
+
+  test('saved in the same conversation, an unresolved fix goes before a resolved one', () => {
+    const fixes: NonNullable<LearnerProfile['fixes']> = { 'z unresolved': { corrected: 0 }, 'a resolved': { corrected: 0, saidRight: 1 } };
+    for (let i = 1; i < MAX_FIXES_KEPT; i += 1) fixes[`line ${String(i).padStart(2, '0')}`] = { corrected: i };
+    const kept = repairProfile({ ...createProfile(), fixes }).fixes ?? {};
+    assert.equal(Object.keys(kept).length, MAX_FIXES_KEPT);
+    assert.ok(kept['a resolved'], 'a fix the learner got right would come back to their list');
+    assert.equal(kept['z unresolved'], undefined);
+  });
+
+  test('finishSession records only the fixes the recap shows', () => {
+    const items = Array.from({ length: MAX_FIXES + 2 }, (_, i) =>
+      sampleCoachItem({ quote: `phrase fausse ${i}`, better: `bonne phrase ${i}`, betterWritten: null }));
+    const next = finishSession(atSession(0), ended([...items, sampleCoachItem({ quote: 'phrase fausse 0', better: 'autre phrase', betterWritten: null })]));
+    assert.deepEqual(Object.keys(next.fixes ?? {}).sort(), items.slice(0, MAX_FIXES).map((item) => normalise(item.better)).sort());
+  });
+
+  test('the scene snapshot reads nothing from saved fixes', () => {
+    const plain = atSession(3);
+    assert.deepEqual(learnerSnapshotFrom({ ...plain, fixes: { 'jsais pas': { corrected: 1, saidRight: 2, written: 'je sais pas' } } }), learnerSnapshotFrom(plain));
   });
 
   test('repairProfile keeps valid fix records and drops malformed ones', () => {
