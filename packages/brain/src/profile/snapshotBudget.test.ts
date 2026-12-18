@@ -218,3 +218,14 @@ describe('keepUnsent', () => {
   });
 });
 
+
+// F1650: saved fixes ride the session whole, and the recap's copy is the one kept.
+describe('saved fixes in the session snapshot', () => {
+  test('fitSnapshot passes them through and keepUnsent keeps the recap\'s', () => {
+    const fixes = { 'jsais pas': { corrected: 2, written: 'je sais pas' } };
+    const phone = { ...createProfile(), fixes };
+    assert.deepEqual(fitSnapshot(phone).fixes, fixes);
+    const recapped = { ...createProfile(), fixes: { 'jsais pas': { corrected: 2, saidRight: 3, written: 'je sais pas' } } };
+    assert.deepEqual(keepUnsent(phone, recapped).fixes, recapped.fixes);
+  });
+});
