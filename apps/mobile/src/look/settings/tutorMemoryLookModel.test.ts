@@ -35,3 +35,14 @@ describe('Tutor memory in the new look', () => {
     assert.equal(tutorMemoryState({ ...base, facts: [] }).emptyLine, 'Nothing yet.');
   });
 });
+
+describe('tutor memory after the S7b push review (stage 6 step 4)', () => {
+  test('each Edit, Forget and Remove says which fact or goal it acts on, as the old screen did (F1512)', () => {
+    const src = view();
+    for (const said of ['said={`Edit: ${fact.en}`}', 'said={`${s.forgetOne}: ${fact.en}`}', 'said={`Edit goal: ${goal}`}', 'said={`${s.goals.remove}: ${goal}`}']) {
+      assert.ok(src.includes(said), `TutorMemoryView lost ${said}`);
+    }
+    const chip = readFileSync(new URL('../parts/Chip.tsx', import.meta.url), 'utf8');
+    assert.match(chip, /<Tap choice label=\{said \?\? label\}/, 'the chip does not say its own words to a screen reader');
+  });
+});

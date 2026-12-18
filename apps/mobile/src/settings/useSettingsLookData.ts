@@ -167,7 +167,8 @@ export function useSettingsLookData(onSignOut: () => void) {
 
   /** The sheet's Save: true once the phone took it, so the sheet closes; false keeps it open with the line. */
   const chooseReminderTime = async (value: ReminderMode): Promise<boolean> => {
-    if (row === null || !ownsNow()) return false;
+    if (row === null || reminderBusy || !ownsNow()) return false;
+    setReminderBusy(true);
     setReminderTrouble(null);
     try {
       const fresh = await reminderPermission();
@@ -178,25 +179,29 @@ export function useSettingsLookData(onSignOut: () => void) {
     } catch {
       if (ownsNow()) setReminderTrouble(REMINDER_SAVE_TROUBLE);
       return false;
+    } finally {
+      if (ownsNow()) setReminderBusy(false);
     }
   };
 
-  const saveTalkDays = (off: boolean) => {
+  /** True once the days took, so the sheet closes (SettingsScreen.tsx); false keeps it open with the line. */
+  const saveTalkDays = (off: boolean): Promise<boolean> => {
     const days = off ? [] : talkDraft;
-    if (!ownsNow() || talkBusy) return;
+    if (!ownsNow() || talkBusy) return Promise.resolve(false);
     setTalkBusy(true);
     setReminderTrouble(null);
-    void chooseTalkDays(days, tutorNameOf(profile))
+    return chooseTalkDays(days, tutorNameOf(profile))
       .then((outcome) => {
-        if (!ownsNow()) return;
+        if (!ownsNow()) return false;
         if (outcome === 'failed') {
           setReminderTrouble(REMINDER_SCHEDULE_TROUBLE);
           void loadReminder({ strict: true }).then((saved) => { if (ownsNow()) setStored(saved); }).catch(() => {});
-          return;
+          return false;
         }
         setStored((was) => (was === null ? was : { ...was, talkDays: [...days] }));
+        return true;
       })
-      .catch(() => { if (ownsNow()) setReminderTrouble(REMINDER_SAVE_TROUBLE); })
+      .catch(() => { if (ownsNow()) setReminderTrouble(REMINDER_SAVE_TROUBLE); return false; })
       .finally(() => setTalkBusy(false));
   };
 
@@ -250,6 +255,7 @@ export function useSettingsLookData(onSignOut: () => void) {
     reminderTrouble: owned ? reminderTrouble : null,
     clearReminderTrouble: () => setReminderTrouble(null),
     chooseReminderTime,
+    reminderBusy,
     signOut: {
       open: signOutSheet.open, busy: signOutSheet.signOut, body: signOutText,
       ask: (): void => { void stepSignOut('ask'); }, dismiss: (): void => { void stepSignOut('dismiss'); }, leave: (): void => { void stepSignOut('leave'); },

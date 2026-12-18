@@ -8,7 +8,7 @@
 import {
   PAYWALL_CHECK_AGAIN, PAYWALL_LOADING, PAYWALL_PENDING_TITLE, PAYWALL_START_AGAIN, PAYWALL_TRY_AGAIN,
   PAYWALL_UNAVAILABLE_BODY, PAYWALL_UNAVAILABLE_TITLE, PAYWALL_APPROVAL_TITLE, PAYWALL_APPROVAL_BODY,
-  SUCCESS_FOOTNOTE, SUCCESS_START, SUCCESS_TITLE, WALL_DONE, WALL_LEAVE, YOURS_DECLINE, YOURS_SUB, YOURS_TITLE,
+  SUCCESS_FOOTNOTE, SUCCESS_START, SUCCESS_TITLE, WALL_DONE, WALL_LEAVE, YOURS_DECLINE, YOURS_SUB, YOURS_TITLE, unlockWith,
 } from '../../wall/wallCopy.ts';
 import type { WallEntry, WallPage } from '../../wall/wallPages.ts';
 import type { CloudItem, CloudMood, CloudPose } from '../cloud/cloudModel.ts';
@@ -79,9 +79,11 @@ export type WallLook = {
 const BACK = 'Back to practice';
 const blank = { title: null, line: null, blocks: false, quiet: [], restore: false, offer: null, summaryTone: null, rows: [], footnote: null, outOfTime: null } as const;
 
-/** L1: the button names the plan chosen, never "Unlock with". */
+/** The locked door's button before its plan name, read from the copy that writes it. */
+const LOCKED_PREFIX = unlockWith('');
+/** L1: the button names the plan chosen, never the locked door's own words. */
 export function chooseLabel(label: string, name: string | null): string {
-  return /^Unlock with /.test(label) ? `Choose ${name ?? label.slice('Unlock with '.length)}` : label;
+  return label.startsWith(LOCKED_PREFIX) ? `Choose ${name ?? label.slice(LOCKED_PREFIX.length)}` : label;
 }
 /** Compare plans says no saving (bn:249). */
 export function withoutSaving(detail: string): string {
@@ -120,8 +122,11 @@ export function wallLook(i: WallLookInput): WallLook {
     // "Keep practising free" the same size as "See the plans" (bn:248), unless the one button already leaves.
     const quiet: Action[] = i.label === WALL_DONE ? [] : [{ label: YOURS_DECLINE, act: 'leave' }];
     const out = i.entry === 'refused' && i.outOfTime !== null ? outOfTimeLook({ words: i.outOfTime, paying: false }) : null;
-    return { ...blank, kind: out ? 'out-of-time' : 'yours', close: true, title: YOURS_TITLE, line: YOURS_SUB,
-      cloud: out ? out.cloud : { mood: 'show', pose: 'sit' }, primary: { label: i.label, act: 'forward' }, quiet, outOfTime: out };
+    // Out of time: the card's heading is the page's one heading, its filled button is the page's, and "See the plans" waits on the card.
+    if (out) return { ...blank, kind: 'out-of-time', close: true, cloud: out.cloud,
+      primary: { label: out.primary.label, act: out.primary.act === 'plans' ? 'forward' : 'leave' }, outOfTime: out };
+    return { ...blank, kind: 'yours', close: true, title: YOURS_TITLE, line: YOURS_SUB,
+      cloud: { mood: 'show', pose: 'sit' }, primary: { label: i.label, act: 'forward' }, quiet };
   }
 
   const kind: WallKind = i.trial ? 'trial' : i.locked ? 'locked' : 'compare';

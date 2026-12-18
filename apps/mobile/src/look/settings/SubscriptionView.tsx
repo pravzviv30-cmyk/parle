@@ -40,7 +40,7 @@ export function SubscriptionBody({ state, onBack, onAct }: { state: Subscription
   return <Page header={<ScreenHeader title={state.title} onBack={onBack} />}
     primary={primary ? { label: primary.label, onPress: () => onAct(primary.act) } : undefined}>
     {state.cloud ? <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} item={state.cloud.item} ground="ground" size={140} frame={{ alignItems: 'center' }} /> : null}
-    {state.blocks ? <View style={{ gap: 8 }} accessibilityLabel={state.body ?? undefined}>
+    {state.blocks ? <View style={{ gap: 8 }} accessible accessibilityLabel={state.body ?? undefined}>
       <Skeleton height={32} width="40%" /><Skeleton height={72} /><Skeleton height={120} />
     </View> : null}
     {state.heading ? <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[t.display('title3'), { color: c.ink }]}>{state.heading}</Text> : null}

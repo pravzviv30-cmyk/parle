@@ -93,3 +93,16 @@ describe('The plans wall in the new look', () => {
     assert.doesNotMatch(view, /FilledButton|Pressable|purchases\.|restorePurchases/);
   });
 });
+
+describe('the out-of-time wall after the S7b push review (stage 6 step 4)', () => {
+  test('out of time: free practice is the filled one, "See the plans" waits on the card, and the card\'s heading is the one heading (F1513)', () => {
+    const out = wallLook({ ...base, entry: 'refused', page: 'yours', label: 'See the plans', outOfTime: { title: 'Speaking time used for now', message: 'm' } });
+    assert.deepEqual(out.primary, { label: 'Keep practising free', act: 'leave' });
+    assert.equal(out.quiet.length, 0);
+    assert.equal(out.title, null);
+    assert.equal(out.line, null);
+    assert.equal(out.outOfTime?.quiet.label, 'See the plans');
+    const labels = [out.primary?.label, ...out.quiet.map((q) => q.label), out.outOfTime?.quiet.label];
+    assert.equal(new Set(labels).size, labels.length, `a button says the same thing twice: ${labels.join(', ')}`);
+  });
+});

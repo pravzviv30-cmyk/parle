@@ -75,8 +75,8 @@ export function TutorMemoryBody({ state: s, actions: a, clearing, editing, draft
         <QuietButton label={s.emptyAction} onPress={a.empty} />
       </Card> : <Card>
         {s.facts.map((fact) => <Item key={fact.en} title={fact.en} lines={[fact.kind, fact.origin]}>
-          <Chip label="Edit" onPress={() => a.edit({ kind: 'fact', original: fact.en, text: fact.en })} />
-          <Chip label={s.forgetOne} onPress={() => a.forget(fact.en)} />
+          <Chip label="Edit" said={`Edit: ${fact.en}`} onPress={() => a.edit({ kind: 'fact', original: fact.en, text: fact.en })} />
+          <Chip label={s.forgetOne} said={`${s.forgetOne}: ${fact.en}`} onPress={() => a.forget(fact.en)} />
         </Item>)}
       </Card>}
       {s.showClear ? <LinkButton label={s.clearLabel} onPress={a.askClear} /> : null}
@@ -85,8 +85,8 @@ export function TutorMemoryBody({ state: s, actions: a, clearing, editing, draft
       <Card>
         <Text style={[t.body('small'), { color: c.muted }]}>{s.goals.sub}</Text>
         {s.goals.items.map((goal) => <Item key={goal} title={goal} lines={[]}>
-          <Chip label="Edit" onPress={() => a.edit({ kind: 'goal', original: goal, text: goal })} />
-          <Chip label={s.goals.remove} onPress={() => a.removeGoal(goal)} />
+          <Chip label="Edit" said={`Edit goal: ${goal}`} onPress={() => a.edit({ kind: 'goal', original: goal, text: goal })} />
+          <Chip label={s.goals.remove} said={`${s.goals.remove}: ${goal}`} onPress={() => a.removeGoal(goal)} />
         </Item>)}
         {s.goals.room ? <>
           <Field label="Your next goal" value={draft} onChangeText={a.setDraft} placeholder={GOAL_PLACEHOLDER} autoCapitalize="sentences" maxLength={MAX_GOAL_CHARS} onSubmitEditing={a.addGoal} />

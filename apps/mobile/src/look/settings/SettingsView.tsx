@@ -20,6 +20,7 @@ import { SIGN_OUT_CONFIRM } from '../../settings/signOutConfirm.ts';
 import { TALK_DAYS_COPY, type ReminderMode } from '../../reminders/reminder.ts';
 import { TalkDayChips } from '../../reminders/TalkDayChips.tsx';
 import { useSettingsLookData, type SettingsLook } from '../../settings/useSettingsLookData.ts';
+import { lookRadii } from '../tokens.ts';
 import { lookText } from '../parts/text.ts';
 import { Page } from '../parts/Page.tsx';
 import { ScreenHeader } from '../parts/Header.tsx';
@@ -76,7 +77,7 @@ export type SettingsActions = {
   close: () => void; pick: (mode: ReminderMode) => void; rename: (next: string) => void; save: () => void;
 };
 /** What the sheets read; the container's shape, or a fixture's. */
-export type SettingsSheets = Pick<SettingsLook, 'reminderMode' | 'smartGloss' | 'reminderTrouble' | 'signOut' | 'talkDays' | 'appearance' | 'saveName'>;
+export type SettingsSheets = Pick<SettingsLook, 'reminderMode' | 'smartGloss' | 'reminderTrouble' | 'reminderBusy' | 'signOut' | 'talkDays' | 'appearance' | 'saveName'>;
 
 export function SettingsBody({ state, look, sheet, draft, name, actions }: {
   state: SettingsLookState; look: SettingsSheets; sheet: Sheet; draft: ReminderMode; name: string; actions: SettingsActions;
@@ -97,18 +98,18 @@ export function SettingsBody({ state, look, sheet, draft, name, actions }: {
       <QuietButton label={look.signOut.busy ? SIGN_OUT_CONFIRM.leaving : SIGN_OUT_CONFIRM.leave} onPress={look.signOut.leave} disabled={look.signOut.busy} />
     </Sheet>
     <Sheet open={sheet === 'reminderTime'} onClose={actions.close} title={reminder.title}
-      primary={reminder.canSave ? { label: 'Save', onPress: actions.save } : undefined}>
+      primary={reminder.canSave ? { label: 'Save', onPress: actions.save, waiting: look.reminderBusy } : undefined}>
       <CloudSlot mood={reminder.cloud.mood} pose={reminder.cloud.pose} ground="ground" host="perch" size={80} frame={{ alignItems: 'center' }} />
       <Line>{reminder.line}</Line>
       {reminder.options.map((o) => <Option key={o.value} label={o.label} detail={o.detail} chosen={o.chosen} onPress={() => actions.pick(o.value)} />)}
       {look.reminderTrouble ? <Trouble>{look.reminderTrouble}</Trouble> : null}
     </Sheet>
     <Sheet open={sheet === 'talkDays'} onClose={actions.close} title={TALK_DAYS_COPY.row}
-      primary={talk.canSave ? { label: TALK_DAYS_COPY.save, onPress: () => talk.save(false), waiting: talk.busy } : undefined}>
+      primary={talk.canSave ? { label: TALK_DAYS_COPY.save, onPress: () => { void talk.save(false).then((ok) => { if (ok) actions.close(); }); }, waiting: talk.busy } : undefined}>
       <Line>{TALK_DAYS_COPY.body}</Line>
       <TalkDayChips picked={talk.draft} onPressDay={talk.press} />
       <Line>{talk.line}</Line>
-      {talk.on ? <QuietButton label={TALK_DAYS_COPY.turnOff} disabled={talk.busy} onPress={() => talk.save(true)} /> : null}
+      {talk.on ? <QuietButton label={TALK_DAYS_COPY.turnOff} disabled={talk.busy} onPress={() => { void talk.save(true).then((ok) => { if (ok) actions.close(); }); }} /> : null}
       {look.reminderTrouble ? <Trouble>{look.reminderTrouble}</Trouble> : null}
     </Sheet>
     <Sheet open={sheet === 'name'} onClose={actions.close} title="Your name"
@@ -149,7 +150,7 @@ export function SettingsSections({ sections, onOpen, onFlip }: {
         {sun && header ? <View style={{ paddingTop: 10 }}>{header}</View> : null}
         {section.rows.map((r, i) => {
           if (r.kind === 'line') return <View key={r.key} style={{ paddingVertical: 10, flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-            {r.bad ? <View aria-hidden accessible={false} style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: c.error }} /> : null}
+            {r.bad ? <View aria-hidden accessible={false} style={{ width: 8, height: 8, borderRadius: lookRadii.pill, marginTop: 6, backgroundColor: c.error }} /> : null}
             <Text accessibilityLiveRegion="polite" style={[t.body('small'), { color: sun ? c.inkOnAccent : c.ink, flex: 1 }]}>{r.title}</Text>
           </View>;
           if (r.kind === 'switch') return <ListRow key={r.key} first={i === 0} title={r.title} detail={r.detail} onLead={sun}
@@ -168,7 +169,7 @@ export function SettingsSections({ sections, onOpen, onFlip }: {
 function Go({ disc }: { disc: boolean }) {
   const { colours: c } = useLook();
   if (!disc) return <View aria-hidden accessible={false}><GoMark size={20} /></View>;
-  return <View aria-hidden accessible={false} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.inkOnAccent, alignItems: 'center', justifyContent: 'center' }}>
+  return <View aria-hidden accessible={false} style={{ width: 32, height: 32, borderRadius: lookRadii.pill, backgroundColor: c.inkOnAccent, alignItems: 'center', justifyContent: 'center' }}>
     <GoMark size={16} colour={c.onInkOnAccent} />
   </View>;
 }
@@ -186,7 +187,7 @@ export function Line({ children }: { children: string }) {
 export function Trouble({ children }: { children: string }) {
   const { colours: c } = useLook();
   return <View accessibilityRole="alert" style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-    <View aria-hidden accessible={false} style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: c.error }} />
+    <View aria-hidden accessible={false} style={{ width: 8, height: 8, borderRadius: lookRadii.pill, marginTop: 6, backgroundColor: c.error }} />
     <Text accessibilityLiveRegion="polite" style={[lookText().body('small'), { color: c.ink, flex: 1 }]}>{children}</Text>
   </View>;
 }

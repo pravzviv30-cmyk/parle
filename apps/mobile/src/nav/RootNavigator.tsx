@@ -887,10 +887,10 @@ export function RootNavigator({
           delete sheet gets the whole screen while it asks. */}
       <Stack.Screen name="Settings">{() => lookFor('Settings') === 'new' ? <SettingsView onSignOut={onSignOut} /> : <SettingsScreen onSignOut={onSignOut} onDeleteAccount={onDeleteAccount} />}</Stack.Screen>
       {/* Stage 6 S7b: pages only the new Settings opens (the old one draws them in place). */}
-      <Stack.Screen name="DeleteAccount">{() => <DeleteAccountView onDeleteAccount={onDeleteAccount} />}</Stack.Screen>
-      <Stack.Screen name="Corrections" component={CorrectionsView} />
-      <Stack.Screen name="DataPrivacy" component={DataPrivacyView} />
-      <Stack.Screen name="HelpAbout" component={HelpAboutView} />
+      <Stack.Screen name="DeleteAccount">{() => lookFor('DeleteAccount') === 'new' ? <DeleteAccountView onDeleteAccount={onDeleteAccount} /> : <SettingsScreen onSignOut={onSignOut} onDeleteAccount={onDeleteAccount} />}</Stack.Screen>
+      <Stack.Screen name="Corrections">{() => lookFor('Corrections') === 'new' ? <CorrectionsView /> : <SettingsScreen onSignOut={onSignOut} onDeleteAccount={onDeleteAccount} />}</Stack.Screen>
+      <Stack.Screen name="DataPrivacy">{() => lookFor('DataPrivacy') === 'new' ? <DataPrivacyView /> : <SettingsScreen onSignOut={onSignOut} onDeleteAccount={onDeleteAccount} />}</Stack.Screen>
+      <Stack.Screen name="HelpAbout">{() => lookFor('HelpAbout') === 'new' ? <HelpAboutView /> : <SettingsScreen onSignOut={onSignOut} onDeleteAccount={onDeleteAccount} />}</Stack.Screen>
       <Stack.Screen name="LearningPreferences" component={viewFor('LearningPreferences', LearningPreferencesScreen, LearningPreferencesView)} />
       <Stack.Screen name="Subscription" component={viewFor('Subscription', SubscriptionScreen, SubscriptionView)} />
       {/* No native header on any pushed screen: the back is the in-screen

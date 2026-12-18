@@ -189,3 +189,33 @@ describe('Settings to boards M4 and M6 (stage 6 step 4)', () => {
     assert.match(read('./SettingsView.tsx'), /ground=\{section\.cloud\.ground\}/, 'the view draws the ground the model declares');
   });
 });
+
+describe('Settings sheets after the S7b push review (stage 6 step 4)', () => {
+  test('talk days: a save that took closes the sheet, as the old Settings did; a failed one keeps it open with the line (F1511)', () => {
+    const hook = read('../../settings/useSettingsLookData.ts');
+    assert.match(hook, /const saveTalkDays = \(off: boolean\): Promise<boolean> => \{/);
+    assert.match(hook, /setStored\(\(was\) => \(was === null \? was : \{ \.\.\.was, talkDays: \[\.\.\.days\] \}\)\);\s*return true;/);
+    const view = read('./SettingsView.tsx');
+    assert.match(view, /onPress: \(\) => \{ void talk\.save\(false\)\.then\(\(ok\) => \{ if \(ok\) actions\.close\(\); \}\); \}/);
+    assert.match(view, /onPress=\{\(\) => \{ void talk\.save\(true\)\.then\(\(ok\) => \{ if \(ok\) actions\.close\(\); \}\); \}\}/);
+  });
+
+  test('the reminder time: Save waits while the write runs, and a second tap writes nothing (F1515)', () => {
+    const hook = read('../../settings/useSettingsLookData.ts');
+    assert.match(hook, /const chooseReminderTime = async \(value: ReminderMode\): Promise<boolean> => \{\s*if \(row === null \|\| reminderBusy \|\| !ownsNow\(\)\) return false;\s*setReminderBusy\(true\);/);
+    assert.match(hook, /\} finally \{\s*if \(ownsNow\(\)\) setReminderBusy\(false\);\s*\}\s*\};/);
+    assert.match(hook, /reminderBusy,\n/);
+    const view = read('./SettingsView.tsx');
+    assert.match(view, /primary=\{reminder\.canSave \? \{ label: 'Save', onPress: actions\.save, waiting: look\.reminderBusy \} : undefined\}/);
+  });
+});
+
+describe('the four new-only Settings pages with the flag off (S7b push review, stage 6 step 4)', () => {
+  test('Delete account, Corrections, Data and privacy, and Help and about open the new look only with the flag on; off, the old Settings, which holds all four (F1517)', () => {
+    const root = read('../../nav/RootNavigator.tsx');
+    const OLD = "<SettingsScreen onSignOut={onSignOut} onDeleteAccount={onDeleteAccount} />";
+    for (const [name, view] of [['DeleteAccount', '<DeleteAccountView onDeleteAccount={onDeleteAccount} />'], ['Corrections', '<CorrectionsView />'], ['DataPrivacy', '<DataPrivacyView />'], ['HelpAbout', '<HelpAboutView />']]) {
+      assert.ok(root.includes(`<Stack.Screen name="${name}">{() => lookFor('${name}') === 'new' ? ${view} : ${OLD}}</Stack.Screen>`), `${name} opens the new look with the flag off`);
+    }
+  });
+});

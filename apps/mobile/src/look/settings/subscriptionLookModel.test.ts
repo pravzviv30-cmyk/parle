@@ -46,3 +46,10 @@ describe('Subscription in the new look', () => {
     assert.match(view, /onBack=/);
   });
 });
+
+describe('the subscription page after the S7b push review (stage 6 step 4)', () => {
+  test('while the plan is being read, the waiting blocks are one element a screen reader announces (F1516)', () => {
+    const view = readFileSync(new URL('./SubscriptionView.tsx', import.meta.url), 'utf8');
+    assert.match(view, /\{state\.blocks \? <View style=\{\{ gap: 8 \}\} accessible accessibilityLabel=\{state\.body \?\? undefined\}>/);
+  });
+});

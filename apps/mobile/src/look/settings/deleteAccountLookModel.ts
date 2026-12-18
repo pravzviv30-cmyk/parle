@@ -66,7 +66,9 @@ export function deleteAccountLookActions(io: {
   verifyAndDelete: (hasPassword: boolean) => void;
   leave: () => void;
   hasPassword: boolean;
+  /** While the delete runs, the header back stays put: the answer lands on this page. */
+  deleting: boolean;
 }) {
   const keep = () => { io.forgetDeleteDraft(); io.leave(); };
-  return { keep, back: keep, verify: () => io.verifyAndDelete(io.hasPassword) };
+  return { keep, back: () => { if (!io.deleting) keep(); }, verify: () => io.verifyAndDelete(io.hasPassword) };
 }

@@ -115,10 +115,11 @@ const S7B_PICKS: ReadonlyArray<readonly [string, RegExp]> = [
 ];
 /** New routes only the new Settings opens; they have no old view. */
 const S7B_NEW_ONLY: ReadonlyArray<readonly [string, RegExp]> = [
-  ['DeleteAccount', /name="DeleteAccount">\{\(\) => <DeleteAccountView onDeleteAccount=\{onDeleteAccount\} \/>\}/],
-  ['Corrections', /name="Corrections" component=\{CorrectionsView\}/],
-  ['DataPrivacy', /name="DataPrivacy" component=\{DataPrivacyView\}/],
-  ['HelpAbout', /name="HelpAbout" component=\{HelpAboutView\}/],
+  // With the flag off a link (web) still lands somewhere old: the old Settings, which holds all four (F1517).
+  ['DeleteAccount', /name="DeleteAccount">\{\(\) => lookFor\('DeleteAccount'\) === 'new' \? <DeleteAccountView onDeleteAccount=\{onDeleteAccount\} \/> : <SettingsScreen /],
+  ['Corrections', /name="Corrections">\{\(\) => lookFor\('Corrections'\) === 'new' \? <CorrectionsView \/> : <SettingsScreen /],
+  ['DataPrivacy', /name="DataPrivacy">\{\(\) => lookFor\('DataPrivacy'\) === 'new' \? <DataPrivacyView \/> : <SettingsScreen /],
+  ['HelpAbout', /name="HelpAbout">\{\(\) => lookFor\('HelpAbout'\) === 'new' \? <HelpAboutView \/> : <SettingsScreen /],
 ];
 
 describe('S7b: Settings, account and plans draw new when ready (stage 6 S7b)', () => {

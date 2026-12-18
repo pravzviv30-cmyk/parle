@@ -9,6 +9,7 @@
 import { useEffect } from 'react';
 import { Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useBackToHome } from '../../nav/useBackToHome.ts';
 import { useDeleteAccount } from '../../settings/useDeleteAccount.ts';
 import { useDeleteAccountLookData } from '../../settings/useDeleteAccountLookData.ts';
 import { useLook } from '../../main/bTheme.tsx';
@@ -24,14 +25,15 @@ import { deleteAccountLookActions, deleteAccountState, type DeleteAccountState }
 
 /** The adapter's result, structurally (auth/types.ts AuthResult stays outside look/). */
 type DeleteResult = { ok: true } | { ok: false; message: string };
-type Nav = { goBack: () => void; addListener: (event: 'beforeRemove', listener: () => void) => () => void };
+type Nav = { addListener: (event: 'beforeRemove', listener: () => void) => () => void };
 
 export function DeleteAccountView({ onDeleteAccount }: { onDeleteAccount: (reauthentication?: string) => Promise<DeleteResult> }) {
   const nav = useNavigation<Nav>();
   const { provider } = useDeleteAccountLookData();
   const draft = useDeleteAccount(onDeleteAccount);
   const state = deleteAccountState({ provider, deleting: draft.deleting, error: draft.deleteError, password: draft.deletePassword });
-  const actions = deleteAccountLookActions({ forgetDeleteDraft: draft.forgetDeleteDraft, verifyAndDelete: draft.verifyAndDelete, leave: () => nav.goBack(), hasPassword: state.hasPassword });
+  const leave = useBackToHome();
+  const actions = deleteAccountLookActions({ forgetDeleteDraft: draft.forgetDeleteDraft, verifyAndDelete: draft.verifyAndDelete, leave, hasPassword: state.hasPassword, deleting: draft.deleting });
   // Edge-swipe and hardware back remove the page without our buttons: forget the draft then too.
   const { forgetDeleteDraft } = draft;
   useEffect(() => nav.addListener('beforeRemove', forgetDeleteDraft), [nav, forgetDeleteDraft]);

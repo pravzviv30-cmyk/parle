@@ -15253,6 +15253,56 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `Settings follows boards M4 and M6 row by row: chevrons only where a row opens a page or sheet (F1510)`
 - verified-by: `the Plan group is the sun with Cloud wink perch, the page's one Cloud`
 
+### F1511 — The new-look talk days sheet stayed open after a save that took
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/settings/useSettingsLookData.ts, apps/mobile/src/look/settings/SettingsView.tsx
+- note: Stage 6 step 4 push review. The old Settings closed the sheet on success; the new look's `saveTalkDays` returned nothing, so the learner saw no change and a second tap wrote again. It now answers true once the days took, and Save and "Turn off" close the sheet on true; a failure keeps it open with its line.
+- verified-by: `talk days: a save that took closes the sheet, as the old Settings did; a failed one keeps it open with the line (F1511)`
+
+### F1512 — Tutor memory's Edit, Forget and Remove buttons did not say which item they act on
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/settings/TutorMemoryView.tsx, apps/mobile/src/look/parts/Chip.tsx
+- note: Stage 6 step 4 push review. The old screen labelled each button with its fact or goal; the new chips said only "Edit" and "Forget", so a screen reader heard a row of identical buttons, one of them destructive. `Chip` takes an optional `said`, and the four buttons pass the old labels.
+- verified-by: `each Edit, Forget and Remove says which fact or goal it acts on, as the old screen did (F1512)`
+
+### F1513 — The out-of-time wall showed "See the plans" twice and filled the wrong one
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/wall/wallLookModel.ts
+- note: Stage 6 step 4 push review. The contract (S7b plan 1.4) fills free practice and leaves "See the plans" quiet; the page filled "See the plans" while the card drew it again, and the page title and line sat over the card's one heading. Out of time now takes the card's filled button as the page's, no page quiet button, no page title or line. Copy and purchase path unchanged.
+- verified-by: `out of time: free practice is the filled one, "See the plans" waits on the card, and the card's heading is the one heading (F1513)`
+
+### F1514 — The new delete page could not be left when opened cold, and its back left mid-delete
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/settings/DeleteAccountView.tsx, apps/mobile/src/look/settings/deleteAccountLookModel.ts
+- note: Stage 6 step 4 push review. "Keep my account" and the header back called `goBack` alone, which does nothing on a page opened by link or reload; they now leave through `useBackToHome` like every S7b page. While the delete runs the header back stays put, so the answer lands on the page the learner is still on.
+- verified-by: `a cold-opened delete page still leaves, and the header back does nothing while the delete runs (F1514)`
+
+### F1515 — The reminder time sheet's Save could write twice
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/settings/useSettingsLookData.ts, apps/mobile/src/look/settings/SettingsView.tsx
+- note: Stage 6 step 4 push review. The sheet now stays open until the write finishes, with no busy guard, so a double tap ran two writes and a failing second could put back a stale choice. The write holds the row's busy flag and Save shows waiting.
+- verified-by: `the reminder time: Save waits while the write runs, and a second tap writes nothing (F1515)`
+
+### F1516 — The subscription page's waiting blocks announced nothing on iOS
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/settings/SubscriptionView.tsx
+- note: Stage 6 step 4 push review. The blocks carried a label but were not one accessible element, so VoiceOver said nothing while the plan was read.
+- verified-by: `while the plan is being read, the waiting blocks are one element a screen reader announces (F1516)`
+
+### F1517 — The four new-only Settings pages opened in the new look with the flag off
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/nav/RootNavigator.tsx
+- note: Stage 6 step 4 push review. Delete account, Corrections, Data and privacy, and Help and about had no old screen behind them, so a web link reached the new look with the flag off. With the flag off each now draws the old Settings, which holds all four. Deletion still goes through `verifyAndDelete` either way.
+- verified-by: `Delete account, Corrections, Data and privacy, and Help and about open the new look only with the flag on; off, the old Settings, which holds all four (F1517)`
+- verified-by: `the new-only pages draw the new view, and no old screen opens them, so the flag off changes nothing`
+
 ### F1400 — A rebuilt Drill would have to re-implement the sitting's writes
 - severity: P2
 - status: [x]

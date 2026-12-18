@@ -267,7 +267,9 @@ privacy, and Help and about. The stage contract with the folded plan review is
   Cloud; a failure fills its retry (P1). A button names the plan ("Choose
   {plan}", L1). The wall opened from a refusal draws the out-of-time card:
   "Speaking is paused for now" over the refusal's own words, free practice
-  filled. `look/plans/OutOfTimeCard.tsx` is there for Today, Speak and the room.
+  filled as the page's one button, "See the plans" quiet on the card, and no
+  page title above it (F1513). `look/plans/OutOfTimeCard.tsx` is there for
+  Today, Speak and the room.
 - **Subscription** never reads "Free" when the plan could not be checked; its
   retry is filled there and restore stays quiet.
 - **Shared children name no parent** (N3): Subscription's and Learning
