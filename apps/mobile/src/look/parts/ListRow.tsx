@@ -17,10 +17,10 @@ export function ListRow({ title, detail, value, leading, trailing, lock, first, 
   const body = <>
     {leading}
     <View style={{ flex: 1 }}>
-      <Text style={[t.bold(16), { color: danger ? c.error : c.ink }]}>{title}</Text>
-      {detail ? <Text style={[t.body(14), { color: c.muted }]}>{detail}</Text> : null}
+      <Text style={[t.bold('body'), { color: danger ? c.error : c.ink }]}>{title}</Text>
+      {detail ? <Text style={[t.body('small'), { color: c.muted }]}>{detail}</Text> : null}
     </View>
-    {value ? <Text style={[t.body(14), { color: c.muted }]}>{value}</Text> : null}
+    {value ? <Text style={[t.body('small'), { color: c.muted }]}>{value}</Text> : null}
     {lock || trailing ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{lock ? <Pill tone="lock" label={lock.label} /> : null}{trailing}</View> : null}
   </>;
   const frame = { minHeight: lookHeights.row, paddingVertical: 8, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12,

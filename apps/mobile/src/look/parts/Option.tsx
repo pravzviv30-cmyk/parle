@@ -18,15 +18,15 @@ export function Option({ label, detail, chosen, onPress, leading, single = true 
   const { colours: c } = useLook();
   const t = lookText();
   const o = optionShape(chosen, c);
-  return <Tap tile role={single ? 'radio' : 'checkbox'} state={{ checked: chosen }} checked={chosen}
+  return <Tap tile choice role={single ? 'radio' : 'checkbox'} state={{ checked: chosen }} checked={chosen}
     label={detail ? `${label}, ${detail}` : label} onPress={onPress}
     surface={{ minHeight: lookHeights.option, borderRadius: lookRadii.pill, borderWidth: lookLines.outline,
       borderColor: o.outline, backgroundColor: o.fill, flexDirection: 'row',
       alignItems: 'center', gap: 12, paddingVertical: 8, paddingLeft: 22, paddingRight: 16 }}>
     {leading}
     <View style={{ flex: 1 }}>
-      <Text style={[t.bold(16), { color: o.ink }]}>{label}</Text>
-      {detail ? <Text style={[t.body(14), { color: o.detail }]}>{detail}</Text> : null}
+      <Text style={[t.bold('body'), { color: o.ink }]}>{label}</Text>
+      {detail ? <Text style={[t.body('small'), { color: o.detail }]}>{detail}</Text> : null}
     </View>
     <View aria-hidden style={{ width: 24, height: 24, borderRadius: lookRadii.pill, borderWidth: lookLines.outline, borderColor: o.ring,
       backgroundColor: o.tick ? o.ring : 'transparent', alignItems: 'center', justifyContent: 'center' }}>

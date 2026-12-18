@@ -65,6 +65,14 @@ near-black stage of the splash, in both modes (`RoomScope`, `lookSet`).
   fields 58, options 62, every target 44 at least) and lines (outlines 2), all
   in `look/tokens.ts`. Every pair is pinned in `look/tokens.test.ts` in light,
   dark and the room.
+- **Named text styles (stage 6, step 3).** Type names a step of that scale
+  through `lookText()`: `body`, `bold` and `strong` take `large`, `body` or
+  `small`; `display` takes `title1`, `title2` or `title3`; `caps()` and `tab()`
+  are their own steps. A part passes no size, line height or tracking of its
+  own (`partsContract.test.ts`), and neither does a new or moved view: its
+  stage adds it to that test's scan. Hierarchy between two steps comes from
+  the weight and the colour, never an in-between size. Older views still pass
+  a number until MP moves them; then the number form goes.
 
 ### Parts (S2)
 
@@ -84,7 +92,12 @@ in `look/marks/` and Cloud in `look/cloud/`, and nothing else.
   every ground it sits on, in light, dark and the room. The lead card is
   periwinkle with the ink pill and white words (`leadButton`, R10).
 - **The press** is `Tap`, the parts' own copy of The press: the surface scales
-  to 0.97, options and round buttons to 0.95, still under Reduce Motion.
+  to 0.97, options and round buttons to 0.95, still under Reduce Motion. On
+  press-in it answers in the hand once (Haptics, below): `tapSettled()` for a
+  part marked `choice` (options and chips), `pressed()` for every other press.
+  The tab bar ticks when the tab changes and the open tab stays silent; the
+  sheet's scrim is silent. A view never fires a press haptic itself, and no
+  part fires `celebrate()`: that stays with the real wins.
 - **Sizes live in the parts.** The pills are 60, links and round buttons 44,
   fields 58 (outlined in ink, 3 when focused), options 62 (a pill with a 24
   point radio ring at the right), rows 60, tabs 52. The link is ExtraBold with a
@@ -2366,7 +2379,9 @@ swallows its own refusal, so a haptic never blocks navigation or learning state.
 Each beat of `celebrate()` asks the setting again as it fires, so a microphone
 opening mid-pattern silences the rest, and `cancelHaptics()` drops whatever has
 not fired. `Press` takes `haptic`: `light` by default, `selection` for a choice,
-and `none` where the caller answers for itself, as the tab bar does.
+and `none` where the caller answers for itself, as the tab bar does. In
+Mélange the parts answer the same way through `Tap`, on press-in (Mélange,
+Parts).
 
 ### Sound
 

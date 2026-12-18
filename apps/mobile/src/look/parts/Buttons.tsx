@@ -19,7 +19,7 @@ export function FilledButton({ label, onPress, waiting, waitingLabel, onLead }: 
   return <Tap label={words} state={{ busy: !!waiting }} disabled={waiting} onPress={onPress}
     surface={{ minHeight: lookHeights.filled, borderRadius: lookRadii.pill, paddingHorizontal: 24, alignSelf: 'stretch',
       alignItems: 'center', justifyContent: 'center', backgroundColor: shape.fill, borderWidth: lookLines.outline, borderColor: shape.outline }}>
-    <Text style={[lookText().bold(17), { color: shape.ink, textAlign: 'center' }]}>{words}</Text>
+    <Text style={[lookText().bold('body'), { color: shape.ink, textAlign: 'center' }]}>{words}</Text>
   </Tap>;
 }
 
@@ -31,7 +31,7 @@ export function QuietButton({ label, onPress, onLead, disabled }: { label: strin
     surface={{ minHeight: lookHeights.quiet, borderRadius: lookRadii.pill, paddingHorizontal: 24, alignSelf: 'stretch',
       alignItems: 'center', justifyContent: 'center', backgroundColor: shape.fill,
       borderWidth: lookLines.outline, borderColor: disabled ? c.muted : shape.outline }}>
-    <Text style={[lookText().bold(17), { color: disabled ? c.muted : shape.ink, textAlign: 'center' }]}>{label}</Text>
+    <Text style={[lookText().bold('body'), { color: disabled ? c.muted : shape.ink, textAlign: 'center' }]}>{label}</Text>
   </Tap>;
 }
 
@@ -44,7 +44,7 @@ export function LinkButton({ label, onPress, danger, disabled, onLead }: { label
   return <Tap label={label} onPress={onPress} disabled={disabled}
     surface={{ minHeight: lookHeights.target, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' }}>
     <View style={{ borderBottomWidth: lookLines.outline, paddingBottom: 4, borderColor: ink }}>
-      <Text style={[t.strong(16), { color: ink, textAlign: 'center' }]}>{label}</Text>
+      <Text style={[t.strong('body'), { color: ink, textAlign: 'center' }]}>{label}</Text>
     </View>
   </Tap>;
 }

@@ -15,7 +15,7 @@ export function ConfirmSheet({ open, title, body, cancelLabel, confirmLabel, bus
   const { colours: c } = useLook();
   const confirm = busy ? (busyLabel ?? confirmLabel) : confirmLabel;
   return <Sheet open={open} onClose={busy ? () => {} : onCancel} title={title}>
-    <Text style={[lookText().body(16), { color: c.ink }]}>{body}</Text>
+    <Text style={[lookText().body('body'), { color: c.ink }]}>{body}</Text>
     <FilledButton label={cancelLabel} onPress={onCancel} waiting={busy} />
     {irreversible ? <LinkButton danger label={confirm} onPress={onConfirm} disabled={busy} /> : <QuietButton label={confirm} onPress={onConfirm} disabled={busy} />}
   </Sheet>;
