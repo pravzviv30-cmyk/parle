@@ -93,8 +93,8 @@ export type WallActions = { act: (a: WallAct) => void; select: (productId: strin
 
 /** The wall drawn from its model: no navigator, no controller. */
 export function WallBody({ state, input, actions }: { state: WallLook; input: Pick<WallLookInput, 'periods' | 'tiers' | 'account' | 'notice' | 'busy'>; actions: WallActions }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const p = state.primary;
   const secondary = state.quiet.length + (state.restore ? 1 : 0) > 0 ? <View style={{ gap: 4 }}>
     {state.quiet.map((q) => <QuietButton key={q.label} label={q.label} disabled={input.busy && q.act !== 'leave' && q.act !== 'leavePractice'} onPress={() => actions.act(q.act)} />)}
@@ -106,9 +106,7 @@ export function WallBody({ state, input, actions }: { state: WallLook; input: Pi
   </View> : undefined;
   return <Page header={state.close ? <ScreenHeader onBack={() => actions.act('leave')} /> : undefined}
     primary={p ? { label: p.label, waiting: p.waiting, onPress: () => actions.act(p.act) } : undefined} secondary={secondary}>
-    {state.cloud ? <View style={{ alignItems: 'center', marginTop: 8 }}>
-      <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} item={state.cloud.item} ground="ground" size={140} />
-    </View> : null}
+    {state.cloud ? <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} item={state.cloud.item} ground="ground" size={140} frame={{ alignItems: 'center', marginTop: 8 }} /> : null}
 
     {state.outOfTime ? <OutOfTimeCard look={state.outOfTime} onAct={(a) => actions.act(a === 'plans' ? 'forward' : 'leave')} /> : null}
 

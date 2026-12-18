@@ -89,8 +89,8 @@ describe('the wiring holds every screen to its route mode — UI-008', () => {
     const wrapper = strip(read('../main/MainNavigationTheme.tsx'));
     assert.match(wrapper, /const drawn = routeMode\(route, mode\);/);
     assert.match(wrapper, /<StatusBar style=\{b\[drawn\]\.statusBar\} \/>/);
-    // Stage 6 S1: a route on the redesign ready list takes its Citron or Corail container theme.
-    assert.match(wrapper, /children\(lookFor\(route\) === 'new' \? lookNavThemes\[theme\]\[drawn\] : navThemes\[drawn\]\)/);
+    // Stage 6 S1: a route on the redesign ready list takes the redesign's container theme (one theme since MF).
+    assert.match(wrapper, /children\(lookFor\(route\) === 'new' \? lookNavThemes\[drawn\] : navThemes\[drawn\]\)/);
     assert.match(strip(read('../../App.tsx')), /<MainNavigationTheme navigationRef=\{navigationRef\}>/);
     assert.equal(b.light.statusBar, 'dark', 'a light screen gets a light clock');
     assert.equal(b.dark.statusBar, 'light', 'a dark screen gets a dark clock');

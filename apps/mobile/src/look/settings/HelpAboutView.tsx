@@ -34,8 +34,8 @@ export type HelpSheetState = { open: boolean; trouble: string | null; view: Help
 export function HelpAboutBody({ state, help, actions }: {
   state: ReturnType<typeof helpAboutState>; help: HelpSheetState; actions: { back: () => void; open: (t: SettingsTarget) => void };
 }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const v = help.view;
   return <>
     <Page header={<ScreenHeader title={state.title} onBack={actions.back} />}>
@@ -43,7 +43,7 @@ export function HelpAboutBody({ state, help, actions }: {
       <CloudFoot cloud={state.cloud} />
     </Page>
     {v ? <Sheet open={help.open} onClose={help.close} title={v.title} primary={{ label: v.write.action, onPress: help.write }}>
-      <View style={{ alignItems: 'center' }}><CloudSlot mood={state.helpCloud.mood} pose={state.helpCloud.pose} ground="ground" host="perch" size={80} /></View>
+      <CloudSlot mood={state.helpCloud.mood} pose={state.helpCloud.pose} ground="ground" host="perch" size={80} frame={{ alignItems: 'center' }} />
       {v.answers.map((a) => <View key={a.heading} style={{ gap: 4 }}>
         <Text accessibilityRole="header" style={[t.bold(16), { color: c.ink }]}>{a.heading}</Text>
         {a.lines.map((l) => <Line key={l}>{l}</Line>)}

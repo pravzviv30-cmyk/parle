@@ -27,7 +27,7 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -160,6 +160,30 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
   }
   return out;
 }
+
+/** Practice folders whose files may not import the reminder. */
+const PRACTICE_SURFACES = /^(drill|review|daily|lesson|practice|progress|missions|game|live|tabs|recap|conversationPacks)\//;
+/** Practice files at the src root, outside those folders, held to the same rule. */
+const PRACTICE_ROOT_FILES = ['DrillScreen.tsx', 'useDrillController.ts', 'ReviewScreen.tsx', 'ConvoScreen.tsx', 'useConvoController.ts', 'LessonScreen.tsx'];
+
+test('the reminder guard covers the conversation controller, which sits outside the practice folders (S4a push review)', () => {
+  const file = 'useConvoController.ts';
+  assert.ok(PRACTICE_SURFACES.test(file) || PRACTICE_ROOT_FILES.includes(file), `${file} holds the room's writes and no reminder guard reads it`);
+  assert.ok(existsSync(join(APP_SRC, file)), `${file} moved; point the guard at where the room's writes live`);
+});
+
+test('the reminder guard covers the drill controller, which sits outside the practice folders (S5a merge with S4a)', () => {
+  const file = 'useDrillController.ts';
+  assert.ok(PRACTICE_SURFACES.test(file) || PRACTICE_ROOT_FILES.includes(file), `${file} holds the drill's writes and no reminder guard reads it`);
+  assert.ok(existsSync(join(APP_SRC, file)), `${file} moved; point the guard at where the drill's writes live`);
+});
+
+test('the reminder guard reads the controllers/ folder, where two sign-out doors and the guest hand-off now live (S8a merge with S4a and S5a)', () => {
+  const read = sourceFiles(APP_SRC).map((file) => file.slice(APP_SRC.length));
+  for (const file of ['controllers/guestHandoffActions.ts', 'controllers/setNewPasswordActions.ts', 'controllers/useAgeGate.ts']) {
+    assert.ok(read.includes(file), `${file} sits outside the scan that holds who may stop or cancel the reminder`);
+  }
+});
 
 describe('the daily reminder', () => {
   test('a stored reminder over a refused permission reads as off, with one honest line', () => {
@@ -388,7 +412,6 @@ describe('what a reminder is not allowed to know', () => {
     );
 
     // No practice surface imports the reminder at all.
-    const PRACTICE_SURFACES = /^(drill|review|daily|lesson|practice|progress|missions|game|live|tabs|recap|conversationPacks)\//;
     for (const file of sourceFiles(APP_SRC)) {
       const relative = file.slice(APP_SRC.length);
       if (!PRACTICE_SURFACES.test(relative) || /\.test\.tsx?$/.test(relative)) continue;
@@ -399,7 +422,7 @@ describe('what a reminder is not allowed to know', () => {
       const reaching = imports.filter((spec) => /reminders\/(schedule|store|ReminderPlanner)/.test(spec));
       assert.deepEqual(reaching, [], `${relative} reaches the reminder from a practice surface`);
     }
-    for (const name of ['DrillScreen.tsx', 'ReviewScreen.tsx', 'ConvoScreen.tsx', 'LessonScreen.tsx']) {
+    for (const name of PRACTICE_ROOT_FILES) {
       const path = join(APP_SRC, name);
       let source = '';
       try {

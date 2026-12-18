@@ -59,9 +59,9 @@ export function PracticeView() {
 }
 
 export function PracticeBody({ state, extras, actions }: { state: PracticeLook; extras: PracticeExtras; actions: PracticeActions }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
-  const leadGround: CloudGround = theme === 'corail' ? 'action' : 'sun';
+  const { colours: c } = useLook();
+  const t = lookText();
+  const leadGround: CloudGround = 'sun';
   const s = state.screen;
   const primary = state.primary === null ? undefined : {
     label: state.primary.label, onPress: actions.primary,
@@ -155,16 +155,14 @@ export function PracticeBody({ state, extras, actions }: { state: PracticeLook; 
       {s.newestLink ? <LinkButton label={s.newestLink} disabled={extras.loading} onPress={actions.newest} /> : null}
 
       {s.pattern ? <View>
-        <View style={{ alignSelf: 'flex-end', marginRight: 22, marginBottom: -36, zIndex: 1 }}>
-          <CloudSlot mood={s.pattern.cloud.mood} pose={s.pattern.cloud.pose} host="perch" size={96} ground="sun" />
-        </View>
+        <CloudSlot mood={s.pattern.cloud.mood} pose={s.pattern.cloud.pose} host="perch" size={96} ground="ground" frame={{ alignSelf: 'flex-end', marginRight: 22, marginBottom: -36, zIndex: 1 }} />
         <Card sun label={s.pattern.cardTap ? [`${s.pattern.eyebrow}, ${s.pattern.title}, ${s.pattern.hint}`, s.pattern.lock?.said].filter(Boolean).join('. ') : undefined}
           onPress={s.pattern.cardTap ? () => actions.tap(s.pattern!.cardTap!) : undefined}>
           <Text style={[t.caps(), { color: c.inkOnAccent }]}>{s.pattern.eyebrow}</Text>
           <Text style={[t.display(22), { color: c.inkOnAccent }]}>{s.pattern.title}</Text>
           {s.pattern.lock ? <Pill tone="surface" label={s.pattern.lock.label} /> : null}
           <Text style={[t.body(15), { color: c.inkOnAccent }]}>{s.pattern.hint}</Text>
-          {s.pattern.practise && s.pattern.practiseTap ? <QuietButton label={s.pattern.practise} onPress={() => actions.tap(s.pattern!.practiseTap!)} /> : null}
+          {s.pattern.practise && s.pattern.practiseTap ? <QuietButton onLead label={s.pattern.practise} onPress={() => actions.tap(s.pattern!.practiseTap!)} /> : null}
           {s.pattern.note ? <Text style={[t.body(13), { color: c.inkOnAccent }]}>{s.pattern.note}</Text> : null}
         </Card>
       </View> : null}
@@ -178,8 +176,8 @@ export function PracticeBody({ state, extras, actions }: { state: PracticeLook; 
 
 /** The old TuneSoundCard's words and doors, drawn with the parts. It never assesses pronunciation. */
 function TuneSound({ lead, sun, playing, onHear, onCheck }: { lead: SoundLead; sun: boolean; playing: number | null; onHear: (asset: number) => void; onCheck: (missionId: string) => void }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const [details, setDetails] = useState(false);
   const ink = sun ? c.inkOnAccent : c.ink;
   const sub = sun ? c.inkOnAccent : c.muted;
@@ -192,12 +190,12 @@ function TuneSound({ lead, sun, playing, onHear, onCheck }: { lead: SoundLead; s
     <Text style={[t.body(13), { color: sub }]}>{measured === null ? SOUND_LEAD.unassessed : SOUND_LEAD.measuredScope}</Text>
     {measured !== null ? <>
       <Text style={[t.body(14), { color: ink }]}>{measured.line}</Text>
-      <QuietButton onQuiet={!sun} label={SOUND_LEAD.check} onPress={() => onCheck(measured.missionId)} />
+      <QuietButton onLead={sun} label={SOUND_LEAD.check} onPress={() => onCheck(measured.missionId)} />
     </> : null}
     {native !== null ? <>
       <Text accessibilityLanguage="fr-FR" style={[t.bold(15), { color: ink }]}>{native.fr}</Text>
       <Text style={[t.body(13), { color: sub }]}>{native.label}</Text>
-      <QuietButton onQuiet={!sun} label={playing === native.asset ? SOUND_LEAD.stop : SOUND_LEAD.hear} onPress={() => onHear(native.asset)} />
+      <QuietButton onLead={sun} label={playing === native.asset ? SOUND_LEAD.stop : SOUND_LEAD.hear} onPress={() => onHear(native.asset)} />
     </> : <Text style={[t.body(13), { color: sub }]}>{SOUND_LEAD.noAudio}</Text>}
     <LinkButton onLead={sun} label={details ? 'Hide sound guide' : 'See sound guide and symbol'} onPress={() => setDetails((v) => !v)} />
     {details ? <>

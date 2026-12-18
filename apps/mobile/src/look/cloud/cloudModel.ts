@@ -5,12 +5,11 @@
  *
  * Moods and poses are ported per stage (audit L5): S2 ports what S3 draws. A
  * mood or pose not yet ported falls back to `idle` and `sit`, so a host never
- * draws an empty box. P7: in Corail, Cloud never sits on the coral action ground.
+ * draws an empty box. Cloud never sits on a dark ground (MIX.md "Cloud", MF;
+ * the successor of P7): its #141414 pen line would vanish there.
  *
- * Imports only the palette, so it is tested without React Native.
+ * Imports nothing, so it is tested without React Native.
  */
-import { cloudColours } from '../../palette.ts';
-import type { LookTheme } from '../tokens.ts';
 
 /** The fifteen moods of rive-contract.md. */
 export type CloudMood = 'idle' | 'listen' | 'think' | 'encourage' | 'cheer' | 'sleep' | 'wave' | 'wink' | 'curious' | 'proud' | 'oops' | 'show' | 'calm' | 'speak' | 'wow';
@@ -18,10 +17,8 @@ export type CloudMood = 'idle' | 'listen' | 'think' | 'encourage' | 'cheer' | 's
 export type CloudPose = 'sit' | 'stand' | 'walk' | 'jump' | 'float' | 'perch' | 'peek' | 'hold';
 /** What `hold` carries; ignored in other poses. */
 export type CloudItem = 'cup' | 'mail' | 'card';
-/** What Cloud is drawn on. A host declares it; `action` is the one filled colour. */
-export type CloudGround = 'ground' | 'surface' | 'quiet' | 'sun' | 'action' | 'room';
-/** Which of Cloud's colour sets: light screens, the room and dark, or the splash sky. */
-export type CloudPlace = 'screen' | 'dark' | 'splash';
+/** What Cloud is drawn on. A host declares it; `room` is the room's own ground. */
+export type CloudGround = 'ground' | 'surface' | 'quiet' | 'sun' | 'room';
 export type CloudPalette = { readonly body: string; readonly limb: string; readonly ink: string; readonly accent: string; readonly shadow: string };
 
 /** Ported in CloudStill.tsx. S3's set; later stages add their own. */
@@ -48,28 +45,24 @@ export const CLOUD_STILL_ARMS: Partial<Record<CloudMood, readonly [number, numbe
   speak: [16, 0],
 };
 
-/** P7: Corail's coral would hide Cloud's coral limbs. Citron's blue does not. */
-export function cloudGroundAllowed(theme: LookTheme, ground: CloudGround): boolean {
-  return !(theme === 'corail' && ground === 'action');
+/**
+ * Cloud sits on a ground only where its pen line stands off it, 3 to 1
+ * (cloudModel.test.ts measures it): every light page ground, and periwinkle
+ * everywhere. Dark pages and the room are near black, so only their periwinkle
+ * takes Cloud; MP decides the disc M6 draws for Cloud in dark.
+ */
+export function cloudGroundAllowed(mode: 'light' | 'dark', room: boolean, ground: CloudGround): boolean {
+  if (ground === 'sun') return true;
+  return mode === 'light' && !room && ground !== 'room';
 }
 
 /** The mood and pose to draw, or null when the ground refuses Cloud. */
-export function stillFor({ theme, ground, mood, pose }: { theme: LookTheme; ground: CloudGround; mood: CloudMood; pose: CloudPose }): { mood: CloudMood; pose: CloudPose } | null {
-  if (!cloudGroundAllowed(theme, ground)) return null;
+export function stillFor({ mode, room, ground, mood, pose }: { mode: 'light' | 'dark'; room: boolean; ground: CloudGround; mood: CloudMood; pose: CloudPose }): { mood: CloudMood; pose: CloudPose } | null {
+  if (!cloudGroundAllowed(mode, room, ground)) return null;
   return {
     mood: CLOUD_STILL_MOODS.includes(mood) ? mood : 'idle',
     pose: CLOUD_STILL_POSES.includes(pose) ? pose : 'sit',
   };
-}
-
-/** Light screens wear the screen set; the room and dark the dark set; only the light splash its own. */
-export function cloudPlace(mode: 'light' | 'dark', splash: boolean): CloudPlace {
-  if (mode === 'dark') return 'dark';
-  return splash ? 'splash' : 'screen';
-}
-
-export function cloudColoursFor(theme: LookTheme, place: CloudPlace): CloudPalette {
-  return cloudColours[theme][place];
 }
 
 /** Peek: a box of Cloud's width and 70% of that height, clipped, flush on the host's top edge. */

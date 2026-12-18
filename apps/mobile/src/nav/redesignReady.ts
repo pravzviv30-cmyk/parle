@@ -1,6 +1,6 @@
 /**
- * Which routes and surfaces draw Citron and Corail (stage 6, S1; DECISIONS.md
- * UI-027). Ported by hand from the paused redesign branch's ready list, without
+ * Which routes and surfaces draw the redesign, Mélange (stage 6, S1; DECISIONS.md
+ * UI-027, UI-028). Ported by hand from the paused redesign branch's ready list, without
  * its look clock.
  *
  * A name draws the new look only when the build flag is on AND it is listed
@@ -17,7 +17,7 @@
  * This file imports nothing so the rule is testable without React Native.
  */
 
-/** Bright Luvani, or Citron and Corail. Which of the two themes is the device's choice. */
+/** Bright Luvani, or the redesign (Mélange, one theme since MF). */
 export type Look = 'bright' | 'new';
 
 /** Read as a literal, because Expo inlines EXPO_PUBLIC_ names at build time. */
@@ -36,10 +36,12 @@ export const SURFACES = {
   ConvoGate: 'RootNavigator.tsx:469-500, the conversation\'s offline, reload and walk views',
 } as const;
 
-/** Routes and surfaces rebuilt in Citron and Corail. Each stage adds its own. */
+/** Routes and surfaces rebuilt in Mélange. Each stage adds its own. */
 export const REDESIGN_READY: ReadonlySet<string> = new Set<string>([
   // S3, the tabs: Today, Explore, Speak, Practice, Journey, and Profile and Friends.
   'Home', 'Explore', 'Tutor', 'Practice', 'MyFrench', 'Profile', 'Friends',
+  // S6, Journey and keepsakes: the streak, Postcards, Your week, Goal step, Then and now, the takeovers and the phrase toast.
+  'Streak', 'Postcards', 'WeekWrapped', 'GoalStep', 'ThenNow', 'CelebrationTakeover', 'CelebrationToast',
   // S7b, Settings, account and plans, with the pages only the new Settings opens.
   'Settings', 'LearningPreferences', 'Subscription', 'TutorMemory', 'Wall', 'DeleteAccount', 'Corrections', 'DataPrivacy', 'HelpAbout',
 ]);

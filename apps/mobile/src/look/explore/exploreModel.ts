@@ -11,7 +11,6 @@ export type ExploreState = 'browse' | 'results' | 'nothing';
 
 export type ExploreCloud = { mood: 'idle' | 'curious'; pose: 'perch' | 'sit'; ground: 'sun' | 'ground' } | null;
 
-export const EXPLORE_TITLE = 'Explore';
 export const SEARCH_LABEL = 'Search';
 export const SEARCH_PLACEHOLDER = 'Search topics, situations or French';
 export const NEXT_TITLE = 'For your next conversation';
@@ -49,7 +48,7 @@ export function exploreState(facts: { searching: boolean; narrowing: boolean; no
 
 /** Cloud perches on the sun next-conversation card while browsing; sits curious when nothing is found. */
 export function exploreCloud(state: ExploreState): ExploreCloud {
-  if (state === 'browse') return { mood: 'idle', pose: 'perch', ground: 'sun' };
+  if (state === 'browse') return { mood: 'idle', pose: 'perch', ground: 'ground' };
   if (state === 'nothing') return { mood: 'curious', pose: 'sit', ground: 'ground' };
   return null;
 }
@@ -100,4 +99,28 @@ export function lockSpokenFor(planName: string): string {
 
 export function prepareRow(tutorName: string, locked: boolean): { title: string; detail: string; pill: string | null } {
   return { title: PREPARE_TITLE, detail: prepareLine(tutorName), pill: locked ? 'Max' : null };
+}
+
+/**
+ * Four tabs (stage 6 S3b, change 5, founder 2026-12-15): Explore is Speak's
+ * library. The route keeps its name for links; the page is called Library
+ * and its back returns to Speak, the tab it belongs to.
+ */
+export const LIBRARY_COPY = {
+  title: 'Library',
+  back: 'Tutor',
+  heading: 'Library',
+  search: 'Search the library',
+  searchDetail: 'Scenes, topics and French for real life',
+  prepare: 'Something coming up?',
+} as const;
+
+export type LibraryRow = { key: 'search' | 'prepare'; title: string; detail: string; pill: string | null; route: { screen: string; params?: object } };
+
+/** Speak's library rows: the way into the library, then Prepare with its Max lock (the same lock as the further list's row). */
+export function libraryRows(tutorName: string, prepareLocked: boolean): LibraryRow[] {
+  return [
+    { key: 'search', title: LIBRARY_COPY.search, detail: LIBRARY_COPY.searchDetail, pill: null, route: { screen: 'Explore' } },
+    { key: 'prepare', title: LIBRARY_COPY.prepare, detail: prepareLine(tutorName), pill: prepareRow(tutorName, prepareLocked).pill, route: { screen: 'RealMoment', params: {} } },
+  ];
 }

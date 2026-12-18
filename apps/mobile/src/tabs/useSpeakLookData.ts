@@ -21,6 +21,7 @@ import { visibleFacts } from '../profile/memory.ts';
 import { useLive } from '../app/LiveContext.tsx';
 import { useAuth } from '../auth/useAuth.tsx';
 import { useFeatureAccess } from '../access/useFeatureAccess.ts';
+import { libraryRows } from '../look/explore/exploreModel.ts';
 import { tapThrough } from '../access/featureAccess.ts';
 import { fetchBillingStatus } from '../purchases/client.ts';
 import { planStatusFor, type PlanStatusView } from '../purchases/planStatus.ts';
@@ -193,6 +194,8 @@ export function useSpeakLookData() {
     scenes: starterScenes(progress),
     replay,
     talk: talkChips(learningSuggestions(practicePreferencesOf(profile)), { facts: visibleFacts(profile), paused: memoryPaused(profile.brain) }),
+    // Speak's library (S3b): Explore is reached from here now; Prepare keeps its Max lock.
+    library: libraryRows(tutorName, locks.access('realMoment') === 'locked'),
     tutor: { name: card.name, caption: sampleCaption(playing, card.signature), playing },
     minutes: minutesBand(planView),
     outOfTime: offlineShown ? null : outOfTimeCard(planView),

@@ -19,13 +19,13 @@ const maya: SettingsLookInput = {
   tapToSend: { on: false, saving: false, trouble: null },
   reminder: { status: 'ready', on: true, value: 'Around when you usually practise', note: '', time: 'When I usually practise', talkDays: 'Mon, Wed, Fri', trouble: null },
   trial: null, phone: [],
-  appearance: { display: 'Follow device', theme: 'Citron', haptics: { on: true, saving: false, trouble: null }, sound: { on: true, saving: false, trouble: null } },
+  appearance: { display: 'Follow device', haptics: { on: true, saving: false, trouble: null }, sound: { on: true, saving: false, trouble: null } },
 };
 const sheets = (over: Partial<SettingsSheets> = {}): SettingsSheets => ({
   reminderMode: 'smart', smartGloss: '6:00 pm until your rhythm shows', reminderTrouble: null,
   signOut: { open: false, busy: false, body: 'Your French stays saved to your account.', ask: none, dismiss: none, leave: none },
   talkDays: { open: none, draft: [2, 4, 6], press: none, line: 'Mon, Wed and Fri', canSave: true, busy: false, on: true, save: none },
-  appearance: { preference: 'system', setPreference: none, error: null, theme: 'citron', setTheme: none } as unknown as SettingsSheets['appearance'],
+  appearance: { preference: 'system', setPreference: none, error: null } as unknown as SettingsSheets['appearance'],
   saveName: none, ...over,
 });
 const settings = (input: SettingsLookInput, look = sheets(), sheet: Sheet = 'none', draft: ReminderMode = 'smart') => () =>

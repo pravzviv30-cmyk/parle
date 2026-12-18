@@ -14854,7 +14854,8 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - where: apps/mobile/eas.json, scripts/checkMobilePreview.mjs
 - note: Stage 6 S1 (UI-027). The flag is pinned "0" in staging, production and the hosted preview check. The EAS "preview" environment needs `EXPO_PUBLIC_LUVANI_REDESIGN=0` set, or the preview publish refuses.
 - verified-by: `the redesign flag is pinned off in every non-development build and the hosted preview`
-- verified-by: `the web env pins the redesign flag off, and turns it on with the look only when asked`
+- note: MF (UI-028) retired `--look`; the flag is turned on by `--redesign` alone.
+- verified-by: `the web env pins the redesign flag off, and turns it on only when asked`
 
 ### F1375 — A route or surface could draw the new look without the flag and the ready list
 - severity: P1
@@ -14870,9 +14871,8 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - status: [x]
 - where: apps/mobile/src/palette.ts, apps/mobile/src/look/tokens.ts
 - note: Stage 6 S1 (UI-027). The pairs from stage5/contrast.py are pinned, Corail's 4.55 exactly. Text pairs are held to 4.5 and shapes to 3 (R10); Corail's second accent carries no text (its "today" is the sun), so its pair is an icon's, at 3.
-- verified-by: `every pair contrast.py measures holds its measured ratio exactly, and clears its floor`
-- verified-by: `text pairs are held to 4.5 and shapes to 3 (R10)`
-- verified-by: `Corail light's label on its coral passes by a hair, 4.55, and may not drift`
+- note: Superseded by MF (UI-028): Citron and Corail are gone, and F1610 pins Mélange's pairs the same way.
+- verified-by: `every pair holds its measured ratio exactly in light, dark and the room, and clears its floor`
 
 ### F1377 — look/ could import purchases, auth, storage or store modules
 - severity: P2
@@ -14896,10 +14896,9 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - status: [x]
 - where: apps/mobile/src/main/themeChoice.ts, apps/mobile/src/main/useLookThemeChoice.ts
 - note: Stage 6 S1 (UI-027). Device key `@luvani/look-theme/v1`, read at the app root only with the flag on. A choice made while the stored theme is read wins over it, and writes run in order.
-- verified-by: `the key is a device key, never an account key`
-- verified-by: `the store is read only with the flag on, through the choice below`
-- verified-by: `a choice made before the stored theme arrives wins over it`
-- verified-by: `writes run one after another, the last choice last, and a failed write does not stop the next`
+- note: Retired by MF (UI-028): there is one theme, so the store, its hook and the key are gone (F1611).
+- verified-by: `the store and its hook are deleted, and nothing imports them`
+- verified-by: `no code names the retired key`
 
 ### F1380 — The new fonts could load with the flag off
 - severity: P2
@@ -14912,9 +14911,10 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 
 ### F1381 — With the flag on, the launch could draw before the stored theme arrives
 - severity: P2
-- status: [ ]
+- status: [x]
 - where: apps/mobile/App.tsx, apps/mobile/src/main/useLookThemeChoice.ts
-- verified-by: `the launch holds its first frame until the stored theme is read`
+- note: Closed by MF (UI-028): there is no stored theme to wait for, so no frame can draw the wrong one.
+- verified-by: `the root provides no theme, and the appearance carries none`
 - note: Stage 6 S1 push review. The app root starts on the default theme (Citron) and applies the stored one when the device read lands; the launch waits for the fonts but not for that read. Nothing draws Citron or Corail before S8, so nothing shows yet. When the launch, welcome or a takeover joins the ready list (S8), hold the first frame on the read too, or a Corail phone can flash Citron.
 
 ### F1382 — A rebuilt view could draw a second filled button or a control of its own
@@ -14940,9 +14940,9 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - status: [x]
 - where: apps/mobile/src/look/cloud/cloudModel.ts, apps/mobile/src/look/cloud/CloudSlot.tsx
 - note: Stage 6 S2 (P7). Corail's coral hides Cloud's coral limbs. A host declares its ground, and the slot draws nothing on Corail's action ground.
-- verified-by: `Corail refuses the action ground; every other ground is allowed`
-- verified-by: `the still for a refused ground is nothing, so a host on coral draws no Cloud`
-- verified-by: `CloudSlot takes its ground as a required prop and asks the model before drawing`
+- note: Superseded by MF (UI-028): the coral is gone; Cloud's rule is now the dark ground (F1612).
+- verified-by: `the still for a refused ground is nothing, so a host on a dark ground draws no Cloud`
+- verified-by: `CloudSlot takes its ground as a required prop and asks the model, with the room, before drawing`
 
 ### F1385 — A moving part could ignore Reduce Motion
 - severity: P2
@@ -14966,7 +14966,8 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - status: [x]
 - where: apps/mobile/src/look/parts/Card.tsx, apps/mobile/src/look/parts/partModel.ts
 - note: Stage 6 S2 design review. The page's one filled button in the lead was the action colour on the sun, #FFD12E on #FFD12E in Citron dark (1 to 1), and Corail dark's light pill on coral was about 2.5 to 1. leadButton follows the board: inkOnAccent with a white label everywhere but Citron light (R10).
-- verified-by: `the lead card's button stands off the lead (3 to 1) and its words off the button (4.5 to 1) in all four sets (R10)`
+- note: MF (UI-028): the lead is periwinkle with the ink pill and white words in every set.
+- verified-by: `its button stands off the lead (3 to 1) and its words off the button (4.5 to 1) in every set (R10)`
 
 ### F1388 — A sheet could trap a screen-reader user, and a replaced toast dismissed the next one
 - severity: P2
@@ -15018,8 +15019,8 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - severity: P3
 - status: [x]
 - where: apps/mobile/src/look/explore/ExploreView.tsx, apps/mobile/src/look/speak/SpeakView.tsx, apps/mobile/src/look/speak/speakModel.ts, apps/mobile/src/look/today/TodayView.tsx, apps/mobile/src/look/today/todayModel.ts, apps/mobile/src/look/parts/Card.tsx, apps/mobile/src/look/parts/Buttons.tsx
-- note: Stage 6 S3 push check (push review and browser pass). The Tabs board draws the round Profile button on Explore and Speak; the hero and Today boards draw "Type instead" as a link under the filled "Start speaking", where the build drew a quiet button above it; Speak's lead joined "About 3 minutes, Uses live minutes." with a comma. The headers carry the button, LeadCard takes `after` under its primary and LinkButton takes the lead's ink, and the lead line is sentences.
-- verified-by: `Explore and Speak carry the board's Profile button in the header`
+- note: Stage 6 S3 push check (push review and browser pass). The Tabs board draws the round Profile button on Explore and Speak; the hero and Today boards draw "Type instead" as a link under the filled "Start speaking", where the build drew a quiet button above it; Speak's lead joined "About 3 minutes, Uses live minutes." with a comma. The headers carry the button, LeadCard takes `after` under its primary and LinkButton takes the lead's ink, and the lead line is sentences. Since S3b Explore is Speak's library, a page with a back, so only Speak keeps the button.
+- verified-by: `Speak carries the board's Profile button in the header; the library (S3b) is a page with a back, not a tab`
 - verified-by: `the lead's other way in is a link under its filled button`
 - verified-by: `first day: Cloud waves standing, Next up, Day 1 starts here, start in the lead`
 - verified-by: `the length and the minutes note are sentences of their own, before the mode's line`
@@ -15064,6 +15065,83 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - where: apps/mobile/src/look/practice/PracticeView.tsx, apps/mobile/src/practice/PracticeParts.tsx
 - verified-by: `the pattern card holds one action, so Practise this is reached on its own`
 - note: Stage 6 S3 push check (browser pass, real routes). The card opens Your fixes and "Practise this" opens the drill, so the web build logs a button inside a button, and on iOS the card's label groups its children, so VoiceOver may never reach "Practise this" on its own. The old `PatternCard` on main nests the same way, so this is inherited, not new. Fix with Practice's rebuild (S5): take "Practise this" out of the pressable card, or let the card hold only one action.
+
+### F1480 — Journey's pages, the takeovers and the toast draw Citron and Corail only behind the flag and the ready list
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/nav/redesignReady.ts, apps/mobile/src/nav/RootNavigator.tsx, apps/mobile/src/celebrate/CelebrationHost.tsx
+- note: Stage 6 S6. Streak, Postcards, WeekWrapped (Your week), GoalStep and ThenNow pick their new views through `viewFor`, and CelebrationHost draws the new takeover and toast on `CelebrationTakeover` and `CelebrationToast`; with the flag off (pinned "0" in every non-development build) the old screens draw. The purchase-confirmed takeover is not one of the four and keeps its old drawing until S7.
+- verified-by: `each ready route picks its view by the flag and the list, and keeps the old one otherwise`
+
+### F1481 — Journey led with level and XP, not with what the learner can now say
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/journey/journeyModel.ts, apps/mobile/src/look/journey/JourneyView.tsx, apps/mobile/src/tabs/useJourneyLookData.ts
+- note: Stage 6 S6, the adopted UX change 7 (founder 2026-12-15). In the new look the can-dos lead, grouped by situation with the ones earned on your own first, then Then and now; level, XP and the streak follow in a smaller card under the week's own line (Monday-first, `rhythmSentence`, a fresh start each week, never a loss line). Nothing locked leads: on Free, Your French leads and the "With Core" card waits after what is open. The learner's own recordings cannot be the proof yet: no attempt audio is kept (the privacy promise in `legal/policy.ts`, `storage/attemptAudio.ts`), so Then and now says the help in words; keeping recordings is the founder's call.
+- verified-by: `on Core the can-dos lead, then Then and now, then level, XP and streak as the smaller band`
+
+### F1482 — The badges sheet could read "0-day streak"
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/journey/badgesSheetModel.ts, apps/mobile/src/game/progressView.ts:84
+- note: Stage 6 S6 confirmed the board's question (bn:228): `streakSummaryView` words a run of nought as "0-day streak". The new sheet draws no run card at zero and shows the week's line instead; nothing earned says "Badges you earn show here." over the next three, with no zero tiles.
+- verified-by: `the streak card never reads "0-day streak": at zero the weekly line stands in (bn:228, confirmed in progressView.ts:84)`
+
+### F1483 — The streak repair and its takeover used loss wording
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/game/copy.ts:114,175
+- note: Decided copy (founder, 2026-12-06, `stage5/copy-list.md` part 2), unflagged so it is live in both looks: "Bring back your {n}-day streak" is now "Pick up your {n}-day streak" and "Your {n}-day streak is back." is now "Your {n}-day streak carries on.".
+- verified-by: `Board A lines say exactly what the founder approved, and pass both guilt lists`
+
+### F1484 — Postcards that could not be read had no way to try again
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/keepsakes/postcardsModel.ts, apps/mobile/src/progress/usePostcardsLookData.ts, apps/mobile/src/progress/PostcardsScreen.tsx
+- note: Stage 6 S6 (bn:228, decided under P1). The new Postcards page draws "Read it again" as its one filled button on a failed read, and re-runs the read. The header is the one name "Postcards" in both looks (was "Place postcards").
+- verified-by: `could not be read: oops sit, "Read it again" is the one filled button (P1)`
+
+### F1485 — "XP level" and the streak had two names each
+- severity: P3
+- status: [x]
+- where: packages/core/src/badges/catalogue.ts:81-82, apps/mobile/src/journey/journeyView.ts:284
+- note: Decided copy (2026-12-06, one name per thing): the badges "Level 10" and "Level 25" say "XP level 10" and "XP level 25" as the app does elsewhere, and Journey's count says "3 / day streak", never "days in a row" (F741's rule).
+- verified-by: `every badge title, line and hint reads as a plain, kind fact`
+
+### F1490 — Journey's stats could draw "0 / day streak" after a reset
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/journey/journeyView.ts (headerStats), shared by the old Journey tab and the new look
+- note: S6 design review, 2026-12-16. PRODUCT.md: a reset never shows a nought on its own. The count is now left out at nought, as an unread one already was, in both looks; the badges sheet already hid it (F1482).
+- verified-by: `a run of nought is left out, never drawn as "0 day streak" (PRODUCT.md: a reset never shows a nought on its own; S6 design review)`
+
+### F1486 — The new goal step's write of "I used this outside the app" had to stay the goal screen's alone
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/goals/useGoalStepLookData.ts, apps/mobile/src/goals/isolation.test.ts
+- note: Stage 6 S6. The new look's goal step reads and writes through its own hook, the old screen's calls copied unchanged. The isolation contract now names that hook as the one other caller of `recordUsedOutside`, so a self-report still cannot reach a learning ledger.
+- verified-by: `only goals/store.ts writes the self-report, and only the goal screen (either look) calls it`
+
+### F1487 — The new takeovers must never dismiss themselves
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/celebrate/LookTakeover.tsx, apps/mobile/src/look/celebrate/celebrateModel.ts
+- note: Stage 6 S6 (bn:223). Each of the four takeovers carries one idea and one filled "Continue" on the sun (P7); only Continue, or back once the card is ready, ends it; under Reduce Motion the card is drawn still at once. Known gap (push review, 2026-12-16): for the first 600 ms (`INPUT_READY_MS`) Continue ignores a tap without being drawn dimmed, so it does not flash grey then sun; the old card's first-tap skip and its focus move to the title are not carried (the new card still announces its title). The guard's pattern could never fail before this review; it now proves it catches a timer.
+- verified-by: `the new takeover never dismisses itself: only Continue (or back once ready) calls onContinue`
+
+### F1488 — The Goal step's listening preview drew cream words on the sun card in dark
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/missions/ListeningPreview.tsx, apps/mobile/src/look/keepsakes/GoalStepView.tsx
+- note: S6 push review, 2026-12-16. The new Goal step mounted the old preview with its white-ground defaults inside a sun card, so in dark its words and controls took the page's cream ink, and it dropped the context line the old screen shows. The preview now takes a `sun` ground that names its own ink, and both its controls take the card's ground (on the old blue card the Play control now takes the blue card's ink too, as Stop already did).
+- verified-by: `on the new look’s sun card its words and both controls take ink, never the page’s cream (S6 review, 2026-12-16)`
+
+### F1489 — The new Streak page could name a guessed scene or land a read on the next account
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/game/useStreakLookData.ts, apps/mobile/src/look/streak/StreakView.tsx
+- note: S6 push review, 2026-12-16. With no run, "Start <scene>" was drawn from an empty scene list before the read answered, and a failed read kept that guess; the reads and the start had no account fence. The page now offers no start until the scene read answers, says when it failed and offers to read again, and fences every read and the start the way Journey does.
+- verified-by: `the start button waits for the scene read and never names a guessed scene`
 
 ### F1410 — A rebuilt wall could re-implement purchase, restore or settle
 - severity: P2
@@ -15137,3 +15215,251 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `reminder sheet: smart first, then the four presets, the stored mode chosen`
 - verified-by: `the new-only pages draw the new view, and no old screen opens them, so the flag off changes nothing`
 - verified-by: `each rebuilt route picks its new view by the flag and the list, and keeps the old one otherwise`
+
+### F1400 — A rebuilt Drill would have to re-implement the sitting's writes
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/useDrillController.ts, apps/mobile/src/DrillScreen.tsx
+- note: Stage 6 S5a (audit C1). The drill's state, effects and every write (grades, the practice save and completion, XP, the activity day, the settle, a kept phrase, the scorer, the judge, the quiet-mic window) sat inside DrillScreen, so a new view could only copy them. They moved, unchanged and in order, into `useDrillController`; DrillScreen draws what it returns. The pins on the moved logic read the controller (`drillSource()` reads screen, controller and kinds), and the display, reminder and recording scans now include it.
+- verified-by: `every write the sitting makes lives in the controller, none in the screen`
+- verified-by: `the screen renders the controller and holds no state, ref or effect of its own`
+- verified-by: `the controller draws nothing: no react-native, no theme, no component (a .ts file holds no JSX)`
+
+### F1420 — A rebuilt sign-in or sign-up could re-implement the request path
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/controllers/signInActions.ts, apps/mobile/src/controllers/useSignIn.ts, apps/mobile/src/controllers/signUpActions.ts, apps/mobile/src/controllers/useSignUp.ts
+- note: Stage 6 S8a (audit C1). The request state and handlers moved verbatim out of `SignInScreen` and `SignUpScreen` into controllers outside `auth/`, so a view under look/ can render them while the import ban keeps it off the adapter. The old views no longer call `useAuth` or `adapter.`; nothing a learner sees changes.
+- verified-by: `one request at a time: a second tap while running makes no second call`
+- verified-by: `forgot success goes to reset-sent with the default message`
+- verified-by: `sign-up stops before the adapter when terms are refused`
+
+### F1421 — A rebuilt new-password screen could re-implement the reset or its sign-out
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/controllers/setNewPasswordActions.ts, apps/mobile/src/controllers/useSetNewPassword.ts
+- note: Stage 6 S8a (audit C1). Save and "Cancel and sign out" moved verbatim out of `SetNewPasswordScreen`.
+- verified-by: `completePasswordReset success calls onDone`
+- verified-by: `cancel signs out`
+
+### F1422 — A rebuilt age gate or guest hand-off could open a one-way door twice
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/controllers/useAgeGate.ts, apps/mobile/src/controllers/guestHandoffActions.ts, apps/mobile/src/controllers/useGuestHandoff.ts
+- note: Stage 6 S8a (audit C1). The age answer, the hand-off's keep and finish, the welcome's Continue and its sign-out moved verbatim into controllers, with every run-once guard (`operation`, `finished`, `mounted`, the scope generation) in one place. The views import no auth, storage or purchases module.
+- verified-by: `confirm calls onPass exactly once on a double tap`
+- verified-by: `keep runs its steps in order and settles once`
+- verified-by: `the age gate and hand-off views reach auth, storage and purchases only through their controllers`
+
+### F1423 — A rebuilt onboarding could re-decide Back, the one-way doors or where a draft reopens
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/controllers/onboardingOrder.ts, apps/mobile/src/onboarding/PreAccountOnboarding.tsx
+- note: Stage 6 S8a (nav-map §2). `onboardingBack` answers what Back does (close a surface first, step back through `flow.ts`, nothing on a guest page) and `resumedPage` where a saved draft reopens; the old view acts on both answers.
+- verified-by: `steps back through the six questions in order, and does nothing on the first page`
+- verified-by: `every guest page is a one-way door: Back does nothing`
+- verified-by: `a guest page with a live practice reopens the room while it is active, else keep`
+
+### F1424 — The plan's Start, save and account handlers still sit in the old onboarding view
+- severity: P2
+- status: [ ]
+- where: apps/mobile/src/onboarding/PreAccountOnboarding.tsx
+- note: Stage 6 S8a left `start`, `continueWithAccount`, `homeFirst`, `saveAccount` and `persist` in the view: they share its page motion, sound preview and generation refs, and about forty source contracts read them there. S8b moves them into a controller before its new onboarding view renders them (test first: the order Start records the declaration, admits, saves, then shows the practice, as `c2TermsAcceptance.test.ts` pins today). The test named below is not written yet; S8b writes it first, so it proves nothing until then.
+- verified-by: `Start records the declaration, admits, saves, then shows the practice, through the onboarding controller`
+
+### F1425 — The one-way-to-XP scan stopped reading the guest hand-off when it moved into controllers/
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/game/display.test.ts, apps/mobile/src/reminders/reminder.test.ts
+- note: Stage 6 S8a, found when main (S4a, S5a) was merged in. The display scan reads every `.tsx` and names the `.ts` controllers one by one; S8a moved the guest hand-off, which settles a sitting, out of `GuestAccountHandoff.tsx` into `controllers/*.ts`, so a level or XP figure worked out there would have passed. The scan now reads the whole `controllers/` folder, with a probe naming four of its files. The reminder guard already read the folder through its recursive scan; a probe now pins that, as S4a and S5a did for their controllers.
+- verified-by: `no screen calls levelFor( or an XP helper for a number it shows; useLevel() and useXp() are the only way in`
+- verified-by: `the reminder guard reads the controllers/ folder, where two sign-out doors and the guest hand-off now live (S8a merge with S4a and S5a)`
+
+### F1430 — A rebuilt conversation room would have to re-implement the room's writes
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/useConvoController.ts, apps/mobile/src/ConvoScreen.tsx
+- note: Stage 6 S4a (audit C1), no behaviour change. The conversation's state, effects and every write (the live session and its start, leave and mic, the settle and activity, the practice and drill banks, the mission completion and scene progress, the pack mark, the revisit and goal-step records, the coach marks, analytics, the age stop, the leave gate, the switch to voice and the Walk gate) sat inside ConvoScreen, so a new view could only copy them. They moved, unchanged and in order, into `useConvoController`; ConvoScreen calls it once above its first early return and draws what it returns. The pins on the moved logic read the controller (`testing/convoSource.ts` reads controller and screen in the one file's old order). F1431 to F1439 are kept for S4a follow-ups.
+- verified-by: `every write the conversation makes lives in the controller, none in the screen`
+- verified-by: `the conversation screen renders the controller once and holds no state, ref or effect of its own`
+- verified-by: `the conversation controller draws nothing: no react-native view, no theme, no component`
+- verified-by: `the conversation view calls every hook above its first early return`
+
+### F1570 — The new look had five tabs and two ways into speaking, Explore beside Speak (UX structure change 5)
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/nav/tabBarModel.ts, apps/mobile/src/look/tabs/LookTabBar.tsx, apps/mobile/src/look/explore/ExploreView.tsx, apps/mobile/src/look/explore/exploreModel.ts, apps/mobile/src/look/speak/SpeakView.tsx, apps/mobile/src/tabs/useSpeakLookData.ts
+- note: Stage 6 S3b, founder 2026-12-15 ("Four tabs"). With the flag on the bar draws Today, Speak, Practice and Journey. Explore keeps its route for links and `toTab` but is Speak's Library: titled Library, a back to Speak on screen and on Android, Speak lit in the bar while it shows, and reached from Speak's new Library section. The old look keeps five tabs. After MF the bar draws through the TabBar part, so the current tab is Mélange's content-sized outlined pill with its label; checked at 320.
+- verified-by: `Today, Speak, Practice and Journey; Explore stays a route (deep links) but leaves the bar`
+- verified-by: `the library lights Speak, the tab it belongs to; every tab lights itself`
+- verified-by: `the new tab bar draws only the four tabs and lights Speak on the library`
+- verified-by: `the four tabs draw through the TabBar part, so the current one is its content-sized outlined pill with its label (Mélange, MF)`
+- verified-by: `the old look keeps its five tabs: LuvaniTabBar is not narrowed`
+- verified-by: `the library has a back to Speak, on screen and on Android's back`
+- verified-by: `Speak's library rows: search the library, then Something coming up? with its Max lock`
+
+### F1571 — Today's lead hid the day's loop behind XP quests and an "After this" card (UX structure changes 1 and 7)
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/today/todayModel.ts, apps/mobile/src/look/today/TodayView.tsx, apps/mobile/src/tabs/useTodayLookData.ts
+- note: Stage 6 S3b, founder 2026-12-15 ("Adopt both"). The scene lead now carries the loop Warm up, Speak, Lock it in; ticks come only from the activity log (a conversation or lesson today, a drill after it), the warm-up never ticks because it keeps no record, and the filled button moves to "Lock it in, 2 min" once the learner has spoken. Today's three and "After this" are gone; the week line is weekly with a fresh start each Monday and no loss words. The browser pass on real routes found a learner with any past correction got the fix lead and never saw the loop; a fix now leads only when there is no scene. The week words sat beside the dots and crowded them at 320; they now sit under the dots. Push review: Lock it in opened the recommended sitting even when it had nothing to practise yet (a pack still preparing right after a talk), so it now leads only when that sitting has targets; until then Start stays the filled button. Accepted gap: a sitting that earns 0 XP writes no activity entry, so it does not tick Lock it in; the learner can practise again or carry on.
+- verified-by: `the day is one loop (S3b, change 1): Warm up, Speak, Lock it in; no After this, no Today's three`
+- verified-by: `a fix leads only when there is no scene: the day's loop is the lead, fixes live in Practice (S3b, changes 1 and 3)`
+- verified-by: `the weekly line sits under the day dots, so its longer words never crowd them (browser pass)`
+- verified-by: `after speaking with nothing ready to practise yet, Start stays the filled button and Lock it in waits (push review)`
+- verified-by: `"2 min" never splits across lines: a no-break space between number and unit (design review, 320)`
+- verified-by: `after speaking, Lock it in is the filled button and the other way in goes`
+- verified-by: `loop facts come from today's activity: a conversation or lesson today, then a drill after it`
+- verified-by: `the week line is weekly, fresh each Monday, with no loss words (change 7)`
+- verified-by: `Today draws the loop and no longer draws After this or Today's three`
+- verified-by: `the loop's facts and doors: today's activity, the scene preview for the warm-up, the recommended sitting for Lock it in`
+
+### F1572 — Speak's recommended card said only the goal, not the scene or the lines you will need
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/speak/speakModel.ts, apps/mobile/src/look/speak/SpeakView.tsx
+- note: Stage 6 S3b (ux-structure, "Speak"). The lead shows Scenario (your role, with the tutor's part), Goal and up to three lines you will need with their English, from the mission's own fields; a conversation with no scene keeps its sentence. Design review: the brief pushed Start off the first screen at 375 and 320, so with the brief Start is pinned in the footer (lower third, R6), and the brief sits 8pt under the title.
+- verified-by: `a scene gives its roles, its goal and up to three lines with their English`
+- verified-by: `with the scene brief in the lead, Start is pinned in the lower third so the brief never pushes it off the first screen (design review, R6)`
+- verified-by: `Speak draws the library rows and the scene brief`
+
+### F1610 — The Mélange contrast pairs could drift
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/palette.ts, apps/mobile/src/look/tokens.ts
+- note: Stage 6 MF (UI-028). Every pair is pinned to two decimals in light, dark and the room, text at 4.5 and shapes at 3 (R10). The room is the near-black stage in both modes. The values are the boards' (six-directions/palettes.json, key melange); the dark error is the founder's #FF8A8A.
+- verified-by: `every pair holds its measured ratio exactly in light, dark and the room, and clears its floor`
+- verified-by: `the values are the boards' (six-directions/palettes.json, melange)`
+- verified-by: `the room is the near-black stage in both modes (melange-plan.md, decision 5)`
+- verified-by: `each set has the same names, and every value is a six-digit hex`
+
+### F1611 — The retired theme choice could linger in code, Settings or the preview
+- severity: P2
+- status: [x]
+- where: apps/mobile/App.tsx, apps/mobile/src/main/bTheme.tsx, apps/mobile/src/settings/, apps/mobile/src/dev/, scripts/dev/canvasFree.mjs
+- note: Stage 6 MF (UI-028). One theme: no ThemeScope, no theme in the appearance context, no Settings Theme row, no `&look=` and no `--look`. `@luvani/look-theme/v1` is retired with no migration (docs/STATE_AND_STORAGE.md).
+- verified-by: `the store and its hook are deleted, and nothing imports them`
+- verified-by: `no code names the retired key`
+- verified-by: `the root provides no theme, and the appearance carries none`
+- verified-by: `Settings offers no theme row or sheet`
+- verified-by: `tokens.ts names no theme, and palette.ts keeps no Citron or Corail`
+- verified-by: `one theme: no part asks which theme it is in`
+- verified-by: `--redesign is read from the arguments, and the retired --look says what to use instead`
+
+### F1612 — Cloud could sit on a dark ground
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/cloud/cloudModel.ts, apps/mobile/src/look/cloud/CloudSlot.tsx, apps/mobile/src/look/today/TodayView.tsx, apps/mobile/src/look/friends/FriendsView.tsx, apps/mobile/src/look/streak/StreakView.tsx
+- note: Stage 6 MF (MIX.md "Cloud", the successor of P7). Cloud's #141414 pen line vanishes on a dark ground, so in dark and the room only periwinkle takes Cloud. A host passes its placement round Cloud (centring, a pull onto the next block) as CloudSlot's `frame`, never a View of its own, so a refused Cloud leaves no empty wrapper or gap (push review). A perch lifted above its card stands on the page, so it declares the page's ground and is refused in dark (design review).
+- verified-by: `Cloud is allowed exactly where its pen line stands off the ground, 3 to 1, in light, dark and the room`
+- verified-by: `light allows every page ground; dark and the room allow only periwinkle`
+- verified-by: `the still for a refused ground is nothing, so a host on a dark ground draws no Cloud`
+- verified-by: `no host wraps Cloud in a View of its own: the slot draws the frame and drops it with Cloud, so a refused Cloud leaves no gap`
+- verified-by: `a Cloud pulled up above a card stands on the page, so it declares the page's ground, never the card's periwinkle (design review, MF)`
+- verified-by: `a white body, pink limbs, and the #141414 pen line and marks`
+
+### F1613 — A part's shape could lose its contrast on a ground it sits on
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/partModel.ts, apps/mobile/src/look/parts/
+- note: Stage 6 MF. Holo's pills, chips and options take their fill, outline and words from pure functions in partModel, measured on every ground they sit on in light, dark and the room; the parts draw from them.
+- verified-by: `on the page, the filled pill is the action and the others are outlined in ink`
+- verified-by: `on a colour card, the pills take the card's ink, whatever the mode`
+- verified-by: `every chip clears its pairs on every ground it sits on`
+- verified-by: `every option clears its pairs on the page, chosen or not`
+- verified-by: `its button stands off the lead (3 to 1) and its words off the button (4.5 to 1) in every set (R10)`
+- verified-by: `the filled and quiet buttons are pills from pillShape; the quiet one is outlined in 2 points`
+- verified-by: `a control on a colour card takes the card's ink, so it never draws the page's ink on periwinkle (push review, MF)`
+- verified-by: `the toast draws its words in onInk on its ink pill, the pair tokens.test.ts measures (push review, MF)`
+
+### F1614 — Gabarito could load with the flag off, or the fonts folder keep a face nothing loads
+- severity: P2
+- status: [x]
+- where: apps/mobile/App.tsx, apps/mobile/assets/fonts/
+- note: Stage 6 MF. Gabarito 500, 700 and 800 (OFL) load behind the literal flag, in place of Bricolage Grotesque, Figtree, Baloo 2 and Nunito, which are deleted with their licences.
+- verified-by: `App.tsx asks for them behind the literal flag, so a flag-off bundle drops them`
+- verified-by: `each font file and its licence is in the repo`
+- verified-by: `the theme names the six Outfit cuts App.tsx loads, and the bundle carries no other face`
+- verified-by: `Gabarito 500, 700 and 800 are the one family; headlines track -0.03em`
+
+### F1615 — A shadow could spread beyond the two the boards draw
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/Card.tsx, apps/mobile/src/look/parts/TabBar.tsx, apps/mobile/src/surfaceContract.test.ts
+- note: Stage 6 MF (founder answer 4, 2026-12-16). The card and the tab bar cast the boards' soft lift in light only; each is allowed by its exact line, and dark and the room have none.
+- verified-by: `the card and the tab bar cast the boards' soft shadow in light, none in dark or the room (founder answer 4)`
+- verified-by: `cards and the tab bar take the light-only shadow; the tab bar's current tab is an outlined pill with its label`
+- verified-by: `only the live glow and restrained tutor card shadow are drawn`
+
+### F1616 — A state could show by a pale fill alone, or a decorative shape vanish
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/, apps/mobile/src/look/tokens.ts
+- note: Stage 6 MF (audit H2, R10). A shape that alone shows a state is outlined in ink or muted, and a chosen chip or option adds a tick; a shape that only decorates takes `line`, held above the boards' floor.
+- verified-by: `chosen is the soft fill, ink-on-accent words and outline, and a tick; unchosen has no tick`
+- verified-by: `chosen fills the ring and ticks it, so the state is not the fill alone`
+- verified-by: `a waiting pill is the quiet colour with muted words, outlined so it never melts into the page`
+- verified-by: `line only decorates, and may not fade further than the boards draw it (audit H2)`
+- verified-by: `shapes that only decorate take the line colour: skeleton blocks, the bar's track, the rule between rows`
+- verified-by: `a control border never uses the decorative hairline`
+
+### F1617 — The tutor's heartbeat failed whenever the shared Redis did, so one Upstash refusal read as no tutor
+- severity: P1
+- status: [x]
+- where: services/token-server/src/server.ts:374-376
+- note: the heartbeat's IP limit went through Upstash. On 2026-12-17 staging's free Upstash database reached its 500,000 monthly commands (the console showed 496,559, every one from this heartbeat's own EVAL, INCR, TTL and EXPIRE, about 30,000 a day), every heartbeat answered 500 from 14:07 UTC, `/ready` failed and session start refused. The worker heartbeat is now limited in process; the agent secret check and the database's 300-worker cap are unchanged.
+- verified-by: `a tutor heartbeat is recorded while the shared limiter is down`
+- verified-by: `the worker limit still refuses a flood from one address`
+- verified-by: `a heartbeat without the agent secret is refused before any limiter`
+- verified-by: `the worker heartbeat is limited in process, never through the shared Redis`
+- verified-by: `no raw ip, user or installation value reaches a redis key without the deployment-salted hmac`
+
+### F1618 — An Upstash refusal logged only "internal", so its cause took an hour to find
+- severity: P2
+- status: [x]
+- where: services/token-server/src/upstash.ts:23, services/token-server/src/upstash.ts:31
+- note: `upstashCommand` now logs `[luvani] upstash refused` with the HTTP status and Upstash's error text cut short (never the address, token or command), or only a fixed reason (the error's name or one of the bounded fetch's own codes, such as `network-operation-stopped`) when the call failed before an answer.
+- verified-by: `an Upstash refusal logs its status and error, never the address or token`
+- verified-by: `an Upstash call that fails before an answer logs a fixed reason, never the error text`
+
+### F1619 — The rebuilt parts answered no press in the hand
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/Tap.tsx, apps/mobile/src/look/parts/TabBar.tsx, apps/mobile/src/look/parts/Option.tsx, apps/mobile/src/look/parts/Chip.tsx
+- note: Stage 6 step 3, from the presentation review's defect 1 (2026-12-16): no file under `look/` fired a haptic, so every rebuilt screen was silent in the hand where the old look's `Press` answered each press. `Tap` now answers on the press: `tapSettled()` for a part marked `choice` (options and chips), `pressed()` for any other press, both asking `hapticsEnabled()` first. Not on press-in, as remaining.md first said: press-in fires as the finger lands (`delayPressIn` is 0), so every scroll that starts on a part would buzz (design review, DESIGN.md The press). The tab bar, which never scrolls, ticks on press-in when the tab changes, and on the press when nothing pressed in (TalkBack, a keyboard), as the old bar does (F981); the open tab stays silent. A disabled part never presses. The sheet's scrim stays silent. Not checked on a phone: the web build has no haptics.
+- verified-by: `Tap fires one haptic on a press, never on a touch a scroll takes: a selection tick for a choice, a light impact for any other press`
+- verified-by: `the press and the tick ask the haptic switch first, so a live microphone or room keeps every part still`
+- verified-by: `options and chips tick; buttons, cards, rows and tiles press`
+- verified-by: `the tab bar ticks on press-in when the tab changes, and on the press when nothing pressed in (TalkBack, a keyboard); the open tab stays silent`
+
+### F1620 — One tap could buzz twice, or a press celebrate
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/, apps/mobile/src/look/
+- note: Stage 6 step 3. Tap and the tab bar are the only parts that answer a press, each once per tap, so a part built on Tap cannot add a second answer. A view never calls `pressed()` or `tapSettled()`, because its part already has. No part fires `celebrate()`: it stays with the real wins (DESIGN.md Haptics, UX rule 15).
+- verified-by: `only Tap and the tab bar answer a press; no part celebrates, so celebrate() stays with the real wins`
+- verified-by: `a view never answers a press itself: its part already has`
+
+### F1621 — The parts passed literal type sizes, two of them off the frozen scale
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/text.ts, apps/mobile/src/look/parts/
+- note: Stage 6 step 3, from the presentation review's defect 2. `lookText()` now takes a step of `lookType` (`large`, `body` or `small`; `title1` to `title3`), every part names one, and a test fails on a literal size, line height or tracking in `look/parts/`. Two sizes moved on purpose: the pill buttons' words from 17 to body (16), so every control's words are one size, as the link's and an option's already were; the plan badge, the open tab's label and a tile's second line from 13 to small (14). A bare number still works for older views until their stages move them (MP moves the rest).
+- verified-by: `no part passes a literal size: every text style names a step of lookType`
+- verified-by: `a named style takes its size from the frozen scale`
+- verified-by: `the link is ExtraBold with a 2 point underline drawn 4 below its words`
+
+### F1650 — A fix said right in a later conversation was never recorded, so "Your fixes" could never let one go
+- severity: P2
+- status: [x]
+- where: packages/brain/src/profile/profile.ts:361, packages/brain/src/profile/profile.ts:769, packages/brain/src/profile/profile.ts:850, packages/brain/src/profile/merge.ts:457, services/tutor-agent/src/convo.ts:3203
+- note: Credit for a corrected form landed only when the model also listed it as a phrase, and the profile kept no session for a use or a correction. `LearnerProfile.fixes` now records each saved fix by its better line (never the quote) with the conversation ordinal that saved it and the one in which the learner's own line held it, unhelped, in a later conversation. Code decides, not the model's wording (founder, 2026-12-17). `isFixResolved` is derived, never stored. Fixes saved before this have no record and stay listed. No database change: the field lives in the synced profile, which the sync merge now keeps. Push review: the cap first dropped unresolved records before older resolved ones, so with 60 resolved a new fix lost its record at once; it now drops the records saved longest ago, and only the recap's fixes (at most six) are recorded.
+- verified-by: `finishSession records each saved fix at the session it came from, never the quote`
+- verified-by: `saying the better line in the conversation it was fixed in does not resolve it`
+- verified-by: `saying the better line in a later conversation resolves it`
+- verified-by: `help on screen, coaching that names it again, or a partial word never resolve it`
+- verified-by: `the same mistake fixed again brings the fix back until a later conversation`
+- verified-by: `both sides keep every fix, each count at its larger value`
+- verified-by: `the learner's own spoken line holding the better form resolves the fix`
+- verified-by: `at most 60 fixes are kept, the ones saved longest ago going first`
+- verified-by: `finishSession records only the fixes the recap shows`

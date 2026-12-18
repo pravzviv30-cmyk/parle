@@ -17,9 +17,11 @@ const NAMES = [...ROUTES, ...Object.keys(SURFACES)];
 const EVERYTHING: ReadonlySet<string> = new Set(NAMES);
 
 describe('the redesign ready list (stage 6 S1)', () => {
-  test('S3 lists the five tabs, Profile and Friends, and it imports nothing', () => {
-    // Wave B stages add their own names (S7b below), so S3's seven are checked as members.
-    for (const name of ['Explore', 'Friends', 'Home', 'MyFrench', 'Practice', 'Profile', 'Tutor']) assert.ok(REDESIGN_READY.has(name), `${name} left the list`);
+  test('S3 lists the five tabs, Profile and Friends; S6 adds Journey\'s pages and the takeovers and toast; S7b adds Settings and its pages; it imports nothing', () => {
+    assert.deepEqual([...REDESIGN_READY].sort(), [
+      'CelebrationTakeover', 'CelebrationToast', 'Explore', 'Friends', 'GoalStep', 'Home', 'MyFrench', 'Postcards', 'Practice', 'Profile', 'Streak', 'ThenNow', 'Tutor', 'WeekWrapped',
+      'Corrections', 'DataPrivacy', 'DeleteAccount', 'HelpAbout', 'LearningPreferences', 'Settings', 'Subscription', 'TutorMemory', 'Wall',
+    ].sort());
     assert.doesNotMatch(strip(read('./redesignReady.ts')), /^\s*import\s/m, 'redesignReady.ts imports something');
   });
 
@@ -71,14 +73,14 @@ describe('the look is picked per route by the navigator (stage 6 S1)', () => {
   test('RouteTheme scopes each route to its look, keeping the light pin', () => {
     const theme = strip(read('./RouteTheme.tsx'));
     assert.match(theme, /<LookScope look=\{lookFor\(route\)\}>\{pinnedLight\(route\) \? <PinLight>\{children\}<\/PinLight> : <>\{children\}<\/>\}<\/LookScope>/);
-    assert.match(theme, /lookFor\(route\) === 'new' \? lookColours\[theme\]\[routeMode\(route, mode\)\]\.ground : b\[routeMode\(route, mode\)\]\.ground/);
+    assert.match(theme, /lookFor\(route\) === 'new' \? lookColours\[routeMode\(route, mode\)\]\.ground : b\[routeMode\(route, mode\)\]\.ground/);
   });
 
   test('the container theme follows the focused route\'s look and mode', () => {
     const wrapper = strip(read('../main/MainNavigationTheme.tsx'));
     assert.match(wrapper, /const drawn = routeMode\(route, mode\);/);
     assert.match(wrapper, /<StatusBar style=\{b\[drawn\]\.statusBar\} \/>/);
-    assert.match(wrapper, /children\(lookFor\(route\) === 'new' \? lookNavThemes\[theme\]\[drawn\] : navThemes\[drawn\]\)/);
+    assert.match(wrapper, /children\(lookFor\(route\) === 'new' \? lookNavThemes\[drawn\] : navThemes\[drawn\]\)/);
   });
 });
 
@@ -87,6 +89,9 @@ describe('the navigator draws a listed route\'s new view (stage 6 S3)', () => {
   const VIEWS: ReadonlyArray<readonly [string, string, string]> = [
     ['Home', 'HomeTab', 'TodayView'], ['Explore', 'ExploreTab', 'ExploreView'], ['Tutor', 'TutorTab', 'SpeakView'],
     ['Practice', 'PracticeTab', 'PracticeView'], ['MyFrench', 'MyFrenchTab', 'JourneyView'], ['Profile', 'ProfileTab', 'ProfileView'],
+    // S6, Journey and keepsakes.
+    ['Streak', 'StreakScreen', 'StreakView'], ['Postcards', 'PostcardsScreen', 'PostcardsView'], ['WeekWrapped', 'WeekWrappedScreen', 'WeekView'],
+    ['GoalStep', 'GoalStepScreen', 'GoalStepView'], ['ThenNow', 'ThenNowScreen', 'ThenNowView'],
   ];
   test('each ready route picks its view by the flag and the list, and keeps the old one otherwise', () => {
     for (const [route, old, next] of VIEWS) {

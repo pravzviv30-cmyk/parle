@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { leadLine, lessHelpShown, sceneMark, speakCloud, speakPrimary, speakSections, speakState, SPEAK_MOVED_TILES } from './speakModel.ts';
+import { BRIEF_COPY, leadLine, lessHelpShown, sceneBrief, sceneMark, speakCloud, speakPrimary, speakSections, speakState, SPEAK_MOVED_TILES } from './speakModel.ts';
 
 describe('Speak in the new look (board Tabs, Speak cells; Hero Speak)', () => {
   test('the state follows the old tab: history first, then the away card, then free time used', () => {
@@ -26,6 +26,11 @@ describe('Speak in the new look (board Tabs, Speak cells; Hero Speak)', () => {
     assert.deepEqual(speakPrimary('unread'), { kind: 'reloadHistory', in: 'footer' });
     assert.equal(speakPrimary('loading'), null);
   });
+  test('with the scene brief in the lead, Start is pinned in the lower third so the brief never pushes it off the first screen (design review, R6)', () => {
+    assert.deepEqual(speakPrimary('ready', true), { kind: 'start', in: 'footer' });
+    assert.deepEqual(speakPrimary('outOfTime', true), { kind: 'start', in: 'footer' });
+    assert.deepEqual(speakPrimary('offline', true), { kind: 'checkAgain', in: 'lead' });
+  });
 
   test('"Same scene, a bit less help" is off when locked (Free), on when the plan has it', () => {
     assert.equal(lessHelpShown(null), false);
@@ -39,12 +44,12 @@ describe('Speak in the new look (board Tabs, Speak cells; Hero Speak)', () => {
     assert.equal(sceneMark('ahead'), 'ahead');
   });
 
-  test('below the fold: scenes, less help, talk about anything, then tutor and minutes as one card; the three tiles left for Profile', () => {
-    assert.deepEqual(speakSections('ready'), ['lead', 'scenes', 'lessHelp', 'talk', 'tutorAndMinutes']);
-    assert.deepEqual(speakSections('offline'), ['away', 'scenes', 'lessHelp', 'talk', 'tutorAndMinutes']);
-    assert.deepEqual(speakSections('outOfTime'), ['outOfTime', 'lead', 'scenes', 'lessHelp', 'talk', 'tutorAndMinutes']);
+  test('below the fold: scenes, less help, talk about anything, the library (S3b), then tutor and minutes as one card; the three tiles left for Profile', () => {
+    assert.deepEqual(speakSections('ready'), ['lead', 'scenes', 'lessHelp', 'talk', 'library', 'tutorAndMinutes']);
+    assert.deepEqual(speakSections('offline'), ['away', 'scenes', 'lessHelp', 'talk', 'library', 'tutorAndMinutes']);
+    assert.deepEqual(speakSections('outOfTime'), ['outOfTime', 'lead', 'scenes', 'lessHelp', 'talk', 'library', 'tutorAndMinutes']);
     assert.deepEqual(speakSections('loading'), ['loading']);
-    assert.deepEqual(speakSections('unread'), ['unread', 'cafe']);
+    assert.deepEqual(speakSections('unread'), ['unread', 'cafe', 'library'], 'the library needs no history, so an unread history keeps it');
     for (const s of ['ready', 'offline', 'outOfTime'] as const) assert.ok(!speakSections(s).some((x) => (SPEAK_MOVED_TILES as readonly string[]).includes(x)));
   });
 });
@@ -55,5 +60,26 @@ describe('Speak\'s lead line', () => {
     assert.equal(leadLine({ minutes: 'About 3 minutes', uses: 'Uses live minutes', helper }), 'About 3 minutes. Uses live minutes. You talk, Émilie answers out loud.');
     assert.equal(leadLine({ minutes: null, uses: 'Uses live minutes', helper }), 'Uses live minutes. You talk, Émilie answers out loud.');
     assert.equal(leadLine({ minutes: null, uses: 'Uses live minutes', helper: '' }), 'Uses live minutes.');
+  });
+});
+
+describe('Speak\'s brief (S3b, Hablo\'s two blocks): the scenario, the goal and the lines you will need', () => {
+  test('a scene gives its roles, its goal and up to three lines with their English', () => {
+    const brief = sceneBrief('mission:cafe');
+    assert.ok(brief !== null);
+    assert.equal(brief.scenario, 'A customer ordering a coffee and something to eat. With Karim, the barista.');
+    assert.equal(brief.goal, 'Order a drink and something to eat, then pay and leave.');
+    assert.deepEqual(brief.lines, [
+      { fr: "Bonjour, un café s'il vous plaît", en: 'Hello, a coffee please' },
+      { fr: 'Je peux payer par carte ?', en: 'Can I pay by card?' },
+      { fr: 'Bonne journée !', en: 'Have a good day!' },
+    ]);
+  });
+  test('a conversation with no scene behind it has no brief', () => {
+    assert.equal(sceneBrief(undefined), null);
+    assert.equal(sceneBrief('mission:nope'), null);
+  });
+  test('the block labels', () => {
+    assert.deepEqual(BRIEF_COPY, { scenario: 'Scenario', goal: 'Goal', lines: 'Lines you’ll need' });
   });
 });

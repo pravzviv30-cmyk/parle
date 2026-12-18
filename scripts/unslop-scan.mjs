@@ -29,8 +29,8 @@ export const HEAVY_WEIGHT_ALLOW = ['apps/mobile/src/theme.ts'];
 export const REPEAT_ALLOW = ['apps/mobile/src/motion/drive.ts'];
 /**
  * The eyebrow type tokens are defined in the theme; a ratchet counts uses, not the definitions.
- * The retirement (UI-023) is Bright Luvani's: Citron and Corail's boards draw the caps label
- * (`.eb`, DESIGN.md "Citron and Corail"), in the rebuilt views and the hook that hands Journey
+ * The retirement (UI-023) is Bright Luvani's: the redesign's boards draw the caps label
+ * (`.eb`, DESIGN.md "Mélange"), in the rebuilt views and the hook that hands Journey
  * its stage line (F1391).
  */
 export const EYEBROW_ALLOW = ['apps/mobile/src/theme.ts', 'apps/mobile/src/look/', 'apps/mobile/src/tabs/useJourneyLookData.ts'];

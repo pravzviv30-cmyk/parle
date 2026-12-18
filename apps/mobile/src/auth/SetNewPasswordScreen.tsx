@@ -7,16 +7,15 @@
  * one rule is on screen while it is typed, from the same module sign-up reads.
  */
 
-import { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Keyboard, Platform, type ScrollView as AuthScrollView, type TextInput } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, Platform, type ScrollView as AuthScrollView, type TextInput } from 'react-native';
 import { corner, paper, space, type } from '../theme.ts';
 import { GhostButton, AlertGlyph, ROW_WORDS } from '../components.tsx';
 import { AccountField as Field } from './AccountField.tsx';
 import { BoldButton as PillButton } from '../onboarding/BoldButton.tsx';
 import { boldType, c } from '../onboarding/boldRhythm.ts';
 import { ScrollScreen, ScreenHeader } from '../layout.tsx';
-import { useAuth } from './useAuth.tsx';
-import { PASSWORD_MIN, passwordTooShort } from './validate.ts';
+import { useSetNewPassword } from '../controllers/useSetNewPassword.ts';
 import { authButtonLabel } from './busyLabel.ts';
 import { passwordHint } from './passwordHint.ts';
 import { useFormKeyboard } from './useFormKeyboard.ts';
@@ -24,9 +23,7 @@ import { focusedFieldScroll } from './focusedFieldScroll.ts';
 import { visibleFormHeight } from './signupForm.ts';
 
 export function SetNewPasswordScreen({ onDone }: { onDone: () => void }) {
-  const { adapter } = useAuth();
-  const running = useRef(false);
-  const alive = useRef(true);
+  const { password, setPassword, confirm, setConfirm, passwordError, confirmError, formMessage, busy, leaving, alive, cancel, submit } = useSetNewPassword({ onDone });
   const confirmRef = useRef<TextInput>(null);
   const passwordRef = useRef<TextInput>(null);
   const scrollRef = useRef<AuthScrollView>(null);
@@ -35,61 +32,8 @@ export function SetNewPasswordScreen({ onDone }: { onDone: () => void }) {
   const confirmGroup = useRef<View>(null);
   const focused = useRef<'password' | 'confirm' | null>(null);
   const focusTicket = useRef(0);
-  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  // A way out that grants nothing. The recovery link signed this device in
-  // only to choose a password, so leaving without one signs it out again: the
-  // learner lands on sign in, and no reset link becomes a way into the app.
-  const [leaving, setLeaving] = useState(false);
-  const cancel = async () => {
-    if (busy || leaving || running.current) return;
-    running.current = true;
-    setLeaving(true);
-    try {
-      await adapter.signOut();
-    } catch {
-      if (alive.current) { setLeaving(false); setFormMessage('That did not work. Please try again.'); }
-    } finally {
-      running.current = false;
-    }
-  };
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
-  // Two field errors and one banner. The length and the mismatch each belong to
-  // a field, and Field is what announces them; a failure from the provider
-  // belongs to neither, so it keeps a line of its own.
-  const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [confirmError, setConfirmError] = useState<string | null>(null);
-  const [formMessage, setFormMessage] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   // Recomputed on every keystroke, so the rule is on screen while it is met.
   const hint = passwordHint(password);
-
-  const submit = async () => {
-    // The keyboard's return key cannot be greyed out, so the guard is here too.
-    if (busy || leaving || running.current) return;
-    const passwordProblem = passwordTooShort(password) ? `Passwords need at least ${PASSWORD_MIN} characters.` : null;
-    const confirmProblem = confirm !== password ? 'The two passwords are not the same yet.' : null;
-    setPasswordError(passwordProblem);
-    setConfirmError(confirmProblem);
-    setFormMessage(null);
-    if (passwordProblem || confirmProblem) return;
-    running.current = true;
-    Keyboard.dismiss();
-    setBusy(true);
-    try {
-    const result = (await adapter.completePasswordReset?.(password)) ?? {
-      ok: false as const,
-      message: 'Password reset is not available here.',
-    };
-    if (!alive.current) return;
-    if (result.ok) {
-      onDone();
-    } else {
-      setFormMessage(result.message);
-    }
-    } catch { if (alive.current) setFormMessage('Your password could not be saved. Please try again.'); }
-    finally { running.current = false; if (alive.current) setBusy(false); }
-  };
 
   const keepFocusedVisible = () => {
     if (focused.current === null) return;

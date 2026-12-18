@@ -31,6 +31,11 @@ import { setTakeoverOnScreen } from './onScreen.ts';
 import { createCelebrationQueue, type CelebrationQueue } from './queue.ts';
 import { Takeover } from './Takeover.tsx';
 import { Toast } from './Toast.tsx';
+import { LookScope } from '../main/bTheme.tsx';
+import { lookFor } from '../nav/redesignReady.ts';
+import { LookTakeover } from '../look/celebrate/LookTakeover.tsx';
+import { LookToast } from '../look/celebrate/LookToast.tsx';
+import { takeoverLook } from '../look/celebrate/celebrateModel.ts';
 
 const active = (state: AppStateStatus | null | undefined): boolean => state !== 'background' && state !== 'inactive';
 
@@ -71,8 +76,12 @@ export function CelebrationHost() {
   if (current === null && toast === null) return null;
   return (
     <View style={st.layer}>
-      {toast !== null && <Toast key={toast.id} item={toast} onDone={queue.toastDone} />}
-      {current !== null && <Takeover key={current.card.id} card={current.card} paused={paused} onFinal={queue.reachedFinal} onContinue={queue.dismiss} />}
+      {toast !== null && (lookFor('CelebrationToast') === 'new'
+        ? <LookScope look="new"><LookToast key={toast.id} item={toast} onDone={queue.toastDone} /></LookScope>
+        : <Toast key={toast.id} item={toast} onDone={queue.toastDone} />)}
+      {current !== null && lookFor('CelebrationTakeover') === 'new' && takeoverLook(current.card.type, false) !== null
+        ? <LookScope look="new"><LookTakeover key={current.card.id} card={current.card} paused={paused} onFinal={queue.reachedFinal} onContinue={queue.dismiss} /></LookScope>
+        : current !== null && <Takeover key={current.card.id} card={current.card} paused={paused} onFinal={queue.reachedFinal} onContinue={queue.dismiss} />}
     </View>
   );
 }

@@ -17,7 +17,7 @@ import {
   ACCOUNT_GROUP, ACKNOWLEDGEMENTS_ROW, APPEARANCE_GROUP, CONNECTION_HELP_ROW, DATA_USE_ROW, DATA_USE_SUB, DELETE_ROW,
   DEMO_ROW, DEMO_VALUE, DISPLAY_ROW, DOWNLOAD_BUSY, DOWNLOAD_ROW, DOWNLOAD_SUB, EMAIL_ROW, EMAIL_UNKNOWN, FREE_TIME_ROW,
   HELP_GROUP, LOCAL_PRACTICE_ROW, LOCAL_PRACTICE_SUB, NAME_ROW, NAME_UNSET_VALUE, PHONE_FOOTER, PLAN_ROW, PRACTICE_GROUP,
-  PRIVACY_GROUP, PRIVACY_POLICY_ROW, REMINDERS_GROUP, SAVED_ROW, SETTINGS_TITLE, SIGN_OUT_ROW, SUBSCRIPTION_GROUP, THEME_ROW,
+  PRIVACY_GROUP, PRIVACY_POLICY_ROW, REMINDERS_GROUP, SAVED_ROW, SETTINGS_TITLE, SIGN_OUT_ROW, SUBSCRIPTION_GROUP,
   TUTOR_MEMORY_SETTINGS_ROW, VERSION_ROW, correctsRow, tutorMemorySettingsSub,
 } from '../../settings/sections.ts';
 import {
@@ -43,7 +43,7 @@ export type Cloud = { mood: CloudMood; pose: CloudPose; item?: CloudItem };
 export type SettingsTarget =
   | 'LearningPreferences' | 'Corrections' | 'DataPrivacy' | 'HelpAbout' | 'DeleteAccount' | 'Subscription'
   | 'Policy' | 'Terms' | 'TutorIntro' | 'TutorMemory' | 'Conversations' | 'practice'
-  | 'name' | 'signOut' | 'reminderTime' | 'talkDays' | 'reminderRetry' | 'display' | 'theme'
+  | 'name' | 'signOut' | 'reminderTime' | 'talkDays' | 'reminderRetry' | 'display'
   | 'trialSettings' | 'help' | 'download' | 'acknowledgements' | 'dailyGoal' | 'goal' | 'startingPoint' | `phone:${string}`;
 /** Which switch a switch row flips. */
 export type SwitchKey = 'tapToSend' | 'reminder' | 'haptics' | 'sound' | 'consent' | 'speech' | 'trial' | 'pace' | 'voiceSlower' | 'typing';
@@ -76,8 +76,8 @@ export type SettingsLookInput = {
   /** The trial reminder (reminders/trialReminder.ts trialReminderRowView), null when not shown. */
   trial: (Toggle & { detail: string; blocked: boolean }) | null;
   /** Each refused permission (settings/phone.ts phoneRows). */ phone: { key: string; label: string; sub: string }[];
-  /** display and theme are null when the old Settings hides their rows. */
-  appearance: { display: string | null; theme: string | null; haptics: Toggle; sound: Toggle };
+  /** display is null when the old Settings hides its row. */
+  appearance: { display: string | null; haptics: Toggle; sound: Toggle };
 };
 
 export type SettingsLookState = {
@@ -104,7 +104,6 @@ export function settingsState(input: SettingsLookInput): SettingsLookState {
   ];
   const appearance: SettingsRow[] = [
     ...(input.appearance.display !== null ? [row('display', DISPLAY_ROW, 'display', { value: input.appearance.display })] : []),
-    ...(input.appearance.theme !== null ? [row('theme', THEME_ROW, 'theme', { value: input.appearance.theme })] : []),
     ...toggle('haptics', HAPTICS_ROW, input.appearance.haptics, HAPTICS_SUB),
     ...toggle('sound', SOUND_ROW, input.appearance.sound, SOUND_SUB),
   ];

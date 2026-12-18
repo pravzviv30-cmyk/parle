@@ -38,6 +38,7 @@ import { fileURLToPath } from 'node:url';
 
 import { failureCopy, type LiveFailure } from './failure.ts';
 import { takeTypedDoor, typedDoorFor } from './typedDoor.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
@@ -47,7 +48,7 @@ function stripComments(source: string): string {
   return noBlocks.replace(/(^|[^:])\/\/.*$/gm, (_m, keep: string) => keep);
 }
 
-const convo = stripComments(read('../ConvoScreen.tsx'));
+const convo = stripComments(convoSource());
 const lesson = stripComments(read('../LiveSessionScreen.tsx'));
 const errorView = stripComments(read('./LiveErrorView.tsx'));
 const hook = read('./useLiveSession.ts');

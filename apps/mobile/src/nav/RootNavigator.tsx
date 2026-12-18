@@ -101,6 +101,11 @@ import { SubscriptionScreen } from '../settings/SubscriptionScreen.tsx';
 import { SoundCheckScreen } from '../soundcheck/SoundCheckScreen.tsx';
 import { SoundJourneyScreen } from '../soundcheck/SoundJourneyScreen.tsx';
 import { GoalStepScreen } from '../goals/GoalStepScreen.tsx';
+import { StreakView } from '../look/streak/StreakView.tsx';
+import { GoalStepView } from '../look/keepsakes/GoalStepView.tsx';
+import { PostcardsView } from '../look/keepsakes/PostcardsView.tsx';
+import { ThenNowView } from '../look/keepsakes/ThenNowView.tsx';
+import { WeekView } from '../look/keepsakes/WeekView.tsx';
 import { LuvaniTabBar } from './LuvaniTabBar.tsx';
 import { RouteTheme, useRouteGround } from './RouteTheme.tsx';
 import { useB } from '../main/bTheme.tsx';
@@ -805,7 +810,7 @@ function SoundCheckRoute() {
  * render of the parent, and the parent here is the whole root stack.
  */
 /**
- * A ready route's view (stage 6): Citron or Corail when the build flag is on
+ * A ready route's view (stage 6): Mélange when the build flag is on
  * and the route is on REDESIGN_READY, Bright Luvani otherwise. Both are fixed
  * at build time, so the pick never changes while the app runs.
  */
@@ -870,10 +875,10 @@ export function RootNavigator({
       {/* Phase B detail screens, stubs until their steps fill them (B0, 2026-10-20). */}
       <Stack.Screen name="ScenePreview" component={ScenePreviewScreen} />
       <Stack.Screen name="Fixes" component={FixesScreen} />
-      <Stack.Screen name="ThenNow" component={ThenNowScreen} />
-      <Stack.Screen name="Postcards" component={PostcardsScreen} />
-      <Stack.Screen name="WeekWrapped" component={WeekWrappedScreen} />
-      <Stack.Screen name="Streak" component={StreakScreen} />
+      <Stack.Screen name="ThenNow" component={viewFor('ThenNow', ThenNowScreen, ThenNowView)} />
+      <Stack.Screen name="Postcards" component={viewFor('Postcards', PostcardsScreen, PostcardsView)} />
+      <Stack.Screen name="WeekWrapped" component={viewFor('WeekWrapped', WeekWrappedScreen, WeekView)} />
+      <Stack.Screen name="Streak" component={viewFor('Streak', StreakScreen, StreakView)} />
       {/* Settings is where sign out and delete account live now (F473), so it
           takes the two callbacks Profile used to, through the same children
           function idiom and for the same reason: they are functions, and a
@@ -899,7 +904,7 @@ export function RootNavigator({
       <Stack.Screen name="SoundCheck" component={SoundCheckRoute} />
       <Stack.Screen name="SoundDrill" component={SoundDrillRoute} />
       <Stack.Screen name="SoundJourney" component={SoundJourneyScreen} />
-      <Stack.Screen name="GoalStep" component={GoalStepScreen} />
+      <Stack.Screen name="GoalStep" component={viewFor('GoalStep', GoalStepScreen, GoalStepView)} />
       <Stack.Screen name="Missions" component={MissionsScreen} />
       <Stack.Screen name="FirstScene" component={FirstSceneRoute} />
       <Stack.Screen name="RealMoment" component={RealMomentRoute} />

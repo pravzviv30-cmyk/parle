@@ -34,9 +34,9 @@ const flat = (relative: string): string => stripComments(read(relative)).replace
 
 /** Every screen that ends a sitting, and the kind it records. */
 const WRITERS: readonly { readonly file: string; readonly kind: string }[] = [
-  { file: '../ConvoScreen.tsx', kind: 'convo' },
+  { file: '../useConvoController.ts', kind: 'convo' },
   { file: '../ReviewScreen.tsx', kind: 'review' },
-  { file: '../DrillScreen.tsx', kind: 'drill' },
+  { file: '../useDrillController.ts', kind: 'drill' },
   { file: '../nav/RootNavigator.tsx', kind: 'lesson' },
 ];
 
@@ -67,7 +67,7 @@ describe('a sitting says how long it took, and a scene says where it was left â€
   });
 
   test('the conversation screen writes the partial scene on leave from the beat on the wire, and never for a free talk, a win or a stop â€” F402', () => {
-    const body = flat('../ConvoScreen.tsx');
+    const body = flat('../useConvoController.ts');
 
     assert.match(
       body,
@@ -121,9 +121,9 @@ describe('a sitting says how long it took, and a scene says where it was left â€
 
 describe('a sitting says how much of it was active learning â€” Phase 1B', () => {
   const CLOCKED: readonly { readonly file: string; readonly kind: string }[] = [
-    { file: '../ConvoScreen.tsx', kind: 'convo' },
+    { file: '../useConvoController.ts', kind: 'convo' },
     { file: '../ReviewScreen.tsx', kind: 'review' },
-    { file: '../DrillScreen.tsx', kind: 'drill' },
+    { file: '../useDrillController.ts', kind: 'drill' },
   ];
 
   test('every screen that records a sitting holds an active clock and writes its total', () => {
@@ -165,7 +165,7 @@ describe('a sitting says how much of it was active learning â€” Phase 1B', () =>
   });
 
   test('conversation: learner turns and tutor turn boundaries are evidence; opening the room is not', () => {
-    const body = flat('../ConvoScreen.tsx');
+    const body = flat('../useConvoController.ts');
     assert.match(body, /clock\.touch\(\)/);
     assert.doesNotMatch(body, /activeMs: [^,}]*openedAt/, 'the room being open is counted as practice');
   });

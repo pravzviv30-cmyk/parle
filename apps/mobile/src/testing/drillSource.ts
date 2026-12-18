@@ -2,7 +2,8 @@
  * The drill's source text for tests that pin it by regex. The kind views
  * moved out of DrillScreen into `drill/kinds/` (drill-b T1), so a pin that
  * read DrillScreen alone reads the screen and its kinds together, and a count
- * across the drill stays the same count.
+ * across the drill stays the same count. The sitting's logic moved into its
+ * controller (stage 6 S5a), so the controller is read with them.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -21,7 +22,7 @@ export function readSrc(path: string): string {
   return readFileSync(join(SRC, path), 'utf8');
 }
 
-/** DrillScreen.tsx followed by every kind file, as one text. */
+/** DrillScreen.tsx, its controller, then every kind file, as one text. */
 export function drillSource(): string {
-  return ['DrillScreen.tsx', ...DRILL_KIND_FILES].map(readSrc).join('\n');
+  return ['DrillScreen.tsx', 'useDrillController.ts', ...DRILL_KIND_FILES].map(readSrc).join('\n');
 }

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import type { ServerMessage } from '@luvani/core';
 import { STILL_THINKING, STILL_THINKING_AFTER_MS, thinkingAfter, thinkingLine } from './thinking.ts';
 import { streakGuiltIn } from '../copy/guilt.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 /** The learner has said something and is waiting on the tutor. */
 const WAITING = true;
@@ -94,7 +95,7 @@ describe('a long wait is said honestly', () => {
     assert.doesNotMatch(hook, /setInterval/, 'the long-wait line ticks');
 
     // The slot: the scene header, and only when the connection line is empty.
-    const screen = strip(read('../ConvoScreen.tsx'));
+    const screen = strip(convoSource());
     assert.match(screen, /const stillThinking = useThinkingLine\(live\.thinking\);/, 'the line is not timed from the session\'s own thinking flag');
     assert.match(screen, /const headerLine = line\.text \?\? stillThinking;/, 'the long-wait line can cover a dropped connection or a notice');
     assert.match(screen, /caption=\{headerLine \?\?/, 'the scene caption does not show the long-wait line');

@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 import { banksPracticeFor, learnerRepliesOf, recapUse, sessionCredit } from './sessionCredit.ts';
 import { MADE_TIME_FOR_FRENCH, recapLine } from '../tutor/recapLine.ts';
+import { convoSource } from '../testing/convoSource.ts';
 
 const read = (relative: string): string => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
@@ -35,7 +36,7 @@ describe('turns earn credit — F904', () => {
     assert.equal(replied.showPhrases, true);
 
     // And the screens read it: the XP banked and the phrases tile.
-    const convo = read('../ConvoScreen.tsx');
+    const convo = convoSource();
     assert.match(convo, /const xp = credit\.earns \? conversationXp\(/, 'the recap effect no longer asks whether turns earned credit');
     assert.match(convo, /const credit = sessionCredit\(stats, carriedRepliesRef\.current\);/);
     assert.match(read('../RecapScreen.tsx'), /credit\.showPhrases \? recap\.phrases\.length/, 'the end card counts phrases without asking for a reply');
@@ -62,7 +63,7 @@ describe('turns earn credit — F904', () => {
     // Replies carried from the typed part of a switched scene count (F903).
     assert.equal(sessionCredit({ turns: 3, rescues: 3, unassistedRate: 1, learnerReplies: 0 }, 2).settles, true);
     // The screen skips the settle for it, and the end card still draws.
-    const convo = read('../ConvoScreen.tsx');
+    const convo = convoSource();
     assert.match(convo, /if \(use\.settle && !stopped\) \{/, 'the recap effect settles without asking');
   });
 
@@ -74,7 +75,7 @@ describe('turns earn credit — F904', () => {
     assert.equal(banksPracticeFor(null, 0), true, 'practice with no recap yet is today\'s path');
     assert.equal(banksPracticeFor(silent, 1), true);
     // Every app path that banks asks: the practice message, the recovered recap phrases (Leave and the switch).
-    const convo = read('../ConvoScreen.tsx');
+    const convo = convoSource();
     assert.match(convo, /if \(!live\.practice \|\| practiceBankedRef\.current \|\| stopped\) return;\s*if \(!banksPracticeFor\(live\.recap\?\.recap\.stats \?\? null, carriedRepliesRef\.current\)\) return;/);
     assert.match(convo, /if \(!stopped && !practiceBankedRef\.current && live\.recap && banksPracticeFor\(live\.recap\.recap\.stats, carriedRepliesRef\.current\)\) \{/);
   });
@@ -83,7 +84,7 @@ describe('turns earn credit — F904', () => {
     assert.equal(sessionCredit({ turns: 2, rescues: 2, unassistedRate: 1, learnerReplies: 0 }).savesText, false);
     assert.equal(sessionCredit({ turns: 2, rescues: 0, unassistedRate: 1, learnerReplies: 1 }).savesText, true);
     assert.equal(sessionCredit({ turns: 2, rescues: 0, unassistedRate: 1 }).savesText, true);
-    assert.match(read('../ConvoScreen.tsx'), /conversationText=\{credit\.savesText \? \{ ownerId: userId,/);
+    assert.match(convoSource(), /conversationText=\{credit\.savesText \? \{ ownerId: userId,/);
   });
 
   test('the typed part of a switched scene banks its lines but is not a finished sitting', () => {
@@ -93,7 +94,7 @@ describe('turns earn credit — F904', () => {
     const silent = sessionCredit({ turns: 4, rescues: 4, unassistedRate: 1, learnerReplies: 0 });
     assert.deepEqual(recapUse(silent, 'end'), { settle: false, track: true });
     assert.deepEqual(recapUse(silent, 'switch'), { settle: false, track: false });
-    const convo = read('../ConvoScreen.tsx');
+    const convo = convoSource();
     assert.match(convo, /const use = recapUse\(credit, switchingRef\.current \? 'switch' : 'end', settledLocallyRef\.current\);/);
     assert.match(convo, /if \(use\.track\) void trackProductEvent\(sessionFinishedEvent\(/);
   });
@@ -113,6 +114,6 @@ describe('turns earn credit — F904', () => {
     assert.match(card, /const credit = sessionCredit\(recap\.stats, carriedReplies\);/, 'the end card decides credit without the typed replies');
     assert.match(card, /phrases: credit\.showPhrases \? recap\.phrases\.length : 0/);
     assert.match(card, /\{credit\.line\}/, 'the end card works its line out apart from the credit');
-    assert.match(read('../ConvoScreen.tsx'), /carriedReplies=\{carriedRepliesRef\.current\}/, 'the screen does not hand the end card the typed replies');
+    assert.match(convoSource(), /carriedReplies=\{carriedRepliesRef\.current\}/, 'the screen does not hand the end card the typed replies');
   });
 });

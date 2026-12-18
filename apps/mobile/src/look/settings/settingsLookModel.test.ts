@@ -16,7 +16,7 @@ export const SETTINGS_FIXTURE: SettingsLookInput = {
   tapToSend: { on: false, saving: false, trouble: null },
   reminder: { status: 'ready', on: true, value: 'Around when you usually practise', note: '', time: 'When I usually practise', talkDays: 'Mon, Wed, Fri', trouble: null },
   trial: null, phone: [],
-  appearance: { display: 'Follow device', theme: 'Citron', haptics: { on: true, saving: false, trouble: null }, sound: { on: true, saving: false, trouble: null } },
+  appearance: { display: 'Follow device', haptics: { on: true, saving: false, trouble: null }, sound: { on: true, saving: false, trouble: null } },
 };
 
 const rows = (s: ReturnType<typeof settingsState>) => s.sections.flatMap((x) => x.rows);
@@ -127,9 +127,10 @@ describe('Settings in the new look', () => {
 
   test('Appearance, Name and Email are drawn', () => {
     const keys = rows(settingsState(SETTINGS_FIXTURE)).map((r) => r.key);
-    for (const k of ['display', 'theme', 'haptics', 'sound', 'name', 'email']) assert.ok(keys.includes(k), `${k} missing`);
-    const noTheme = rows(settingsState({ ...SETTINGS_FIXTURE, appearance: { ...SETTINGS_FIXTURE.appearance, theme: null, display: null } })).map((r) => r.key);
-    assert.ok(!noTheme.includes('theme') && !noTheme.includes('display'));
+    for (const k of ['display', 'haptics', 'sound', 'name', 'email']) assert.ok(keys.includes(k), `${k} missing`);
+    assert.ok(!keys.includes('theme'), 'one theme (MF): no theme row');
+    const noDisplay = rows(settingsState({ ...SETTINGS_FIXTURE, appearance: { ...SETTINGS_FIXTURE.appearance, display: null } })).map((r) => r.key);
+    assert.ok(!noDisplay.includes('display'));
   });
 
   test('Learning preferences: the correction row opens Corrections instead of editing', () => {

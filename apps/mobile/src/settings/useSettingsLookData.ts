@@ -16,7 +16,6 @@ import { tutorNameOf } from '../tutor/tutorName.ts';
 import { STRICTNESS_OPTIONS, strictnessOf } from '../tutor/strictness.ts';
 import { useMainAppearance } from '../main/MainAppearance.tsx';
 import { DARK_MODE_ENABLED } from '../main/appearanceModel.ts';
-import { REDESIGN_ON } from '../nav/redesignReady.ts';
 import { loadHapticPreference, setHapticPreference } from '../motion/hapticPreference.ts';
 import { loadTapToSendPreference, setTapToSendPreference } from '../live/tapToSendPreference.ts';
 import { loadSoundPreference, setSoundPreference } from '../sound/soundPreference.ts';
@@ -28,7 +27,7 @@ import { trialReminderState } from '../reminders/trialReminderSync.ts';
 import { reminderChoice, reminderRow, smartGloss, talkDaysLine, talkDaysPicked, talkDaysValue, TALK_DAYS_COPY, type ClockTime, type ReminderMode, type StoredReminder } from '../reminders/reminder.ts';
 import { loadReminder, saveReminder } from '../reminders/store.ts';
 import { chooseTalkDays, replanReminders, smartReminderTime, talkDaysOffered } from '../reminders/ReminderPlanner.tsx';
-import { displayPreferenceLabel, lookThemeLabel, themeRowShown } from './displayModel.ts';
+import { displayPreferenceLabel } from './displayModel.ts';
 import { flushBeforeSignOut, pendingAtSignOut, SIGN_OUT_CONFIRM, signOutBody, signOutStep, SIGN_OUT_FLUSH_MS, type SignOutEvent, type SignOutSheet } from './signOutConfirm.ts';
 import { freeTimeLine, planRow, showTrialReminder } from './profileView.ts';
 import { usePlanStatus } from './usePlanStatus.ts';
@@ -238,7 +237,6 @@ export function useSettingsLookData(onSignOut: () => void) {
     phone: phone.map((p) => ({ key: p.key, label: p.label, sub: phoneTrouble ?? p.sub })),
     appearance: {
       display: DARK_MODE_ENABLED ? displayPreferenceLabel(appearance.preference) : null,
-      theme: themeRowShown(REDESIGN_ON) ? lookThemeLabel(appearance.theme) : null,
       haptics: haptics.toggle, sound: sound.toggle,
     },
   };
@@ -268,7 +266,7 @@ export function useSettingsLookData(onSignOut: () => void) {
       canSave: talkDaysCanSave(talkDraft, talkBusy), busy: talkBusy, on: talkDaysOn(stored?.talkDays),
       save: saveTalkDays,
     },
-    appearance: { preference: appearance.preference, setPreference: appearance.setPreference, error: appearance.error ?? null, theme: appearance.theme, setTheme: appearance.setTheme },
+    appearance: { preference: appearance.preference, setPreference: appearance.setPreference, error: appearance.error ?? null },
     flip: (key: SwitchKey, next: boolean) => {
       switch (key) {
         case 'tapToSend': tapToSend.flip(next); return;

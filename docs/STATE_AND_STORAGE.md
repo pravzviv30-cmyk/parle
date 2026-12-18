@@ -465,9 +465,9 @@ nothing answered arrives with 0 XP exactly as a finished set with nothing right 
 
 **The settle pipeline (Come alive Phase 1, F744, F745).** Every place a practice
 finishes settles it once through `game/settle.ts`, and nothing else writes the game facts
-for a sitting: the conversation inside its stop guard (`ConvoScreen.tsx`; a safety stop
+for a sitting: the conversation inside its stop guard (`useConvoController.ts`, the conversation's controller; a safety stop
 settles nothing, F137), the lesson's summary callback (`nav/RootNavigator.tsx`), the bank
-drill worked to its end (`DrillScreen.tsx`), the practice sitting wherever its durable
+drill worked to its end (`useDrillController.ts`, the drill's controller), the practice sitting wherever its durable
 plan answers `completed` (`practice/completion.ts`: the screen's finish, its retry, or
 the recovery Practice, the next-task card and the drill screen run at launch), the review
 when its queue empties (`ReviewScreen.tsx`, banked once with the unmount path), today's
@@ -582,7 +582,8 @@ before they can be described as release-proven.
 The stores above are the whole of what a learner leaves in AsyncStorage. They are
 not the whole of what a learner leaves on the phone.
 
-Two screens record. The drill's spoken attempt (`DrillScreen`) and the sound check
+Two screens record. The drill's spoken attempt (`DrillScreen`, scored and discarded in
+its controller `useDrillController`) and the sound check
 (`soundcheck/SoundCheckScreen`) both go through `expo-audio`, which writes the take
 to a **file in the app's own cache** and hands back its uri —
 `<cache>/ExpoAudio/recording-<uuid>.m4a` on iOS and `<cache>/Audio/recording-<uuid>.m4a`
@@ -918,6 +919,7 @@ separate concern from the brain's own `repairProfile`, which repairs the nested
 | `memory` | facts worth remembering (each with its source and updated time), and an opener |
 | `preferences` | strictness, recent scenarios |
 | `stats` | sessions, turns, rescues, `lastRung` |
+| `fixes` | optional (F1650): each saved fix keyed by its better line normalised (never the quote), with `corrected`, the `stats.sessions` ordinal of the latest conversation that saved it, and `saidRight`, the latest one in which the learner's own line held it unhelped; `isFixResolved` is true only when `saidRight` is later than `corrected`. Written by `finishSession` (only the recap's fixes, at most six) and `applyTurnToProfile`, kept by the sync merge (larger ordinal wins per key), capped at 60 with the fixes saved longest ago going first (in one conversation, unresolved before resolved). A recap replaces the phone's map until the next sync merge brings back any record another device added. A fix with no record (saved before 2026-12-17, or dropped by the cap) reads as not resolved. Old builds keep one side's copy on merge, and ordinals are per device until a sync, so an offline second device can mark a fresh fix resolved early |
 
 Everything is capped — 12 memory facts, 200 phrases, 40 error patterns — and the
 phrase cap has a hard reason: **the whole profile rides the session join
@@ -1103,6 +1105,14 @@ order except as its last step, so the merge stays commutative, idempotent and
 associative. There is no migration: the field is optional, and each card grows
 by about 50 bytes.
 
+A drill's source is its card's `contextPackId` (founder, 2026-12-17). Every drill
+exercise names its card by `phraseKey`, so the conversation it came from is the
+card's, when that pack is still on the phone. Exercises carry no pack id of their
+own: the drills sync keeps the canonically greater of two same-identity rows, so
+a stored id would come and go with each sync. This shows where the learner first
+met the phrase, works for drills banked before the rule, and clears itself with
+the card note when the conversation is deleted.
+
 ## Explicit conversation text
 
 `ConversationTextRecorder` holds confirmed room text in memory only until the recap
@@ -1169,7 +1179,7 @@ provider billing remains labelled as abandoned rather than claimed free.
 
 `onboarding-practice` is excluded from sync: it holds the bounded starter replies and feedback on this phone. Its guest capability is removed before account adoption. Kept phrases enter the normal synced `review` deck only by explicit import; existing account preferences remain authoritative. Account reset/export include this namespace.
 
-The separate device-only keys are `@luvani/pre-account-onboarding/v1` for choices, `@luvani/guest-practice/v2` for bounded guest replies/capability, `@luvani/has-used-app/v1` for a non-personal used-app hint (app storage on every platform, so uninstalling removes it), `@luvani/interaction-haptics/v1` for the device haptics preference, `@luvani/interaction-sound/v1` for the device sound-effects preference, and `@luvani/voice-speed/v1` for the device Slower voice choice (`slower` or `normal`, absent meaning the tutor's default), and `@luvani/look-theme/v1` for the device redesign theme (`citron` or `corail`, read only with the redesign flag on; sign-out leaves it). Neither hint identifies an account. Guest/draft deletion drains queued writes and invalidates pending work. Refusal deletes the guest/draft keys and leaves no refusal marker. On iOS, `luvani.install-marker.v1` marks that a fresh install has cleared a Keychain sign-in left by an earlier install (F960).
+The separate device-only keys are `@luvani/pre-account-onboarding/v1` for choices, `@luvani/guest-practice/v2` for bounded guest replies/capability, `@luvani/has-used-app/v1` for a non-personal used-app hint (app storage on every platform, so uninstalling removes it), `@luvani/interaction-haptics/v1` for the device haptics preference, `@luvani/interaction-sound/v1` for the device sound-effects preference, and `@luvani/voice-speed/v1` for the device Slower voice choice (`slower` or `normal`, absent meaning the tutor's default). `@luvani/look-theme/v1` (Citron or Corail) is retired with no migration (UI-028): it was read and written only with the redesign flag on, which no learner build turns on, so a development device may keep a dead key that nothing reads. Neither hint identifies an account. Guest/draft deletion drains queued writes and invalidates pending work. Refusal deletes the guest/draft keys and leaves no refusal marker. On iOS, `luvani.install-marker.v1` marks that a fresh install has cleared a Keychain sign-in left by an earlier install (F960).
 
 The server stores a hashed installation signal, usage counters and one-account ownership in a 30-day guest ledger, never replies or recordings. Service attempts expire at 24 hours and the start allowance at one day. Optional anonymous daily event counts expire at ninety days and contain only closed event, variant and evidence enums.
 

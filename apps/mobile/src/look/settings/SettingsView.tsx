@@ -8,15 +8,15 @@
  * through what the old Settings uses; `settingsLookModel.ts` decides the rows.
  * `SettingsSections` is the list the other S7b pages draw too.
  */
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useBackToHome } from '../../nav/useBackToHome.ts';
 import { toTab, type TabbingNav } from '../../nav/leave.ts';
 import { useLook } from '../../main/bTheme.tsx';
 import { SwitchKnob } from '../../settings/SwitchKnob.tsx';
-import { DISPLAY_OPTIONS, THEME_OPTIONS } from '../../settings/displayModel.ts';
-import { DISPLAY_ROW, DISPLAY_SUB, THEME_ROW, THEME_SUB } from '../../settings/sections.ts';
+import { DISPLAY_OPTIONS } from '../../settings/displayModel.ts';
+import { DISPLAY_ROW, DISPLAY_SUB } from '../../settings/sections.ts';
 import { SIGN_OUT_CONFIRM } from '../../settings/signOutConfirm.ts';
 import { TALK_DAYS_COPY, type ReminderMode } from '../../reminders/reminder.ts';
 import { TalkDayChips } from '../../reminders/TalkDayChips.tsx';
@@ -63,7 +63,6 @@ export function SettingsView({ onSignOut }: { onSignOut: () => void }) {
       case 'reminderTime': setDraft(data.reminderMode); data.clearReminderTrouble(); setSheet('reminderTime'); return;
       case 'talkDays': data.talkDays.open(); setSheet('talkDays'); return;
       case 'display': setSheet('display'); return;
-      case 'theme': setSheet('theme'); return;
       default: data.open(target);
     }
   };
@@ -72,7 +71,7 @@ export function SettingsView({ onSignOut }: { onSignOut: () => void }) {
       save: () => { void data.chooseReminderTime(draft).then((ok) => { if (ok) setSheet('none'); }); } }} />;
 }
 
-export type Sheet = 'none' | 'name' | 'reminderTime' | 'talkDays' | 'display' | 'theme';
+export type Sheet = 'none' | 'name' | 'reminderTime' | 'talkDays' | 'display';
 export type SettingsActions = {
   back: () => void; open: (target: SettingsTarget) => void; flip: (key: SwitchKey, next: boolean) => void;
   close: () => void; pick: (mode: ReminderMode) => void; rename: (next: string) => void; save: () => void;
@@ -92,13 +91,13 @@ export function SettingsBody({ state, look, sheet, draft, name, actions }: {
     </Page>
     <Sheet open={look.signOut.open} onClose={look.signOut.busy ? () => {} : look.signOut.dismiss} title={SIGN_OUT_CONFIRM.title}
       primary={{ label: SIGN_OUT_CONFIRM.stay, onPress: look.signOut.dismiss, waiting: look.signOut.busy }}>
-      <Center><CloudSlot mood={state.signOutCloud.mood} pose={state.signOutCloud.pose} item={state.signOutCloud.item} ground="ground" host="free" size={96} /></Center>
+      <CloudSlot mood={state.signOutCloud.mood} pose={state.signOutCloud.pose} item={state.signOutCloud.item} ground="ground" host="free" size={96} frame={{ alignItems: 'center' }} />
       <Line>{look.signOut.body}</Line>
       <QuietButton label={look.signOut.busy ? SIGN_OUT_CONFIRM.leaving : SIGN_OUT_CONFIRM.leave} onPress={look.signOut.leave} disabled={look.signOut.busy} />
     </Sheet>
     <Sheet open={sheet === 'reminderTime'} onClose={actions.close} title={reminder.title}
       primary={reminder.canSave ? { label: 'Save', onPress: actions.save } : undefined}>
-      <Center><CloudSlot mood={reminder.cloud.mood} pose={reminder.cloud.pose} ground="ground" host="perch" size={80} /></Center>
+      <CloudSlot mood={reminder.cloud.mood} pose={reminder.cloud.pose} ground="ground" host="perch" size={80} frame={{ alignItems: 'center' }} />
       <Line>{reminder.line}</Line>
       {reminder.options.map((o) => <Option key={o.value} label={o.label} detail={o.detail} chosen={o.chosen} onPress={() => actions.pick(o.value)} />)}
       {look.reminderTrouble ? <Trouble>{look.reminderTrouble}</Trouble> : null}
@@ -121,10 +120,6 @@ export function SettingsBody({ state, look, sheet, draft, name, actions }: {
       {DISPLAY_OPTIONS.map((o) => <Option key={o.value} label={o.label} chosen={look.appearance.preference === o.value} onPress={() => look.appearance.setPreference(o.value)} />)}
       {look.appearance.error ? <Trouble>{look.appearance.error}</Trouble> : null}
     </Sheet>
-    <Sheet open={sheet === 'theme'} onClose={actions.close} title={THEME_ROW}>
-      <Line>{THEME_SUB}</Line>
-      {THEME_OPTIONS.map((o) => <Option key={o.value} label={o.label} chosen={look.appearance.theme === o.value} onPress={() => look.appearance.setTheme(o.value)} />)}
-    </Sheet>
   </>;
 }
 
@@ -132,8 +127,8 @@ export function SettingsBody({ state, look, sheet, draft, name, actions }: {
 export function SettingsSections({ sections, onOpen, onFlip }: {
   sections: SettingsSection[]; onOpen: (target: SettingsTarget) => void; onFlip: (key: SwitchKey, next: boolean) => void;
 }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   return <>{sections.map((section) => <View key={section.key} style={{ gap: 8 }}>
     {section.title || section.cloud ? <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
       {section.title ? <Text accessibilityRole="header" style={[t.bold(16), { color: c.ink, flex: 1 }]}>{section.title}</Text> : <View style={{ flex: 1 }} />}
@@ -159,23 +154,19 @@ export function SettingsSections({ sections, onOpen, onFlip }: {
 }
 
 export function CloudFoot({ cloud }: { cloud: Cloud }) {
-  return <View style={{ alignItems: 'center', marginTop: 16 }}><CloudSlot mood={cloud.mood} pose={cloud.pose} ground="ground" size={140} /></View>;
+  return <CloudSlot mood={cloud.mood} pose={cloud.pose} ground="ground" size={140} frame={{ alignItems: 'center', marginTop: 16 }} />;
 }
 
 export function Line({ children }: { children: string }) {
-  const { theme, colours: c } = useLook();
-  return <Text style={[lookText(theme).body(16), { color: c.muted }]}>{children}</Text>;
+  const { colours: c } = useLook();
+  return <Text style={[lookText().body(16), { color: c.muted }]}>{children}</Text>;
 }
 
 /** A refusal: the error colour's dot beside words in ink, never a red page. */
 export function Trouble({ children }: { children: string }) {
-  const { theme, colours: c } = useLook();
+  const { colours: c } = useLook();
   return <View accessibilityRole="alert" style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
     <View aria-hidden accessible={false} style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: c.error }} />
-    <Text accessibilityLiveRegion="polite" style={[lookText(theme).body(14), { color: c.ink, flex: 1 }]}>{children}</Text>
+    <Text accessibilityLiveRegion="polite" style={[lookText().body(14), { color: c.ink, flex: 1 }]}>{children}</Text>
   </View>;
-}
-
-function Center({ children }: { children: ReactNode }) {
-  return <View style={{ alignItems: 'center' }}>{children}</View>;
 }

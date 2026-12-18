@@ -34,14 +34,12 @@ export function SubscriptionView() {
 
 /** Subscription drawn from its model: no navigator, no store. */
 export function SubscriptionBody({ state, onBack, onAct }: { state: SubscriptionLook; onBack: () => void; onAct: (a: SubscriptionAct) => void }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const primary = state.primary;
   return <Page header={<ScreenHeader title={state.title} onBack={onBack} />}
     primary={primary ? { label: primary.label, onPress: () => onAct(primary.act) } : undefined}>
-    {state.cloud ? <View style={{ alignItems: 'center' }}>
-      <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} item={state.cloud.item} ground="ground" size={140} />
-    </View> : null}
+    {state.cloud ? <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} item={state.cloud.item} ground="ground" size={140} frame={{ alignItems: 'center' }} /> : null}
     {state.blocks ? <View style={{ gap: 8 }} accessibilityLabel={state.body ?? undefined}>
       <Skeleton height={32} width="40%" /><Skeleton height={72} /><Skeleton height={120} />
     </View> : null}

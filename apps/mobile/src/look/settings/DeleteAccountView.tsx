@@ -43,8 +43,8 @@ export type DeleteAccountBodyActions = { keep: () => void; back: () => void; ver
 export function DeleteAccountBody({ state: s, actions, password, setPassword }: {
   state: DeleteAccountState; actions: DeleteAccountBodyActions; password: string; setPassword: (text: string) => void;
 }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   return <Page header={<ScreenHeader onBack={actions.back} />}
     primary={{ label: s.primary.label, onPress: actions.keep, waiting: s.primary.waiting }}
     secondary={<LinkButton danger label={s.remove.label} onPress={actions.verify} disabled={s.remove.disabled} />}>

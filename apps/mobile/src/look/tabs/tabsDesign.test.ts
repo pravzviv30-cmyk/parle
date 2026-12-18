@@ -23,7 +23,7 @@ describe('the S3 tabs draw words on the lead in the lead\'s ink (R10)', () => {
   test('the identity disc writes its initial in ink on quiet, and the week\'s today dot follows the board', () => {
     assert.match(read('../profile/ProfileView.tsx'), /<Text style=\{\[t\.display\(24\), \{ color: c\.ink \}\]\}>\{state\.identity\.initial\}/, 'the disc writes inkOnAccent on quiet');
     const today = read('../today/TodayView.tsx');
-    assert.match(today, /d\.today \? \(theme === 'corail' \? c\.sun : c\.second\)/, 'Corail\'s today is not the sun');
+    assert.match(today, /backgroundColor: d\.on \? c\.ink : d\.today \? c\.sun : c\.line/, 'today is not periwinkle, or an idle day is not the line colour (MF)');
     assert.match(today, /color: d\.on \? c\.surface : d\.today \? c\.inkOnAccent : c\.ink/, 'the today letter is not inkOnAccent');
   });
 

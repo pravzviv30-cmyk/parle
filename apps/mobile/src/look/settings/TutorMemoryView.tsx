@@ -55,8 +55,8 @@ export type TutorMemoryActions = {
 export function TutorMemoryBody({ state: s, actions: a, clearing, editing, draft }: {
   state: TutorMemoryState; actions: TutorMemoryActions; clearing: boolean; editing: MemoryEdit | null; draft: string;
 }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   const [details, setDetails] = useState(false);
   const busy = s.pause.disabled;
   return <>
@@ -72,7 +72,7 @@ export function TutorMemoryBody({ state: s, actions: a, clearing, editing, draft
       {s.status !== null ? <Text accessibilityLiveRegion="polite" style={[t.body(16), { color: c.ink }]}>{s.status}</Text> : null}
       {s.emptyLine !== null ? <Card quiet>
         <Text style={[t.body(16), { color: c.ink }]}>{s.emptyLine}</Text>
-        <QuietButton onQuiet label={s.emptyAction} onPress={a.empty} />
+        <QuietButton label={s.emptyAction} onPress={a.empty} />
       </Card> : <Card>
         {s.facts.map((fact) => <Item key={fact.en} title={fact.en} lines={[fact.kind, fact.origin]}>
           <Chip label="Edit" onPress={() => a.edit({ kind: 'fact', original: fact.en, text: fact.en })} />
@@ -90,7 +90,7 @@ export function TutorMemoryBody({ state: s, actions: a, clearing, editing, draft
         </Item>)}
         {s.goals.room ? <>
           <Field label="Your next goal" value={draft} onChangeText={a.setDraft} placeholder={GOAL_PLACEHOLDER} autoCapitalize="sentences" maxLength={MAX_GOAL_CHARS} onSubmitEditing={a.addGoal} />
-          <QuietButton onQuiet label={s.goals.add} onPress={a.addGoal} disabled={draft.trim().length === 0} />
+          <QuietButton label={s.goals.add} onPress={a.addGoal} disabled={draft.trim().length === 0} />
         </> : null}
       </Card>
 
@@ -99,9 +99,7 @@ export function TutorMemoryBody({ state: s, actions: a, clearing, editing, draft
           trailing={<View aria-hidden accessible={false}><GoMark size={20} /></View>} />
       </Card>
       <Text style={[t.body(14), { color: c.muted }]}>{s.footnote}</Text>
-      <View style={{ alignItems: 'center' }}>
-        <CloudSlot mood={s.cloud.mood} pose={s.cloud.pose} ground={s.cloud.ground} size={140} />
-      </View>
+      <CloudSlot mood={s.cloud.mood} pose={s.cloud.pose} ground={s.cloud.ground} size={140} frame={{ alignItems: 'center' }} />
     </Page>
     <Sheet open={editing !== null} onClose={() => a.edit(null)} title={editing?.kind === 'goal' ? 'Edit your goal' : 'Edit remembered detail'}
       primary={editing && editing.text.trim().length > 0 ? { label: 'Save changes', onPress: a.saveEdit } : undefined}>
@@ -114,8 +112,8 @@ export function TutorMemoryBody({ state: s, actions: a, clearing, editing, draft
 }
 
 function Item({ title, lines, children }: { title: string; lines: readonly string[]; children: ReactNode }) {
-  const { theme, colours: c } = useLook();
-  const t = lookText(theme);
+  const { colours: c } = useLook();
+  const t = lookText();
   return <View style={{ gap: 6, paddingVertical: 8 }}>
     <Text style={[t.bold(16), { color: c.ink }]}>{title}</Text>
     {lines.map((line) => <Text key={line} style={[t.body(14), { color: c.muted }]}>{line}</Text>)}

@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { exploreCloud, explorePrimary, exploreState, filtersShown, FURTHER_SHOWN, furtherPill, lockSpokenFor, practiceIcon, prepareRow, TOPIC_TONES } from './exploreModel.ts';
+import { LIBRARY_COPY, libraryRows, exploreCloud, explorePrimary, exploreState, filtersShown, FURTHER_SHOWN, furtherPill, lockSpokenFor, practiceIcon, prepareRow, TOPIC_TONES } from './exploreModel.ts';
 import { lockSpoken, unlockPlanName } from '../../access/featureAccess.ts';
 
 describe('Explore in the new look (board Tabs, Explore cells)', () => {
@@ -11,8 +11,9 @@ describe('Explore in the new look (board Tabs, Explore cells)', () => {
     assert.equal(exploreState({ searching: false, narrowing: true, nothingFound: true }), 'nothing');
   });
 
-  test('Cloud perches on the sun next-conversation card; sits curious when nothing is found', () => {
-    assert.deepEqual(exploreCloud('browse'), { mood: 'idle', pose: 'perch', ground: 'sun' });
+  test('Cloud perches on the sun next-conversation card, standing on the page above it; sits curious when nothing is found', () => {
+    // The perch's frame lifts Cloud onto the page, so in dark it is refused (design review, MF).
+    assert.deepEqual(exploreCloud('browse'), { mood: 'idle', pose: 'perch', ground: 'ground' });
     assert.deepEqual(exploreCloud('nothing'), { mood: 'curious', pose: 'sit', ground: 'ground' });
     assert.equal(exploreCloud('results'), null);
   });
@@ -46,5 +47,19 @@ describe('Explore in the new look (board Tabs, Explore cells)', () => {
 describe('Explore\'s locks', () => {
   test('a locked row says it is locked in lockSpoken\'s words, from the plan name its badge shows', () => {
     for (const plan of ['starter', 'regular'] as const) assert.equal(lockSpokenFor(unlockPlanName(plan)), lockSpoken(plan));
+  });
+});
+
+describe('Explore is Speak\'s library now (S3b, change 5)', () => {
+  test('the page is called Library and goes back to Speak', () => {
+    assert.equal(LIBRARY_COPY.title, 'Library');
+    assert.equal(LIBRARY_COPY.back, 'Tutor');
+  });
+  test('Speak\'s library rows: search the library, then Something coming up? with its Max lock', () => {
+    assert.deepEqual(libraryRows('Émilie', false), [
+      { key: 'search', title: 'Search the library', detail: 'Scenes, topics and French for real life', pill: null, route: { screen: 'Explore' } },
+      { key: 'prepare', title: 'Something coming up?', detail: 'Tell Émilie what’s coming up', pill: null, route: { screen: 'RealMoment', params: {} } },
+    ]);
+    assert.equal(libraryRows('Émilie', true)[1]?.pill, 'Max');
   });
 });

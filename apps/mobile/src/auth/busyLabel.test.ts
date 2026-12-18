@@ -163,9 +163,11 @@ describe('a screen that is waiting says so — F152', () => {
     // returned from a `useEffect` is also a `return (`, and the screen grew one
     // when the Apple door arrived (F376), which silently emptied this slice and
     // made the assertion below read nothing at all.
-    const forgotAt = signIn.indexOf('const forgot = async');
+    // S8a: the handler lives in the sign-in controller; it ends at returnToSignIn.
+    const actions = read('controllers/signInActions.ts');
+    const forgotAt = actions.indexOf('const forgot = async');
     assert.ok(forgotAt >= 0, 'the forgot handler moved or was renamed; this test is reading nothing');
-    const forgotHandler = signIn.slice(forgotAt, signIn.indexOf('return (', forgotAt));
+    const forgotHandler = actions.slice(forgotAt, actions.indexOf('const returnToSignIn', forgotAt));
     assert.ok(forgotHandler.length > 0, 'the forgot handler slice is empty, so the assertion below would pass on nothing');
     assert.match(
       forgotHandler,

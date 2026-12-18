@@ -25,6 +25,7 @@ import {
   buildSystemBlocks,
   createConversation,
   createProfile,
+  isFixResolved,
   PERSONAL_MEMORY_POLICY_VERSION,
   finishSession,
   integrateTurn,
@@ -7404,5 +7405,31 @@ describe('the correction gate (F1337, LUVANI_CORRECTION_GATE)', () => {
     }
     assert.equal(built.convo.conversationState.helpedBeatIds?.length, 1, 'the fourth turn was a forced advance');
     assert.deepEqual(records.map((r) => r.recogniserSuspect), [false, false, false, true]);
+  });
+});
+
+// F1650: a fix saved in an earlier conversation is said right later.
+describe('a saved fix said right in a later conversation is resolved (F1650)', () => {
+  class QuietBrain extends MockLlmClient {
+    override async turn(request: BrainTurnRequest) {
+      const result = await super.turn(request);
+      return { ...result, turn: sampleTurn({ coach: [] }) };
+    }
+  }
+  function fixedBefore(): LearnerProfile {
+    const profile = createProfile();
+    profile.stats.sessions = 1;
+    profile.fixes = { 'jsais pas': { corrected: 0, written: 'je sais pas' } };
+    return profile;
+  }
+
+  test('the learner\'s own spoken line holding the better form resolves the fix', async (t) => {
+    const { convo } = await inScene(t, { voiceless: true, client: new QuietBrain(), profile: fixedBefore() });
+    await convo.settled();
+    const profileOf = () => (convo as unknown as { profile: LearnerProfile }).profile;
+    assert.equal(isFixResolved(profileOf(), "J'sais pas"), false);
+    await convo.onUserTurnCompleted({} as never, heard('Bon, je sais pas trop.')).catch(() => {});
+    await convo.settled();
+    assert.equal(isFixResolved(profileOf(), "J'sais pas"), true);
   });
 });

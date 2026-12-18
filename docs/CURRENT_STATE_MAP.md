@@ -36,10 +36,13 @@
 
 ## Current presentation and preview
 
-Every screen draws Bright Luvani. Citron and Corail (UI-027) are built behind
-`EXPO_PUBLIC_LUVANI_REDESIGN`, pinned off, with an empty ready list in `nav/redesignReady.ts`.
-Their shared parts, marks and Cloud's stills (S2) are in `look/parts/`, `look/marks/` and
-`look/cloud/`; no screen uses them yet, and only the dev specimens draw them.
+Every shipped build draws Bright Luvani. Mélange (UI-027, UI-028; it replaced Citron and
+Corail in MF) is built behind `EXPO_PUBLIC_LUVANI_REDESIGN`, pinned off; `nav/redesignReady.ts` lists what is rebuilt:
+the tabs, Profile and Friends (S3), and Journey's pages, the takeovers and the phrase toast
+(S6). Shared parts, marks and Cloud's stills (S2) are in `look/parts/`, `look/marks/` and
+`look/cloud/`; each rebuilt screen is under `look/<area>/`. Since S3b the new look has four
+tabs (Today, Speak, Practice, Journey), Explore is Speak's library, and Today leads with the
+day's loop (Warm up, Speak, Lock it in). With the flag off the five old tabs are unchanged.
 
 `index.ts` registers `App.tsx`; `nav/RootNavigator.tsx` is the only app navigator.
 The five tab routes are Home, Explore, Tutor, Practice and MyFrench, displayed as
@@ -149,6 +152,9 @@ DECISIONS.md UI-007):
   2026-10-21 (UI-008), with the Badges sheet pinned light.
 - **Review and Drill** (`ReviewScreen.tsx`, `DrillScreen.tsx`): rebuilt to
   B-Review and B-ReviewReveal in light and dark (2026-10-21, UI-008).
+  Since stage 6 S5a (2026-12-15) the drill's state, effects and every write
+  live in `useDrillController.ts`; `DrillScreen.tsx` only draws it, so the
+  redesign's Drill under `look/` renders the same controller (F1400).
   Review names the source conversation (`review/context.ts`) and shows "Also
   fine:" from the drill bank's accepted French (`review/alsoFine.ts`); its
   count and grade intervals stay held. Since 2026-10-31 (drill B v2, UI-016,
@@ -166,7 +172,10 @@ DECISIONS.md UI-007):
   (`empty/emptyStates.ts`).
 - **Live room and the end of a conversation** (`live/C2LiveRoom.tsx`,
   `RecapScreen.tsx`): rebuilt to B-Live, B-LiveHelp, B-AfterSession,
-  B-Celebrate and B-Recap (2026-10-21, UI-008). The room shows the scene's own
+  B-Celebrate and B-Recap (2026-10-21, UI-008). Since stage 6 S4a (2026-12-16)
+  the conversation's state, effects and every write live in
+  `useConvoController.ts`; `ConvoScreen.tsx` only draws it, so the redesign's
+  room under `look/` renders the same controller (F1430). The room shows the scene's own
   pace, the goals strip from `visibleMissionTasks` (a goal ticks for the beat
   current before the turn when the brain's `goalMet` is true, F949) and the help ladder over the
   live rung (`live/liveRoomView.ts`); the recap is one scroll in the end scene's

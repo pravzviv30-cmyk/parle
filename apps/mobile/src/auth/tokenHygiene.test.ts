@@ -111,8 +111,15 @@ function authSources(): Source[] {
     .map((name) => {
       const raw = readFileSync(path.join(AUTH_DIR, name), 'utf8');
       return { name, raw, code: withoutComments(raw) };
-    });
+    })
+    // S8a: the sign-in, sign-up and reset requests moved into controllers/;
+    // they hold the same form state and adapter results, so they are walked too.
+    .concat(CONTROLLERS.map((name) => {
+      const raw = readFileSync(path.join(AUTH_DIR, '..', 'controllers', name), 'utf8');
+      return { name, raw, code: withoutComments(raw) };
+    }));
 }
+const CONTROLLERS = ['signInActions.ts', 'useSignIn.ts', 'signUpActions.ts', 'useSignUp.ts', 'setNewPasswordActions.ts', 'useSetNewPassword.ts'];
 
 const sources = authSources();
 const byName = (name: string): Source => {
@@ -146,6 +153,7 @@ describe('auth token hygiene — what a static walk can prove without a device',
       'useAuth.tsx',
       'SignInScreen.tsx',
       'SignUpScreen.tsx',
+      ...CONTROLLERS,
     ]) {
       assert.ok(sources.some((s) => s.name === required), `${required} was not read, so nothing below says anything about it`);
     }

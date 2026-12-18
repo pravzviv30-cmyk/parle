@@ -5,6 +5,7 @@ import { describe, test } from 'node:test';
 import type { PathNode } from '@luvani/core';
 
 import { statusLine, momentAnswer, MOMENT_ANSWER_MS } from './statusLine.ts';
+import { convoSource } from '../testing/convoSource.ts';
 // A name to interpolate, and deliberately not the default one: the tutor is
 // whoever the learner chose (F293), so a suite that fed the default back in
 // would pass just as happily over a module that had gone back to a constant.
@@ -111,7 +112,7 @@ describe('asking for time is answered, and answered where it can be read', () =>
   test('the answer reaches the screen, and never the voice', () => {
     // A tripwire, in the wiring.test.ts idiom: the line above is only an answer
     // if something renders it.
-    const screen = readFileSync(fileURLToPath(new URL('../ConvoScreen.tsx', import.meta.url)), 'utf8');
+    const screen = convoSource();
 
     assert.match(screen, /momentTaps > 0 \?[\s\S]{0,400}momentAnswer\(tutorName\)/, 'the answer has to be rendered when the control is used');
     const room = readFileSync(fileURLToPath(new URL('../live/C2LiveRoom.tsx', import.meta.url)), 'utf8');
