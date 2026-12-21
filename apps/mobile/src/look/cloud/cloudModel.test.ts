@@ -85,6 +85,20 @@ describe('Cloud never sits on a dark ground (MIX.md "Cloud", the successor of P7
     // The floor is the exact count; S3b removed Today's three and its perch (5 to 4).
     assert.ok(pulled >= 4, `only ${pulled} pulled-up Clouds found; the scan has gone blind`);
   });
+
+  test('Settings\' Cloud perches over the Plan card on the page, so no S7b page declares the card\'s periwinkle (F1506)', () => {
+    // Boards M4 and M6: Cloud stands on the page above the Plan card. Declared as
+    // sun, it drew on the dark page in dark; refused there, M6's disc is MP's (MP-L5).
+    const SETTINGS = fileURLToPath(new URL('../settings/', import.meta.url));
+    let slots = 0;
+    for (const file of readdirSync(SETTINGS).filter((name) => name.endsWith('.tsx'))) {
+      for (const slot of strip(readFileSync(join(SETTINGS, file), 'utf8')).matchAll(/<CloudSlot\b[^>]*?\/>/g)) {
+        slots += 1;
+        assert.doesNotMatch(slot[0], /ground=(?:"sun"|\{[^}]*'sun')/, `look/settings/${file} declares the card's ground for a Cloud on the page: ${slot[0].slice(0, 120)}`);
+      }
+    }
+    assert.ok(slots >= 6, `only ${slots} Clouds found under look/settings; the scan has gone blind`);
+  });
 });
 
 describe('a still for every mood and pose S3 draws', () => {

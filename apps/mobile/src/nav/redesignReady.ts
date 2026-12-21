@@ -42,6 +42,8 @@ export const REDESIGN_READY: ReadonlySet<string> = new Set<string>([
   'Home', 'Explore', 'Tutor', 'Practice', 'MyFrench', 'Profile', 'Friends',
   // S6, Journey and keepsakes: the streak, Postcards, Your week, Goal step, Then and now, the takeovers and the phrase toast.
   'Streak', 'Postcards', 'WeekWrapped', 'GoalStep', 'ThenNow', 'CelebrationTakeover', 'CelebrationToast',
+  // S7b, Settings, account and plans, with the pages only the new Settings opens.
+  'Settings', 'LearningPreferences', 'Subscription', 'TutorMemory', 'Wall', 'DeleteAccount', 'Corrections', 'DataPrivacy', 'HelpAbout',
 ]);
 
 /** The look a route or surface draws, given the flag and the ready list (both injectable for tests). */

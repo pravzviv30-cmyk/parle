@@ -16,7 +16,7 @@ import { scheduleTrialReminder } from '../reminders/trialReminderSync.ts';
 import { useTrialReminder } from '../reminders/useTrialReminder.ts';
 import { latestCatalogue, noteCatalogue } from './catalogue.ts';
 import { PAYWALL_START_AGAIN_TROUBLE, PAYWALL_START_AGAIN_WAIT, PLAN_YOURS, WALL_DONE, WALL_NEXT, WALL_READY, YOURS_NEXT } from './wallCopy.ts';
-import { chosenOffer, currentPaidPlan, storeTrialMinutes, trialCopyAllowed, wallPlanRows, wallSuggestion, type GoalRead, type WallPlanOffer } from './wallPlans.ts';
+import { chosenOffer, currentPaidPlan, storeTrialMinutes, trialCopyAllowed, wallPlanRows, wallSuggestion, type GoalRead, type WallPlanOffer, type WallChosen } from './wallPlans.ts';
 import { requiredPlan, type LockedFeature } from '../purchases/featureLocks.ts';
 import { trialTimeline } from './trialTimeline.ts';
 import { effectiveSelection, paywallCta, paywallNotice, paywallOffer, shouldScheduleTrialReminder, trialEndsAt } from './trialPaywall.ts';
@@ -73,20 +73,14 @@ export function useWallController({
   // turns while the store and then the server answer, and draws its check only
   // once the server has confirmed the entitlement.
   const [closing, setClosing] = useState(false);
-  // Whether the purchase the pill last started was of a product the store
-  // carries a free trial on, whatever it said about eligibility, so the success
-  // page can say the server's week (F742). It counts only once the store has
-  // accepted that purchase (`purchaseAccepted`), so a cancelled trial purchase
-  // followed by a restore is never said as a trial.
-  const boughtTrial = useRef(false);
+  // Store terms for the purchase this wall started, kept through confirmation.
+  const purchaseAttempt = useRef<{ offer: WallChosen; startedAt: number } | null>(null);
   // Read once the game layer has answered (or failed), so the suggestion waits for both reads (F907).
   const game = useGame();
   const goal: GoalRead = { loaded: game.view !== null || game.failed, target: game.view?.goal?.target ?? null };
   // The trial-ending reminder's real state: the timeline promises it only when
   // it will be kept, and the success page names it only once it is scheduled.
   const trialReminder = useTrialReminder();
-  // When the purchase this wall started began, for a trial end the server did not state.
-  const boughtAt = useRef<number | null>(null);
   // What the learner last asked the store for, so a notice can say which ended.
   const lastAction = useRef<'buy' | 'restore' | null>(null);
   const remindedFor = useRef<number | null>(null);
@@ -120,16 +114,15 @@ export function useWallController({
     setSelected(null);
     touched.current = false;
     setClosing(false);
-    boughtTrial.current = false;
+    purchaseAttempt.current = null;
     setGrantReadPending(false);
     setPurchaseAccepted(false);
     storeActionInFlight.current = false;
     storeGranted.current = false;
-    boughtAt.current = null;
     lastAction.current = null;
     remindedFor.current = null;
     setReminder({ scheduled: false, endsAt: null });
-  }, [user?.id]);
+  }, [user?.id, ownsWall]);
 
   useEffect(() => {
     let cancelled = false;
@@ -218,7 +211,9 @@ export function useWallController({
   const pages = wallPages({ entry, storeHasPlans });
   const page = pages[index];
   const planRows = wallPlanRows(offering, latestCatalogue());
-  const success = granted ? wallSuccess(confirmedGrant, latestCatalogue(), purchaseAccepted && boughtTrial.current) : null;
+  const attempt = ownsWall ? purchaseAttempt.current : null;
+  const acceptedAttempt = attempt !== null && granted && purchaseAccepted && confirmedGrant?.plan === attempt.offer.plan ? attempt : null;
+  const success = granted ? wallSuccess(confirmedGrant, latestCatalogue(), acceptedAttempt?.offer.hasFreeTrial === true) : null;
 
   // The page's own suggestion (D16, README Part 5.G): the yearly product of the
   // plan that covers the learner's daily goal, chosen once, while nothing is,
@@ -229,8 +224,8 @@ export function useWallController({
   // What the page shows and the button buys: the learner's choice, else the
   // suggestion, else the default (Starter yearly), so an available offering
   // always shows a priced offer (`effectiveSelection`).
-  const showing = effectiveSelection(planRows, selected, suggestion, entry === 'locked' && feature !== null ? requiredPlan(feature) : 'starter');
-  const chosen = chosenOffer(planRows, showing);
+  const showing = (closing ? attempt?.offer.productId : null) ?? effectiveSelection(planRows, selected, suggestion, entry === 'locked' && feature !== null ? requiredPlan(feature) : 'starter');
+  const chosen = (closing ? attempt?.offer : null) ?? chosenOffer(planRows, showing);
   useEffect(() => {
     if (touched.current || selected !== null || suggestion === null) return;
     setSelected(suggestion);
@@ -253,6 +248,10 @@ export function useWallController({
   // idle again: the words come back, nothing shakes.
   const morph = purchasePill({ closing, busy, granted, purchaseAccepted, grantReadPending, success });
   const holding = closing && morph !== 'idle';
+  // A failed or cancelled attempt without a pending checkout has no receipt.
+  useEffect(() => {
+    if (!closing && !busy && pendingPurchase === null && !granted) purchaseAttempt.current = null;
+  }, [closing, busy, pendingPurchase, granted]);
   useEffect(() => {
     if (closing && morph === 'idle') setClosing(false);
   }, [closing, morph]);
@@ -300,8 +299,8 @@ export function useWallController({
   // Never asks for notification permission; `scheduleTrialReminder` keeps
   // its own promise rule and answers whether a reminder is now scheduled.
   useEffect(() => {
-    if (!ownsWall || !shouldScheduleTrialReminder(success, confirmedGrant)) return;
-    const endsAt = trialEndsAt(confirmedGrant?.periodEnd ?? null, boughtAt.current, chosen?.trialDays ?? null);
+    if (acceptedAttempt === null || !shouldScheduleTrialReminder(success, confirmedGrant)) return;
+    const endsAt = trialEndsAt(confirmedGrant?.periodEnd ?? null, acceptedAttempt.startedAt, acceptedAttempt.offer.trialDays);
     if (endsAt === null || remindedFor.current === endsAt) return;
     remindedFor.current = endsAt;
     const owner = scopeGeneration();
@@ -309,7 +308,7 @@ export function useWallController({
     void scheduleTrialReminder({ trialEndsAt: endsAt, now: Date.now() })
       .then((scheduled) => { if (owner === scopeGeneration()) setReminder({ scheduled, endsAt }); })
       .catch(() => {});
-  }, [ownsWall, success, confirmedGrant, chosen?.trialDays]);
+  }, [acceptedAttempt, success, confirmedGrant]);
 
   const leave = (destination: 'back' | 'speak' = 'back', returnToApp: () => void = onLeave) => {
     if (left.current) return;
@@ -452,16 +451,15 @@ export function useWallController({
     storeActionInFlight.current = false; setBusy(false);
   };
 
+  const interactionLocked = () => !ownsWall || wallOwner.generation !== scopeGeneration() || busy || holding ||
+    pendingRead !== 'ready' || pendingPurchase !== null || granted || storeActionInFlight.current || storeGranted.current;
+
   const forward = () => {
     if (action === 'buy') {
+      if (interactionLocked() || user === null || chosen === null || currentPaidPlan(status) === chosen.plan) return;
       lastAction.current = 'buy';
-      // The pill answers the purchase it starts. Only a purchase that can
-      // actually begin turns it; `buy` itself still decides whether it does.
-      if (chosen !== null && !busy && !granted && pendingPurchase === null && !storeGranted.current) {
-        boughtTrial.current = chosen.hasFreeTrial;
-        boughtAt.current = Date.now();
-        setClosing(true);
-      }
+      purchaseAttempt.current = { offer: chosen, startedAt: Date.now() };
+      setClosing(true);
       void buy();
       return;
     }
@@ -483,13 +481,19 @@ export function useWallController({
     ? paywallCta({ offer: offerView, busy, morphLabel, notice })
     : { label: action === 'to-plans' ? YOURS_NEXT : action === 'done' ? WALL_DONE : WALL_NEXT, dim: 1 };
   const label = action === 'buy' && ownPlan && morph === 'idle' ? PLAN_YOURS : cta.label;
-  const onRestore = () => { lastAction.current = 'restore'; void restore(); };
+  const onRestore = () => {
+    if (interactionLocked() || user === null) return;
+    purchaseAttempt.current = null;
+    lastAction.current = 'restore';
+    void restore();
+  };
 
   // Which of the wall's two waiting states the view draws instead of a page.
   const unavailable = offeringLoaded && (page === undefined || (page === 'plans' && chosen === null));
   const loading = !offeringLoaded || (user !== null && !statusRead && page === 'plans');
 
   const onSelect = (offer: WallPlanOffer) => {
+    if (interactionLocked()) return;
     // The learner's own choice, and the only place one is recorded.
     touched.current = true;
     setSelected(offer.productId);
@@ -497,7 +501,7 @@ export function useWallController({
   };
 
   return {
-    ownsWall, pendingRead, setPendingAttempt, leave, success, holding, reminder, chosen,
+    ownsWall, pendingRead, setPendingAttempt, leave, success, holding, reminder, chosen, receiptOffer: acceptedAttempt?.offer ?? null,
     confirmedGrant, granted, grantReadPending, setRetry, pendingPurchase, message, busy, checkAcceptedPurchase,
     startAgain, purchaseAccepted, notice, onRestore, label, cta, morph, action,
     forward, offerView, page, storeHasPlans, planRows, status, showing, trial,

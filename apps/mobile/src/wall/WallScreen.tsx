@@ -66,7 +66,7 @@ export function WallScreen({
 }) {
   const { colors, mode } = useMainAppearance();
   const {
-    ownsWall, pendingRead, setPendingAttempt, leave, success, holding, reminder, chosen,
+    ownsWall, pendingRead, setPendingAttempt, leave, success, holding, reminder, chosen, receiptOffer,
     confirmedGrant, granted, grantReadPending, setRetry, pendingPurchase, message, busy, checkAcceptedPurchase,
     startAgain, purchaseAccepted, notice, onRestore, label, cta, morph, action,
     forward, offerView, page, storeHasPlans, planRows, status, showing, trial,
@@ -93,7 +93,7 @@ export function WallScreen({
   if (success !== null && !holding) {
     const reminderAt = reminder.scheduled && reminder.endsAt !== null ? trialReminderSlot(reminder.endsAt, Date.now(), LOCAL_CALENDAR)?.at ?? null : null;
     const summary = successSummary({
-      success, offer: chosen, catalogue: latestCatalogue(), plan: confirmedGrant?.plan ?? null,
+      success, offer: receiptOffer, catalogue: latestCatalogue(), plan: confirmedGrant?.plan ?? null,
       endsAt: reminder.endsAt ?? (confirmedGrant?.periodEnd ? Date.parse(confirmedGrant.periodEnd) : null),
       reminderScheduled: reminder.scheduled, reminderAt,
     });

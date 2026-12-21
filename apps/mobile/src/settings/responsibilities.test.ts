@@ -78,7 +78,9 @@ describe('one stored value, one way of saying it — Stage 3', () => {
       // account's goal once for screenshots; it is a fixture, not an editor.
       .filter((file) => file !== join('dev', 'canvasLearner.ts'))
       .sort();
-    assert.deepEqual(writers, [join('settings', 'LearningPreferencesScreen.tsx')], 'a second screen edits the speaking target');
+    // Stage 6 S7b: each look has one editor. The new look's Learning
+    // preferences writes through its container; the flag picks one of the two.
+    assert.deepEqual(writers, [join('settings', 'LearningPreferencesScreen.tsx'), join('settings', 'useSettingsPagesLookData.ts')], 'a second screen edits the speaking target');
     // 2026-10-07, come alive Phase 4 (F769): the goal is five choices under the
     // row's name, drawn as its heading and its group's spoken name.
     const rows = sources(SRC)
@@ -96,7 +98,7 @@ describe('the onboarding goal has one editor after onboarding', () => {
       .map((file) => relative(SRC, file))
       .filter((file) => ![join('profile', 'store.ts'), join('profile', 'upgrade.ts'), join('onboarding', 'createFromDraft.ts')].includes(file))
       .sort();
-    assert.deepEqual(writers, [join('settings', 'LearningPreferencesScreen.tsx')], 'a second surface edits the goal, or the editor stopped writing it');
+    assert.deepEqual(writers, [join('settings', 'LearningPreferencesScreen.tsx'), join('settings', 'useSettingsPagesLookData.ts')], 'a second surface edits the goal, or the editor stopped writing it');
     // The bite: a type annotation is not a write, but a literal assignment is.
     assert.equal(WRITES.test('{ onboardingGoal?: unknown }'), false);
     assert.equal(WRITES.test("{ ...p, onboardingGoal: 'food' }"), true);

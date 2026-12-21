@@ -214,7 +214,7 @@ describe('an available offering always shows a priced offer', () => {
   test('the empty plans page cannot draw: the screen always chooses, and a plans page with nothing to price is unavailable', () => {
     const screen = (readFileSync(new URL('./useWallController.ts', import.meta.url), 'utf8') + readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8'));
     const page = readFileSync(new URL('./WallPlansPage.tsx', import.meta.url), 'utf8');
-    assert.match(screen, /const showing = effectiveSelection\(planRows, selected, suggestion, entry === 'locked' && feature !== null \? requiredPlan\(feature\) : 'starter'\);\s*const chosen = chosenOffer\(planRows, showing\);/);
+    assert.match(screen, /const showing = \(closing \? attempt\?\.offer.productId : null\) \?\? effectiveSelection\(planRows, selected, suggestion, entry === 'locked' && feature !== null \? requiredPlan\(feature\) : 'starter'\);\s*const chosen = \(closing \? attempt\?\.offer : null\) \?\? chosenOffer\(planRows, showing\);/);
     assert.match(screen, /const unavailable = offeringLoaded && \(page === undefined \|\| \(page === 'plans' && chosen === null\)\);/);
     assert.match(page, /\{loading \? <PlansLoading \/> : offer !== null && <>/);
     assert.doesNotMatch(page, /PLANS_TITLE/, 'the old empty headline branch is still drawable');

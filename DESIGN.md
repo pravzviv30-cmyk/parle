@@ -229,6 +229,57 @@ Mélange on the same terms as the tabs.
   `look-postcards-*`, `look-week-*`, `look-goal-*`, `look-thennow-*` and
   `look-journey-badges-*`.
 
+### Settings, account and plans (S7b)
+
+Settings, Learning preferences, Subscription, Tutor memory and the plans wall
+draw Mélange when the flag is on and their routes are ready. Four
+pages exist only in the new look and only the new Settings opens them:
+Delete account, "How your tutor corrects you" (`Corrections`), Data and
+privacy, and Help and about. The stage contract with the folded plan review is
+`handoffs/redesign-2026-12/stage6/s7b-contract.md`.
+
+- **Views render controllers.** The wall draws `useWallController` and Delete
+  account draws `useDeleteAccount` (S7a); every other read and write goes
+  through a container outside `look/` (`settings/use*LookData.ts`), so the
+  import ban holds and no view buys, restores, deletes or signs out itself.
+- **Settings is a calm list:** no filled button. Sign out is the last plain row
+  of the account group and asks first (cancel filled, sign out quiet); Delete
+  account sits alone at the bottom, quiet, and opens a full page whose filled
+  button is "Keep my account". Every back on these pages leaves the delete
+  draft cleared.
+- **Row by row to boards M4 and M6** (stage 6 step 4): the Plan card holds
+  "Plan" and its rows in `inkOnAccent`, each ending in the 32 pt ink disc with a
+  chevron, periwinkle in both modes. Cloud winks on a perch over it, standing on
+  the page, so dark refuses it (the periwinkle disc is MP's, MP-L5). Group
+  headers are sentence case in `muted`. A chevron only where a row opens a page
+  or a sheet; Email, Sign out, switches and the status retry draw none. Delete
+  account is a link alone below the list. One Cloud on the page.
+- **The switch** (`SwitchMark`, board M4 `.sx`): off a 2 pt ink outline with an
+  ink knob at the start, on an ink fill with the knob at the end. The row is the
+  switch (`ListRow switchOn`, role switch with its state), so no On or Off words;
+  a saving switch is disabled and keeps its role.
+- **One editor per setting.** The correction style is edited only on its own
+  page; Learning preferences and Tutor memory show a row that opens it.
+- **The reminder time** is one sheet: "When I usually practise" (smart) first, then the
+  four times. Save shows only once the choice changes.
+- **The wall** keeps its close everywhere but "you're all set", which never
+  shows without a server-confirmed entitlement. Loading is blocks with no
+  Cloud; a failure fills its retry (P1). A button names the plan ("Choose
+  {plan}", L1). The current plan's button is disabled. Tier and billing period
+  stay fixed during checkout and its held check. A trial receipt uses the
+  terms of the purchase that was confirmed. Restore stays quiet and its result
+  is visible when plans are unavailable. The wall opened from a refusal draws
+  the out-of-time card:
+  "Speaking is paused for now" over the refusal's own words, free practice
+  filled as the page's one button and "See the plans" quiet on the card when
+  the store returned a plans page. The card owns the heading and Cloud (F1513). `look/plans/OutOfTimeCard.tsx` is there for
+  Today, Speak and the room.
+- **Subscription** never reads "Free" when the plan could not be checked; its
+  retry is filled there and restore stays quiet.
+- **Shared children name no parent** (N3): Subscription's and Learning
+  preferences' backs say "Back" in both looks. The wall's way to Practice
+  returns to the one Tabs (`toTab`, N1) in both looks.
+
 ## UX rules (the founder's standing checklist, 2026-12-01)
 
 Cite these by number in reviews and briefs.

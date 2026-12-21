@@ -99,7 +99,7 @@ export function LearningPreferencesScreen() {
     <ScrollScreen
       ground={colors.background}
       bottom="inset"
-      header={<ScreenHeader back={{ onPress: () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Profile')), label: 'Back to Profile' }} title={LEARNING_PREFERENCES_TITLE} ink={colors.text} muted={colors.muted} backAppearance={{ disc: colors.surface, mark: colors.text }} />}
+      header={<ScreenHeader back={{ onPress: () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Profile')) }} title={LEARNING_PREFERENCES_TITLE} ink={colors.text} muted={colors.muted} backAppearance={{ disc: colors.surface, mark: colors.text }} />}
     >
       <Text style={[type.small, { color: colors.muted, paddingHorizontal: space(4), marginBottom: space(5) }]}>{LEARNING_PREFERENCES_INTRO}</Text>
 

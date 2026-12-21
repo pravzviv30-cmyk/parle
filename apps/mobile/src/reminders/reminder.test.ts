@@ -380,7 +380,10 @@ describe('what a reminder is not allowed to know', () => {
     // screen is the same reminder's switch, written through the same doors
     // and turned off only by the learner's own flip (settings/streakNudge.ts),
     // kept in settings/ so no practice surface reaches the reminder.
-    assert.deepEqual(callers('saveReminder'), ['App.tsx', 'src/reminders/ReminderPlanner.tsx', 'src/settings/SettingsScreen.tsx', 'src/settings/useEveningNudge.ts']);
+    // Redesign S7b: with the flag on, the same Settings row is drawn by
+    // look/settings/SettingsView.tsx and writes through settings/useSettingsLookData.ts,
+    // pinned below to the row's switch and its time sheet, as SettingsScreen is.
+    assert.deepEqual(callers('saveReminder'), ['App.tsx', 'src/reminders/ReminderPlanner.tsx', 'src/settings/SettingsScreen.tsx', 'src/settings/useEveningNudge.ts', 'src/settings/useSettingsLookData.ts']);
     const app = withoutComments(readFileSync(fileURLToPath(new URL('../../App.tsx', import.meta.url)), 'utf8'));
     // Inspect the balanced call, so checking its durable acknowledgement does
     // not get mistaken for an additional reminder value.
@@ -401,6 +404,14 @@ describe('what a reminder is not allowed to know', () => {
     const settings = withoutComments(readFileSync(join(APP_SRC, 'settings', 'SettingsScreen.tsx'), 'utf8'));
     assert.match(settings, /const toggleReminder = \(next: boolean\) => \{/, 'the row no longer has its switch');
     assert.match(settings, /onChange=\{toggleReminder\}/);
+    const lookSettings = withoutComments(readFileSync(join(APP_SRC, 'settings', 'useSettingsLookData.ts'), 'utf8'));
+    assert.deepEqual(
+      (lookSettings.match(/saveReminder\((?:[^()]|\([^()]*\))*\)/g) ?? []).sort(),
+      ['saveReminder(reverted)', 'saveReminder(wanted)'],
+      'the new-look Settings row writes a reminder other than the wanted one or the put-back',
+    );
+    assert.match(lookSettings, /const toggleReminder = \(next: boolean\) => \{/, 'the new-look row no longer has its switch');
+    assert.match(lookSettings, /case 'reminder': toggleReminder\(next\); return;/, 'the new-look row turns the reminder off from something other than its switch');
 
     // Stopping what is pending (rather than turning it off) is for the planner
     // (which the row's off goes through, on its one chain), and the doors where

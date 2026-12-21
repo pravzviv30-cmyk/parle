@@ -15163,6 +15163,164 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `a refusal shows its own reason and lets the learner try again`
 - verified-by: `the delete sheet opens with no failure from a previous attempt`
 
+### F1500 — The wall's "Back to practice" kept the old stack under the new tabs (N1)
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/nav/RootNavigator.tsx (WallRoute)
+- note: Stage 6 S7b, a live nav bug fixed for both looks. `replace('Tabs', { screen: 'Practice' })` swapped the wall for a second Tabs and left the opener underneath, so opened from Settings the stack became `[Tabs, Settings, Tabs]` and back from Practice landed on Settings. Reproduced on React Navigation's own stack router in `leave.test.ts`. The wall now opens Practice through `toTab` (popTo the one tabs, N2's helper). `uxControls.test.ts`, which ran the old callback with a `replace` fake, runs the new one with `popTo`.
+- verified-by: `replace kept Settings under the new tabs; toTab leaves the one tabs on Practice`
+- verified-by: `the wall's route opens Practice through toTab`
+
+### F1501 — Subscription and Learning preferences named one parent in their back (N3)
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/settings/SubscriptionScreen.tsx, apps/mobile/src/settings/LearningPreferencesScreen.tsx
+- note: Stage 6 S7b, fixed for both looks. Both pages are opened from Settings, Profile and Speak, so "Back to Settings" and "Back to Profile" were wrong from the other openers (a screen reader hears the label). They take the header's default "Back", like every other shared child page (P6). The new views use the plain chevron.
+- verified-by: `the shared settings pages name no parent in their back (N3)`
+
+### F1502 — The rebuilt wall could show "you're all set" or a close it must not
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/wall/wallLookModel.ts, apps/mobile/src/look/wall/WallView.tsx
+- note: Stage 6 S7b. The Citron and Corail wall renders `useWallController` only (the import ban holds) and a pure model decides its state: success only beside a server-confirmed grant and with no close; loading is blocks with no Cloud; each failure fills its retry (P1); "Choose {plan}" (L1) and no ". Save 33%". The trial timeline is not drawn yet in the new wall (headline and disclosure only); noted for the S9 round.
+- verified-by: `success has no close; proud hold card on the sun summary card`
+- verified-by: `loading draws blocks and no Cloud`
+- verified-by: `P1 states fill the retry`
+- verified-by: `one primary at most per state, and the view never calls the store itself`
+
+### F1503 — Subscription in the new look could read "Free" when the plan was not read
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/settings/subscriptionLookModel.ts, apps/mobile/src/look/settings/SubscriptionView.tsx, apps/mobile/src/settings/useSubscriptionLookData.ts
+- note: Stage 6 S7b. The unknown state says it could not check and fills "Try again" (P1); restore stays quiet.
+- verified-by: `the unknown state never reads "Free"`
+- verified-by: `could not check: P1 "Try again" filled, oops sit`
+
+### F1504 — The Delete account page could make deleting the easy choice
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/settings/deleteAccountLookModel.ts, apps/mobile/src/look/settings/DeleteAccountView.tsx
+- note: Stage 6 S7b. A full page that renders `useDeleteAccount` (S7a): "Keep my account" is the filled primary, the delete is a quiet danger link that calls only `verifyAndDelete`, every way out forgets the draft, Google and Apple accounts get no field, and a wrong password shows under the field with no red page. A new-only route opened from the new Settings.
+- verified-by: `Keep my account is the page primary; delete is a quiet danger link`
+- verified-by: `the delete link calls verifyAndDelete only`
+- verified-by: `leaving clears the password: Keep my account and the plain back both forget the draft`
+- verified-by: `Google and Apple show a line and no field; their error has no field`
+
+### F1505 — Settings in the new look: one editor per setting, a calm list, routes only (N6)
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/settings/, apps/mobile/src/settings/useSettingsLookData.ts, apps/mobile/src/settings/useSettingsPagesLookData.ts, apps/mobile/src/nav/RootNavigator.tsx
+- note: Stage 6 S7b, after the plan-stage design review (contract `handoffs/redesign-2026-12/stage6/s7b-contract.md`). Settings has no filled button; sign out asks first; the correction style has one editor per look (its own page; Learning preferences and Tutor memory link to it; `responsibilities.test.ts` lists the new look's container beside the old screen); the reminder sheet keeps the smart mode first; Policy, Terms and the tutor guide open as routes only (N6 in the new look; the old Settings keeps its in-place copies until S11). The four new-only routes join DARK_READY and linking.
+- verified-by: `Settings has no filled button; the corrections row opens Corrections; Policy, Terms and the guide are routes only`
+- verified-by: `reminder sheet: smart first, then the four presets, the stored mode chosen`
+- verified-by: `the new-only pages draw the new view, and no old screen opens them, so the flag off changes nothing`
+- verified-by: `each rebuilt route picks its new view by the flag and the list, and keeps the old one otherwise`
+
+### F1506 — Settings' Cloud declared the Plan card's periwinkle while it stood on the page
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/settings/SettingsView.tsx (SettingsSections)
+- note: Stage 6 step 4 (S7b finish). The group's Cloud sits in the header row above the Plan card, on the page, but declared the card's ground (`sun`), so in dark it drew on the dark page, its pen line lost (waves.md, the perch rule). It now perches over the card on the page's ground; dark refuses it, and M6's periwinkle disc is MP's (MP-L5, Q7).
+- verified-by: `Settings' Cloud perches over the Plan card on the page, so no S7b page declares the card's periwinkle (F1506)`
+
+### F1507 — Switch rows in the new look were not heard as switches and drew no board switch
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/parts/SwitchMark.tsx, apps/mobile/src/look/parts/ListRow.tsx, apps/mobile/src/look/parts/partModel.ts, apps/mobile/src/look/settings/SettingsView.tsx
+- note: Stage 6 step 4 (S7b's known gap, MP-SE5). A switch row was a list row with an On/Off value and the old look's `SwitchKnob`, so a screen reader heard a button. Board M4's `.sx`: 54 by 32, off a 2 px ink outline with an ink knob at the start, on an ink fill with the knob at the end. The row now presses as a switch with its checked state and draws no On/Off words.
+- verified-by: `the switch: off is a 2 px ink outline with an ink knob at the start; on is an ink fill with the knob at the end`
+- verified-by: `a switch row presses as a switch with its state, and draws the switch instead of On or Off (F1507)`
+
+### F1508 — The S7b views passed literal type sizes
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/settings/, apps/mobile/src/look/wall/, apps/mobile/src/look/plans/
+- note: Stage 6 step 4. Step 3 named the scale's steps and DESIGN.md "Mélange" says a new or moved view names one. Every S7b view now does (28 and 24 to `title3`, 16 and 15 to `body`, 14 and 13 to `small`), and the parts contract scans these folders too.
+- verified-by: `the moved views name a step too: Settings, the account pages and the wall (stage 6 step 4, F1508)`
+
+### F1509 — Words on the periwinkle cards took the page's ink, about 1 to 1 in dark
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/parts/ListRow.tsx, apps/mobile/src/look/settings/SettingsView.tsx, apps/mobile/src/look/wall/WallView.tsx
+- note: Stage 6 step 4, found by the plan audit (Fable 5.2). Settings' Plan card drew its rows in the page's ink and muted ("Free" in muted on periwinkle, about 1 to 1 in dark), and the wall's "You're all set" card drew its rows in the page's ink (about 2 to 1 in dark). `ListRow` gains `onLead`, the words on a colour card take `inkOnAccent`, and the colour-card scan reads the S7b views' rows and words too.
+- verified-by: `words on a colour card in the S7b views take the card's ink: rows pass onLead, text never the page's ink (F1509)`
+
+### F1510 — Settings did not follow boards M4 and M6 row by row
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/settings/settingsLookModel.ts, apps/mobile/src/look/settings/SettingsView.tsx
+- note: Stage 6 step 4 (MP-SE3 to MP-SE9). The Plan card holds "Plan" and rows ending in the ink disc; group headers are sentence case in muted; a chevron only where a row opens a page or a sheet (not Email, Sign out, a switch or the status retry); Delete account is a link alone below the list; one Cloud on the page (the end-of-page Cloud went, MP-L14).
+- verified-by: `Settings follows boards M4 and M6 row by row: chevrons only where a row opens a page or sheet (F1510)`
+- verified-by: `the Plan group is the sun with Cloud wink perch, the page's one Cloud`
+
+### F1511 — The new-look talk days sheet stayed open after a save that took
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/settings/useSettingsLookData.ts, apps/mobile/src/look/settings/SettingsView.tsx
+- note: Stage 6 step 4 push review. The old Settings closed the sheet on success; the new look's `saveTalkDays` returned nothing, so the learner saw no change and a second tap wrote again. It now answers true once the days took, and Save and "Turn off" close the sheet on true; a failure keeps it open with its line.
+- verified-by: `talk days: a save that took closes the sheet, as the old Settings did; a failed one keeps it open with the line (F1511)`
+
+### F1512 — Tutor memory's Edit, Forget and Remove buttons did not say which item they act on
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/settings/TutorMemoryView.tsx, apps/mobile/src/look/parts/Chip.tsx
+- note: Stage 6 step 4 push review. The old screen labelled each button with its fact or goal; the new chips said only "Edit" and "Forget", so a screen reader heard a row of identical buttons, one of them destructive. `Chip` takes an optional `said`, and the four buttons pass the old labels.
+- verified-by: `each Edit, Forget and Remove says which fact or goal it acts on, as the old screen did (F1512)`
+
+### F1513 — The out-of-time wall showed "See the plans" twice and filled the wrong one
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/wall/wallLookModel.ts
+- note: Stage 6 step 4 push review. The contract (S7b plan 1.4) fills free practice and leaves "See the plans" quiet; the page filled "See the plans" while the card drew it again, and the page title, line and a second Cloud sat over the card's own heading and Cloud. Out of time now takes the card's filled button as the page's, no page quiet button, no page title, line or Cloud. Copy and purchase path unchanged.
+- verified-by: `out of time: free practice is the filled one, "See the plans" waits on the card, and the card's heading and Cloud are the page's only ones (F1513)`
+- verified-by: `the refused wall offers a plans link only when the store returned a plans page (F1513)`
+
+### F1514 — The new delete page could not be left when opened cold, and its back left mid-delete
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/settings/DeleteAccountView.tsx, apps/mobile/src/look/settings/deleteAccountLookModel.ts
+- note: Stage 6 step 4 push review. "Keep my account" and the header back called `goBack` alone, which does nothing on a page opened by link or reload; they now leave through `useBackToHome` like every S7b page. While the delete runs the header back stays put, so the answer lands on the page the learner is still on.
+- verified-by: `a cold-opened delete page still leaves, and the header back does nothing while the delete runs (F1514)`
+
+### F1515 — The reminder time sheet's Save could write twice
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/settings/useSettingsLookData.ts, apps/mobile/src/look/settings/SettingsView.tsx
+- note: Stage 6 step 4 push review. The sheet now stays open until the write finishes, with no busy guard, so a double tap ran two writes and a failing second could put back a stale choice. The write holds the row's busy flag and Save shows waiting.
+- verified-by: `the reminder time: Save waits while the write runs, and a second tap writes nothing (F1515)`
+
+### F1516 — The subscription page's waiting blocks announced nothing on iOS
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/look/settings/SubscriptionView.tsx
+- note: Stage 6 step 4 push review. The blocks carried a label but were not one accessible element, so VoiceOver said nothing while the plan was read.
+- verified-by: `while the plan is being read, the waiting blocks are one element a screen reader announces (F1516)`
+
+### F1517 — The four new-only Settings pages opened in the new look with the flag off
+- severity: P3
+- status: [x]
+- where: apps/mobile/src/nav/RootNavigator.tsx
+- note: Stage 6 step 4 push review. Delete account, Corrections, Data and privacy, and Help and about had no old screen behind them, so a web link reached the new look with the flag off. With the flag off each now draws the old Settings, which holds all four. Deletion still goes through `verifyAndDelete` either way.
+- verified-by: `Delete account, Corrections, Data and privacy, and Help and about open the new look only with the flag on; off, the old Settings, which holds all four (F1517)`
+- verified-by: `the new-only pages draw the new view, and no old screen opens them, so the flag off changes nothing`
+
+### F1518 — The plans wall accepted taps during checkout and on the current plan
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/wall/WallView.tsx, apps/mobile/src/look/wall/wallLookModel.ts, apps/mobile/src/wall/useWallController.ts
+- note: Tier and period chips accepted taps while the store answered and while the purchase check held. A trial receipt and the reminder fallback could then read the newly selected offer. The controls now stay fixed through the check, the receipt uses the matching purchase's terms, and the current-plan button is disabled.
+- verified-by: `the learner cannot change plans or buy again while checkout answers or its check is held`
+- verified-by: `rapid checkout taps keep the original offer and leave ordinary wall navigation available`
+- verified-by: `the learner sees the renewal terms of the offer their purchase started with`
+- verified-by: `the learner sees a disabled current-plan button and can still choose another plan`
+
+### F1519 — Restore feedback disappeared when the plans wall had no offers
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/wall/WallView.tsx, apps/mobile/src/look/wall/wallLookModel.ts
+- note: The view drew the restore notice inside the offer card's branch, so a learner restoring with plans unavailable could miss the result. The same notice now appears in the unavailable and priced states.
+- verified-by: `the learner sees the restore result even when the store offers no plans`
+
 ### F1400 — A rebuilt Drill would have to re-implement the sitting's writes
 - severity: P2
 - status: [x]

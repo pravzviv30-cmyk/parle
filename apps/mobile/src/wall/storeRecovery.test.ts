@@ -184,3 +184,64 @@ test('the pending page never says nothing was charged while the fence still stan
   const { PURCHASE_NOT_CHARGED } = await import('../purchases/paywallView.ts') as unknown as { PURCHASE_NOT_CHARGED: string };
   assert.equal(pendingDetail(PURCHASE_NOT_CHARGED), null, 'the pending page printed "Nothing was charged" under "do not buy again"');
 });
+
+test('rapid checkout taps keep the original offer and leave ordinary wall navigation available', () => {
+  const controller = readFileSync(new URL('./useWallController.ts', import.meta.url), 'utf8');
+  const interaction = controller.slice(controller.indexOf('  const interactionLocked ='), controller.indexOf('  // What the page says'));
+  const onRestore = controller.slice(controller.indexOf('  const onRestore ='), controller.indexOf('  // Which of the wall'));
+  const onSelect = controller.slice(controller.indexOf('  const onSelect ='), controller.indexOf('  return {\n    ownsWall'));
+  const first = { plan: 'starter', productId: 'starter.year', price: '£99.99', period: 'year' };
+  const other = { plan: 'regular', productId: 'regular.month', price: '£29.99', period: 'month' };
+  const calls: string[] = [];
+  let generation = 1;
+  const purchaseAttempt = { current: { offer: other } };
+  const inFlight = { current: false };
+  const lastAction = { current: null };
+  const bindings = {
+    wallOwner: { generation }, ownsWall: true, busy: false, holding: false, pendingRead: 'ready', pendingPurchase: null,
+    granted: false, storeActionInFlight: inFlight, storeGranted: { current: false }, scopeGeneration: () => generation,
+    user: { id: 'owner' }, chosen: first, action: 'buy', status: null, currentPaidPlan: () => null, lastAction, purchaseAttempt,
+    buy: () => { calls.push('buy'); inFlight.current = true; }, restore: () => calls.push('restore'), setClosing: () => {},
+    touched: { current: false }, setSelected: (id: string) => calls.push(id), trackProductEvent: () => calls.push('plan_selected'),
+    setIndex: () => calls.push('next'), leave: () => calls.push('leave'),
+  };
+  const render = (overrides: Record<string, unknown> = {}) => {
+    const props = { ...bindings, ...overrides };
+    return new Function(...Object.keys(props), stripTypeScriptTypes(interaction + onRestore + onSelect) +
+      '\nreturn { forward, onRestore, onSelect };')(...Object.values(props)) as {
+      forward(): void; onRestore(): void; onSelect(offer: typeof first): void;
+    };
+  };
+  const actions = render();
+  actions.forward();
+  const original = purchaseAttempt.current;
+  assert.equal(original.offer, first);
+  render({ chosen: other }).forward();
+  actions.onRestore();
+  actions.onSelect(other);
+  assert.deepEqual(calls, ['buy']);
+  assert.equal(lastAction.current, 'buy');
+  assert.equal(purchaseAttempt.current, original);
+
+  inFlight.current = false;
+  const held = render({ chosen: other, holding: true });
+  held.forward();
+  held.onRestore();
+  held.onSelect(other);
+  assert.deepEqual(calls, ['buy'], 'the check hold also blocks a fresh or stale plan tap');
+
+  render({ action: 'to-plans' }).forward();
+  render({ action: 'done', pendingRead: 'loading' }).forward();
+  assert.deepEqual(calls, ['buy', 'next', 'leave']);
+  render({ currentPaidPlan: () => first.plan }).forward();
+  assert.equal(purchaseAttempt.current, original, 'a tap on the held plan does not start another attempt');
+  render({ chosen: null }).onRestore();
+  assert.equal(purchaseAttempt.current, null, 'a fresh restore does not adopt the prior checkout terms');
+  assert.deepEqual(calls, ['buy', 'next', 'leave', 'restore']);
+
+  generation++;
+  actions.forward();
+  actions.onRestore();
+  actions.onSelect(other);
+  assert.deepEqual(calls, ['buy', 'next', 'leave', 'restore'], 'old account callbacks are inert');
+});

@@ -30,7 +30,7 @@ const flat = (relative: string): string =>
   read(relative).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/\s+/g, ' ');
 
 /** Some of the root stack's routes: the tabs, three sittings and a pushed page. */
-const ROUTES = ['Tabs', 'Drill', 'Lesson', 'Review', 'DailyPractice', 'Profile', 'Settings', 'ScenePreview'];
+const ROUTES = ['Tabs', 'Drill', 'Lesson', 'Review', 'DailyPractice', 'Profile', 'Settings', 'ScenePreview', 'Wall', 'Subscription'];
 
 /** A page mounted on the stack: what it does when it leaves. */
 type Page = () => () => void;
@@ -83,13 +83,14 @@ function rootStack(opened: readonly string[], pages: Readonly<Record<string, Pag
     state = next.stale === false ? (next as StackNavigationState<ParamListBase>) : router.getRehydratedState(next as never, options);
     sync();
   };
-  const nav: LeavingNav & TabbingNav & { navigate: (name: string, params?: object) => void } = {
+  const nav: LeavingNav & TabbingNav & { navigate: (name: string, params?: object) => void; replace: (name: string, params?: object) => void } = {
     // What React Navigation's own canGoBack asks, for a navigator with no parent.
     canGoBack: () => router.getStateForAction(state, CommonActions.goBack(), options) !== null,
     goBack: () => dispatch(CommonActions.goBack()),
     reset: (tabs) => dispatch(CommonActions.reset(tabs)),
     navigate: (name, params) => dispatch(CommonActions.navigate(name, params)),
     popTo: (name, params) => dispatch(StackActions.popTo(name, params)),
+    replace: (name, params) => dispatch(StackActions.replace(name, params)),
   };
   return {
     nav,
@@ -155,7 +156,7 @@ describe('leaving a pushed screen closes it — F775', () => {
     // Every way out of a sitting is this one.
     const navigator = flat('./RootNavigator.tsx');
     // 2026-10-21 UI-008, artboard B-Celebrate: "See your journey" leaves through tabsAlone too.
-    assert.match(navigator, /import \{ backOrTabs, tabsAlone, type LeavingNav \} from '\.\/leave\.ts';/, 'the navigator does not leave through leave.ts');
+    assert.match(navigator, /import \{ backOrTabs, tabsAlone, toTab, type LeavingNav \} from '\.\/leave\.ts';/, 'the navigator does not leave through leave.ts');
     assert.match(navigator, /onJourney=\{\(\) => nav\.reset\(tabsAlone\('MyFrench'\)\)\}/, 'See your journey does not open the Journey tab');
     assert.doesNotMatch(navigator, /function backOrTabs\(/, 'the navigator keeps an exit of its own');
     assert.match(navigator, /onDone=\{\(\) => backOrTabs\(nav, practice !== undefined \? 'Practice' : undefined\)\}/, 'the drill leaves some other way');
@@ -204,5 +205,28 @@ describe('a tab opened from a pushed page goes back to the one tabs (N2, stage 6
       assert.doesNotMatch(source, /navigate\('Tabs', \{ screen/, `${file} pushes a second Tabs to open a tab`);
       assert.match(source, /toTab\(/, `${file} does not open its tab through toTab`);
     }
+  });
+});
+
+describe("the wall's way to Practice leaves no old stack (N1, stage 6 S7b)", () => {
+  test('replace kept Settings under the new tabs; toTab leaves the one tabs on Practice', () => {
+    const before = rootStack(['Tabs', 'Settings', 'Wall']);
+    before.nav.replace('Tabs', { screen: 'Practice' });
+    assert.deepEqual(before.routes().map((route) => route.name), ['Tabs', 'Settings', 'Tabs'], 'replace no longer keeps the old stack; the reason for N1 is gone');
+
+    for (const opened of [['Tabs', 'Settings', 'Wall'], ['Tabs', 'Profile', 'Subscription', 'Wall'], ['Tabs', 'Wall'], ['Wall']]) {
+      const stack = rootStack(opened);
+      toTab(stack.nav, 'Practice');
+      assert.deepEqual(stack.routes(), [{ name: 'Tabs', params: { screen: 'Practice' } }], `leaving the wall from ${opened.join(' > ')} keeps an old stack`);
+    }
+  });
+
+  test("the wall's route opens Practice through toTab", () => {
+    const navigator = flat('./RootNavigator.tsx');
+    const at = navigator.indexOf('function WallRoute()');
+    const route = navigator.slice(at, navigator.indexOf('function TutorMemoryRoute()', at));
+    assert.ok(at >= 0 && route.length > 30, 'WallRoute moved; this test is stale');
+    assert.match(route, /onOpenPractice=\{\(\) => toTab\(nav, 'Practice'\)\}/, 'the wall opens Practice some other way');
+    assert.doesNotMatch(route, /replace\('Tabs', \{ screen/, 'the wall replaces itself with a second Tabs');
   });
 });

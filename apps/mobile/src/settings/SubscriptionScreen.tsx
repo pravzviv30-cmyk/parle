@@ -116,7 +116,7 @@ export function SubscriptionScreen() {
     <ScrollScreen
       ground={colors.background}
       bottom="inset"
-      header={<ScreenHeader back={{ onPress: () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Settings')), label: 'Back to Settings' }} title={SUBSCRIPTION_TITLE} ink={colors.text} muted={colors.muted} backAppearance={{ disc: colors.surface, mark: colors.text }} />}
+      header={<ScreenHeader back={{ onPress: () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Settings')) }} title={SUBSCRIPTION_TITLE} ink={colors.text} muted={colors.muted} backAppearance={{ disc: colors.surface, mark: colors.text }} />}
     >
       {view.kind === 'checking' ? (
         <Text accessibilityLiveRegion="polite" style={[type.body, { color: colors.muted }]}>{PLAN_CHECKING}</Text>

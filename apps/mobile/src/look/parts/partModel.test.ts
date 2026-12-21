@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 
 import { contrast } from '../../testing/contrast.ts';
 import { lookColours, roomColours, type LookColours } from '../tokens.ts';
-import { chipShape, leadButton, optionShape, pillShape, type ChipTone, type PillKind, type Shape } from './partModel.ts';
+import { chipShape, leadButton, optionShape, pillShape, switchLook, type ChipTone, type PillKind, type Shape } from './partModel.ts';
 
 const SETS: ReadonlyArray<readonly [string, LookColours]> = [['light', lookColours.light], ['dark', lookColours.dark], ['room', roomColours()]];
 type Host = 'ground' | 'surface' | 'sun' | 'second' | 'third';
@@ -122,6 +122,20 @@ describe('the lead card is periwinkle with the ink pill in both modes', () => {
       assert.ok(contrast(fill, lead) >= 3, `${name}: the lead's button is ${contrast(fill, lead).toFixed(2)} to 1 on the lead`);
       assert.ok(contrast(ink, fill) >= 4.5, `${name}: the button's words are ${contrast(ink, fill).toFixed(2)} to 1`);
       assert.deepEqual({ fill, ink }, { fill: pillShape('filled', true, c).fill, ink: pillShape('filled', true, c).ink }, `${name}: the lead's button is not the colour-card pill`);
+    }
+  });
+});
+
+describe('the switch (board M4 .sx, stage 6 step 4, F1507)', () => {
+  test('the switch: off is a 2 px ink outline with an ink knob at the start; on is an ink fill with the knob at the end', () => {
+    for (const [name, c] of [['light', lookColours.light], ['dark', lookColours.dark]] as const) {
+      const off = switchLook(false, c);
+      assert.deepEqual(off, { fill: 'transparent', outline: c.ink, knob: c.ink, end: false }, `${name} off`);
+      const on = switchLook(true, c);
+      assert.deepEqual(on, { fill: c.ink, outline: c.ink, knob: c.onInk, end: true }, `${name} on`);
+      // The state is the outline and the knob's place, never a fill alone; each stands off the page.
+      for (const ground of [c.ground, c.surface]) assert.ok(contrast(c.ink, ground) >= 3, `${name}: the switch's ink is under 3 to 1 on ${ground}`);
+      assert.ok(contrast(on.knob, on.fill) >= 3, `${name}: the on knob is under 3 to 1 on its fill`);
     }
   });
 });

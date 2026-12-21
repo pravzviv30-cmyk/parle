@@ -40,7 +40,7 @@ export function Page({ header, children, primary, primaryIn = 'footer', secondar
         {children}
       </ScrollView>
       {footer || secondary ? <View style={{ paddingHorizontal: lookPage.side, paddingTop: 8, paddingBottom: insets.bottom + 12, gap: 4 }}>
-        {footer ? <FilledButton label={primary.label} onPress={primary.onPress} waiting={primary.waiting} waitingLabel={primary.waitingLabel} /> : null}
+        {footer ? <FilledButton label={primary.label} onPress={primary.onPress} waiting={primary.waiting} waitingLabel={primary.waitingLabel} disabled={primary.disabled} /> : null}
         {secondary}
       </View> : null}
       {overlay}
