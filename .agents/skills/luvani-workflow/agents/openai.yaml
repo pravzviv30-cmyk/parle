@@ -1,0 +1,6 @@
+interface:
+  display_name: "Luvani Workflow"
+  short_description: "Lead Luvani work with Astra and delegate to Sol"
+  default_prompt: "Use $luvani-workflow to plan and verify this Luvani task."
+policy:
+  allow_implicit_invocation: false
