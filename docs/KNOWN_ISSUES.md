@@ -15303,6 +15303,23 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - verified-by: `Delete account, Corrections, Data and privacy, and Help and about open the new look only with the flag on; off, the old Settings, which holds all four (F1517)`
 - verified-by: `the new-only pages draw the new view, and no old screen opens them, so the flag off changes nothing`
 
+### F1518 — The plans wall accepted taps during checkout and on the current plan
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/wall/WallView.tsx, apps/mobile/src/look/wall/wallLookModel.ts, apps/mobile/src/wall/useWallController.ts
+- note: Tier and period chips accepted taps while the store answered and while the purchase check held. A trial receipt and the reminder fallback could then read the newly selected offer. The controls now stay fixed through the check, the receipt uses the matching purchase's terms, and the current-plan button is disabled.
+- verified-by: `the learner cannot change plans or buy again while checkout answers or its check is held`
+- verified-by: `rapid checkout taps keep the original offer and leave ordinary wall navigation available`
+- verified-by: `the learner sees the renewal terms of the offer their purchase started with`
+- verified-by: `the learner sees a disabled current-plan button and can still choose another plan`
+
+### F1519 — Restore feedback disappeared when the plans wall had no offers
+- severity: P2
+- status: [x]
+- where: apps/mobile/src/look/wall/WallView.tsx, apps/mobile/src/look/wall/wallLookModel.ts
+- note: The view drew the restore notice inside the offer card's branch, so a learner restoring with plans unavailable could miss the result. The same notice now appears in the unavailable and priced states.
+- verified-by: `the learner sees the restore result even when the store offers no plans`
+
 ### F1400 — A rebuilt Drill would have to re-implement the sitting's writes
 - severity: P2
 - status: [x]

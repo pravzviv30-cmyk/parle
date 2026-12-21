@@ -47,6 +47,40 @@ describe('The plans wall in the new look', () => {
     assert.deepEqual(failed.cloud, { mood: 'oops', pose: 'sit' });
   });
 
+  test('the learner cannot change plans or buy again while checkout answers or its check is held', () => {
+    const view = readFileSync(new URL('./WallView.tsx', import.meta.url), 'utf8');
+    for (const state of [{ busy: true, morph: 'busy' }, { busy: false, holding: true, morph: 'done' }] as const) {
+      const screen = wallLook({ ...base, ...state });
+      assert.equal(screen.selectionDisabled, true);
+      assert.equal(screen.primary?.disabled, true);
+    }
+    assert.equal(wallLook(base).selectionDisabled, false);
+    assert.equal(view.match(/<Chip[^>]*disabled=\{state.selectionDisabled\}/g)?.length, 2);
+  });
+
+  test('the learner sees the restore result even when the store offers no plans', () => {
+    const notice = { title: 'Restore purchases', body: 'The store could not finish that just now.', danger: false };
+    const unavailable: WallLookInput = { ...base, unavailable: true, page: undefined, offer: null };
+    assert.equal(wallLook({ ...unavailable, notice }).notice, notice);
+    assert.equal(wallLook({ ...base, notice }).notice, notice);
+    assert.equal(wallLook(unavailable).notice, null, 'a cancellation gives no notice');
+    assert.equal(wallLook({ ...unavailable, notice, ownsWall: false }).notice, null);
+    assert.equal(wallLook({ ...unavailable, notice, pending: { deferred: true } }).notice, null);
+    const view = readFileSync(new URL('./WallView.tsx', import.meta.url), 'utf8');
+    assert.match(view, /notice: w.notice/);
+    assert.equal((view.match(/<Note/g) ?? []).length, 1);
+  });
+
+  test('the learner sees a disabled current-plan button and can still choose another plan', () => {
+    const held = wallLook({ ...base, ownPlan: true, label: 'Your plan' });
+    assert.equal(held.primary?.disabled, true);
+    assert.equal(held.primary?.waiting, false);
+    assert.equal(held.selectionDisabled, false);
+    assert.equal(wallLook(base).primary?.disabled, false);
+    const view = readFileSync(new URL('./WallView.tsx', import.meta.url), 'utf8');
+    assert.match(view, /disabled: p\.disabled/);
+  });
+
   test('checking is the one wait: think float, nothing filled', () => {
     const s = wallLook({ ...base, pendingRead: 'loading' });
     assert.deepEqual([s.kind, s.primary, s.cloud?.mood, s.cloud?.pose], ['checking', null, 'think', 'float']);

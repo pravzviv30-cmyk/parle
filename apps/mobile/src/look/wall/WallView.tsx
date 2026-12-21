@@ -56,7 +56,7 @@ export function WallView({ entry, feature = null, unlock = null, onLeave, onStar
   const offers = w.planRows?.flatMap((r) => r.offers) ?? [];
   const reminderAt = w.reminder.scheduled && w.reminder.endsAt !== null ? trialReminderSlot(w.reminder.endsAt, Date.now(), LOCAL_CALENDAR)?.at ?? null : null;
   const summary = w.success === null ? null : successSummary({
-    success: w.success, offer: w.chosen, catalogue, plan: w.confirmedGrant?.plan ?? null,
+    success: w.success, offer: w.receiptOffer, catalogue, plan: w.confirmedGrant?.plan ?? null,
     endsAt: w.reminder.endsAt ?? (w.confirmedGrant?.periodEnd ? Date.parse(w.confirmedGrant.periodEnd) : null),
     reminderScheduled: w.reminder.scheduled, reminderAt,
   });
@@ -70,7 +70,7 @@ export function WallView({ entry, feature = null, unlock = null, onLeave, onStar
     tiers: (w.planRows ?? []).flatMap((r) => { const o = offerForTier(r, w.chosen); return o ? [{ productId: o.productId, label: r.name, chosen: r === row }] : []; }),
     account: wallAccount(w.status, catalogue, Date.now()),
     brief: entry === 'locked' && unlock === 'collections' ? { title: LOCK_BRIEFS.collections.title, line: LOCK_BRIEFS.collections.line } : lockBrief(entry, feature),
-    notice: w.page === 'plans' ? w.notice : null, outOfTime,
+    notice: w.notice, outOfTime,
   };
   const act = (a: WallAct) => {
     switch (a) {
@@ -92,20 +92,20 @@ export function WallView({ entry, feature = null, unlock = null, onLeave, onStar
 export type WallActions = { act: (a: WallAct) => void; select: (productId: string) => void; terms: () => void; policy: () => void };
 
 /** The wall drawn from its model: no navigator, no controller. */
-export function WallBody({ state, input, actions }: { state: WallLook; input: Pick<WallLookInput, 'periods' | 'tiers' | 'account' | 'notice' | 'busy'>; actions: WallActions }) {
+export function WallBody({ state, input, actions }: { state: WallLook; input: Pick<WallLookInput, 'periods' | 'tiers' | 'account' | 'busy'>; actions: WallActions }) {
   const { colours: c } = useLook();
   const t = lookText();
   const p = state.primary;
   const secondary = state.quiet.length + (state.restore ? 1 : 0) > 0 ? <View style={{ gap: 4 }}>
     {state.quiet.map((q) => <QuietButton key={q.label} label={q.label} disabled={input.busy && q.act !== 'leave' && q.act !== 'leavePractice'} onPress={() => actions.act(q.act)} />)}
     {state.restore || state.offer ? <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12 }}>
-      {state.restore ? <LinkButton label={PLANS_RESTORE} disabled={input.busy} onPress={() => actions.act('restore')} /> : null}
+      {state.restore ? <LinkButton label={PLANS_RESTORE} disabled={input.busy || state.selectionDisabled} onPress={() => actions.act('restore')} /> : null}
       <LinkButton label={PLANS_TERMS} onPress={actions.terms} />
       <LinkButton label={PLANS_PRIVACY} onPress={actions.policy} />
     </View> : null}
   </View> : undefined;
   return <Page header={state.close ? <ScreenHeader onBack={() => actions.act('leave')} /> : undefined}
-    primary={p ? { label: p.label, waiting: p.waiting, onPress: () => actions.act(p.act) } : undefined} secondary={secondary}>
+    primary={p ? { label: p.label, waiting: p.waiting, disabled: p.disabled, onPress: () => actions.act(p.act) } : undefined} secondary={secondary}>
     {state.cloud ? <CloudSlot mood={state.cloud.mood} pose={state.cloud.pose} item={state.cloud.item} ground="ground" size={140} frame={{ alignItems: 'center', marginTop: 8 }} /> : null}
 
     {state.outOfTime ? <OutOfTimeCard look={state.outOfTime} onAct={(a) => actions.act(a === 'plans' ? 'forward' : 'leave')} /> : null}
@@ -131,10 +131,10 @@ export function WallBody({ state, input, actions }: { state: WallLook; input: Pi
         {input.account.lines.map((l) => <Text key={l} style={[t.body('small'), { color: c.muted }]}>{l}</Text>)}
       </Card> : null}
       {input.tiers.length > 1 ? <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8 }}>
-        {input.tiers.map((o) => <Chip key={o.productId} label={o.label} on={o.chosen} onPress={() => actions.select(o.productId)} />)}
+        {input.tiers.map((o) => <Chip key={o.productId} label={o.label} on={o.chosen} disabled={state.selectionDisabled} onPress={() => actions.select(o.productId)} />)}
       </View> : null}
       {input.periods.length > 1 ? <View accessibilityRole="radiogroup" accessibilityLabel="Billing period" style={{ flexDirection: 'row', gap: 8 }}>
-        {input.periods.map((o) => <Chip key={o.productId} label={o.label} on={o.chosen} onPress={() => actions.select(o.productId)} />)}
+        {input.periods.map((o) => <Chip key={o.productId} label={o.label} on={o.chosen} disabled={state.selectionDisabled} onPress={() => actions.select(o.productId)} />)}
       </View> : null}
       <Card>
         {state.offer.lead ? <Text style={[t.body('body'), { color: c.ink }]}>{state.offer.lead}</Text> : null}
@@ -142,8 +142,8 @@ export function WallBody({ state, input, actions }: { state: WallLook; input: Pi
         <Text style={[t.body('small'), { color: c.muted }]}>{state.offer.detail}</Text>
         {state.offer.benefits.map((b) => <Text key={b} style={[t.body('body'), { color: c.ink }]}>{b}</Text>)}
       </Card>
-      {input.notice ? <Note bad={input.notice.danger}>{input.notice.title ? `${input.notice.title}. ${input.notice.body}` : input.notice.body}</Note> : null}
-      <Text style={[t.body('small'), { color: c.muted }]}>{state.offer.disclosure}</Text>
     </> : null}
+    {state.notice ? <Note bad={state.notice.danger}>{state.notice.title ? `${state.notice.title}. ${state.notice.body}` : state.notice.body}</Note> : null}
+    {state.offer ? <Text style={[t.body('small'), { color: c.muted }]}>{state.offer.disclosure}</Text> : null}
   </Page>;
 }

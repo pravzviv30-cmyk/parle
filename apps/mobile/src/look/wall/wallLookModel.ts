@@ -56,7 +56,7 @@ export type WallLookInput = {
   outOfTime: { title: string; message: string } | null;
 };
 
-type Action = { label: string; act: WallAct; waiting?: boolean };
+type Action = { label: string; act: WallAct; waiting?: boolean; disabled?: boolean };
 export type WallLook = {
   kind: WallKind;
   /** Plans keep their close (P6); success has none. */
@@ -70,6 +70,8 @@ export type WallLook = {
   /** A quiet text link for the store's restore. */
   restore: boolean;
   offer: WallOfferWords | null;
+  notice: WallLookInput['notice'];
+  selectionDisabled: boolean;
   summaryTone: 'sun' | null;
   rows: ReadonlyArray<{ key: string; value: string }>;
   footnote: string | null;
@@ -77,7 +79,7 @@ export type WallLook = {
 };
 
 const BACK = 'Back to practice';
-const blank = { title: null, line: null, blocks: false, quiet: [], restore: false, offer: null, summaryTone: null, rows: [], footnote: null, outOfTime: null } as const;
+const blank = { title: null, line: null, blocks: false, quiet: [], restore: false, offer: null, notice: null, selectionDisabled: false, summaryTone: null, rows: [], footnote: null, outOfTime: null } as const;
 
 /** The locked door's button before its plan name, read from the copy that writes it. */
 const LOCKED_PREFIX = unlockWith('');
@@ -116,7 +118,7 @@ export function wallLook(i: WallLookInput): WallLook {
   if (!i.holding && i.loading) return { ...blank, kind: 'loading', close: true, line: PAYWALL_LOADING, blocks: true, cloud: null, primary: null };
   if (!i.holding && i.unavailable) return { ...blank, kind: 'unavailable', close: true, title: PAYWALL_UNAVAILABLE_TITLE, line: PAYWALL_UNAVAILABLE_BODY,
     cloud: { mood: 'oops', pose: 'sit' }, primary: { label: PAYWALL_TRY_AGAIN, act: 'retry', waiting: i.busy },
-    quiet: [{ label: YOURS_DECLINE, act: 'leavePractice' }], restore: true };
+    quiet: [{ label: YOURS_DECLINE, act: 'leavePractice' }], restore: true, notice: i.notice };
 
   if (i.page === 'yours') {
     // "Keep practising free" the same size as "See the plans" (bn:248), unless the one button already leaves.
@@ -132,7 +134,10 @@ export function wallLook(i: WallLookInput): WallLook {
   const kind: WallKind = i.trial ? 'trial' : i.locked ? 'locked' : 'compare';
   const cloud = kind === 'trial' ? { mood: 'wave', pose: 'walk' } as const : kind === 'locked' ? { mood: 'curious', pose: 'stand' } as const : { mood: 'curious', pose: 'sit' } as const;
   const offer = i.offer === null ? null : { ...i.offer, detail: withoutSaving(i.offer.detail) };
+  const selectionDisabled = i.busy || i.holding;
   return { ...blank, kind, close: true, title: i.brief?.title ?? offer?.headline ?? null, line: i.brief?.line ?? null, cloud, offer,
-    primary: { label: chooseLabel(i.label, i.chosenName), act: 'forward', waiting: i.morph === 'busy' || (i.busy && i.morph === 'idle') },
+    notice: i.notice, selectionDisabled,
+    primary: { label: chooseLabel(i.label, i.chosenName), act: 'forward',
+      disabled: selectionDisabled || i.ownPlan, waiting: i.morph === 'busy' || (i.busy && i.morph === 'idle') },
     quiet: [{ label: WALL_LEAVE, act: 'leave' }], restore: true };
 }

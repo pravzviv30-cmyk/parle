@@ -8,15 +8,15 @@ import { Tap } from './Tap.tsx';
 import { lookText } from './text.ts';
 
 /** The one filled button. A view never draws it; the page, a sheet or the lead card does. */
-export function FilledButton({ label, onPress, waiting, waitingLabel, onLead }: {
-  label: string; onPress: () => void; waiting?: boolean; waitingLabel?: string;
+export function FilledButton({ label, onPress, waiting, waitingLabel, onLead, disabled }: {
+  label: string; onPress: () => void; waiting?: boolean; waitingLabel?: string; disabled?: boolean;
   /** Only the lead card sets this: the colour card's ink pill (leadButton in partModel.ts). */
   onLead?: boolean;
 }) {
   const { colours: c } = useLook();
-  const shape = pillShape(waiting ? 'waiting' : 'filled', !!onLead, c);
+  const shape = pillShape(waiting || disabled ? 'waiting' : 'filled', !!onLead, c);
   const words = waiting && waitingLabel ? waitingLabel : label;
-  return <Tap label={words} state={{ busy: !!waiting }} disabled={waiting} onPress={onPress}
+  return <Tap label={words} state={{ busy: !!waiting }} disabled={waiting || disabled} onPress={onPress}
     surface={{ minHeight: lookHeights.filled, borderRadius: lookRadii.pill, paddingHorizontal: 24, alignSelf: 'stretch',
       alignItems: 'center', justifyContent: 'center', backgroundColor: shape.fill, borderWidth: lookLines.outline, borderColor: shape.outline }}>
     <Text style={[lookText().bold('body'), { color: shape.ink, textAlign: 'center' }]}>{words}</Text>

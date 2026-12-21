@@ -49,13 +49,13 @@ test('a store trial is described as a week of minutes, never a month', () => {
   assert.match(SUCCESS_MONTH, /each month/);
   assert.equal(successLine({ name: 'Core', minutes: 42, perWeek: null, trial: true }), SUCCESS_TRIAL);
   assert.equal(successLine({ name: 'Core', minutes: 180, perWeek: 4 }), SUCCESS_MONTH);
-  assert.match(screen, /const summary = successSummary\(\{\s*success, offer: chosen,/, 'the success page says a month whatever was bought');
+  assert.match(screen, /const summary = successSummary\(\{\s*success, offer: receiptOffer,/, 'the success page says a month whatever was bought');
   assert.match(screen, /\{summary.body\}/);
   assert.doesNotMatch(screen, /Your speaking time each month\.|SUCCESS_MONTH|SUCCESS_TRIAL/, 'the line under the minutes is written into the page rather than chosen');
   // The trial counts only for a purchase the store accepted from this wall, so
   // a cancelled trial purchase followed by a restore is never said as a trial.
-  assert.match(screen, /wallSuccess\(confirmedGrant, latestCatalogue\(\), purchaseAccepted && boughtTrial\.current\)/);
-  assert.match(screen, /boughtTrial\.current = chosen\.hasFreeTrial;/, 'the wall does not remember that it bought a trial');
+  assert.match(screen, /wallSuccess\(confirmedGrant, latestCatalogue\(\), acceptedAttempt\?\.offer.hasFreeTrial === true\)/);
+  assert.match(screen, /granted && purchaseAccepted && confirmedGrant\?\.plan === attempt.offer.plan/);
   // A product carrying a free trial is a trial purchase whatever the store said
   // about eligibility: the store applies the trial it has, and the server then
   // grants a week.
@@ -148,4 +148,15 @@ test("the purchase moment and the pill's check come only from a confirmed entitl
   assert.equal(run({ confirmedGrant: null }), 0, 'a purchase was celebrated before the server confirmed it');
   assert.equal(run({ latestCatalogue: () => null }), 0, 'a purchase was celebrated without the entitlement the success page names');
   assert.equal(run({ granted: false }), 0);
+});
+
+test('the learner sees the renewal terms of the offer their purchase started with', () => {
+  const controller = readFileSync(new URL('./useWallController.ts', import.meta.url), 'utf8');
+  assert.match(controller, /purchaseAttempt\.current = \{ offer: chosen, startedAt: Date.now\(\) \}/);
+  assert.match(controller, /confirmedGrant\?\.plan === attempt.offer.plan/);
+  assert.match(controller, /trialEndsAt\(confirmedGrant\?\.periodEnd \?\? null, acceptedAttempt.startedAt, acceptedAttempt.offer.trialDays\)/);
+  const oldView = readFileSync(new URL('./WallScreen.tsx', import.meta.url), 'utf8');
+  const newView = readFileSync(new URL('../look/wall/WallView.tsx', import.meta.url), 'utf8');
+  assert.match(oldView, /success, offer: receiptOffer/);
+  assert.match(newView, /success: w.success, offer: w.receiptOffer/);
 });

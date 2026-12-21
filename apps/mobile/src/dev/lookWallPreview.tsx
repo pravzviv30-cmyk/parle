@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { View } from 'react-native';
 import { WallBody } from '../look/wall/WallView.tsx';
 import { wallLook, type WallLookInput } from '../look/wall/wallLookModel.ts';
+import { PAYWALL_RESTORE_NONE_BODY, PAYWALL_RESTORE_NONE_TITLE, PLAN_YOURS, WALL_READY } from '../wall/wallCopy.ts';
 import { OutOfTimeCard } from '../look/plans/OutOfTimeCard.tsx';
 import { outOfTimeLook } from '../look/plans/outOfTimeLook.ts';
 import { SubscriptionBody } from '../look/settings/SubscriptionView.tsx';
@@ -33,6 +34,12 @@ export const WALL_LOOK_PREVIEWS: Readonly<Record<string, { label: string; render
   'look-wall-checking': { label: 'Plans: checking purchase status', render: wall({ ...plans, pendingRead: 'loading' }) },
   'look-wall-loading': { label: 'Plans: loading the offer', render: wall({ ...plans, loading: true }) },
   'look-wall-unavailable': { label: 'Plans: could not load plans', render: wall({ ...plans, unavailable: true }) },
+  'look-wall-unavailable-restore': { label: 'Plans: unavailable after restore', render: wall({
+    ...plans, unavailable: true, page: undefined, offer: null,
+    notice: { title: PAYWALL_RESTORE_NONE_TITLE, body: PAYWALL_RESTORE_NONE_BODY, danger: false },
+  }) },
+  'look-wall-purchase-held': { label: 'Plans: holding the purchase check', render: wall({ ...plans, holding: true, morph: 'done', label: WALL_READY }) },
+  'look-wall-current-plan': { label: 'Plans: current plan', render: wall({ ...plans, ownPlan: true, label: PLAN_YOURS, account: { title: 'Core', lines: [] } }) },
   'look-wall-pending': { label: 'Plans: waiting for confirmation', render: wall({ ...plans, pending: { deferred: false } }) },
   'look-wall-success': { label: 'Plans: you’re all set', render: wall({ ...plans, granted: true, confirmedGrant: true, success: { body: 'Core is yours: 180 minutes of speaking time every 30 days.', rows: [{ key: 'Plan', value: 'Core' }, { key: 'Speaking time', value: '180 min' }] } }) },
   'look-wall-out-of-time': { label: 'Plans: out of time (refused)', render: wall({ ...plans, entry: 'refused', page: 'yours', label: 'See the plans', outOfTime: words }) },

@@ -14,12 +14,13 @@ import { chipShape } from './partModel.ts';
 import { Tap } from './Tap.tsx';
 import { lookText } from './text.ts';
 
-export function Chip({ label, said, lang, on, onSun, sun, onPress }: {
+export function Chip({ label, said, lang, on, onSun, sun, onPress, disabled }: {
   label: string; /** What a screen reader says when the words alone don't name the thing acted on. */ said?: string;
   /** "fr" for a French phrase, so a screen reader says it in French. */ lang?: 'fr';
   /** Chosen (.chip.on): the selected fill and a tick. */ on?: boolean; /** On a sun card the chip takes the card's ink. */ onSun?: boolean;
   /** A sun chip (the board's phrases on a plain card); its words are ink on accent. */ sun?: boolean;
   onPress?: () => void;
+  disabled?: boolean;
 }) {
   const { colours: c } = useLook();
   const shape = chipShape(sun ? 'sun' : onSun ? 'onSun' : 'plain', !!on, c);
@@ -33,7 +34,7 @@ export function Chip({ label, said, lang, on, onSun, sun, onPress }: {
     <Text accessibilityLanguage={lang === 'fr' ? 'fr-FR' : undefined} style={[lookText().bold('small'), { color: shape.ink }]}>{label}</Text>
   </>;
   if (!onPress) return <View style={surface}>{words}</View>;
-  return <Tap choice label={said ?? label} onPress={onPress} checked={on} state={{ selected: !!on }} surface={surface}>{words}</Tap>;
+  return <Tap choice label={said ?? label} onPress={onPress} disabled={disabled} checked={on} state={{ selected: !!on }} surface={surface}>{words}</Tap>;
 }
 
 export function Pill({ label, tone = 'sun', leading }: { label: string; tone?: 'sun' | 'lock' | 'surface'; leading?: ReactNode }) {

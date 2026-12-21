@@ -40,6 +40,7 @@ export type PrimaryAction = {
   /** A real wait: the button turns to the waiting colours and cannot be pressed. */
   readonly waiting?: boolean;
   readonly waitingLabel?: string;
+  readonly disabled?: boolean;
 };
 
 /** A shape's colours: its fill ('transparent' shows the ground), its outline and its words. */

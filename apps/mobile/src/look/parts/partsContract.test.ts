@@ -268,7 +268,8 @@ describe('the room has its own dark scope and status bar (audit L1)', () => {
 describe('Holo\'s shapes, coloured by partModel (Mélange, MF)', () => {
   test('the filled and quiet buttons are pills from pillShape; the quiet one is outlined in 2 points', () => {
     const buttons = part('Buttons.tsx');
-    assert.match(fn(buttons, 'FilledButton'), /pillShape\(waiting \? 'waiting' : 'filled', !!onLead, c\)/);
+    assert.match(fn(buttons, 'FilledButton'), /pillShape\(waiting \|\| disabled \? 'waiting' : 'filled', !!onLead, c\)/);
+    assert.match(fn(buttons, 'FilledButton'), /state=\{\{ busy: !!waiting \}\} disabled=\{waiting \|\| disabled\}/);
     const quiet = fn(buttons, 'QuietButton');
     assert.match(quiet, /pillShape\('outlined', !!onLead, c\)/);
     assert.match(quiet, /borderWidth: lookLines\.outline/);
