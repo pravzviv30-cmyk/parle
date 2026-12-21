@@ -87,5 +87,8 @@ reviews/push-check/
 # output, so it is never tracked: evidence goes in artifacts/<slug>-<date>/.
 /output/
 /tmp/
-/.codex/
+/.codex/*
+!/.codex/agents/
+/.codex/agents/*
+!/.codex/agents/luvani-sol.toml
 /.mercury/

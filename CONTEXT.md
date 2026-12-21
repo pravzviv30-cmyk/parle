@@ -19,6 +19,7 @@ rules and [docs/README.md](docs/README.md) for the full topic index.
 | Storage, account scope or sync | [docs/STATE_AND_STORAGE.md](docs/STATE_AND_STORAGE.md) | `apps/mobile/src/storage/`, `sync/`, server adapters |
 | Testing or a missing suite | [docs/TESTING.md](docs/TESTING.md) | The affected workspace and `scripts/gate.mjs` |
 | Dependencies, tasks and handoff | [docs/changes/README.md](docs/changes/README.md) | The existing plan or `docs/changes/<slug>.md` |
+| Opt-in Codex design/build loop | [Luvani workflow](.agents/skills/luvani-workflow/SKILL.md) | `.codex/agents/luvani-sol.toml` |
 | Claude Code design/build loop | [docs/FORGE.md](docs/FORGE.md) | `.claude/commands/`, `.claude/agents/` |
 | Release readiness | [docs/DELIVERY_ROADMAP.md](docs/DELIVERY_ROADMAP.md) | [docs/IMPLEMENTATION_EVIDENCE.md](docs/IMPLEMENTATION_EVIDENCE.md), [docs/RISK_REGISTER.md](docs/RISK_REGISTER.md) |
 | New durable decision | [DECISIONS.md](DECISIONS.md) | The decision's linked source and change plan |

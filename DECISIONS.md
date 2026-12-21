@@ -2829,6 +2829,18 @@ no second cleanup queue, motion state store or navigation owner was introduced.
 - Sources: [forge](.claude/commands/forge.md), [push-check](.claude/commands/push-check.md),
   [FORGE.md](docs/FORGE.md).
 
+## DEV-008 — Opt into the Astra and Sol workflow in Codex
+
+- Status: accepted by the founder, 2026-12-21.
+- Decision: version the [Luvani workflow](.agents/skills/luvani-workflow/SKILL.md)
+  as an explicit invocation. Astra owns design and review. Sol handles bounded
+  work in one worker session. The founder approves major decisions and the
+  checked PR head before merge.
+- Consequence: Codex can prepare a draft PR through the existing repo checks.
+  Model routing is scoped to the skill. The checked artifact and the repo gate
+  still determine technical readiness.
+- Verification: [Codex workflow change](docs/changes/codex-workflow.md).
+
 ## UI-027 — The redesign builds Citron and Corail behind a flag, pinned off
 
 - Date: 2026-12-07
