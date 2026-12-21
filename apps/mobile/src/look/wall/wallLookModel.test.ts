@@ -2,6 +2,8 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { wallLook, type WallLookInput } from './wallLookModel.ts';
+import { wallAction, wallPages } from '../../wall/wallPages.ts';
+import { WALL_DONE, YOURS_NEXT } from '../../wall/wallCopy.ts';
 
 const base: WallLookInput = {
   entry: 'settings', locked: false, ownsWall: true, pendingRead: 'ready',
@@ -129,6 +131,17 @@ describe('The plans wall in the new look', () => {
 });
 
 describe('the out-of-time wall after the S7b push review (stage 6 step 4)', () => {
+  test('the refused wall offers a plans link only when the store returned a plans page (F1513)', () => {
+    for (const storeHasPlans of [false, true]) {
+      const pages = wallPages({ entry: 'refused', storeHasPlans });
+      const label = wallAction(pages, 0) === 'to-plans' ? YOURS_NEXT : WALL_DONE;
+      const out = wallLook({ ...base, entry: 'refused', page: pages[0], label, offer: null,
+        outOfTime: { title: 'Speaking time used for now', message: 'm' } });
+      assert.equal(out.primary?.act, 'leave');
+      assert.equal(out.outOfTime?.quiet?.act ?? null, storeHasPlans ? 'plans' : null);
+    }
+  });
+
   test('out of time: free practice is the filled one, "See the plans" waits on the card, and the card\'s heading and Cloud are the page\'s only ones (F1513)', () => {
     const out = wallLook({ ...base, entry: 'refused', page: 'yours', label: 'See the plans', outOfTime: { title: 'Speaking time used for now', message: 'm' } });
     assert.deepEqual(out.primary, { label: 'Keep practising free', act: 'leave' });
@@ -137,8 +150,8 @@ describe('the out-of-time wall after the S7b push review (stage 6 step 4)', () =
     assert.ok(out.outOfTime?.cloud, 'the card lost its Cloud');
     assert.equal(out.title, null);
     assert.equal(out.line, null);
-    assert.equal(out.outOfTime?.quiet.label, 'See the plans');
-    const labels = [out.primary?.label, ...out.quiet.map((q) => q.label), out.outOfTime?.quiet.label];
+    assert.equal(out.outOfTime?.quiet?.label, 'See the plans');
+    const labels = [out.primary?.label, ...out.quiet.map((q) => q.label), out.outOfTime?.quiet?.label];
     assert.equal(new Set(labels).size, labels.length, `a button says the same thing twice: ${labels.join(', ')}`);
   });
 });

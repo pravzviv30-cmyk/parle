@@ -80,7 +80,7 @@ export function Sheet({ open, onClose, title, children, primary }: {
         <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ gap: 12 }}>
           <WithoutPagePrimary>{children}</WithoutPagePrimary>
         </ScrollView>
-        {primary ? <FilledButton label={primary.label} onPress={primary.onPress} waiting={primary.waiting} waitingLabel={primary.waitingLabel} /> : null}
+        {primary ? <FilledButton label={primary.label} onPress={primary.onPress} waiting={primary.waiting} waitingLabel={primary.waitingLabel} disabled={primary.disabled} /> : null}
       </Reanimated.View>
     </KeyboardAvoidingView>
   </Modal>;

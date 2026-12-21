@@ -271,8 +271,8 @@ privacy, and Help and about. The stage contract with the folded plan review is
   is visible when plans are unavailable. The wall opened from a refusal draws
   the out-of-time card:
   "Speaking is paused for now" over the refusal's own words, free practice
-  filled as the page's one button, "See the plans" quiet on the card, and no
-  page title or second Cloud above it (F1513). `look/plans/OutOfTimeCard.tsx` is there for
+  filled as the page's one button and "See the plans" quiet on the card when
+  the store returned a plans page. The card owns the heading and Cloud (F1513). `look/plans/OutOfTimeCard.tsx` is there for
   Today, Speak and the room.
 - **Subscription** never reads "Free" when the plan could not be checked; its
   retry is filled there and restore stays quiet.

@@ -15,11 +15,12 @@ import type { OutOfTimeAct, OutOfTimeLook } from './outOfTimeLook.ts';
 export function OutOfTimeCard({ look, onAct }: { look: OutOfTimeLook; onAct: (act: OutOfTimeAct) => void }) {
   const { colours: c } = useLook();
   const t = lookText();
+  const { quiet } = look;
   return <Card>
     <CloudSlot mood={look.cloud.mood} pose={look.cloud.pose} ground="surface" size={120} frame={{ alignItems: 'center' }} />
     <Text accessibilityRole="header" style={[t.display('title3'), { color: c.ink }]}>{look.heading}</Text>
     <Text style={[t.bold('body'), { color: c.ink }]}>{look.title}</Text>
     <Text style={[t.body('body'), { color: c.muted }]}>{look.message}</Text>
-    <QuietButton label={look.quiet.label} onPress={() => onAct(look.quiet.act)} />
+    {quiet ? <QuietButton label={quiet.label} onPress={() => onAct(quiet.act)} /> : null}
   </Card>;
 }

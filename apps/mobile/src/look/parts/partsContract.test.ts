@@ -139,6 +139,12 @@ describe('one filled button per page (P4, P1, R5)', () => {
     }
   });
 
+  test('each primary action placement forwards disabled separately from waiting', () => {
+    for (const host of ['Page.tsx', 'Card.tsx', 'Sheet.tsx']) {
+      assert.match(part(host), /<FilledButton[^>]*disabled=\{primary.disabled\}/, host);
+    }
+  });
+
   test('the page and the sheet take one primary; the lead card places the page\'s, never its own', () => {
     assert.match(part('Page.tsx'), /\bprimary\?: PrimaryAction;/);
     assert.match(part('Sheet.tsx'), /\bprimary\?: PrimaryAction;/);

@@ -15273,6 +15273,7 @@ October 2026 come-alive supersession: founder decisions D1 to D17 (docs/come-ali
 - where: apps/mobile/src/look/wall/wallLookModel.ts
 - note: Stage 6 step 4 push review. The contract (S7b plan 1.4) fills free practice and leaves "See the plans" quiet; the page filled "See the plans" while the card drew it again, and the page title, line and a second Cloud sat over the card's own heading and Cloud. Out of time now takes the card's filled button as the page's, no page quiet button, no page title, line or Cloud. Copy and purchase path unchanged.
 - verified-by: `out of time: free practice is the filled one, "See the plans" waits on the card, and the card's heading and Cloud are the page's only ones (F1513)`
+- verified-by: `the refused wall offers a plans link only when the store returned a plans page (F1513)`
 
 ### F1514 — The new delete page could not be left when opened cold, and its back left mid-delete
 - severity: P2

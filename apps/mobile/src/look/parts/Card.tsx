@@ -37,7 +37,7 @@ export function LeadCard({ children, after }: { children: ReactNode; after?: Rea
     paddingTop: 18, paddingHorizontal: 20, paddingBottom: primary ? 20 : 18, alignItems: 'center', gap: 4 }}>
     {children}
     {primary ? <View style={{ alignSelf: 'stretch', marginTop: 8 }}>
-      <FilledButton label={primary.label} onPress={primary.onPress} waiting={primary.waiting} waitingLabel={primary.waitingLabel} onLead />
+      <FilledButton label={primary.label} onPress={primary.onPress} waiting={primary.waiting} waitingLabel={primary.waitingLabel} disabled={primary.disabled} onLead />
     </View> : null}
     {after}
   </View>;

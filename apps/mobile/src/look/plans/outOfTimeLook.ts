@@ -16,7 +16,7 @@ export type OutOfTimeLook = {
   heading: string; title: string; message: string;
   /** The host page places this as its one filled button (P4). */
   primary: { label: string; act: OutOfTimeAct };
-  quiet: { label: string; act: OutOfTimeAct };
+  quiet: { label: string; act: OutOfTimeAct } | null;
   cloud: { mood: CloudMood; pose: CloudPose };
 };
 

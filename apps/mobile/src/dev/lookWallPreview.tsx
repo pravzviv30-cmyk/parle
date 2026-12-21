@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { View } from 'react-native';
 import { WallBody } from '../look/wall/WallView.tsx';
 import { wallLook, type WallLookInput } from '../look/wall/wallLookModel.ts';
-import { PAYWALL_RESTORE_NONE_BODY, PAYWALL_RESTORE_NONE_TITLE, PLAN_YOURS, WALL_READY } from '../wall/wallCopy.ts';
+import { PAYWALL_RESTORE_NONE_BODY, PAYWALL_RESTORE_NONE_TITLE, PLAN_YOURS, WALL_DONE, WALL_READY } from '../wall/wallCopy.ts';
 import { OutOfTimeCard } from '../look/plans/OutOfTimeCard.tsx';
 import { outOfTimeLook } from '../look/plans/outOfTimeLook.ts';
 import { SubscriptionBody } from '../look/settings/SubscriptionView.tsx';
@@ -43,6 +43,9 @@ export const WALL_LOOK_PREVIEWS: Readonly<Record<string, { label: string; render
   'look-wall-pending': { label: 'Plans: waiting for confirmation', render: wall({ ...plans, pending: { deferred: false } }) },
   'look-wall-success': { label: 'Plans: you’re all set', render: wall({ ...plans, granted: true, confirmedGrant: true, success: { body: 'Core is yours: 180 minutes of speaking time every 30 days.', rows: [{ key: 'Plan', value: 'Core' }, { key: 'Speaking time', value: '180 min' }] } }) },
   'look-wall-out-of-time': { label: 'Plans: out of time (refused)', render: wall({ ...plans, entry: 'refused', page: 'yours', label: 'See the plans', outOfTime: words }) },
+  'look-wall-out-of-time-no-store': { label: 'Plans: out of time with no offers', render: wall({
+    ...plans, entry: 'refused', page: 'yours', label: WALL_DONE, offer: null, outOfTime: words,
+  }) },
   'look-outoftime-free': { label: 'Out of time: free', render: out(false) },
   'look-outoftime-paying': { label: 'Out of time: paying learner', render: out(true) },
   'look-subscription-free': { label: 'Subscription: Free', render: sub({ view: { kind: 'free', title: 'Free', period: 'Your next free conversation is ready Friday.', band: 'Plenty left' }, store, storeLine: null }) },
