@@ -28,4 +28,11 @@ Keep the pinned store and recovery handler bodies, offer copy and prices.
 | 2026-12-21 | The final focused run passed 270 tests, including the pinned money handlers, the shared controls, the wall recovery tests and the redesign route guard. Mobile typecheck and `git diff --check` passed. Defect proofs are recorded under F1518 and F1519. |
 | 2026-12-21 | Astra reviewed the integrated stage against its target. A new failing test reproduced the no-offer refusal link from the S7b checkpoint. A second failing check caught the shared lead-card and sheet primary dropping the disabled state. The review fixes preserve the free-practice action and only show the plans link when a plans page exists. |
 | 2026-12-21 | Both review regressions failed first, then the expanded wall, out-of-time, controls, route and purchase tests passed. Mobile TypeScript and whitespace checks passed. |
-| 2026-12-21 | The first browser pass reached 180 of 188 cases. The eight failures came from test selectors expecting a different Restore label and relying on a group role the web renderer does not expose. The final pass checks the named options and existing Restore label directly. |
+| 2026-12-21 | Discarded preliminary browser captures after confirming that the launch curtain could still cover the screen. A targeted DOM trace showed Restore in the unavailable state and all four held choices disabled. The rerun waits for the launch curtain to detach before reading controls or capturing evidence. |
+| 2026-12-21 | Astra High cleared the code, design and defensive security review at `bd589658`. The main-relative design scan was clean against its baseline. |
+| 2026-12-21 | Browser passed 192 of 192 preview cases at 375×812 and 320×640 in light and dark. Verified the unavailable Restore result, held choices, current-plan CTA and no-offer refusal. Screenshots and result JSON are in the local ignored push-check folder. |
+| 2026-12-21 | The local disposable learner reached four Mélange routes and three Bright routes with no console errors in the final samples. Earlier runs found a wrong local origin and the disposable service's request limit. The final run used the documented localhost origin and a fresh local session. |
+| 2026-12-21 | Verification used local and synthetic purchase fixtures. Native transaction acceptance stays with the existing release checks. |
+
+The final full gate, push-check stamp and hosted results are recorded on the
+stage's GitHub PR.
