@@ -235,6 +235,6 @@ test('paid generator paths do not depend on the working directory or one home fo
   assert.equal(dryRun('ttsBlindCheck.mjs', ['--experiment', 'style0']).destination, resolve(ROOT, 'artifacts/tts-blind-check-2026-11-07-style0'));
   assert.equal(dryRun('compare-daily-voices.mjs').destination, resolve(ROOT, 'artifacts/voice-comparison-2026-09-19'), 'the voice comparison finds its committed manifest wherever it is run from');
   const voiceSpeed = dryRun('measureVoiceSpeed.mjs');
-  assert.equal(voiceSpeed.destination, join(home, 'Developer/StartUps/listening/voice-speed-2026-10-25'), 'the listening folder follows whoever runs it, not one hard-coded home');
+  assert.equal(voiceSpeed.destination, join(home, 'Developer/Luvani-Private/listening/voice-speed-2026-10-25'), 'the listening folder follows whoever runs it, not one hard-coded home');
   assert.equal(voiceSpeed.evidence, resolve(ROOT, 'docs/cogs-evidence/voice-speed-2026-10-25.json'), 'the evidence path is the committed file, wherever the script is run from');
 });

@@ -7,6 +7,10 @@ The founder requested the complete native preview alongside Expo in the existing
 3. Integration. Build the exported Xcode project, run the shared gate, check media and review the staged tree for sensitive material. Merge through the normal pull request checks.
 4. Dependency audit. The base lockfile failed the high severity check. Update ws (including the tutor agent pin), js-yaml and node-forge. Keep both Expo signing paths pinned and isolated from the update client. Scope css-select 7 to react-native-svg 15.15.4 to bring in patched domutils. Overriding domutils alone broke the default selector adapter. Run the selector regression, check native SVG styling and export both Expo targets. Recheck the override when upgrading react-native-svg.
 
+## Workspace migration
+
+The voice speed tool writes into the private listening directory. Verify its default with the existing temporary-home dry run. Check the benchmark recording directory against the real checkout paths, including through Finder shortcuts. Keep historical paths in dated decisions as originally recorded.
+
 ## Checks
 
 The local phone and simulator builds compiled. A temporary onboarding run preserved the stored profile by using isolated state. Simulator playback testing exercised selecting a tutor, hearing a sample, changing voice, sending a typed reply and replaying it from memory. The client does not certify pronunciation or sound quality from those checks.

@@ -10,9 +10,9 @@ Code: `services/brain-playground/src/eval/bench/` (line set `lines.json`, 52 lin
 ## Commands (from `services/brain-playground`)
 
 ```
-npm run bench:record -- --dir ~/Developer/StartUps/luvani-bench/recordings [--redo <id>]
-npm run bench:run -- --dir ~/Developer/StartUps/luvani-bench/recordings \
-  --env ~/Developer/StartUps/Luvani/services/tutor-agent/.env \
+npm run bench:record -- --dir ~/Developer/Luvani-Private/luvani-bench/recordings [--redo <id>]
+npm run bench:run -- --dir ~/Developer/Luvani-Private/luvani-bench/recordings \
+  --env ~/Developer/Luvani-Main/services/tutor-agent/.env \
   [--only c01,g01] [--providers flux,nova3-fr,nova3-fr-stream,nova3-multi,gpt4o,scribe,scribe-stream] \
   [--configs live,luna-low,talker+verifier,gate]
 npm run bench:run -- --dir <out dir> --env <file> --from-results <results.json> --brain-sources flux,scribe-stream \
@@ -103,9 +103,8 @@ strict accepts 2 (v02 via typo, e04 via content). Both accept all 17 controls ou
 - **Where outputs live:** the WAVs, `report.md` and `results.json` stay in the `--dir`
   folder outside the repo; both commands refuse a `--dir` inside any Luvani checkout. A
   failed vendor call records only the provider and HTTP status, never the response body.
-- **Deletion:** after the run, delete the recordings and outputs by hand, for example
-  `rm -r ~/Developer/StartUps/luvani-bench` (or the `--dir` you used), once the numbers
-  are copied into this doc.
+- Once the numbers are recorded, remove only the recordings and outputs from that run.
+  Check the selected directory first and preserve other sessions.
 
 ## Cost
 

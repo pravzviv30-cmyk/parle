@@ -31,7 +31,7 @@ export const HEADROOM = 500;
 export const SAMPLE_RATE = 22050;
 export const VOICE = 'alexandre';
 export const FLASH = 'eleven_flash_v2_5';
-export const DESTINATION = resolve(homedir(), 'Developer/StartUps/listening/voice-speed-2026-10-25');
+export const DESTINATION = resolve(homedir(), 'Developer/Luvani-Private/listening/voice-speed-2026-10-25');
 export const EVIDENCE = resolve(import.meta.dirname, '../docs/cogs-evidence/voice-speed-2026-10-25.json');
 export const DEEPGRAM_URL = 'https://api.deepgram.com/v1/listen?model=nova-3&language=fr&smart_format=true&mip_opt_out=true';
 

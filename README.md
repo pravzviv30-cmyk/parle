@@ -11,6 +11,10 @@ market research and the reasoning behind every decision live in [PRODUCT.md](PRO
 
 Open [Tempo Build 18](apps/tempo-ios/README.md) for the standalone SwiftUI app and its private development relay. The [Expo app](apps/mobile/) and hosted services keep their existing entry points.
 
+## Working on this Mac
+
+Open `~/Developer/Luvani-Main` for the integration checkout. Use the checkout assigned to your task when editing an existing branch. Linked development checkouts live under `~/Developer/Luvani-Worktrees`. Keep recordings and listening experiments in `~/Developer/Luvani-Private`, outside every checkout. The app runs independently of this local folder layout.
+
 ## Why this exists
 
 Duolingo teaches recognition, not speech. The AI voice tutors that fixed that — Speak

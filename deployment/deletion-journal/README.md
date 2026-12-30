@@ -105,7 +105,7 @@ A journal created before 2026-11-18 has the old append-only triggers. Run this o
 `migrate-0002-removal.sql` is on `main` and before the token-server change that calls the completion route merges:
 
 ```sh
-cd ~/Developer/StartUps/Luvani && git pull
+cd ~/Developer/Luvani-Main && git pull
 cd deployment/deletion-journal
 npx wrangler@4.92.0 login
 npx wrangler@4.92.0 d1 time-travel info luvani-deletion-journal
