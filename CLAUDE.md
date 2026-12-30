@@ -5,7 +5,7 @@ routes to the domain docs, [DECISIONS.md](DECISIONS.md) records lasting choices,
 [docs/changes/](docs/changes/README.md) holds task contracts for substantial changes.
 `MERCURY.md` imports this file and adds Mercury's own model routing.
 
-The project lives at `/Users/pravz_07/Developer/StartUps/Luvani` (off iCloud since
+The project lives at `~/Developer/Luvani-Main` (off iCloud since
 2026-10-20). Work in the checkout attached to the task; a worktree is a valid root, and its
 work is not landed until it goes through "Landing" below. Never move edits into another
 session's checkout.

@@ -7,6 +7,10 @@ market research and the reasoning behind every decision live in [PRODUCT.md](PRO
 
 ---
 
+## Find the iPhone project
+
+Open [Tempo Build 18](apps/tempo-ios/README.md) for the standalone SwiftUI app and its private development relay. The [Expo app](apps/mobile/) and hosted services keep their existing entry points.
+
 ## Why this exists
 
 Duolingo teaches recognition, not speech. The AI voice tutors that fixed that — Speak

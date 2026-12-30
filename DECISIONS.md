@@ -2857,3 +2857,10 @@ no second cleanup queue, motion state store or navigation owner was introduced.
 - Consequence: Bright Luvani governs every other screen until S11. DESIGN.md "Citron and
   Corail (building behind the flag)" records the tokens; F1374 to F1380 pin the invariants.
 - Sources: `handoffs/redesign-2026-12/stage6/plan.md`, `stage5/tokens.md` there.
+
+## DEV-009 — Keep the SwiftUI iPhone study alongside Expo
+
+- 2026-12-30, accepted by the founder for Build 18.
+- [Tempo](apps/tempo-ios/README.md) has its own Xcode project and private development relay. Keep it possible to build and test the native app without modifying the Expo runtime, hosted services, production identity or grading.
+- The six tutor recordings retain stable identifiers. Marie and Alexandre lead the picker. Saved choices remain intact. Explicit AI consent and per-session online voice selection remain separate.
+- The shared gate runs the relay tests with synthetic providers. Device signing, live credentials, pairing material and user data stay outside Git.
