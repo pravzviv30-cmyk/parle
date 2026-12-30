@@ -1,0 +1,13 @@
+xcuserdata/
+*.xcuserstate
+DerivedData/
+*.app/
+*.xcresult/
+*.mobileprovision
+*.p12
+*.key
+*.crt
+*.cer
+*.sqlite*
+*.env*
+*.xcconfig

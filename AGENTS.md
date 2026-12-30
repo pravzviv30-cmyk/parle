@@ -9,7 +9,7 @@ the whole documentation folder or generated graph into every task.
 
 - Run `git rev-parse --show-toplevel`, `git status --short` and `git worktree list`
   before editing. Work in the checkout attached to this task.
-- `/Users/pravz_07/Developer/StartUps/Luvani` is the permanent integration home.
+- `~/Developer/Luvani-Main` is the permanent integration home.
   A task worktree is a valid editing root; do not silently copy edits into another
   session's checkout or test an unchanged checkout as proof of your changes.
 - Preserve pre-existing edits. Stage only explicit paths this session wrote.
@@ -23,6 +23,7 @@ the whole documentation folder or generated graph into every task.
 |---|---|---|
 | Shared product rules | `packages/core/src/` | Pedagogy, grading, progress, protocol, plan allowances; pure TypeScript |
 | Tutor intelligence | `packages/brain/src/` | Conversation engine, prompts, model routing, learner profile |
+| Native iPhone study | `apps/tempo-ios/` | SwiftUI Build 18, bundled media and local-only development relay |
 | Presentation | `apps/mobile/src/` | Expo screens, navigation, theme, device storage and sync |
 | Voice execution | `services/tutor-agent/src/` | LiveKit worker, speech pipeline, session lifecycle |
 | Server authority | `services/token-server/src/` | Auth, grants, metering, scoring endpoints, account operations |

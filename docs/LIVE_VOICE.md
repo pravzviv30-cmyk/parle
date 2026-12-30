@@ -1391,7 +1391,7 @@ proxy (it admits only the HTTP stream route today), `keep_alive` inside the 20 s
 timeout, one voice per connection, and a plan's dialogue session pool (21 at once on
 Starter).
 
-Blind listen: `~/Developer/StartUps/listening/tts-v4turbo-2026-11-08/index.html`, 12 pairs
+Blind listen: `~/Developer/Luvani-Private/listening/tts-v4turbo-2026-11-08/index.html`, 12 pairs
 of v2 against v4 Turbo at normal speed from the timed audio, A/B order balanced six and
 six, not loudness-matched. Sealed key `docs/cogs-evidence/tts-v4turbo-2026-11-08/key.json`;
 score with `--score <results.json> --key-dir docs/cogs-evidence/tts-v4turbo-2026-11-08`.
