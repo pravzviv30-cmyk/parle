@@ -455,8 +455,8 @@ describe('the ci contract', () => {
     // braces 3.0.3: GHSA-vfj7-8cjw-p6xm was withdrawn on 2026-10-23, so it carries no record;
     // a new braces advisory is an unreviewed root and fails audit:ci. Pinned so a move is seen.
     assert.equal(lock.packages[braces]?.version, '3.0.3');
-    // node-forge: patched in 1.4.2 (2026-11-02), so it carries no record.
-    assert.equal(lock.packages[forge]?.version, '1.4.2');
+    // Both Expo signing paths must resolve the reviewed, patched build tool.
+    assert.equal(lock.packages[forge]?.version, '1.7.0');
     assert.equal(resolveFrom(certificates, 'node-forge'), forge);
     // picomatch: GHSA-fc5q-39xc-vjpf withdrawn 2026-11-18, so it carries no record; a new picomatch
     // advisory is an unreviewed root and fails audit:ci. Pinned so a move is seen: 4.0.5 at the top
@@ -529,8 +529,8 @@ describe('the ci contract', () => {
     const updates = resolveFrom('apps/mobile', 'expo-updates');
     assert.ok(updates, 'the reviewed remote update client must resolve');
     assert.equal(lock.packages[updates]?.version, '57.0.28', 'the remote update client needs a version-specific verifier review');
-    // node-forge is patched (1.4.2, 2026-11-02); the update client must still never import it.
-    assert.equal(lock.packages['node_modules/node-forge']?.version, '1.4.2');
+    // The update client must never import the signing tool, even when patched.
+    assert.equal(lock.packages['node_modules/node-forge']?.version, '1.7.0');
     const config = JSON.parse(readFileSync(path.join(ROOT, 'apps/mobile/app.json'), 'utf8')).expo;
     assert.equal(config.updates?.codeSigningCertificate, undefined, 'custom signing requires a separate review');
     const updateClient = path.join(ROOT, updates, 'src');
