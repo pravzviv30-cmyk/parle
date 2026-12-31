@@ -287,7 +287,7 @@ private struct PlayReceipt: Codable, Identifiable {
         case .won: return "Won in French"
         case .lost: return "Lost in French"
         case .kept: return "Draw kept"
-        case nil: return points == 3 ? "Open tie" : winner ? "Won" : "Lost"
+        case nil: return points == 3 ? "It’s a draw" : winner ? "Won" : "Lost"
         }
     }
 }
@@ -352,6 +352,17 @@ private struct PlayMatch: Codable {
         return (q == 2 ? foxLocks : lastLocks).first
     }
     var sample: Bool { q == 5 && foxWord == nil }
+    var feedbackTitle: String {
+        if marks.last == true {
+            return ["Nice catch!", "You spotted the bluff!", "You slipped past me!",
+                    "You found it!", "Two words got through!", "You remembered!"][q]
+        }
+        switch q {
+        case 2: return "Good French. I predicted that word!"
+        case 4: return "Good French. A word was blocked."
+        default: return "Here’s what happened"
+        }
+    }
     var ready: Bool {
         if showingAnswer || settled || (sample && !sampleSeen) { return false }
         return requiresWord ? !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty : selected != nil
@@ -436,7 +447,9 @@ private struct PlayMatch: Codable {
             }
             correct = first != lastLocks[0] && answer != lastLocks[1]
             chosen = "\(question.options[first].fr) · \(word.fr)"
-            detail = "First block · \(question.options[lastLocks[0]].fr)\nSecond block · \(question.options[lastLocks[1]].fr)"
+            let firstOutcome = first == lastLocks[0] ? "Blocked" : "Got through"
+            let secondOutcome = answer == lastLocks[1] ? "Blocked" : "Got through"
+            detail = "First turn · \(firstOutcome) (block: \(question.options[lastLocks[0]].fr))\nSecond turn · \(secondOutcome) (block: \(question.options[lastLocks[1]].fr))"
         default: break
         }
         marks.append(correct)
@@ -509,6 +522,14 @@ struct PlayLedger: Codable, Sendable {
     }
     fileprivate var standings: String {
         "\(week.filter(\.winner).count)–\(week.filter(\.loser).count)"
+    }
+    fileprivate var weeklyRetry: Int? {
+        let completed = week.filter { $0.decision != nil || $0.points != 3 }
+        let misses = roundNames.indices.map { i in
+            completed.filter { $0.marks.indices.contains(i) && !$0.marks[i] }.count
+        }
+        guard let most = misses.max(), most > 0 else { return nil }
+        return misses.firstIndex(of: most)
     }
     func newDay() {
         guard let previous = daily, !Calendar.current.isDateInToday(previous.date) else { return }
@@ -587,16 +608,20 @@ struct PlayPage: View {
     @Environment(Tempo.self) private var app
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.accessibilityReduceMotion) private var reduced
+    @Environment(\.tempoQuiet) private var muted
+    private enum PlayFocus: Hashable { case prompt, entry, validation, feedback, result }
+    @AccessibilityFocusState private var playFocus: PlayFocus?
     @FocusState private var entryFocus: Bool
     @State private var mode = ""
     @State private var postcard: ScrapPage?
     @State private var showMarks = false
     private var state: PlayState { app.play }
     private var buddy: String { app.buddy }
-    private var quiet: Bool { app.quiet || reduced }
+    private var quiet: Bool { muted || reduced }
 
     var body: some View {
         screen
+            .environment(\.tempoQuiet, muted || postcard != nil)
             .navigationBarTitleDisplayMode(.inline)
             .sheet(item: $postcard) { item in
                 NavigationStack {
@@ -645,9 +670,9 @@ struct PlayPage: View {
     }
 
     private var invitationTitle: String {
-        guard let m = state.daily else { return "Face off" }
+        guard let m = state.daily else { return "Daily match" }
         if m.settled { return "Match complete" }
-        if m.pending && !m.showingAnswer { return "It’s a tie" }
+        if m.pending && !m.showingAnswer { return "It’s a draw" }
         return m.title
     }
 
@@ -710,6 +735,7 @@ struct PlayPage: View {
         TempoPage {
             if route == "rules" {
                 Hero("One point per round", "Win four of six to take the match. At 3–3, keep the draw or try one free French reply.", role: 2, mood: "curious")
+                DetailNote("Use Back to pause. You can resume today’s match from Play.")
                 SectionLabel("Try a round in Arcade")
             } else {
                 Hero("Arcade", "Practise any game. Your daily score stays the same.", role: 2, mood: "wink")
@@ -726,13 +752,6 @@ struct PlayPage: View {
                 }
             }
         }.navigationTitle(route == "rules" ? "How to play" : "Play")
-    }
-
-    private var weeklyRetry: Int? {
-        let completed = state.week.filter { $0.decision != nil || $0.points != 3 }
-        let misses = roundNames.indices.map { i in completed.filter { !$0.marks[i] }.count }
-        guard let most = misses.max(), most > 0 else { return nil }
-        return misses.firstIndex(of: most)
     }
 
     private var weekly: some View {
@@ -758,8 +777,8 @@ struct PlayPage: View {
                 if state.week.contains(where: { $0.points == 3 }) {
                     DetailNote("The six-round score stays 3–3. A French tie-break decides only the match.")
                 }
-                if let i = weeklyRetry {
-                    ActionRow("Try \(roundNames[i]) again", "A new question from a round you missed", "arrow.counterclockwise", tone: 2) {
+                if let i = state.weeklyRetry {
+                    ActionRow("Try \(roundNames[i]) again", retryCaption(i), "arrow.counterclockwise", tone: 2) {
                         state.practise(i, returning: true)
                         app.go("r\(i + 1)")
                     }
@@ -769,6 +788,10 @@ struct PlayPage: View {
         }.navigationTitle("This week")
     }
 
+    private func retryCaption(_ round: Int) -> String {
+        round == 5 ? "Recall Bulle’s sample card · Unranked" : "New question · Unranked"
+    }
+
     // MARK: - Playing and feedback
 
     private func header(_ m: PlayMatch) -> some View {
@@ -776,11 +799,14 @@ struct PlayPage: View {
             if m.practice {
                 DetailNote("Arcade · Unranked")
             } else {
-                HStack {
+                let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                    : AnyLayout(HStackLayout())
+                layout {
                     Text("Daily match · \(m.number) of 6")
-                    Spacer()
+                    if !textSize.isAccessibilitySize { Spacer() }
                     Text("You \(m.score) \(buddy)").monospacedDigit()
-                }.font(.subheadline.weight(.medium))
+                        .accessibilityLabel("You: \(m.points), \(buddy): \(m.marks.count - m.points)")
+                }.font(.subheadline.weight(.medium)).frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 4) {
                     ForEach(0..<6, id: \.self) { i in
                         let revealed = i < m.marks.count
@@ -812,8 +838,11 @@ struct PlayPage: View {
         return TempoPage(spacing:compact ? 10 : 18) {
             header(m)
             VStack(spacing: compact ? 5 : 8) {
-                if !entryFocus { Pal(0, "rest", compact ? 45 : 66) }
+                if !entryFocus && !textSize.isAccessibilitySize { Pal(0, "rest", compact ? 45 : 66) }
                 Text(card.brief.fr).font(.title3.bold())
+                    .environment(\.locale, Locale(identifier: "fr_FR"))
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused($playFocus, equals: .prompt)
                 DetailNote(card.brief.en)
             }.multilineTextAlignment(.center).frame(maxWidth: .infinity)
             if m.q == 3 { clueList(m) }
@@ -822,6 +851,8 @@ struct PlayPage: View {
                 if !m.sampleSeen {
                     Button {
                         state.change { $0.sampleSeen = true }
+                        app.persist()
+                        playFocus = .prompt
                     } label: {
                         VStack(spacing: 8) {
                             DetailNote("Sample card")
@@ -850,6 +881,7 @@ struct PlayPage: View {
                 }.disabled(!m.ready).accessibilityIdentifier("play.lock")
             }
         }
+        .onAppear { playFocus = .prompt }
         .onDisappear { app.persist() }
     }
 
@@ -902,9 +934,16 @@ struct PlayPage: View {
             }))
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
-            .submitLabel(.done)
+            .submitLabel(.go)
             .focused($entryFocus)
-            .onSubmit { entryFocus = false }
+            .accessibilityFocused($playFocus, equals: .entry)
+            .onSubmit { if state.game?.ready == true { submit(m) } }
+            .onChange(of: m.validation) { _, message in
+                if !message.isEmpty { playFocus = .validation }
+            }
+            .onChange(of: m.first) { _, word in
+                if word != nil { playFocus = .entry }
+            }
             .accessibilityIdentifier("play.word")
             .padding(.horizontal, 16).frame(minHeight: 54)
             .background(Color.tempoSoft, in: RoundedRectangle(cornerRadius: 16))
@@ -912,6 +951,7 @@ struct PlayPage: View {
                 Label(m.validation, systemImage: "info.circle")
                     .font(.subheadline.weight(.medium)).foregroundStyle(Color.tempoAccent)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityFocused($playFocus, equals: .validation)
             }
             if let blocked {
                 Label("Blocked · \(blocked)", systemImage: "eye").font(.subheadline.bold())
@@ -970,6 +1010,7 @@ struct PlayPage: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(answer.fr).font(.body.weight(.semibold))
+                        .environment(\.locale, Locale(identifier: "fr_FR"))
                     DetailNote(translation)
                 }.fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                 Spacer(minLength: 4)
@@ -987,56 +1028,72 @@ struct PlayPage: View {
 
     private func submit(_ m: PlayMatch) {
         guard app.route == route, state.game?.q == m.q, state.game?.showingAnswer == false else { return }
-        entryFocus = false
         state.change { $0.submit() }
         app.persist()
         guard state.game?.showingAnswer == true else { return }
+        entryFocus = false
         if !m.practice && m.q == 0 && state.eligibleForReward { app.award("play") }
-        app.replace("reveal")
+        if app.route == route { app.replace("reveal") }
     }
 
 
     private func reveal(_ m: PlayMatch) -> some View {
         let ok = m.marks.last == true
-        let praise = ["Nice catch!", "You spotted the bluff!", "You slipped past me!", "You found it!", "Two clean escapes!", "You remembered!"]
-        let heading = ok ? praise[m.q] : m.requiresWord ? "Good French. I guessed it!" : "Here’s what happened"
-        let exit = m.returningToResult ? "Back to your results" : "Back to Arcade"
+        let outcome = m.practice ? (ok ? "Round won" : "Round missed") : (ok ? "Point for you" : "Point for \(buddy)")
+        let exit = m.returningToResult ? "Back to match results" : "Back to round list"
         let next = m.q == 5 ? "See your result" : "Next · \(roundNames[m.q + 1])"
         return TempoPage {
             header(m)
-            Hero(heading, m.detail, mood: ok ? "yay" : "care", size: 120, celebrates: !m.practice && m.q==0)
+            VStack(spacing: 6) {
+                Text(m.feedbackTitle).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                Text(outcome).font(.headline)
+            }.multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
+                .accessibilityFocused($playFocus, equals: .feedback)
             if !m.chosen.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     DetailNote(m.q == 4 ? "Your words" : "Your answer")
-                    Text(m.chosen).font(.headline)
+                    Text(m.chosen).font(.headline).environment(\.locale, Locale(identifier: "fr_FR"))
                     if !ok && !m.requiresWord && !m.card.options.isEmpty {
                         DetailNote(m.q == 1 ? "The false claim" : "The answer")
                         Text(m.card.options[0].fr).font(.headline)
+                            .environment(\.locale, Locale(identifier: "fr_FR"))
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16).background(Color.tempoTint(ok ? 2 : 1), in: RoundedRectangle(cornerRadius: 20))
             }
+            if !m.detail.isEmpty { DetailNote(m.detail) }
             if !m.practice && ok && (m.q == 1 || (m.q == 3 && m.hints <= 2)) {
                 Label(m.q == 1 ? "Peek earned for Outfox" : "Peek earned for Last Word", systemImage: "eye")
                     .font(.headline).foregroundStyle(Color.tempoAccent)
             }
             if m.practice { DetailNote("Your daily score hasn’t changed.") }
+            let mood = ok ? "yay" : "care"
+            let size: CGFloat = textSize.isAccessibilitySize ? 44 : 66
+            Group {
+                if !m.practice && m.q == 0 {
+                    EarnedMoment(role: 0, mood: mood, size: size)
+                } else {
+                    Pal(0, mood, size).frame(maxWidth: .infinity)
+                }
+            }.environment(\.tempoQuiet, true)
         }
         .navigationTitle(m.title)
+        .onAppear { playFocus = .feedback }
         .safeAreaInset(edge: .bottom) {
             footer {
                 Primary(m.practice ? exit : next, "arrow.right") {
                     guard app.route == "reveal", state.game?.showingAnswer == true else { return }
                     if m.practice {
-                        if m.returningToResult { app.back() } else { app.root("arcade") }
                         state.solo = nil
+                        app.back()
                     } else {
                         state.change { $0.advance() }
                         if m.q < 5 {
                             app.replace("r\(m.number + 1)")
                         } else {
                             if state.settle() { app.award("play") }
-                            app.replace("result")
+                            if app.route == "reveal" { app.replace("result") }
                         }
                         app.persist()
                     }
@@ -1052,16 +1109,19 @@ struct PlayPage: View {
                 Pal(0, m.receipt.winner ? "yay" : "rest", 118)
                 DetailNote("You  ·  \(buddy)")
                 Text(m.score).font(.system(.largeTitle, design: .rounded, weight: .bold)).monospacedDigit()
+                    .accessibilityLabel("You: \(m.points), \(buddy): \(m.marks.count - m.points)")
                 Text(caption).font(.headline)
             }.multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
+                .accessibilityFocused($playFocus, equals: .result)
             if m.pending {
                 DetailNote("One French reply can decide the match. Your six-round score stays 3–3.")
-                Primary("Free tie-break") { app.go("repair") }
+                Primary("Play one tie-break") { app.go("repair") }
                 TempoLink("Keep the draw") { decide(.kept) }
             } else {
-                Primary(practiceTitle, "waveform") { app.go("offer") }
+                Primary("Try a short conversation", "waveform") { app.go("offer") }
                 if let miss = m.marks.firstIndex(of: false) {
-                    ActionRow("Retry \(roundNames[miss])", "New question · Unranked", "arrow.counterclockwise", tone: 1) {
+                    ActionRow("Retry \(roundNames[miss])", retryCaption(miss), "arrow.counterclockwise", tone: 1) {
                         state.practise(miss, returning: true)
                         app.go("r\(miss + 1)")
                     }
@@ -1080,6 +1140,7 @@ struct PlayPage: View {
             TempoLink("Back to Play") { app.root("play") }
         }
         .navigationTitle("Daily result")
+        .onChange(of: m.pending, initial: true) { _, _ in playFocus = .result }
     }
 
     private func decide(_ choice: TieChoice) {
@@ -1095,7 +1156,7 @@ struct PlayPage: View {
             ActionRow("Oui, à emporter.", "Yes, to go.", "bubble.left") { decide(.lost) }
             ActionRow("Non, sur place.", "No, for here.", "bubble.left") { decide(.won) }
             TempoLink("Keep the draw") { decide(.kept) }
-        }.navigationTitle("Free tie-break · 3–3")
+        }.navigationTitle("Tie-break · 3–3")
     }
 
     // MARK: - Separate optional Speak session
@@ -1106,14 +1167,9 @@ struct PlayPage: View {
         return scenes.indices.contains(m.pack) ? scenes[m.pack] : 0
     }
 
-    private var practiceTitle: String {
-        if invitationScene == 0 { return "Try a café conversation" }
-        return lessons[invitationScene].task
-    }
-
     private var practicePrompt: String {
         guard canJoin, let m = state.daily, let word = m.foxWord else {
-            return "Ask for a drink in French. Practice won’t change your score."
+            return lessons[invitationScene].task + "."
         }
         if m.pack == 0 { return "You played « \(word) ». Try ordering it at the café." }
         let prompts = [
@@ -1138,6 +1194,7 @@ struct PlayPage: View {
     private var invitation: some View {
         TempoPage {
             Hero(invitationScene == 0 ? "Take it to the café" : lessons[invitationScene].title, practicePrompt, mood: "listen", size: 86)
+            DetailNote("This rehearsal uses a basic French reply. Your plan and match score stay the same.")
             if canJoin {
                 SectionLabel("How would you like to practise?")
                 ForEach(["Voice", "Text"], id: \.self) { option in
@@ -1152,17 +1209,13 @@ struct PlayPage: View {
                         .contentShape(Rectangle())
                     }.buttonStyle(TempoPress()).accessibilityAddTraits(mode == option ? .isSelected : [])
                 }
-                DetailNote("Sample balance · 4 min 30 sec. Voice and text use tutor time. This preview is free.")
+                DetailNote("Voice and text are available in this free rehearsal.")
                 Primary(mode.isEmpty ? "Choose a mode" : "Join by \(mode.lowercased())") {
                     enterTutor(local: false)
                 }.disabled(mode.isEmpty)
+                TempoLink("Type offline") { enterTutor(local: true) }
             } else {
-                DetailNote("Your Play answers stay private.")
-            }
-            if canJoin {
-                TempoLink("Practise for free") { enterTutor(local: true) }
-            } else {
-                Primary("Practise for free", "keyboard") { enterTutor(local: true) }
+                Primary("Type offline", "keyboard") { enterTutor(local: true) }
             }
         }.navigationTitle("Speak")
     }
@@ -1171,10 +1224,11 @@ struct PlayPage: View {
         guard local || (canJoin && !mode.isEmpty) else { mode = ""; return }
         let typing = local || mode == "Text"
         mode = ""
+        let scene = invitationScene
         app.speech.assisted = false
         app.start(typing: typing,offlineRehearsal:local)
-        guard app.route != "aiTerms" else { return }
-        app.speech.playScene = invitationScene
+        guard app.route == (typing ? "typing" : "room") else { return }
+        app.speech.playScene = scene
         app.speech.local = local
     }
 

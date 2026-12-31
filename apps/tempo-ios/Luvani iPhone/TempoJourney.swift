@@ -67,22 +67,22 @@ private struct JourneyTabs:View {
                     passport
                 }
             }
-            Picker("Journey view",selection:$model.timeline){
-                Text("Path").tag(0); Text("Compare").tag(1); Text("Skills").tag(2)
-            }.pickerStyle(.segmented)
-            if !app.history {
-                Hero("History is off","You can practise without keeping a timeline.",mood:"rest")
-                Primary("Memory and history","lock"){app.go("privacy")}
-            } else if app.timeline==0 {
-                path
-                if let recent = app.discoveries.first {
-                    ActionRow("Photo discoveries",recent.line.en,"camera",tone:2) {
-                        showDiscoveries = true
-                    }.accessibilityIdentifier("journey.photos")
-                }
+            if app.history {
+                TempoSegment(label:"Journey view",options:["Path","Compare","Skills"],selection:$model.timeline,usesHaptics:false)
+                    .accessibilityIdentifier("journey.view")
+                if app.timeline==0 {
+                    path
+                    if let recent = app.discoveries.first {
+                        ActionRow("Photo discoveries",recent.line.en,"camera",tone:2) {
+                            showDiscoveries = true
+                        }.accessibilityIdentifier("journey.photos")
+                    }
+                } else if app.timeline==1 {compare}
+                else {skills}
+            } else {
+                Hero("Practice history is off","You can still practise. Turn history on to see future practice here.",mood:"rest")
+                Primary("Open history settings","lock"){app.go("privacy")}
             }
-            else if app.timeline==1 {compare}
-            else {skills}
         }
         .sheet(isPresented:$showDiscoveries) { EchoDiscoveries() }
     }
@@ -93,7 +93,7 @@ private struct JourneyTabs:View {
     }
     @ViewBuilder private var path:some View {
         if app.attempts.isEmpty {
-            Hero("Your first exchange","Try a reply to see your practice here.",mood:"curious",size:125)
+            Hero("Your practice starts here","Reply in French to add your first conversation.",mood:"curious",size:125)
             Primary(app.recommendedTask.task,"waveform"){app.prepare(app.nextLesson,withHint:app.suggestedCheck?.response=="help")}
             ActionRow("Try three sounds","Listen and match the phrases","speaker.wave.2",tone:1){app.go("drill")}
         } else {
@@ -154,7 +154,7 @@ private struct JourneyTabs:View {
             if items.contains(where:{$0.reply.isEmpty}){ DetailNote("We keep dates and hints used. Replies last for one session.") }
             Primary("Try the same question","arrow.counterclockwise"){app.prepare(first.scene,level:first.taskLevel ?? 0)}
         } else {
-            Hero("Compare two replies","Type twice or dictate twice in the same scene.",role:1,mood:"curious")
+            Hero("Compare two replies","Reply to the same question twice to see what changed.",role:1,mood:"curious")
             Primary("Try a conversation","waveform"){app.prepare(app.scene)}
         }
         ActionRow("Compare two recordings","Listen to your own takes","mic",tone:1){app.go("rehearsal")}

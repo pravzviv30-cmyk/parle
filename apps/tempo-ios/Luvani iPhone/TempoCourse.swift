@@ -95,6 +95,15 @@ extension Tempo {
     }
     var recommendedTask: Lesson { suggestedLesson(nextLesson) }
 
+    func canAcceptPlacement(_ proposal: AdaptivePlan) -> Bool {
+        !inApp || proposal.placed
+    }
+
+    func acceptPlacement(_ proposal: AdaptivePlan) {
+        guard canAcceptPlacement(proposal) else { return }
+        selectPlan(proposal)
+    }
+
     func selectPlan(_ plan:AdaptivePlan) {
         learning = plan
         drill = Listening()

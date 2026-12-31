@@ -88,7 +88,8 @@ struct PlacementRound: Sendable {
                     hits.filter { $0 >= tier }.count >= (tier == 1 ? 2 : 3)
             } ?? 0
             let uncertain = unsure >= 2 || hits.count <= 3
-            result = AdaptivePlan(starting: estimate, cards: seen, uncertain: uncertain)
+            result = unsure == count ? AdaptivePlan() :
+                AdaptivePlan(starting: estimate, cards: seen, uncertain: uncertain)
             question = nil
         } else {
             question = PlacementBank.pick(band: next, recent: seen, draw: &draw)

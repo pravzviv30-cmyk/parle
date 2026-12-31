@@ -26,8 +26,8 @@ private struct PlanInvitation: View {
         let inline = compact || horizontal == .regular
         let scene = lessons[app.scene]
         TempoPage(spacing:24) {
-            Hero("How much French do you know?",
-                 "Try a few phrases to find a comfortable starting point.",
+            Hero("Where should we start?",
+                 "Try a few written phrases to find the right level for your first conversation.",
                  mood:"curious", size:compact ? 64 : 124)
                 .padding(.top, horizontal == .regular && !compact ? 32 : 0)
             VStack(alignment:.leading,spacing:16) {
@@ -71,31 +71,37 @@ private struct StartingPoint:View {
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.verticalSizeClass) private var vertical
     @Environment(\.horizontalSizeClass) private var horizontal
+    private var keepCurrentPlan: Bool { !app.canAcceptPlacement(proposal) }
     var body: some View {
         let compact = type.isAccessibilitySize || vertical == .compact
         let inline = compact || horizontal == .regular
-        let scene = FrenchCourse.lesson(app.inApp ? app.nextLesson : app.scene, level:proposal.level(.conversation))
+        let plan = keepCurrentPlan ? app.studyPlan : proposal
+        let scene = keepCurrentPlan ? app.recommendedTask :
+            FrenchCourse.lesson(app.inApp ? app.nextLesson : app.scene, level:plan.level(.conversation))
         TempoPage(spacing:22) {
-            Hero(proposal.title, proposal.summary, mood:"proud", size:compact ? 64:110)
+            Hero(plan.title, keepCurrentPlan ? "You can try the check again whenever you’re ready." : plan.summary,
+                 mood:"proud", size:compact ? 64:110)
                 .padding(.top, horizontal == .regular && !compact ? 32 : 0)
-            SectionLabel(app.inApp ? "Your new plan" : "Your first steps")
+            SectionLabel(keepCurrentPlan ? "Your current plan" : app.inApp ? "Your new plan" : "Your first steps")
             VStack(alignment:.leading,spacing:17) {
-                Label(proposal.focus,systemImage:"text.book.closed")
+                Label(plan.focus,systemImage:"text.book.closed")
                 Label(scene.task,systemImage:scene.icon)
             }.font(.body.weight(.medium)).labelStyle(.titleAndIcon)
                 .fixedSize(horizontal:false,vertical:true).padding(18)
                 .frame(maxWidth:.infinity,alignment:.leading)
                 .background(Color.tempoTint(0),in:RoundedRectangle(cornerRadius:21))
-            DetailNote(app.inApp ? "Using this plan resets difficulty adjustments. Your saved phrases and Journey stay." : "Based on written French. You can change your reply goal in Your plan.")
+            if proposal.placed {
+                DetailNote(app.inApp ? "Using this plan resets difficulty adjustments. Your saved phrases and Journey stay." : "Based on written French. You can change your reply goal in Your plan.")
+            }
             if inline { accept }
         }
         .safeAreaInset(edge:.bottom){ if !inline { FirstFooter { accept } } }
         .navigationTitle("Your starting point")
     }
     private var accept:some View {
-        Primary(app.inApp ? "Use this new plan" : "Use this plan") {
+        Primary(keepCurrentPlan ? "Keep my plan" : app.inApp ? "Use this new plan" : "Use this plan") {
             guard ["checkFrench","planResult"].contains(app.route) else {return}
-            app.selectPlan(proposal)
+            app.acceptPlacement(proposal)
             if app.inApp { app.back() } else { app.go("permissions") }
         }.accessibilityIdentifier("plan.use")
     }

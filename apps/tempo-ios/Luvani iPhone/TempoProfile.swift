@@ -83,7 +83,7 @@ struct TempoProfile: View {
                 ActionRow("Daily practice", minutes[app.goal], "clock") { app.go("routine") }
                 ActionRow("Tutor", app.tutorName, "mic", tone: 1) { app.go("tutor") }
                 ActionRow("Next conversation", app.recommendedTask.title, "bubble.left", tone: 2) { app.go("scenes") }
-                PreferenceSwitch("Play tutor audio automatically", value: $model.autoplay)
+                PreferenceSwitch("Autoplay tutor audio", value: $model.autoplay)
                     .onChange(of: app.autoplay) { app.persist() }
             }
             SectionLabel("Appearance")
@@ -124,7 +124,7 @@ struct TempoProfile: View {
             PreferenceChoices(labels: times, icons: ["sunrise", "sun.max", "moon.stars", "clock"], selection: $model.cue)
             SectionLabel("Daily goal")
             PreferenceChoices(labels: minutes, icons: [], selection: $model.goal)
-            DetailNote("See your plan in This week. No reminders.")
+            DetailNote("Find your plan in This week. Luvani won’t send reminders.")
         }
         .safeAreaInset(edge: .bottom) {
             FirstFooter { Primary("Done") { app.back() } }
@@ -137,7 +137,7 @@ struct TempoProfile: View {
         let rate = Binding<Int>(get: { app.slow ? 1 : 0 }, set: { app.slow = $0 == 1; app.persist() })
         let sample = lessons[app.scene]
         return TempoPage {
-            Hero(app.tutorName, "Tap a speaker to hear a sample.", mood: app.playing == sample.promptClip ? "talk" : "listen", size: 78)
+            Hero(app.tutorName, "Tap a name to choose it. Tap the speaker to listen.", mood: app.playing == sample.promptClip ? "talk" : "listen", size: 78)
             TutorChoices()
             SectionLabel("Pace")
             TempoSegment(label: "Pace", options: ["Natural", "Slower"], selection: rate)
