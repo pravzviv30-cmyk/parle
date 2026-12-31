@@ -36,7 +36,7 @@ async function setup(t, {consent=true,model=()=>completion(),provider=()=>audio(
   const modelCalls=[], audioCalls=[]
   const db=new DatabaseSync(':memory:')
   t.after(()=>db.close())
-  const server=await startRelay({token,key,port:0,consentDB:db,...options,
+  const server=await startRelay({token,key,port:0,limit:60,consentDB:db,...options,
     request:(...args)=>{modelCalls.push(args);return model(...args)},
     voice:speech===false ? undefined : config({...speech,
       request:(...args)=>{audioCalls.push(args);return provider(...args)}})})
