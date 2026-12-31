@@ -27,6 +27,7 @@
 !apps/mobile/package.json
 !scripts/
 !scripts/installHooks.mjs
+!scripts/patchExpoCliGlob.mjs
 !scripts/patchExpoModulesJsi.mjs
 !scripts/patchBottomTabsEdgeEffect.mjs
 !deployment/

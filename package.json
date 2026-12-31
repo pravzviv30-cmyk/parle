@@ -40,7 +40,7 @@
     "loop": "node scripts/loop.mjs",
     "hooks": "node scripts/installHooks.mjs",
     "icons": "node scripts/icons/build-icons.mjs",
-    "postinstall": "node scripts/patchExpoModulesJsi.mjs && node scripts/patchBottomTabsEdgeEffect.mjs && node scripts/installHooks.mjs"
+    "postinstall": "node scripts/patchExpoCliGlob.mjs && node scripts/patchExpoModulesJsi.mjs && node scripts/patchBottomTabsEdgeEffect.mjs && node scripts/installHooks.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -141,6 +141,10 @@
     "sharp": "0.35.5",
     "react-native-svg@15.15.4": {
       "css-select": "7.0.0"
+    },
+    "glob@13 || 14": "15.0.20",
+    "@expo/fingerprint": {
+      "minimatch": "11.0.31"
     }
   }
 }
