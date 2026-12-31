@@ -333,6 +333,10 @@ private struct ConversationRoom: View {
     private var trial: Bool { turn.fromPlay && !turn.local }
     private var textOnly: Bool { (trial || turn.local) && route == "typing" }
     private var voiceOnly: Bool { trial && route == "room" }
+    private var needsTypingFallback: Bool { voice.recovery != nil && !voice.active && !voiceOnly }
+    private var inlineRecovery: Bool {
+        size.isAccessibilitySize && needsTypingFallback && !typing && !paused && !thread.busy
+    }
     private var quiet: Bool { reduceMotion || app.quiet || app.tone == 2 }
     private var motion: Animation? { quiet ? nil : .snappy(duration: 0.23) }
 
@@ -347,7 +351,7 @@ private struct ConversationRoom: View {
                     }
                 } else {
                     promptArea(compact: compact)
-                    controls(compact: compact)
+                    if !inlineRecovery { controls(compact: compact) }
                 }
             }
             .frame(maxWidth: 580)
@@ -508,7 +512,7 @@ private struct ConversationRoom: View {
                 VStack(spacing: compact ? 8 : 18) {
                     HStack(spacing: max(12, extent * 0.18)) {
                         meter
-                        Pal(0, mood, extent)
+                        Pal(0, mood, extent, isVisible: !ask && !hint && !paused)
                         meter
                     }.animation(motion, value: transcript)
                     if paused {
@@ -516,6 +520,7 @@ private struct ConversationRoom: View {
                     } else {
                         prompt(compact: compact)
                         if !thread.busy {tools}
+                        if inlineRecovery { controls(compact: true) }
                         if let issue=voice.replyIssue {
                             DetailNote(issue)
                             if order != nil, let response=thread.last {
@@ -693,6 +698,27 @@ private struct ConversationRoom: View {
                             .font(.footnote).foregroundStyle(Color.tempoDetail)
                     }
                     composer
+                } else if needsTypingFallback {
+                    VStack(spacing: 4) {
+                        Text(status).font(.subheadline).foregroundStyle(Color.tempoDetail)
+                        Primary(turn.draft.isEmpty ? "Type your reply" : "Review draft", action: openKeyboard)
+                            .accessibilityIdentifier("speak.type")
+                        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
+                        layout {
+                            Button(thread.last == nil ? "Hint" : "Notes", action: openHint)
+                                .accessibilityIdentifier("speak.hint")
+                                .frame(minHeight: 44)
+                            if !size.isAccessibilitySize { Spacer() }
+                            if voice.canOpenSettings {
+                                Button("Open Settings") { VoiceSettingsButton.open() }
+                            } else {
+                                Button("Check dictation", action: tapMicrophone)
+                                    .accessibilityIdentifier("speak.mic")
+                            }
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                    }.padding(.horizontal, 16)
                 } else {microphoneControls(compact:compact)}
             }
         }
@@ -834,7 +860,7 @@ private struct ConversationRoom: View {
                 Text(voice.phase == .asking ? "Your microphone is off." :
                      voice.active ? "Pause or tap stop to check your words." :
                      voice.recovery == nil ? (paired ? "Only the words you send go to your tutor." : "Dictation stays on this device.") :
-                     voiceOnly ? "Tap Options to change how you reply." : "Tap Type to write your reply.")
+                     "Tap Options to change how you reply.")
                     .font(.footnote).foregroundStyle(Color.tempoDetail)
                     .multilineTextAlignment(.center)
             }
@@ -929,7 +955,7 @@ private struct ConversationRoom: View {
         voice.stopReply()
         app.stopAudio()
         guard paired, let relay=app.tutorPairing else {
-            if thread.count>0 {thread.interrupt("This session is offline. Your last draft is still here.")}
+            if thread.count>0 {thread.interrupt("Your tutor disconnected. Your reply is still here.")}
             else {submitLocally()}
             return
         }

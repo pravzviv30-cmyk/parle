@@ -103,8 +103,11 @@ struct WelcomePage: View {
 
 private struct TempoArrival: View {
     @Environment(Tempo.self) private var app
+    @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var welcomeTitle: CGFloat = 58
+    @ScaledMetric(relativeTo: .largeTitle) private var compactTitle: CGFloat = 38
     @State private var showWords = false
     @State private var lift = false
     @State private var switchAccount = false
@@ -137,16 +140,16 @@ private struct TempoArrival: View {
             ScrollView {
                 VStack(spacing: short ? 8 : 18) {
                     Spacer(minLength: 8)
-                    TempoOpeningCast(width: width, animating: opening && !still)
+                    TempoOpeningCast(width: width, animating: opening && !still && phase == .active)
                         .offset(y: opening && !lift ? travel : 0)
                         .zIndex(1)
                     VStack(spacing: 8) {
                         Text(returning ? "Bon retour, \(app.name) !" : "Luvani")
-                            .font(.system(size: returning || short ? 38 : 58, weight: .bold))
+                            .font(.system(size: returning || short ? compactTitle : welcomeTitle, weight: .bold))
                             .tracking(returning ? 0 : -2.5)
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
-                        Text(returning ? app.recommendedTask.task+" · "+app.recommendedTask.title : "French for the conversations\nyou want to have.")
+                        Text(returning ? app.recommendedTask.task+" · "+app.recommendedTask.title : "French for the conversations you want to have.")
                             .font(.body)
                             .foregroundStyle(Color.tempoDetail)
                             .multilineTextAlignment(.center)
@@ -155,16 +158,17 @@ private struct TempoArrival: View {
                     .opacity(showWords && !opening ? 1 : 0)
                     Spacer(minLength: 12)
                     VStack(spacing: 4) {
-                        Primary(returning ? "Pick up where you left off" : "Build my plan", action: start)
+                        Primary(returning ? "Go to Today" : "Build my plan", action: start)
                         Button {
                             if returning { switchAccount = true }
                             else { app.signingUp = false; app.go("signin") }
                         } label: {
-                            Text(returning ? "Switch account" : "I already have an account")
+                            Text(returning ? "Switch local profile" : "I already have an account")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity, minHeight: 44)
                                 .contentShape(Rectangle())
                         }
+                        .accessibilityHint(returning ? "Switching clears practice and progress from this device." : "")
                     }
                     .opacity(showWords && !opening ? 1 : 0)
                 }
@@ -186,6 +190,9 @@ private struct TempoArrival: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .onChange(of: still || phase != .active) { _, stop in
+            if opening && stop { finish() }
+        }
         .task(id: route) {
             guard opening else {
                 withAnimation(still ? nil : .easeOut(duration: 0.24)) { showWords = true }
@@ -196,8 +203,8 @@ private struct TempoArrival: View {
             do { try await Task.sleep(for: .milliseconds(960)) } catch { return }
             finish()
         }
-        .alert("Switch preview account?", isPresented: $switchAccount) {
-            Button("Clear and switch", role: .destructive) {
+        .alert("Switch local profile?", isPresented: $switchAccount) {
+            Button("Clear this profile and continue", role: .destructive) {
                 app.signOut()
                 guard !app.didEnter else { return }
                 app.signingUp = false
@@ -258,7 +265,7 @@ private struct TempoOpeningCast: View {
 
     @ViewBuilder private func friend(_ role: Int, at point: CGPoint, tilt: Double) -> some View {
         let visible = !animating || built
-        Pal(role, role == 1 ? "wink" : "curious", width * (role == 1 ? 0.22 : 0.20))
+        Pal(role, role == 1 ? "wink" : "curious", width * (role == 1 ? 0.22 : 0.20), isVisible: visible)
             .rotationEffect(.degrees(tilt))
             .scaleEffect(visible ? 1 : 0.42)
             .opacity(visible ? 1 : 0)
@@ -291,7 +298,7 @@ private struct TempoOpeningCast: View {
         }
         .frame(width: width, height: width / 1.5)
         .accessibilityHidden(true)
-        .task {
+        .task(id: animating) {
             guard animating else { return }
             start = Date()
             built = true
@@ -637,7 +644,7 @@ struct TutorChoices: View {
     var body: some View {
         VStack(spacing: 10) {
             if !app.offersVoice && TutorRoster.recorded.contains(app.tutor) {
-                DetailNote("These are samples. Offline lessons use a shared recording and your device’s French voice.")
+                DetailNote("Offline, you’ll hear a recorded question and your device’s French voice for replies.")
             }
             ForEach(TutorRoster.recorded, id: \.self) { index in
                 row(index)
@@ -734,9 +741,9 @@ private struct FirstPracticePlan: View {
     @ViewBuilder private var nextStep: some View {
         if isGuide {
             VStack(spacing:4) {
-                Primary("Continue with " + app.tutorName, "waveform") { app.start(true) }
+                Primary("Start first conversation", "waveform") { app.start(true) }
                     .accessibilityIdentifier("intro.start")
-                    .accessibilityHint("Start your first conversation.")
+                    .accessibilityHint("Starts with the selected tutor.")
                 Button { app.finishAccess(signup:false) } label: {
                     Text("Skip practice")
                         .font(.subheadline.weight(.semibold))
@@ -776,11 +783,9 @@ private struct FirstPracticePlan: View {
     private func guided(compact:Bool) -> some View {
         let lesson = app.suggestedLesson(app.scene)
         return Group {
-            Hero("Choose a voice", "Tap a speaker to hear a sample.",
+            Hero("Choose a tutor voice", "Tap a name to choose it. Tap the speaker to listen.",
                  mood: app.playing == nil ? "listen" : "talk", size: compact ? 46 : 86)
-            TutorChoices()
-            if !compact {SectionLabel("Your first conversation")}
-            ActionRow(lesson.title, lesson.task, lesson.icon) {
+            ActionRow(lesson.title, "First conversation · " + lesson.task, lesson.icon) {
                 app.stopAudio()
                 chooseLesson = true
             }
@@ -809,6 +814,7 @@ private struct FirstPracticePlan: View {
                         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { chooseLesson = false } } }
                     }
                 }
+            TutorChoices()
             DetailNote("Change the voice and pace in Settings.")
         }
     }
@@ -965,6 +971,7 @@ struct TempoSegment: View {
     let label: String
     let options: [String]
     @Binding var selection: Int
+    var usesHaptics = true
 
     var body: some View {
         let picker = Picker(label, selection: $selection) {
@@ -977,6 +984,6 @@ struct TempoSegment: View {
                 picker.pickerStyle(.segmented)
             }
         }
-        .sensoryFeedback(.selection, trigger: selection)
+        .sensoryFeedback(.selection, trigger: selection) { _,_ in usesHaptics }
     }
 }

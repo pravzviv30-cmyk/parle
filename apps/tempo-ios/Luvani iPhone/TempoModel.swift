@@ -672,6 +672,16 @@ enum Screens {
             return
         }
         if key=="new" {gate="splash";return}
+        if key=="historyOff" {
+            history=false
+            root("journey")
+            return
+        }
+        if key=="quietWelcome" {
+            quiet=true
+            gate="welcome"
+            return
+        }
         who="Camille";alias="";saves=[1,3,4];autoplay=false
         for i in [-4,-2] {
             let d=Calendar.current.date(byAdding:.day,value:i,to:today)!

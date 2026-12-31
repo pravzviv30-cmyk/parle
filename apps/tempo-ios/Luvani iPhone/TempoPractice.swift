@@ -263,10 +263,8 @@ private struct LibraryPage:View {
         @Bindable var model=app
         TempoPage(spacing: short ? 10 : wide ? 25 : 18) {
             PageTitle("Explore")
-            Picker("Explore or practise",selection:$model.library) {
-                Text("Explore").tag(0)
-                Text("Practise").tag(1)
-            }.pickerStyle(.segmented).accessibilityIdentifier("library.mode")
+            TempoSegment(label:"Explore or practise",options:["Explore","Practise"],selection:$model.library,usesHaptics:false)
+                .accessibilityIdentifier("library.mode")
             if app.library==0 {catalog} else {practice}
         }
     }
@@ -439,8 +437,10 @@ private struct ListeningPage:View {
                  d.complete ? line.gloss : d.read ? line.answer : d.played ? "Choose the closest meaning." : "Play a short phrase, then pick its English meaning.",
                  role:1,mood:app.playing != nil ? "talk" : d.complete ? "yay" : d.picked==nil ? "listen" : "care",size:d.played || height == .compact ? 94 : 144)
                 .padding(.top,d.played || height == .compact ? 0:52)
-            Primary(app.playing != nil ? "Stop" : d.played ? "Listen again" : "Play phrase","speaker.wave.2"){
-                app.listen(line.answerClip);if !app.audioIssue {withAnimation((reduce || app.quiet) ? nil:.easeOut(duration:0.21)) {app.drill.played=true}}
+            if !d.complete {
+                Primary(app.playing != nil ? "Stop" : d.played ? "Listen again" : "Play phrase","speaker.wave.2"){
+                    app.listen(line.answerClip);if !app.audioIssue {withAnimation((reduce || app.quiet) ? nil:.easeOut(duration:0.21)) {app.drill.played=true}}
+                }
             }
             if d.played {
                 VStack(spacing:9) {
@@ -486,6 +486,7 @@ private struct ListeningPage:View {
                         app.drill.index+=1;app.drill.played=false;app.drill.read=false;app.drill.picked=nil
                     }
                 }
+                TempoLink(app.playing != nil ? "Stop audio" : "Listen again") { app.listen(line.answerClip) }
             }
         }.task {
             // Freeze the audio set at entry. A missing French voice falls back
@@ -502,7 +503,7 @@ private struct ListeningFinish:View {
     var body:some View {
         let i=app.lastSound
         TempoPage {
-            Hero("Three sounds complete",app.lastRead ? "You practised with text." : "You matched all three phrases.",role:1,mood:"yay",size:138,celebrates:true)
+            Hero("Listening complete",app.lastRead ? "You matched the phrases with help from the written French." : "You matched all three phrases.",role:1,mood:"yay",size:138,celebrates:true)
             ModelPhrase(index:i,level:app.lastSoundLevel)
             DetailNote(app.history ? "You’ll find this stamp in Journey → Passport." : "Practice history is off. No stamp was saved.")
             Primary(app.suggestedLesson(i).task,"waveform"){app.prepare(i)}

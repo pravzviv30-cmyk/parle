@@ -31,7 +31,7 @@ async function setup(t, config = {}) {
   const calls = []
   const { request = () => response(), optedIn = true, consentDB = new DatabaseSync(':memory:'), ...options } = config
   const server = await startRelay({
-    token, key, port: 0, consentDB, ...options,
+    token, key, port: 0, limit: 60, consentDB, ...options,
     request: (...args) => { calls.push(args); return request(...args) }
   })
   t.after(() => {
@@ -74,7 +74,20 @@ test('fails closed on missing key, shared credentials, invalid limits and cleart
   for (const patch of [{ key: '' }, { token: '' }, { token: key }, { token: 'too-short' }, {token:'sk-'+token},
     { token: token + ' ' }, { host: '0.0.0.0' }, { host: '::' }, { host: '192.0.2.10' },
     { tls: {} }, { limit: Infinity }, { perMinute: 0 }, { limit: 0 }, { concurrency: 5 }, { port: NaN }])
-    await assert.rejects(startRelay({ token, key, port: 0, ...patch }))
+    await assert.rejects(startRelay({ token, key, port: 0, limit: 60, ...patch }))
+})
+
+test('requires an explicit turn cap before starting the relay', async () => {
+  const db = new DatabaseSync(':memory:')
+  let server
+  try {
+    await assert.rejects(async () => {
+      server = await startRelay({ token, key, port: 0, consentDB: db })
+    }, /Invalid relay limit or port/)
+  } finally {
+    server?.close()
+    db.close()
+  }
 })
 
 test('forwards one validated turn without caller credentials and returns the direct JSON reply', async t => {

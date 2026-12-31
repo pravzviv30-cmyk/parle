@@ -46,8 +46,10 @@ struct Pal: View {
     let role:Int
     let mood:String
     let size:CGFloat
-    init(_ role:Int = 0, _ mood:String = "rest", _ size:CGFloat = 90) {
-        self.role=role; self.mood=mood; self.size=size
+    let isVisible: Bool
+
+    init(_ role:Int = 0, _ mood:String = "rest", _ size:CGFloat = 90, isVisible: Bool = true) {
+        self.role=role; self.mood=mood; self.size=size; self.isVisible=isVisible
     }
     @Environment(\.accessibilityReduceMotion) private var reduced
     @Environment(\.tempoQuiet) private var muted
@@ -56,6 +58,9 @@ struct Pal: View {
     @State private var speech = PalSpeech()
     @State private var landed = false
     @State private var conserve = false
+    @State private var visible = false
+    private var allowed: Bool { !reduced && !muted && phase == .active && !conserve && isVisible }
+    private var running: Bool { allowed && visible }
     private var ink:Color {
         switch role {
         case 1: return .tempoPair(0xa274f5,0xbf98ff)
@@ -64,40 +69,59 @@ struct Pal: View {
         }
     }
     var body: some View {
-        let still = reduced || muted || phase != .active || mood == "sleep" || mood == "listen" || mood == "archive"
         Group {
-            if still {
-                // Historical replies don't need a display clock or notification observers.
-                artwork(.sample(mood, role:role, seconds:0, still:true))
+            if PalPose.isStatic(mood) {
+                settledArtwork
             } else {
-                TimelineView(.animation(minimumInterval: 1.0 / (size < 75 ? 30 : 60), paused: landed || conserve)) { time in
-                    artwork(.sample(mood, role:role, seconds:time.date.timeIntervalSince(origin),
-                                    speech:speech, still:landed || conserve))
-                }
-                .onAppear { updateEnergy() }
-                .onReceive(NotificationCenter.default.publisher(for:.NSProcessInfoPowerStateDidChange)) { _ in updateEnergy() }
-                .onReceive(NotificationCenter.default.publisher(for:ProcessInfo.thermalStateDidChangeNotification)) { _ in updateEnergy() }
-                .task(id:mood) {
-                    guard PalPose.settles(mood) else { return }
-                    do { try await Task.sleep(for:.seconds(1.05)) } catch { return }
-                    landed = true
-                }
+                liveArtwork
+                    .modifier(TempoMotionVisibility(visible: $visible))
+                    .onAppear { updateEnergy() }
+                    .onReceive(NotificationCenter.default.publisher(for:.NSProcessInfoPowerStateDidChange)) { _ in updateEnergy() }
+                    .onReceive(NotificationCenter.default.publisher(for:ProcessInfo.thermalStateDidChangeNotification)) { _ in updateEnergy() }
             }
         }
         // Give the vector overshoot space without changing the surrounding row.
         .frame(width:size*1.26,height:size*1.32)
         .frame(width:size,height:size)
-        .onChange(of:mood, initial:true) { old, new in
-            let now = Date()
-            if !old.hasPrefix("chat") || !new.hasPrefix("chat") {
-                origin = now
-                speech = PalSpeech()
-            }
-            landed = false
-            speech.set(new == "chatTalk", at:now.timeIntervalSince(origin))
+        .onChange(of: mood, initial: true) { old, new in
+            if !old.hasPrefix("chat") || !new.hasPrefix("chat") { restart() }
+            landed = PalPose.settles(new) && (!allowed || (old != new && !visible))
+            speech.set(new == "chatTalk", at: Date().timeIntervalSince(origin))
+        }
+        .onChange(of: running) { wasRunning, nowRunning in
+            if nowRunning && !PalPose.settles(mood) { restart() }
+            if wasRunning && !nowRunning && PalPose.settles(mood) { landed = true }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private var settledArtwork: some View {
+        artwork(.sample(mood, role: role, seconds: 0, still: true))
+    }
+
+    @ViewBuilder private var liveArtwork: some View {
+        if running && !landed {
+            let finite = PalPose.settles(mood)
+            let fps = finite || mood == "talk" || mood == "chatTalk" ? 30.0 : 24.0
+            TimelineView(.animation(minimumInterval: 1.0 / fps)) { time in
+                artwork(.sample(mood, role: role, seconds: time.date.timeIntervalSince(origin),
+                                speech: speech, sway: size >= 48))
+            }
+            .task(id: mood) {
+                guard finite else { return }
+                do { try await Task.sleep(for: .seconds(PalPose.settleAfter)) } catch { return }
+                landed = true
+            }
+        } else {
+            settledArtwork
+        }
+    }
+
+    private func restart() {
+        origin = Date()
+        speech = PalSpeech()
+        speech.set(mood == "chatTalk", at: 0)
     }
 
     private func updateEnergy() {
@@ -114,7 +138,7 @@ struct Pal: View {
     }
 
     private func draw(_ c: inout GraphicsContext,pose:PalPose) {
-        c.translateBy(x:56+pose.x,y:56+pose.y+36*pose.squeeze)
+        c.translateBy(x:56,y:56+pose.y+36*pose.squeeze)
         c.scaleBy(x:1+pose.squeeze*0.77,y:1-pose.squeeze)
         c.rotate(by:.degrees(pose.tilt))
         if mood == "sleep" { c.scaleBy(x:1,y:0.88) }
@@ -192,8 +216,13 @@ struct ProfileButton: View {
             ZStack {
                 Circle().fill(Color.tempoTint(0))
                 if app.who.isEmpty {Image(systemName:"person.fill")}
-                else { Text(String(app.name.prefix(1)).uppercased()).font(.headline) }
-            }.frame(width:44,height:44)
+                else {
+                    Text(String(app.name.prefix(1)).uppercased())
+                        .font(.headline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                }
+            }.frame(width:44,height:44).contentShape(Rectangle())
         }.accessibilityLabel("Profile").accessibilityIdentifier("profile.open")
     }
 }
@@ -361,7 +390,7 @@ struct EarnedMoment:View {
                 Pal(role,reveal && expressive && !["revisit","milestone"].contains(mood) ? "yay":mood,size)
                 if special && expressive {
                     ForEach([1,2],id:\.self) { index in
-                        Pal((role+index)%3,"proud",size*0.33)
+                        Pal((role+index)%3,"proud",size*0.33,isVisible:reveal || quiet)
                             .rotationEffect(.degrees(index==1 ? -12:12))
                             .offset(x:size*(index==1 ? -0.69:0.69),y:size*0.23)
                             .scaleEffect(reveal ? 1:0.02)

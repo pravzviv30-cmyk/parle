@@ -47,7 +47,7 @@ async function readInput(req, max, validate) {
 
 export async function startRelay({
   token, key, model, request, host = '127.0.0.1', port = 49177, tls,
-  limit = 60, perMinute = 20, concurrency = 2, consentDB, voice
+  limit, perMinute = 20, concurrency = 2, consentDB, voice
 } = {}) {
   if (typeof key !== 'string' || !key.trim() || /\s/.test(key) ||
       typeof token !== 'string' || !/^[a-zA-Z0-9_-]{32,128}$/.test(token) || token.startsWith('sk-') || token === key)
@@ -235,7 +235,7 @@ if (import.meta.main) {
     const server = await startRelay({
       key: env.OPENAI_API_KEY, token: env.ECHO_TOKEN, model: env.ECHO_MODEL,
       host: env.ECHO_HOST, port: Number(env.ECHO_PORT ?? 49177),
-      limit: Number(env.ECHO_LIMIT ?? 60), tls, voice: configuredVoice(env)
+      limit: Number(env.ECHO_LIMIT), tls, voice: configuredVoice(env)
     })
     console.log('Ask Écho relay listening on port', server.address().port)
   } catch {
