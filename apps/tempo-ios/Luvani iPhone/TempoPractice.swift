@@ -73,7 +73,8 @@ private struct TodayPage: View {
         // An extra date row should not push the last practice card under the tab bar.
         let pinned = app.plan != nil && !wide
         let compactHero = short || vertical == .compact
-        let heroSize: CGFloat = compactHero ? (app.olderPhrase == nil ? 104 : 92) : wide ? 186 : pinned ? 108 : 142
+        let compactSize: CGFloat = app.learning != nil ? 76 : (app.olderPhrase == nil ? 104 : 92)
+        let heroSize: CGFloat = compactHero ? compactSize : wide ? 186 : pinned ? 108 : 142
         let activityLayout=type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing:12)) : AnyLayout(HStackLayout(spacing:12))
         TempoPage(spacing: short ? 10 : wide ? 25 : pinned ? 14 : 18) {
             PageTitle(greeting)
@@ -112,7 +113,10 @@ private struct TodayPage: View {
                 Button {app.go("learningPlan")} label:{
                     HStack(spacing:8) {
                         Image(systemName:"text.book.closed").accessibilityHidden(true)
-                        Text("Your plan · " + app.studyPlan.title).multilineTextAlignment(.leading)
+                        VStack(alignment:.leading,spacing:2) {
+                            Text("Your plan")
+                            DetailNote("Written phrases · " + app.studyPlan.title)
+                        }.multilineTextAlignment(.leading)
                         Spacer()
                         Image(systemName:"chevron.right").font(.caption.bold()).accessibilityHidden(true)
                     }.font(.subheadline.weight(.semibold)).frame(minHeight:44).contentShape(Rectangle())
@@ -434,7 +438,7 @@ private struct ListeningPage:View {
                 .accessibilityLabel("Three sounds")
                 .animation(reduce || app.quiet || app.tone==2 ? nil : .smooth(duration:0.25),value:d.complete)
             Hero(d.complete ? line.answer : !d.played ? "Listen for the meaning" : d.picked==nil ? "What did you hear?" : "One more listen?",
-                 d.complete ? line.gloss : d.read ? line.answer : d.played ? "Choose the closest meaning." : "Play a short phrase, then pick its English meaning.",
+                 instruction(d, line),
                  role:1,mood:app.playing != nil ? "talk" : d.complete ? "yay" : d.picked==nil ? "listen" : "care",size:d.played || height == .compact ? 94 : 144)
                 .padding(.top,d.played || height == .compact ? 0:52)
             if !d.complete {
@@ -496,6 +500,17 @@ private struct ListeningPage:View {
                 app.drill.tier = level>0 && TempoTutorVoice.available ? level : 0
             }
         }.navigationTitle("Sound \(d.index+1) of 3").onDisappear{app.stopAudio()}
+    }
+
+    private func instruction(_ drill: Listening, _ line: Lesson) -> String {
+        if drill.complete { return line.gloss }
+        if drill.read { return line.answer }
+        if drill.played { return "Choose the closest meaning." }
+        guard drill.index == 0, !app.days.values.contains(where: { $0.actions.contains("listen") }) else {
+            return "Play a short phrase, then pick its English meaning."
+        }
+        guard app.history else { return "Pick the English meaning. With history off, your listening level stays the same." }
+        return "Pick the English meaning. Your answers here guide your listening level. Written practice has its own pace."
     }
 }
 private struct ListeningFinish:View {

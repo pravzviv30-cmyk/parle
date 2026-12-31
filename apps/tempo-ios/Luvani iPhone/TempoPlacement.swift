@@ -195,9 +195,9 @@ struct AdaptivePlan: Codable, Sendable {
     }
     var summary: String {
         if band != startingBand { return "Your next set reflects the phrases you’ve practised." }
-        if !placed { return "Start with short phrases. Your next set adapts as you practise." }
-        if ledger.uncertain { return "Let’s try this starting point. Your next answers will help fine-tune it." }
-        return "Based on \(ledger.cards.count) French phrases. Your plan adjusts as you practise."
+        if !placed { return "Let’s start with a short reply. You can change your goal in Your plan." }
+        if ledger.uncertain { return "Your written answers give us a first idea. Try this reply goal and see how it feels." }
+        return "We chose this reply goal based on your answers to \(ledger.cards.count) written phrases."
     }
 
     init() {

@@ -60,3 +60,21 @@ the basic goal and leaves the learning ledger alone.
 - Device audio, VoiceOver focus, interactive keyboard and interrupted sessions
   still need hands-on checks. Graphify was unavailable in this checkout.
   Hold publication for founder confirmation.
+
+## Placement follow-up · 31 December 2026
+
+Local work from `339ce7a8` in Luvani-Main. Keep the existing scoring, scene selection, profile format and navigation. The views use local state and add no loading or network dependency. Skipping still opens the basics, an all-unsure retake keeps the plan, and history-off listening makes no promise of adjustment. Audio failure keeps the existing text fallback.
+
+| Owner | Files and dependency | Acceptance and status |
+|---|---|---|
+| Design | TempoPlanViews, existing AdaptivePlan | Done. Show the suggested reply, task and reset consequences before acceptance. Distinguish the three skills in Your plan. |
+| Play | Read-only review after Design | Done. Flagged the one-time override and repeated history-off introduction. |
+| Coordinator | TempoPlacement, TempoPlanViews, TempoPractice, native README and Tests/PlacementChecks after review | Integrated. Expose the pending override, use completed listening days for the introduction and label written practice on Today. |
+
+The [native checks](../../apps/tempo-ios/Luvani%20iPhone/README.md#placement-and-practice) passed 300 seeded placement and plan round trips. The Debug simulator build succeeded with a skipped App Intents metadata warning. A launch during a rebuild failed. Reinstalling the completed build resolved it. On an isolated iPhone SE (3rd generation), the all-unsure retake kept Full sentence, and the accepted retake changed it to Short reply. The preview and conversation both showed “Ask for a ticket”. Inspected light and dark fixtures, accessibility labels, maximum text, and history-off listening. Adjusted the compact Today mascot to keep the plan label above the tab bar.
+
+An isolated synthetic profile with no relay grant restored the advanced café task on launch. A retake previewed “Order a coffee” and the app restored that task after termination and relaunch. The saved phrase and scene stayed intact. Skipping placement opened the existing permission screen.
+
+`npm ci`, `npm run gate` and `git diff --check` passed on the initial integration. After adding the native checks, the documentation link check failed because the new test file was untracked. Staging that path restored all 12 repository structure checks. Graphify unavailable. Manual VoiceOver speech and a live one-time pace override remain unverified. No publication authorised.
+
+Final `npm run gate` passed with 8,504 workspace tests, 536 shared proofs and all migration checks.

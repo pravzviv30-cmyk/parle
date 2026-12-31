@@ -65,37 +65,74 @@ private struct PlanInvitation: View {
     }
 }
 
+private let replyGoalLabels = ["Short reply", "Add a detail", "Full sentence", "Extra challenge"]
+
 private struct StartingPoint:View {
     let proposal: AdaptivePlan
     @Environment(Tempo.self) private var app
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.verticalSizeClass) private var vertical
     @Environment(\.horizontalSizeClass) private var horizontal
+    @AccessibilityFocusState private var resultFocus: Bool
     private var keepCurrentPlan: Bool { !app.canAcceptPlacement(proposal) }
+    private var isRetake: Bool { app.inApp && !keepCurrentPlan }
+
     var body: some View {
         let compact = type.isAccessibilitySize || vertical == .compact
-        let inline = compact || horizontal == .regular
+        let inline = compact || horizontal == .regular || isRetake
         let plan = keepCurrentPlan ? app.studyPlan : proposal
+        let currentGoal = app.studyPlan.level(.conversation)
+        let goal = keepCurrentPlan ? app.replyLevel : proposal.level(.conversation)
         let scene = keepCurrentPlan ? app.recommendedTask :
-            FrenchCourse.lesson(app.inApp ? app.nextLesson : app.scene, level:plan.level(.conversation))
+            FrenchCourse.lesson(app.inApp ? app.nextLesson : app.scene, level:goal)
         TempoPage(spacing:22) {
-            Hero(plan.title, keepCurrentPlan ? "You can try the check again whenever you’re ready." : plan.summary,
-                 mood:"proud", size:compact ? 64:110)
+            Hero(plan.title,
+                 keepCurrentPlan ? "You marked every phrase as unsure, so we’ll keep your current plan." : proposal.summary,
+                 mood:keepCurrentPlan ? "care" : "proud", size:compact ? 64 : 82)
+                .accessibilityElement(children:.combine)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($resultFocus)
                 .padding(.top, horizontal == .regular && !compact ? 32 : 0)
-            SectionLabel(keepCurrentPlan ? "Your current plan" : app.inApp ? "Your new plan" : "Your first steps")
-            VStack(alignment:.leading,spacing:17) {
-                Label(plan.focus,systemImage:"text.book.closed")
-                Label(scene.task,systemImage:scene.icon)
-            }.font(.body.weight(.medium)).labelStyle(.titleAndIcon)
+            VStack(alignment:.leading,spacing:14) {
+                VStack(alignment:.leading,spacing:4) {
+                    Label("Written phrases",systemImage:"text.book.closed")
+                    DetailNote(plan.focus)
+                }.accessibilityElement(children:.combine)
+                VStack(alignment:.leading,spacing:4) {
+                    Label(keepCurrentPlan && app.nextReplyOverride != nil ? "Next reply goal" : "Reply goal",
+                          systemImage:"text.bubble")
+                    if isRetake && (currentGoal != goal || app.nextReplyOverride != nil) {
+                        DetailNote("Current · " + replyGoalLabels[currentGoal])
+                        if let override = app.nextReplyOverride {
+                            DetailNote("Next conversation only · " + replyGoalLabels[override])
+                        }
+                        DetailNote("New · " + replyGoalLabels[goal])
+                    } else {
+                        DetailNote(replyGoalLabels[goal])
+                    }
+                }.accessibilityElement(children:.combine)
+                VStack(alignment:.leading,spacing:4) {
+                    Label(scene.title,systemImage:scene.icon)
+                    DetailNote(scene.task)
+                }.accessibilityElement(children:.combine)
+            }.font(.headline).labelStyle(.titleAndIcon)
                 .fixedSize(horizontal:false,vertical:true).padding(18)
                 .frame(maxWidth:.infinity,alignment:.leading)
                 .background(Color.tempoTint(0),in:RoundedRectangle(cornerRadius:21))
-            if proposal.placed {
-                DetailNote(app.inApp ? "Using this plan resets difficulty adjustments. Your saved phrases and Journey stay." : "Based on written French. You can change your reply goal in Your plan.")
+            if inline {
+                VStack(alignment:.leading,spacing:12) {
+                    if isRetake {
+                        if app.nextReplyOverride != nil {
+                            DetailNote("This replaces your one-time goal for the next conversation.")
+                        }
+                        DetailNote("Using this plan resets your reply goal and practice difficulty, including listening. You’ll keep your saved phrases and Journey.")
+                    }
+                    accept
+                }
             }
-            if inline { accept }
         }
         .safeAreaInset(edge:.bottom){ if !inline { FirstFooter { accept } } }
+        .onAppear { resultFocus = true }
         .navigationTitle("Your starting point")
     }
     private var accept:some View {
@@ -110,7 +147,7 @@ private struct StartingPoint:View {
 struct PlanLink: View {
     @Environment(Tempo.self) private var app
     var body: some View {
-        ActionRow("Your plan",app.learning == nil ? "Find your starting point" : app.studyPlan.title,
+        ActionRow("Your plan",app.learning == nil ? "Find your starting point" : "Written phrases · " + app.studyPlan.title,
                   "point.3.connected.trianglepath.dotted",tone:0){app.go("learningPlan")}
             .accessibilityIdentifier("plan.open")
     }
@@ -118,37 +155,32 @@ struct PlanLink: View {
 
 private struct MyFrenchPlan: View {
     @Environment(Tempo.self) private var app
-    private let lengths=["Short reply","Add a detail","Full sentence","Extra challenge"]
     var body: some View {
         let plan=app.studyPlan
         let scene=app.recommendedTask
         TempoPage {
             if app.learning == nil {
-                Hero("What feels right?", "Try up to six phrases to set the pace for your next lesson.",mood:"curious",size:82)
+                Hero("Written phrases", "Try up to six written phrases to find a reply goal for your next conversation.",mood:"curious",size:82)
                 Primary("Find my starting point") {app.go("checkFrench")}
                     .accessibilityIdentifier("plan.retake")
                 TempoLink("Practise three phrases") {app.go("words")}
                     .accessibilityIdentifier("plan.practice")
             } else {
-                Hero(plan.title,plan.focus,mood:"curious",size:82)
+                Hero("Written phrases",plan.title + " · " + plan.focus,mood:"curious",size:82)
                 Primary("Practise three phrases","text.bubble") {app.go("words")}
                     .accessibilityIdentifier("plan.practice")
-            }
-            if let change = plan.change, app.history {
-                Label(change,systemImage:"arrow.triangle.2.circlepath").font(.subheadline)
-                    .fixedSize(horizontal:false,vertical:true).foregroundStyle(Color.tempoDetail)
             }
             SectionLabel("Conversation")
             Picker("Reply goal",selection:Binding(get:{app.studyPlan.level(.conversation)},set:{ index in
                 var updated=app.studyPlan
                 if updated.setConversationLevel(index) {app.learning=updated;app.persist()}
             })) {
-                ForEach(lengths.indices,id:\.self){ i in Text(lengths[i]).tag(i) }
+                ForEach(replyGoalLabels.indices,id:\.self){ i in Text(replyGoalLabels[i]).tag(i) }
             }.pickerStyle(.menu).accessibilityIdentifier("plan.length")
                 .frame(minHeight:44).padding(.vertical,-5)
-            if let override = app.nextReplyOverride, lengths.indices.contains(override) {
+            if let override = app.nextReplyOverride, replyGoalLabels.indices.contains(override) {
                 VStack(alignment:.leading,spacing:2) {
-                    DetailNote("Next conversation only · " + lengths[override])
+                    DetailNote("Next conversation only · " + replyGoalLabels[override])
                     Button {
                         app.learning?.completePace(override)
                         app.persist()
@@ -164,11 +196,19 @@ private struct MyFrenchPlan: View {
             ActionRow("Three sounds",app.listeningFocus,"speaker.wave.2",tone:2){app.go("drill")}
             DisclosureGroup("How your plan changes") {
                 VStack(alignment:.leading,spacing:10) {
-                    DetailNote("The starting check looks at written French. Listening and conversation adjust separately.")
-                    DetailNote("We use first answers and replies we can verify on this device. Hints, retries and Play scores don’t raise the difficulty. This doesn’t assess pronunciation.")
-                    DetailNote(app.history ? "Turn off practice history to clear those adjustments. Your chosen starting point stays." : "Practice history is off. We’ll use your starting point without keeping new adjustments.")
+                    DetailNote("The written check suggests a starting reply goal. Listening starts separately.")
+                    if app.history {
+                        DetailNote("Each skill adjusts separately using first answers and replies we can verify. Hints, retries and Play scores don’t raise the difficulty. This doesn’t assess pronunciation.")
+                        DetailNote("Turn off practice history to clear those adjustments. Your chosen starting point stays.")
+                    } else {
+                        DetailNote("Practice history is off. Your starting point and chosen reply goal guide your practice.")
+                    }
                 }.padding(.vertical,8)
             }.frame(minHeight:44)
+            if let change = plan.change, app.history {
+                Label(change,systemImage:"arrow.triangle.2.circlepath").font(.subheadline)
+                    .fixedSize(horizontal:false,vertical:true).foregroundStyle(Color.tempoDetail)
+            }
             if app.learning != nil {
                 TempoLink(plan.placed ? "Check my starting point again" : "Find my starting point") {app.go("checkFrench")}
                     .accessibilityIdentifier("plan.retake")
