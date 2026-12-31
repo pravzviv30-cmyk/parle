@@ -265,6 +265,41 @@ describe('the ci contract', () => {
     }
   });
 
+  test('Expo and tutor dependencies keep the moderate security fixes, including nested copies', () => {
+    // fast-copy and semver each ship fixes on two supported lines.
+    const floors: Record<string, (version: string) => string> = {
+      'fast-copy': v => v.startsWith('3.') ? '3.1.0' : '4.1.0',
+      glob: () => '15.0.5',
+      minimatch: () => '11.0.25',
+      semver: v => v.startsWith('6.') ? '6.3.2' : '7.8.6',
+      terser: () => '5.51.3',
+      'ua-parser-js': () => '1.0.42',
+    };
+    for (const [name, floor] of Object.entries(floors)) {
+      const copies = Object.entries(lock.packages).filter(([key]) => key.endsWith('node_modules/' + name));
+      assert.ok(copies.length, name + ' dependency removed, revisit this check');
+      for (const [key, entry] of copies) {
+        const version = entry.version ?? '0.0.0';
+        assert.ok(atLeast(version, floor(version)), key + ' needs at least ' + floor(version));
+      }
+    }
+  });
+
+  test('the installed Expo CLI can find one, all or no matching workspace files', async () => {
+    const request = createRequire(import.meta.url);
+    const expo = createRequire(request.resolve('expo/package.json'));
+    const cli = path.dirname(expo.resolve('@expo/cli/package.json'));
+    const { anyMatchAsync, everyMatchAsync } = request(path.join(cli, 'build/src/utils/glob.js'));
+    const options = { cwd: ROOT };
+    const files = ['packages/brain/package.json', 'packages/core/package.json'];
+    const pattern = 'packages/{brain,core}/package.json';
+    assert.deepEqual((await everyMatchAsync(pattern, options)).sort(), files);
+    const first = await anyMatchAsync(pattern, options);
+    assert.equal(first.length, 1);
+    assert.ok(files.includes(first[0]));
+    assert.deepEqual(await anyMatchAsync('packages/*/no-such-file.json', options), []);
+  });
+
   test('every Sharp copy is patched and retains its cross-platform native assets', () => {
     const copies = Object.entries(lock.packages).filter(([key]) => key.endsWith('node_modules/sharp'));
     assert.ok(copies.length > 0, 'the live tutor image-processing dependency must be checked');
