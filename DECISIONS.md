@@ -2864,3 +2864,12 @@ no second cleanup queue, motion state store or navigation owner was introduced.
 - [Tempo](apps/tempo-ios/README.md) has its own Xcode project and private development relay. Keep it possible to build and test the native app without modifying the Expo runtime, hosted services, production identity or grading.
 - The six tutor recordings retain stable identifiers. Marie and Alexandre lead the picker. Saved choices remain intact. Explicit AI consent and per-session online voice selection remain separate.
 - The shared gate runs the relay tests with synthetic providers. Device signing, live credentials, pairing material and user data stay outside Git.
+
+## DEV-010 — Transfer development work before context compaction
+
+- Date: 2026-12-31
+- Status: accepted
+- Decision: cap each development session at 400,000 active tokens or an earlier host boundary. Prepare at 80% and hand off by 90%.
+- Reason: preserve ownership, evidence and user instructions across long tasks without relying on compressed conversations.
+- Consequence: the incoming agent verifies the checkout and reads a short handoff. Host controls vary. This leaves runtime tutor requests unchanged.
+- Source: founder request and [session workflow](docs/changes/sessions.md).

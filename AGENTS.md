@@ -5,6 +5,17 @@ each product rule in its current owner. Start with [CONTEXT.md](CONTEXT.md), the
 read the one relevant document in [docs/README.md](docs/README.md). Do not load
 the whole documentation folder or generated graph into every task.
 
+## Fresh sessions for all development agents
+
+Every lead and worker follows [session handoffs](docs/changes/sessions.md).
+Never request compaction or resume a full thread. Limit active context per
+session to the smallest of 400,000 tokens, the host window and any earlier
+auto-compaction boundary. Include projected tool output and replies. Prepare
+at 80%, transfer to a fresh session by 90%, and stop writing in the old one.
+Without reliable usage data, checkpoint each small task and transfer before
+expanding scope. If automatic compaction occurs, verify the working state and
+hand off immediately. Include this rule explicitly in every worker brief.
+
 ## Establish the checkout
 
 - Run `git rev-parse --show-toplevel`, `git status --short` and `git worktree list`
@@ -16,6 +27,18 @@ the whole documentation folder or generated graph into every task.
   Do not sweep with `git add .` or `git add -A`, force-push, or bypass hooks.
 - Check for more specific `AGENTS.md` instructions before editing a directory.
   In particular, mobile work has its own Expo documentation requirement.
+
+## Luvani team in Orca
+
+When the user requests the team, follow [the Orca guide](docs/changes/orca.md).
+Use `npm run -s team -- brief ROLE "task"` for the lead and each requested
+specialist. Use Orca orchestration for authorised workers. Keep one lead and
+at most two workers, dropping to one under memory pressure. The lead runs
+`npm run -s team -- tip blocked` when a user decision blocks work and
+`npm run -s team -- tip review` when approval is needed, once per event.
+Run `node scripts/session.mjs check USED WINDOW COMPACT NEXT` at milestones
+and before large operations when counts are available. Avoid repeated alerts
+for the same threshold. With no meter, issue the unknown tip once per session.
 
 ## Find the owner
 

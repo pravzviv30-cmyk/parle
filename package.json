@@ -9,6 +9,7 @@
     "services/*"
   ],
   "scripts": {
+    "team": "node scripts/team.mjs",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "dev": "node --experimental-strip-types scripts/dev.mjs",

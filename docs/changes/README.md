@@ -50,6 +50,9 @@ paths and check results, and edit only their assigned files.
 
 ## Resuming work
 
+For every development model, follow [fresh sessions and Orca agents](sessions.md)
+to transfer ownership before context compaction.
+
 Read the plan, confirm the checkout and revision, then verify the recorded file
 state. Start with the first unblocked task whose dependencies have evidence.
 Inspect the previous failed attempt before trying the same repair again.
