@@ -1,5 +1,9 @@
 ## Start here
 
+Apply the [fresh-session rule](AGENTS.md#fresh-sessions-for-all-development-agents)
+to the lead and every worker. Never request compaction. Use the
+[handoff guide](docs/changes/sessions.md) before the earlier host or 400K limit.
+
 [AGENTS.md](AGENTS.md) is the repository map and common rules, [CONTEXT.md](CONTEXT.md)
 routes to the domain docs, [DECISIONS.md](DECISIONS.md) records lasting choices, and
 [docs/changes/](docs/changes/README.md) holds task contracts for substantial changes.

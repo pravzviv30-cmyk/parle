@@ -5,6 +5,17 @@ each product rule in its current owner. Start with [CONTEXT.md](CONTEXT.md), the
 read the one relevant document in [docs/README.md](docs/README.md). Do not load
 the whole documentation folder or generated graph into every task.
 
+## Fresh sessions for all development agents
+
+Every lead and worker follows [session handoffs](docs/changes/sessions.md).
+Never request compaction or resume a full thread. Limit active context per
+session to the smallest of 400,000 tokens, the host window and any earlier
+auto-compaction boundary. Include projected tool output and replies. Prepare
+at 80%, transfer to a fresh session by 90%, and stop writing in the old one.
+Without reliable usage data, checkpoint each small task and transfer before
+expanding scope. If automatic compaction occurs, verify the working state and
+hand off immediately. Include this rule explicitly in every worker brief.
+
 ## Establish the checkout
 
 - Run `git rev-parse --show-toplevel`, `git status --short` and `git worktree list`
