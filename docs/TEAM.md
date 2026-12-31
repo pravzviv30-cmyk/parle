@@ -1,5 +1,8 @@
 # The team
 
+For the Orca coordinator and seven on-demand specialists, see the
+[command card](changes/orca.md). These roles leave Claude Code pins intact.
+
 The fleet combines loop roles, subsystem engineers, and product specialists. The
 difference matters when deciding who may build, who coordinates, and who must remain an
 independent reviewer.

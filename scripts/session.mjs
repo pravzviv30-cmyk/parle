@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { contextTip, notify } from './team.mjs'
 
 function tokens(value) {
   if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value))) throw Error('Expected a whole token count')
@@ -63,6 +64,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     const result = main(process.argv.slice(2))
     if (result !== undefined) console.log(result)
+    const tip = process.argv[2] === 'check' ? contextTip(result) : process.argv[2] === 'prepare' ? 'ready' : null
+    if (tip) notify(tip)
   } catch (error) {
     console.error(error.message)
     process.exitCode = 1

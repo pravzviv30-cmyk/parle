@@ -28,6 +28,18 @@ hand off immediately. Include this rule explicitly in every worker brief.
 - Check for more specific `AGENTS.md` instructions before editing a directory.
   In particular, mobile work has its own Expo documentation requirement.
 
+## Luvani team in Orca
+
+When the user requests the team, follow [the Orca guide](docs/changes/orca.md).
+Use `npm run -s team -- brief ROLE "task"` for the lead and each requested
+specialist. Use Orca orchestration for authorised workers. Keep one lead and
+at most two workers, dropping to one under memory pressure. The lead runs
+`npm run -s team -- tip blocked` when a user decision blocks work and
+`npm run -s team -- tip review` when approval is needed, once per event.
+Run `node scripts/session.mjs check USED WINDOW COMPACT NEXT` at milestones
+and before large operations when counts are available. Avoid repeated alerts
+for the same threshold. With no meter, issue the unknown tip once per session.
+
 ## Find the owner
 
 | Area | Path | Owns |

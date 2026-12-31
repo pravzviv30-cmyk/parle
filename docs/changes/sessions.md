@@ -5,6 +5,9 @@ terminal workers. The in-app French tutor is outside this workflow.
 
 ## Start in Orca
 
+Save the [Luvani command card](orca.md) for role briefs, terminal splits
+and macOS reminders.
+
 1. Open Luvani in Orca. Choose the workspace containing your task and open
    a new agent chat there. Use one coordinator as your point of contact.
    Codex is the current default on this Mac. Check available agents with

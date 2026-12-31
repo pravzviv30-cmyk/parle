@@ -6,6 +6,22 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { budget } from './session.mjs'
+import { roles, brief, contextTip } from './team.mjs'
+
+test('every role has a bounded brief and context warnings respect smaller hosts', () => {
+  assert.equal(roles.size,8)
+  for (const role of roles.keys()) {
+    const spec = brief(role,'Check a draw')
+    assert.match(spec,/Check a draw/)
+    assert.match(spec,/400K/)
+    assert.match(spec,/Read-only/)
+  }
+  assert.throws(()=>brief('constructor','oops'))
+  assert.equal(contextTip(budget('100','128000','off')),undefined)
+  assert.equal(contextTip(budget('80000','128000','100000')),'prepare')
+  assert.equal(contextTip(budget('90000','128000','100000')),'transfer')
+  assert.equal(contextTip(budget('unknown','128000','off')),'unknown')
+})
 
 test('reserve space for tools, replies and the handoff before the smallest boundary', () => {
   for (const [window, compact, cap] of [['1000000','off',400000],['128000','off',128000],['200000','100000',100000]]) {
@@ -25,9 +41,12 @@ test('a fresh Orca launch carries a path only and rejects stale, incomplete and 
   t.after(()=>rmSync(cwd,{recursive:true,force:true}))
   const stub = join(cwd,'mock-orca')
   writeFileSync(stub,'#!/bin/sh\nprintf "%s\\n" "$@"\n',{mode:0o700})
-  const run = (bin,...args) => execFileSync(bin,args,{cwd,env:{...process.env,ORCA_CLI_COMMAND:stub},
+  const run = (bin,...args) => execFileSync(bin,args,{cwd,env:{...process.env,LUVANI_QUIET:'1',ORCA_CLI_COMMAND:stub,ORCA_TERMINAL_HANDLE:'term_fixture'},
     stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim()
   const cli = (...args) => run(process.execPath,fileURLToPath(new URL('./session.mjs',import.meta.url)),...args)
+  const team = (...args) => run(process.execPath,fileURLToPath(new URL('./team.mjs',import.meta.url)),...args)
+  assert.match(team('split','vertical'),/term_fixture\n--direction\nvertical/)
+  assert.throws(()=>team('split','invalid'))
   run('git','init','-q')
   const commit = () => run('git','-c','user.name=Test','-c','user.email=test@example.org','-c','commit.gpgsign=false','commit','--allow-empty','-qm','test')
   commit()
